@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"particle": "jdte:block/life_synthesis_steel", "glass_fluid": "jdte:block/life_synthesis_culture"},
+  "elements": [
+    {"name": "run: culture fluid", "from": [2, 0, 2], "to": [14, 8, 14], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#glass_fluid"}, "east": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#glass_fluid"}, "south": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#glass_fluid"}, "west": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#glass_fluid"}, "up": {"uv": [2.0, 2.0, 14.0, 14.0], "texture": "#glass_fluid"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}}
+  ]
+}

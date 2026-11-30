@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 import java.util.Locale;
@@ -16,18 +17,23 @@ import java.util.Locale;
 public class LifeSynthesisPartBlock extends MultiblockPartBlock {
     public static final EnumProperty<LayerPart> LAYER = EnumProperty.create("layer_part", LayerPart.class);
 
+    /** Vat working: shows the bubbling culture fluid and lit pump lamps. */
+    public static final BooleanProperty RUNNING = BooleanProperty.create("running");
+
     public LifeSynthesisPartBlock() {
-        super(Properties.of().sound(SoundType.METAL).strength(3.0F));
+        super(Properties.of().sound(SoundType.METAL).strength(3.0F)
+                .lightLevel(state -> state.getValue(RUNNING) ? 7 : 0));
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(X, HorizontalPart.CENTER)
                 .setValue(DEPTH, DepthPart.FRONT)
-                .setValue(LAYER, LayerPart.BASE));
+                .setValue(LAYER, LayerPart.BASE)
+                .setValue(RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, X, DEPTH, LAYER);
+        builder.add(FACING, X, DEPTH, LAYER, RUNNING);
     }
 
     @Override

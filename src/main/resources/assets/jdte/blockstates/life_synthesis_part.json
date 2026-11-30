@@ -806,6 +806,270 @@
       "apply": {
         "model": "jdte:block/life_synthesis_wall_middle_center"
       }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_middle_center_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_middle_center_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_middle_center_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_middle_center_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "x_part": "left",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_left_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "x_part": "left",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_left_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "x_part": "left",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_left_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "x_part": "left",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_left_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "x_part": "center",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_center_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "x_part": "center",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_center_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "x_part": "center",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_center_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "x_part": "center",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_center_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "x_part": "right",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_right_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "x_part": "right",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_right_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "x_part": "right",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_right_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "x_part": "right",
+        "depth_part": "back",
+        "layer_part": "base",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_base_back_right_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "wall",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_wall_middle_center_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "wall",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_wall_middle_center_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "wall",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_wall_middle_center_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "x_part": "center",
+        "depth_part": "middle",
+        "layer_part": "wall",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_wall_middle_center_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "layer_part": "roof",
+        "running": "true"
+      },
+      "apply": {
+        "model": "jdte:block/life_synthesis_wall_middle_center_run"
+      }
     }
   ]
 }

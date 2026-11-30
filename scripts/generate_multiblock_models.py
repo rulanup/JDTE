@@ -18,7 +18,7 @@ MACHINES = {
 
 # Elements whose name starts with "<layer>:" are exported to a separate overlay
 # model per cell, shown by the blockstate only while the property is true.
-OVERLAYS = {"lit": "lit", "spray": "spraying"}
+OVERLAYS = {"lit": "lit", "spray": "spraying", "run": "running"}
 
 
 def layer_of(name):

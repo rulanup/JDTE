@@ -9,6 +9,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControl
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.common.fluids.timefluid.TimeFluid;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
+import com.jdte.common.blocks.LifeSynthesisPartBlock;
 import com.jdte.common.blocks.LifeSynthesisStructure;
 import com.jdte.common.network.data.LifeSynthesisRunningPayload;
 import com.jdte.common.recipes.LifeSynthesisRecipe;
@@ -19,6 +20,7 @@ import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.setup.JDTEBlockEntities;
+import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTEItems;
@@ -452,10 +454,31 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     }
 
     /** 配方状态翻转时向追踪玩家发送轻量同步包，驱动客户端光束渲染（仅变化时发包）。 */
+    /** Flips the running overlay on the parts; called only when the running flag changes. */
+    private void updateRunningParts(boolean on) {
+        if (level == null || level.isClientSide()) return;
+        Direction facing = LifeSynthesisStructure.horizontalFacing(getBlockState());
+        for (int y = 0; y < LifeSynthesisStructure.HEIGHT; y++) {
+            for (int depth = 0; depth < LifeSynthesisStructure.DEPTH; depth++) {
+                for (int x = -1; x <= 1; x++) {
+                    if (x == 0 && depth == 0 && y == 0) continue;
+                    BlockPos pos = LifeSynthesisStructure.position(worldPosition, facing, x, depth, y);
+                    if (!level.isLoaded(pos)) continue;
+                    BlockState state = level.getBlockState(pos);
+                    if (!state.is(JDTEBlocks.LIFE_SYNTHESIS_PART.get())
+                            || state.getValue(LifeSynthesisPartBlock.RUNNING) == on) continue;
+                    level.setBlock(pos, state.setValue(LifeSynthesisPartBlock.RUNNING, on),
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
     private void syncRunningState() {
         boolean newRunning = cachedRecipe != null;
         if (running == newRunning) return;
         running = newRunning;
+        updateRunningParts(newRunning);
         if (level instanceof ServerLevel serverLevel) {
             PacketDistributor.sendToPlayersTrackingChunk(serverLevel, new ChunkPos(worldPosition),
                     new LifeSynthesisRunningPayload(worldPosition, newRunning));

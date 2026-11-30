@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/life_synthesis_steel", "glow": "jdte:block/life_synthesis_glow"},
+  "elements": [
+    {"name": "run: pump lamp", "from": [6, 12, 5.6], "to": [10, 12.5, 5.75], "faces": {"north": {"uv": [6.0, 3.5, 10.0, 4.0], "texture": "#glow"}}, "neoforge_data": {"block_light": 14, "sky_light": 14}}
+  ]
+}
