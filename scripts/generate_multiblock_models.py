@@ -16,6 +16,16 @@ MACHINES = {
     "large_mineral_extractor": ("large_mineral_extractor", "large_mineral_extractor_part"),
 }
 
+# Elements whose name starts with "<layer>:" are exported to a separate overlay
+# model per cell, shown by the blockstate only while the property is true.
+OVERLAYS = {"lit": "lit", "spray": "spraying"}
+
+
+def layer_of(name):
+    prefix, sep, _ = name.partition(":")
+    return prefix if sep and prefix in OVERLAYS else None
+
+
 # (face plane, horizontal UV axis, vertical UV axis). The sign gives the
 # direction, and the absolute value selects x, y or z.
 FACE_AXES = {
@@ -73,7 +83,7 @@ def model_origins(controller, part):
     blockstate = read_json(ASSETS / "blockstates" / f"{part}.json")
     for entry in blockstate["multipart"]:
         state = entry["when"]
-        if state.get("facing") == "north":
+        if state.get("facing") == "north" and not set(state) & set(OVERLAYS.values()):
             name = entry["apply"]["model"].removeprefix("jdte:block/")
             yield name, cell_origin(state)
 
@@ -139,10 +149,10 @@ def export_element(cube, project, origin=None):
     return element
 
 
-def build_model(project, origin=None):
+def build_model(project, origin=None, layer=None):
     elements = []
     for cube in project["elements"]:
-        if cube.get("export") is False:
+        if cube.get("export") is False or layer_of(cube["name"]) != layer:
             continue
         if cube["type"] != "cube" or any(cube.get("rotation", ())) or cube.get("inflate"):
             raise ValueError(f"{cube['name']} must be an axis-aligned cuboid")
@@ -183,9 +193,42 @@ def generate(machine, check=False):
         for lower, upper, minimum in zip(cube["from"], cube["to"], (-16, 0, -16)):
             if not minimum <= lower < upper <= 32:
                 raise ValueError(f"{cube['name']} must fit inside the structure")
+    controller, part = MACHINES[machine]
+    overlays = {}
     for name, origin in models:
         write_model("block", name, build_model(project, origin), check)
+        for layer, prop in OVERLAYS.items():
+            overlay = build_model(project, origin, layer)
+            if not overlay["elements"]:
+                continue
+            if name == controller:
+                raise ValueError(f"{machine}: overlay '{layer}' must stay out of the controller cell")
+            write_model("block", f"{name}_{layer}", overlay, check)
+            overlays.setdefault(name, []).append((layer, prop))
+    write_overlay_states(part, overlays, check)
     write_model("item", machine, build_model(project), check)
+
+
+def write_overlay_states(part, overlays, check):
+    """Add one multipart entry per overlay model, keyed on its blockstate property."""
+    path = ASSETS / "blockstates" / f"{part}.json"
+    blockstate = read_json(path)
+    props = set(OVERLAYS.values())
+    entries = [e for e in blockstate["multipart"] if not set(e["when"]) & props]
+    result = list(entries)
+    for entry in entries:
+        name = entry["apply"]["model"].removeprefix("jdte:block/")
+        for layer, prop in overlays.get(name, ()):
+            result.append({
+                "when": {**entry["when"], prop: "true"},
+                "apply": {**entry["apply"], "model": f"jdte:block/{name}_{layer}"},
+            })
+    blockstate["multipart"] = result
+    if check:
+        if read_json(path) != blockstate:
+            raise ValueError(f"{path.relative_to(ROOT)} is out of date")
+        return
+    path.write_text(json.dumps(blockstate, indent=2) + "\n", encoding="utf-8")
 
 
 def main():

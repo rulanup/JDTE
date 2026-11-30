@@ -12,6 +12,7 @@ import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.blocks.LargeGreenhouseBlock;
 import com.jdte.common.blocks.LargeGreenhouseStructure;
+import com.jdte.common.blocks.LargeGreenhousePartBlock;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.common.recipes.GreenhouseCropDefinition;
 import com.jdte.common.recipes.GreenhouseCropResolver;
@@ -251,8 +252,38 @@ public class LargeGreenhouseBE extends BaseMachineBE implements PoweredMachineBE
         }
     }
 
+    /** Latched night flag; hysteresis stops the lamps flickering at dusk. */
+    private boolean nightLatch;
+
+    /**
+     * Every two seconds, light the night lamps and run the sprinklers on the
+     * upper cells. Block states change only when the look actually changes,
+     * so a working greenhouse costs a few block updates per day.
+     */
+    private void updateVisualState() {
+        if (level == null || level.isClientSide() || level.getGameTime() % 40L != 7L) return;
+        int darken = level.getSkyDarken();
+        nightLatch = !level.dimensionType().hasSkyLight() || (nightLatch ? darken >= 4 : darken >= 6);
+        boolean working = !isMatrixManaged() && isActive();
+        boolean lit = working && nightLatch;
+        Direction facing = LargeGreenhouseStructure.horizontalFacing(getBlockState());
+        for (int depth = 0; depth < LargeGreenhouseStructure.DEPTH; depth++) {
+            for (int x = -1; x <= 1; x++) {
+                BlockPos pos = LargeGreenhouseStructure.position(worldPosition, facing, x, depth, 1);
+                if (!level.isLoaded(pos)) continue;
+                BlockState state = level.getBlockState(pos);
+                if (!state.is(com.jdte.setup.JDTEBlocks.LARGE_GREENHOUSE_PART.get())) continue;
+                if (state.getValue(LargeGreenhousePartBlock.LIT) == lit
+                        && state.getValue(LargeGreenhousePartBlock.SPRAYING) == working) continue;
+                level.setBlock(pos, state.setValue(LargeGreenhousePartBlock.LIT, lit)
+                        .setValue(LargeGreenhousePartBlock.SPRAYING, working), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
     @Override
     public void tickServer() {
+        updateVisualState();
         if (isMatrixManaged()) {
             setActiveMask(0);
             return;
