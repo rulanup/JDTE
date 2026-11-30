@@ -21321,20 +21321,20 @@
    }
   },
   {
-   "name": "lit: lamp glow",
+   "name": "pendant chain",
    "type": "cube",
-   "uuid": "bb4bb378-8b19-55ba-a186-91f116f340d0",
+   "uuid": "509156c2-e3de-53c2-b603-71a3b9c19be2",
    "box_uv": false,
    "autouv": 0,
    "from": [
-    -9.5,
-    25.5,
-    -13.5
+    7.5,
+    22.5,
+    7.5
    ],
    "to": [
-    -6.5,
-    26.75,
-    0
+    8.5,
+    26,
+    8.5
    ],
    "origin": [
     8,
@@ -21344,39 +21344,39 @@
    "faces": {
     "north": {
      "uv": [
-      6.5,
-      5.25,
-      9.5,
-      6.5
+      7.5,
+      6,
+      8.5,
+      9.5
      ],
-     "texture": 12
+     "texture": 4
     },
     "east": {
      "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
+      7.5,
+      6,
+      8.5,
+      9.5
      ],
-     "texture": 12
+     "texture": 4
     },
     "south": {
      "uv": [
-      0,
-      0,
-      0,
-      0
+      7.5,
+      6,
+      8.5,
+      9.5
      ],
-     "texture": null
+     "texture": 4
     },
     "west": {
      "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
+      7.5,
+      6,
+      8.5,
+      9.5
      ],
-     "texture": 12
+     "texture": 4
     },
     "up": {
      "uv": [
@@ -21389,426 +21389,30 @@
     },
     "down": {
      "uv": [
-      6.5,
       0,
-      9.5,
-      13.5
+      0,
+      0,
+      0
      ],
-     "texture": 12
+     "texture": null
     }
-   },
-   "light_emission": 15
+   }
   },
   {
-   "name": "lit: lamp glow",
+   "name": "pendant cap",
    "type": "cube",
-   "uuid": "fa0e2141-f066-5a0e-a53c-29848828640f",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    -9.5,
-    25.5,
-    0
-   ],
-   "to": [
-    -6.5,
-    26.75,
-    16
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      0,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      0,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      0,
-      9.5,
-      16
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "fb693e30-6260-58e1-8d37-1f722cc988e3",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    -9.5,
-    25.5,
-    16
-   ],
-   "to": [
-    -6.5,
-    26.75,
-    29.5
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      6.5,
-      5.25,
-      9.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "west": {
-     "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      2.5,
-      9.5,
-      16
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "fa2f3347-a611-5ae5-a1a7-457fc6a163ab",
+   "uuid": "1fe3491d-0a30-5b8e-9407-1fb3ab8aaeaf",
    "box_uv": false,
    "autouv": 0,
    "from": [
     6.5,
-    25.5,
-    -13.5
+    22,
+    6.5
    ],
    "to": [
     9.5,
-    26.75,
-    0
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      6.5,
-      5.25,
-      9.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "east": {
-     "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      0,
-      9.5,
-      13.5
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "31d17fd7-aeba-50d7-b771-ec9a872e9660",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    6.5,
-    25.5,
-    0
-   ],
-   "to": [
-    9.5,
-    26.75,
-    16
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      0,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      0,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      0,
-      9.5,
-      16
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "506fcf04-7f60-53a5-8f92-60d78c628228",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    6.5,
-    25.5,
-    16
-   ],
-   "to": [
-    9.5,
-    26.75,
-    29.5
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      6.5,
-      5.25,
-      9.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "west": {
-     "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      2.5,
-      9.5,
-      16
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "1c228365-03df-5613-8092-eaaf9dc301fa",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
     22.5,
-    25.5,
-    -13.5
-   ],
-   "to": [
-    25.5,
-    26.75,
-    0
+    9.5
    ],
    "origin": [
     8,
@@ -21819,38 +21423,272 @@
     "north": {
      "uv": [
       6.5,
-      5.25,
       9.5,
-      6.5
+      9.5,
+      10
      ],
-     "texture": 12
+     "texture": 4
     },
     "east": {
      "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
+      6.5,
+      9.5,
+      9.5,
+      10
      ],
-     "texture": 12
+     "texture": 4
     },
     "south": {
      "uv": [
-      0,
-      0,
-      0,
-      0
+      6.5,
+      9.5,
+      9.5,
+      10
      ],
-     "texture": null
+     "texture": 4
     },
     "west": {
      "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
+      6.5,
+      9.5,
+      9.5,
+      10
      ],
-     "texture": 12
+     "texture": 4
+    },
+    "up": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": 4
+    },
+    "down": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": 4
+    }
+   }
+  },
+  {
+   "name": "pendant shade",
+   "type": "cube",
+   "uuid": "a5d9fdb9-e383-5e14-a3c6-79594d83799d",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    5.5,
+    21,
+    5.5
+   ],
+   "to": [
+    10.5,
+    22,
+    10.5
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      10,
+      10.5,
+      11
+     ],
+     "texture": 4
+    },
+    "east": {
+     "uv": [
+      5.5,
+      10,
+      10.5,
+      11
+     ],
+     "texture": 4
+    },
+    "south": {
+     "uv": [
+      5.5,
+      10,
+      10.5,
+      11
+     ],
+     "texture": 4
+    },
+    "west": {
+     "uv": [
+      5.5,
+      10,
+      10.5,
+      11
+     ],
+     "texture": 4
+    },
+    "up": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": 4
+    },
+    "down": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": 4
+    }
+   }
+  },
+  {
+   "name": "pendant shade rim",
+   "type": "cube",
+   "uuid": "4c308649-506b-5d83-a4fb-f6b89bd771b8",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    4.5,
+    20,
+    4.5
+   ],
+   "to": [
+    11.5,
+    21,
+    11.5
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      11,
+      11.5,
+      12
+     ],
+     "texture": 4
+    },
+    "east": {
+     "uv": [
+      4.5,
+      11,
+      11.5,
+      12
+     ],
+     "texture": 4
+    },
+    "south": {
+     "uv": [
+      4.5,
+      11,
+      11.5,
+      12
+     ],
+     "texture": 4
+    },
+    "west": {
+     "uv": [
+      4.5,
+      11,
+      11.5,
+      12
+     ],
+     "texture": 4
+    },
+    "up": {
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ],
+     "texture": 4
+    },
+    "down": {
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ],
+     "texture": 11
+    }
+   }
+  },
+  {
+   "name": "pendant bulb",
+   "type": "cube",
+   "uuid": "fdb900f6-6a5c-5e9c-aba5-05aa08a133b4",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    6.75,
+    18.75,
+    6.75
+   ],
+   "to": [
+    9.25,
+    20,
+    9.25
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.75,
+      12,
+      9.25,
+      13.25
+     ],
+     "texture": 3
+    },
+    "east": {
+     "uv": [
+      6.75,
+      12,
+      9.25,
+      13.25
+     ],
+     "texture": 3
+    },
+    "south": {
+     "uv": [
+      6.75,
+      12,
+      9.25,
+      13.25
+     ],
+     "texture": 3
+    },
+    "west": {
+     "uv": [
+      6.75,
+      12,
+      9.25,
+      13.25
+     ],
+     "texture": 3
     },
     "up": {
      "uv": [
@@ -21863,31 +21701,109 @@
     },
     "down": {
      "uv": [
-      6.5,
-      0,
-      9.5,
-      13.5
+      6.75,
+      6.75,
+      9.25,
+      9.25
      ],
-     "texture": 12
+     "texture": 3
+    }
+   }
+  },
+  {
+   "name": "lit: pendant bulb",
+   "type": "cube",
+   "uuid": "e98c82dc-78c1-5636-ba53-c1b3dd15d5e3",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    6.6,
+    18.6,
+    6.6
+   ],
+   "to": [
+    9.4,
+    20,
+    9.4
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.6,
+      12,
+      9.4,
+      13.4
+     ],
+     "texture": 14
+    },
+    "east": {
+     "uv": [
+      6.6,
+      12,
+      9.4,
+      13.4
+     ],
+     "texture": 14
+    },
+    "south": {
+     "uv": [
+      6.6,
+      12,
+      9.4,
+      13.4
+     ],
+     "texture": 14
+    },
+    "west": {
+     "uv": [
+      6.6,
+      12,
+      9.4,
+      13.4
+     ],
+     "texture": 14
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      6.6,
+      6.6,
+      9.4,
+      9.4
+     ],
+     "texture": 14
     }
    },
    "light_emission": 15
   },
   {
-   "name": "lit: lamp glow",
+   "name": "lit: pendant halo",
    "type": "cube",
-   "uuid": "234551eb-018a-5fd6-ba61-87d1f986e312",
+   "uuid": "b11a3c8f-c5e1-5466-a371-c3491c634264",
    "box_uv": false,
    "autouv": 0,
    "from": [
-    22.5,
-    25.5,
-    0
+    6,
+    18,
+    6
    ],
    "to": [
-    25.5,
-    26.75,
-    16
+    10,
+    20,
+    10
    ],
    "origin": [
     8,
@@ -21897,37 +21813,37 @@
    "faces": {
     "north": {
      "uv": [
-      0,
-      0,
-      0,
-      0
+      6,
+      12,
+      10,
+      14
      ],
-     "texture": null
+     "texture": 12
     },
     "east": {
      "uv": [
-      0,
-      5.25,
-      16,
-      6.5
+      6,
+      12,
+      10,
+      14
      ],
      "texture": 12
     },
     "south": {
      "uv": [
-      0,
-      0,
-      0,
-      0
+      6,
+      12,
+      10,
+      14
      ],
-     "texture": null
+     "texture": 12
     },
     "west": {
      "uv": [
-      0,
-      5.25,
-      16,
-      6.5
+      6,
+      12,
+      10,
+      14
      ],
      "texture": 12
     },
@@ -21942,89 +21858,10 @@
     },
     "down": {
      "uv": [
-      6.5,
-      0,
-      9.5,
-      16
-     ],
-     "texture": 12
-    }
-   },
-   "light_emission": 15
-  },
-  {
-   "name": "lit: lamp glow",
-   "type": "cube",
-   "uuid": "f11b13f5-8806-598d-9c24-93efd9b0cc14",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    22.5,
-    25.5,
-    16
-   ],
-   "to": [
-    25.5,
-    26.75,
-    29.5
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      2.5,
-      5.25,
-      16,
-      6.5
-     ],
-     "texture": 12
-    },
-    "south": {
-     "uv": [
-      6.5,
-      5.25,
-      9.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "west": {
-     "uv": [
-      0,
-      5.25,
-      13.5,
-      6.5
-     ],
-     "texture": 12
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      6.5,
-      2.5,
-      9.5,
-      16
+      6,
+      6,
+      10,
+      10
      ],
      "texture": 12
     }
@@ -22034,7 +21871,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "98280394-c9e7-5bb2-bba0-940976d0c23d",
+   "uuid": "3f79126f-0724-5468-b04e-bad5d684ce40",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22112,7 +21949,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "47e4c445-be12-5090-881c-c9cc448fc016",
+   "uuid": "f24e7909-d877-5088-99b7-9970f1788478",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22190,7 +22027,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "a28c641c-918f-56dd-8cff-3f43d4a1baf6",
+   "uuid": "98280394-c9e7-5bb2-bba0-940976d0c23d",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22268,7 +22105,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "890b0564-f082-5156-8311-d947116f222b",
+   "uuid": "c2a917c1-c394-55da-bda3-886f93b6078b",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22346,7 +22183,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "3798ec08-b6ca-5a1f-9f71-a7e8d15d6444",
+   "uuid": "baf78ca9-8d57-5485-99b1-b29b245764b1",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22424,7 +22261,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "6e02f6ad-a9b6-50ae-b419-1464fb80b64a",
+   "uuid": "b657dcb2-32a8-56df-9264-8a66c3088ee5",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22502,7 +22339,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "6ba4ecfc-9269-5caa-93e6-e78cc956e60f",
+   "uuid": "f53e77d7-9c27-5473-8a79-5d3d4f3bc06b",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22580,7 +22417,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "7e6baba8-0b20-5ddb-b292-5629a1eddf3e",
+   "uuid": "6e02f6ad-a9b6-50ae-b419-1464fb80b64a",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22658,7 +22495,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "884cb7b3-3293-59ef-a5a4-54ce2711e92d",
+   "uuid": "7347d8d3-6857-5279-9158-4ba200d030ab",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22736,7 +22573,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "e5ae9b60-a948-56d3-9298-4c7686d4c51f",
+   "uuid": "fbd067ec-e21d-570a-9368-13a89386ee93",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22814,7 +22651,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "50c46424-0210-5454-8397-e3f00d7b74f2",
+   "uuid": "884cb7b3-3293-59ef-a5a4-54ce2711e92d",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22892,7 +22729,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "6a8ffa72-0d11-54bf-b415-ed3cb9ca26e3",
+   "uuid": "4cb3ad59-4e30-5715-8ebc-7a8af8c0b9cd",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -22964,6 +22801,162 @@
       0
      ],
      "texture": null
+    }
+   }
+  },
+  {
+   "name": "sprinkler pipe",
+   "type": "cube",
+   "uuid": "dffbdfbe-6f81-590a-b9e0-3cbee6d65105",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    10,
+    28,
+    -14
+   ],
+   "to": [
+    11,
+    29,
+    0
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "east": {
+     "uv": [
+      0,
+      3,
+      14,
+      4
+     ],
+     "texture": 4
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "west": {
+     "uv": [
+      2,
+      3,
+      16,
+      4
+     ],
+     "texture": 4
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      10,
+      0,
+      11,
+      14
+     ],
+     "texture": 4
+    }
+   }
+  },
+  {
+   "name": "sprinkler pipe",
+   "type": "cube",
+   "uuid": "431dad5e-16fb-553a-a81a-f5a0699c9421",
+   "box_uv": false,
+   "autouv": 0,
+   "from": [
+    10,
+    28,
+    0
+   ],
+   "to": [
+    11,
+    29,
+    16
+   ],
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "east": {
+     "uv": [
+      0,
+      3,
+      16,
+      4
+     ],
+     "texture": 4
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "west": {
+     "uv": [
+      0,
+      3,
+      16,
+      4
+     ],
+     "texture": 4
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      10,
+      0,
+      11,
+      16
+     ],
+     "texture": 4
     }
    }
   },
@@ -22976,162 +22969,6 @@
    "from": [
     10,
     28,
-    -14
-   ],
-   "to": [
-    11,
-    29,
-    0
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      0,
-      3,
-      14,
-      4
-     ],
-     "texture": 4
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      2,
-      3,
-      16,
-      4
-     ],
-     "texture": 4
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      10,
-      0,
-      11,
-      14
-     ],
-     "texture": 4
-    }
-   }
-  },
-  {
-   "name": "sprinkler pipe",
-   "type": "cube",
-   "uuid": "034b3715-4885-50da-a8ee-4eeb8cd1c60a",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    10,
-    28,
-    0
-   ],
-   "to": [
-    11,
-    29,
-    16
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      0,
-      3,
-      16,
-      4
-     ],
-     "texture": 4
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      0,
-      3,
-      16,
-      4
-     ],
-     "texture": 4
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      10,
-      0,
-      11,
-      16
-     ],
-     "texture": 4
-    }
-   }
-  },
-  {
-   "name": "sprinkler pipe",
-   "type": "cube",
-   "uuid": "f8c08756-0002-5d43-922d-cea2317532f6",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    10,
-    28,
     16
    ],
    "to": [
@@ -23204,7 +23041,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "54913585-610a-500e-a2b3-99536daa7052",
+   "uuid": "a0f550f8-ddd6-5e59-b084-9d06902974a9",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23282,7 +23119,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "e2f53169-1662-5af2-8430-1104f85ad5b5",
+   "uuid": "c843d1d7-ad1f-5bae-9a7a-43ff8c47bd66",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23360,7 +23197,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "cb2f479b-3186-553f-8f88-d952b527cd47",
+   "uuid": "b94e33d3-8729-5d4a-9877-6fbfa62b1255",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23438,241 +23275,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "8ed97f3f-a448-58b4-a3e6-57aac5f95c5b",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    10,
-    26.5,
-    7.5
-   ],
-   "to": [
-    11,
-    28,
-    8.5
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      5,
-      4,
-      6,
-      5.5
-     ],
-     "texture": 4
-    },
-    "east": {
-     "uv": [
-      7.5,
-      4,
-      8.5,
-      5.5
-     ],
-     "texture": 4
-    },
-    "south": {
-     "uv": [
-      10,
-      4,
-      11,
-      5.5
-     ],
-     "texture": 4
-    },
-    "west": {
-     "uv": [
-      7.5,
-      4,
-      8.5,
-      5.5
-     ],
-     "texture": 4
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      10,
-      7.5,
-      11,
-      8.5
-     ],
-     "texture": 4
-    }
-   }
-  },
-  {
-   "name": "spray: mist",
-   "type": "cube",
-   "uuid": "c10d0358-bae2-5e66-9fd9-59228714291d",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    7.5,
-    16.5,
-    7.9
-   ],
-   "to": [
-    13.5,
-    26.5,
-    8.1
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      2.5,
-      5.5,
-      8.5,
-      15.5
-     ],
-     "texture": 13
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "south": {
-     "uv": [
-      7.5,
-      5.5,
-      13.5,
-      15.5
-     ],
-     "texture": 13
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    }
-   }
-  },
-  {
-   "name": "spray: mist",
-   "type": "cube",
-   "uuid": "cfa0b009-cd54-5714-82d8-3326cc3b964f",
-   "box_uv": false,
-   "autouv": 0,
-   "from": [
-    10.4,
-    16.5,
-    5
-   ],
-   "to": [
-    10.6,
-    26.5,
-    11
-   ],
-   "origin": [
-    8,
-    8,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "east": {
-     "uv": [
-      5,
-      5.5,
-      11,
-      15.5
-     ],
-     "texture": 13
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "west": {
-     "uv": [
-      5,
-      5.5,
-      11,
-      15.5
-     ],
-     "texture": 13
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "texture": null
-    }
-   }
-  },
-  {
-   "name": "sprinkler nozzle",
-   "type": "cube",
-   "uuid": "41b84095-d973-5666-a7b2-7e378fe963b5",
+   "uuid": "19ecd651-415b-58c5-a7b7-357fb31442cb",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23750,7 +23353,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "7ff4a73b-788d-5494-9541-e95716044d85",
+   "uuid": "cb2f479b-3186-553f-8f88-d952b527cd47",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23828,7 +23431,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "a2f85939-2b7b-5092-94cf-8e81bfb4d2a7",
+   "uuid": "194d3416-0de1-5202-b538-96159060a00e",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23906,7 +23509,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "6c7c160b-55cf-5a9d-9235-7b7b988fb7b2",
+   "uuid": "f6210d66-3a1b-55cb-89b5-d0fe5a9f19d9",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -23984,7 +23587,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "b1c2fff4-20cf-50b6-b924-d19875a01b33",
+   "uuid": "0f24ef8e-3b51-52e8-aff2-517577e41f8f",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24062,7 +23665,7 @@
   {
    "name": "sprinkler pipe",
    "type": "cube",
-   "uuid": "46ac6cdd-36ff-5b18-b8ef-5dae18d89edc",
+   "uuid": "ad338a03-5706-5508-8e04-11f86a0c2f3b",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24140,7 +23743,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "4a024b8b-1fd1-5cea-a79b-5e06a6da8d11",
+   "uuid": "29f86795-5b67-55e6-85a3-25db812f2e49",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24218,7 +23821,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "c0ed3343-76a5-524f-b703-45b579d87e82",
+   "uuid": "a2f85939-2b7b-5092-94cf-8e81bfb4d2a7",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24296,7 +23899,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "f5619835-9203-53b8-8432-687dbcb250af",
+   "uuid": "34b984dd-6eff-59df-9588-39ed727aa1de",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24374,7 +23977,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "3f2f65ed-f543-54ff-9a45-8833ab671c74",
+   "uuid": "dda2a8f0-fabf-5980-aeb3-9a8599ca4b11",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24452,7 +24055,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "9a37ef19-bea1-5396-8ae3-3c819aa05014",
+   "uuid": "6493dc16-7250-5bfd-8521-f9c5e3b7fa02",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24530,7 +24133,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "a03e12c7-c7d0-5a5f-8f54-872e54c0d62f",
+   "uuid": "7310233a-af1f-57ab-bc85-29d0e93b2eb1",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24608,7 +24211,7 @@
   {
    "name": "sprinkler nozzle",
    "type": "cube",
-   "uuid": "cca47767-93f2-5595-b502-d213a2274f07",
+   "uuid": "8e71e4ca-c06e-5e6f-be7a-3e0f5374590a",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24686,7 +24289,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "3d019137-0c0a-5ff5-abbf-8aaa2f9e382d",
+   "uuid": "f5619835-9203-53b8-8432-687dbcb250af",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -24764,7 +24367,7 @@
   {
    "name": "spray: mist",
    "type": "cube",
-   "uuid": "18aa85a7-dd46-568e-ae64-cf3fb62ea287",
+   "uuid": "3244e3ea-be5e-5d17-b903-27fea3c89df3",
    "box_uv": false,
    "autouv": 0,
    "from": [
@@ -25114,51 +24717,46 @@
   "71c747a0-d5b4-5c3f-b452-796651339f84",
   "4d7ffd80-ae79-5fc4-be38-329b60d3c0d7",
   "0625e1d1-d554-5d40-bf15-5b10649adf41",
-  "bb4bb378-8b19-55ba-a186-91f116f340d0",
-  "fa0e2141-f066-5a0e-a53c-29848828640f",
-  "fb693e30-6260-58e1-8d37-1f722cc988e3",
-  "fa2f3347-a611-5ae5-a1a7-457fc6a163ab",
-  "31d17fd7-aeba-50d7-b771-ec9a872e9660",
-  "506fcf04-7f60-53a5-8f92-60d78c628228",
-  "1c228365-03df-5613-8092-eaaf9dc301fa",
-  "234551eb-018a-5fd6-ba61-87d1f986e312",
-  "f11b13f5-8806-598d-9c24-93efd9b0cc14",
+  "509156c2-e3de-53c2-b603-71a3b9c19be2",
+  "1fe3491d-0a30-5b8e-9407-1fb3ab8aaeaf",
+  "a5d9fdb9-e383-5e14-a3c6-79594d83799d",
+  "4c308649-506b-5d83-a4fb-f6b89bd771b8",
+  "fdb900f6-6a5c-5e9c-aba5-05aa08a133b4",
+  "e98c82dc-78c1-5636-ba53-c1b3dd15d5e3",
+  "b11a3c8f-c5e1-5466-a371-c3491c634264",
+  "3f79126f-0724-5468-b04e-bad5d684ce40",
+  "f24e7909-d877-5088-99b7-9970f1788478",
   "98280394-c9e7-5bb2-bba0-940976d0c23d",
-  "47e4c445-be12-5090-881c-c9cc448fc016",
-  "a28c641c-918f-56dd-8cff-3f43d4a1baf6",
-  "890b0564-f082-5156-8311-d947116f222b",
-  "3798ec08-b6ca-5a1f-9f71-a7e8d15d6444",
+  "c2a917c1-c394-55da-bda3-886f93b6078b",
+  "baf78ca9-8d57-5485-99b1-b29b245764b1",
+  "b657dcb2-32a8-56df-9264-8a66c3088ee5",
+  "f53e77d7-9c27-5473-8a79-5d3d4f3bc06b",
   "6e02f6ad-a9b6-50ae-b419-1464fb80b64a",
-  "6ba4ecfc-9269-5caa-93e6-e78cc956e60f",
-  "7e6baba8-0b20-5ddb-b292-5629a1eddf3e",
+  "7347d8d3-6857-5279-9158-4ba200d030ab",
+  "fbd067ec-e21d-570a-9368-13a89386ee93",
   "884cb7b3-3293-59ef-a5a4-54ce2711e92d",
-  "e5ae9b60-a948-56d3-9298-4c7686d4c51f",
-  "50c46424-0210-5454-8397-e3f00d7b74f2",
-  "6a8ffa72-0d11-54bf-b415-ed3cb9ca26e3",
+  "4cb3ad59-4e30-5715-8ebc-7a8af8c0b9cd",
+  "dffbdfbe-6f81-590a-b9e0-3cbee6d65105",
+  "431dad5e-16fb-553a-a81a-f5a0699c9421",
   "6e262734-8db5-5c1e-a3c9-7fa3bbe53f5a",
-  "034b3715-4885-50da-a8ee-4eeb8cd1c60a",
-  "f8c08756-0002-5d43-922d-cea2317532f6",
-  "54913585-610a-500e-a2b3-99536daa7052",
-  "e2f53169-1662-5af2-8430-1104f85ad5b5",
+  "a0f550f8-ddd6-5e59-b084-9d06902974a9",
+  "c843d1d7-ad1f-5bae-9a7a-43ff8c47bd66",
+  "b94e33d3-8729-5d4a-9877-6fbfa62b1255",
+  "19ecd651-415b-58c5-a7b7-357fb31442cb",
   "cb2f479b-3186-553f-8f88-d952b527cd47",
-  "8ed97f3f-a448-58b4-a3e6-57aac5f95c5b",
-  "c10d0358-bae2-5e66-9fd9-59228714291d",
-  "cfa0b009-cd54-5714-82d8-3326cc3b964f",
-  "41b84095-d973-5666-a7b2-7e378fe963b5",
-  "7ff4a73b-788d-5494-9541-e95716044d85",
+  "194d3416-0de1-5202-b538-96159060a00e",
+  "f6210d66-3a1b-55cb-89b5-d0fe5a9f19d9",
+  "0f24ef8e-3b51-52e8-aff2-517577e41f8f",
+  "ad338a03-5706-5508-8e04-11f86a0c2f3b",
+  "29f86795-5b67-55e6-85a3-25db812f2e49",
   "a2f85939-2b7b-5092-94cf-8e81bfb4d2a7",
-  "6c7c160b-55cf-5a9d-9235-7b7b988fb7b2",
-  "b1c2fff4-20cf-50b6-b924-d19875a01b33",
-  "46ac6cdd-36ff-5b18-b8ef-5dae18d89edc",
-  "4a024b8b-1fd1-5cea-a79b-5e06a6da8d11",
-  "c0ed3343-76a5-524f-b703-45b579d87e82",
+  "34b984dd-6eff-59df-9588-39ed727aa1de",
+  "dda2a8f0-fabf-5980-aeb3-9a8599ca4b11",
+  "6493dc16-7250-5bfd-8521-f9c5e3b7fa02",
+  "7310233a-af1f-57ab-bc85-29d0e93b2eb1",
+  "8e71e4ca-c06e-5e6f-be7a-3e0f5374590a",
   "f5619835-9203-53b8-8432-687dbcb250af",
-  "3f2f65ed-f543-54ff-9a45-8833ab671c74",
-  "9a37ef19-bea1-5396-8ae3-3c819aa05014",
-  "a03e12c7-c7d0-5a5f-8f54-872e54c0d62f",
-  "cca47767-93f2-5595-b502-d213a2274f07",
-  "3d019137-0c0a-5ff5-abbf-8aaa2f9e382d",
-  "18aa85a7-dd46-568e-ae64-cf3fb62ea287"
+  "3244e3ea-be5e-5d17-b903-27fea3c89df3"
  ],
  "textures": [
   {
@@ -25344,7 +24942,7 @@
    "uv_width": 16,
    "uv_height": 16,
    "visible": true,
-   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABhElEQVR4nE2TCy4EURBFT9N6zDCG+MYnNmFDNmRlNiAEIeKfNv4GQy6nk+6k571+VXXr3ltvip/TvV1gAPSA2rULvAIjoADmgC/+n6HrR/JKgwMTVoBP4MnCWeDHWK+1XxP8NgCrwKIdn/0eWvAuUPY3rh1gWpaTpWhTwAwwYVLAloFrYAn4tmhCdmFR5S1Z2KmkUwkSbdsCNd8P7sdAH5iXGaWB+IDdKhMLC5vYXCt279l62TKwcB0LOtLE0N8E3izqWJPa5/xsqflb2u0ufY1sjMs5erEAvGTzAjw6oto9JvQEHshmXsMLGVVhcGHg0qJr6d8ppesIw+JW8K4ARalRmfuG3XMXkBlKaKZUy6Rn7nQpWpIPW/MdtcY3Vn/fwivP/t6Sej8d8zFpcTSeKyeFMThy4kWueXLPbDwMgxNphUWMTCB60ymMcjdyFkYNUK57pNUBSHK0JSnX9A/ZNUkZZ4obKZFxJMO3ABz4L4z7ecIiMgKSwmhvJhLjMvpM7Tg38ReOBXzzU9A4dAAAAABJRU5ErkJggg=="
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABcklEQVR4nE2T2U7DUAxET9KUtGwtqwRvvPGNfC5iF3s3CJSiA3OlWqp863jGM85Ntbq8OAeOgDHwA+wC28ASWPEfA+AT6IBn4AN4A74aYCsAzztAP+ANoA3BT+qFZD+42yaTD9NQA8cBbCcb9j0Cvfxf5jcuBG2mr8L8FVuTWOrWFBjvQCVxk6kCjGGmngAjYC/PvkPsgM0MlLwnQdmDizoIaCuNBVgF3Kb/OmqGdaTZUAewDFkb+f3spQlJnWf2TOp4H6Y4XttwP4pGAQ+TjTo9bZ13ugj7LGdKw5rvQWqFpCtLnGXyPP7nIVnEZz9bF/CU/l7sdk22/AKcBeDE6dpe6pB2yYRUXFW82Xwfqap4zZRpCKv8BD6EtCoEXa6tRbNAyVym5KqSyGdm35Lfg/U7CWT08uhZf8r0zVg3PBvW3YEkKvmzVC6St6os0E1rwew0QU4r+1GhF8n4FHwFnConkm0wF7me/XStq9DJ2r3R1i+4XXE3R3IJ2QAAAABJRU5ErkJggg=="
   },
   {
    "id": "glass_mist",
@@ -25360,6 +24958,20 @@
    "visible": true,
    "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAGACAYAAACk4uKWAAAHr0lEQVR4nO1cv28cRRQePjYx5zuf7ZgcxnF+ONgmChArIRFKAUpBQ5UyEk1KWtekoUkamlDQoNSQP8CUkVAQFXIFoqCho6KAoEgIIQ0yml1dvtt333sbyv2kp72ZHX07s7vf27l5b/eFn37Px1JKSymlP5ONt1JKP7TtQNkeEczDGpWXmGBVEHxD5ZEiGAnClWmCnFL6tmxrG1KZbbX+DeMIy6IH3/EQGOPUjqOePQMYDb836gdtBHnKBmLsI64DEb5kHNkawoAJFgXBj1RegBjjgiAcVGUsNX6mBsdTSn/NIViwrsI0wTz8ogiO0XYGFQ2B8WvZvphS+tsiGMwh+DCl9GX53doOaT52y3bDagBB8EnZvqoI1gXRuXkEOaX0itDAFpWb9ihEp0UPPqXyhHtwmo5wUvToFPfgc+GFGae4B5lsXfTgC+UTJ0b9Ca6AcYSvjPqx8khjMXbZg5EYO/dgxGpcEup8ROVF5dKUj1zkHhy2eKSncwiOV/Rov5dS+niq/I949L/NJ/E6lXfFSb3G5+AGlXfSfLyjHMplsf99606s7UrZnrfaQBDcNBzKzK18TnT1orUDhkNhu0DlMzyEbUHwEZU3mGDLamDYFp+DO06HUuMMn4Mc7MFddRknRv2a9z544HQoGaoB2bIiGAiCRSoPK5q6PWmbjU5hk/ZnRPVvacGtfyrvIqp/Km/D0H9WfqDYJRj6n7nnDdtDVz9QcAtOP9Do33srZ/IDG4pgQxBJnzjx6p+nhYjqv9jLPISJ0j3ZhAkeBGV9ov5dlR+MWvcWHvI5yEL3jf65rjL0z7qvUZM8Tim9N68H18Q5eJfvA6V7/gPSAE7d19huI8gR/SsxbQmCPW6PqP6pfBbeeYBhr8M7DzBsRzkUdU724fQD5t9COP1Ao3/rMq4JookiGHv1X2yFCZYFwUPrnw2s574gHLI/2OTnPpUb/U8tF/23H1H98zwC1nNf3B9Xp++D1ud+ChBkj+7JPuCrkIXuTW3AqfsaZ7kCUf1bt3L26p/Km1GfuE/ldXjnAQbOwDsPMGxDLcbVfsDCfTj9QKN/dRWy4QdGimAoiMz91dTOtvlA7Qca/TPg9APm/whE9d/Wg5D+uT2i+i/2Gl+FvaAm3uRzcEvpnvAGDyEr3ZPdVnfijlG/6b2V970LlYjqnysQ1T+VT7I/kPqn8iq88wDD1uCdBxg2Vi6tlrqFg8o7DzBwD955gGHX0dUPFNzwEpj+Ak4/0Ojf0sKWV/+WFs569c/rj4jqn9cfYeh/Rvdk20ywr3Sv1hOl7gl3uq4nnrQuYya7r+LNFsGKGLtckBwJgrHyB0MqMw7aor7DKav1b9lnVH4SXU+ciT8gqn8q7ygCNW+4DO88wLAr6OoHit2E0w/IkGkWfsCMPyCqf4tgXRCY8QdE9W8FbTeCQduZEMl9pXtrPaEy1Ffr3sIDdRnH3noYDQ+M+pn4A5y6b/TPdXDqvtF/Ww88ujfjD4jqv40gR/RP5fOI6p81Au88wMBFeOcBhl1QDkXGIeH0A3MDFB4/YMYfENW/JaZVQWDGH8AVhpnxB3CFUWZbZoKDrnFHWM99MU/YZH9wvWvcEV3zDqbvgza4445w6t6MP8Cpe9aGqYVzousz8QcQYzgPAVQRzkOAGKOMQ4KGFM5DgDiCjEPC6QdMucPpB8bPG6BYVgQDQWDGHyrSvwUz/oCueQeshR1xvc34A7rmHUwT5C55B3wVbgpNsDXrjzC67I47wql7M/4Ap+5NcUE1UOcGNLZwHgKCPZiJP4AqwnkIoIpwHkJVfliQeQhw+gEZX1B+oCZhPFY9kHFIJJ8fMOMPcPoBuZ54XnT10vOuJ+5ZmkDXvAMewoWucUd0zTtggmyN0bD9ruuJ69ZlzEL3jf6ty5i75iGAKsJ5CFX5Ec5DKhhxD8J5CBXpPJyHAGIM5yGAxhTOQwBVhPMQILos45Bw+gGZm6f8gBl/QNe8A76VNwSBGX+AGqOKP6Br3gGfg7td446VoT533BFO3Tf6t65CFnHHuW+V5Wl9i7HL/MTM+YeEmfgjnLpv9K+0sCuu/9XnXU+8yu1BXQrnIYAqwnkIoC6F8xAgjiDjkHD6ATP+AKcfMOMP6Jp3UANd8w54CBNBYMYf0DXvgAkedo07VuUHwx13RGl82DXuiK55B3wfpK5xRwQJZL5yNnTf6F9pYUuMfSb+AOpROA8BxBjOQwBVhPMQQBXhPASIMcs4JJx+wIw/wOkHVhXBiiCSC5IjQWDGH+CcF5jxB5S3qZ+WrWW3qfxb/RvqfWbjsd+0R9ke/Xv3vPec+P1nlO2RTKfhfv8Z5WTco5Pkfv8ZxhHc7z/DOMLpSCpNG/j9Z/M9aDinuKa8QYTqcxa8XHgi+u+d34MeQ7zPLN9/BjF+/X9nBy6J/Y+UTxyo954rcYRD9d4zhO2V7R9WG4gh1Hee+dI0nN9BGSmCkff7J20EOfL9E26P6PdPCpo/XjBu2Xkrvc+0h/H9k3mftpj5Kk1uMaWBQ+WRhpEvsni+e2J+3gSqgepBRWKS3z+h9guIfv+EyseYgL97Yn4Hpd5fUZfq758k9R2Uqf09evTo0aNHjx49evTo0aNHjx49evTo0aNHjx4pgn8BUwIVgWmrmnUAAAAASUVORK5CYII=",
    "frame_time": 2
+  },
+  {
+   "id": "bulb",
+   "name": "large_greenhouse_bulb.png",
+   "folder": "block",
+   "namespace": "jdte",
+   "uuid": "82eb3c9c-2077-593d-ad39-cd8d7e8e1555",
+   "relative_path": "../src/main/resources/assets/jdte/textures/block/large_greenhouse_bulb.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "visible": true,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaElEQVR4nGP8f9LmPwM6kLRjwAqeH8IQYiJaMw45JqI141DDglOziB8q/80mVEOg3mHCagu6ZlxiOA0gATANUgPebCJOjIGBgRElIRETjWgJigmXBDGaMQ0gZAgWORZiFeICgzUaSQAAkSgcKTUtcqUAAAAASUVORK5CYII="
   }
  ],
  "display": {

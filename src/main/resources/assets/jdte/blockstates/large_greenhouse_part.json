@@ -805,18 +805,6 @@
         "x_part": "left",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_left_lit"
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "left",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
@@ -829,37 +817,11 @@
         "x_part": "left",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_left_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "left",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_left_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "left",
-        "depth_part": "front",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_left_lit",
-        "y": 180
       }
     },
     {
@@ -881,36 +843,11 @@
         "x_part": "left",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_left_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "left",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_left_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "center",
-        "depth_part": "front",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_center_lit"
       }
     },
     {
@@ -931,37 +868,11 @@
         "x_part": "center",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_center_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "center",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_center_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "center",
-        "depth_part": "front",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_center_lit",
-        "y": 180
       }
     },
     {
@@ -983,36 +894,11 @@
         "x_part": "center",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_center_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "center",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_center_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "right",
-        "depth_part": "front",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_right_lit"
       }
     },
     {
@@ -1033,37 +919,11 @@
         "x_part": "right",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_right_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "right",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_right_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "right",
-        "depth_part": "front",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_right_lit",
-        "y": 180
       }
     },
     {
@@ -1085,36 +945,11 @@
         "x_part": "right",
         "depth_part": "front",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_front_right_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "right",
-        "depth_part": "front",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_front_right_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "left",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_left_lit"
       }
     },
     {
@@ -1135,19 +970,6 @@
         "x_part": "left",
         "depth_part": "middle",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_left_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "left",
-        "depth_part": "middle",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
@@ -1161,37 +983,11 @@
         "x_part": "left",
         "depth_part": "middle",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_left_lit",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "left",
-        "depth_part": "middle",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_middle_left_spray",
         "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "left",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_left_lit",
-        "y": 270
       }
     },
     {
@@ -1221,18 +1017,6 @@
     },
     {
       "when": {
-        "facing": "north",
-        "x_part": "center",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "spraying": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_center_spray"
-      }
-    },
-    {
-      "when": {
         "facing": "east",
         "x_part": "center",
         "depth_part": "middle",
@@ -1241,19 +1025,6 @@
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_middle_center_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "center",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "spraying": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_center_spray",
         "y": 90
       }
     },
@@ -1272,19 +1043,6 @@
     },
     {
       "when": {
-        "facing": "south",
-        "x_part": "center",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "spraying": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_center_spray",
-        "y": 180
-      }
-    },
-    {
-      "when": {
         "facing": "west",
         "x_part": "center",
         "depth_part": "middle",
@@ -1294,31 +1052,6 @@
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_middle_center_lit",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "center",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "spraying": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_center_spray",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "right",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_right_lit"
       }
     },
     {
@@ -1339,37 +1072,11 @@
         "x_part": "right",
         "depth_part": "middle",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_right_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "right",
-        "depth_part": "middle",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_middle_right_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "right",
-        "depth_part": "middle",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_right_lit",
-        "y": 180
       }
     },
     {
@@ -1391,36 +1098,11 @@
         "x_part": "right",
         "depth_part": "middle",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_middle_right_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "right",
-        "depth_part": "middle",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_middle_right_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "left",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_left_lit"
       }
     },
     {
@@ -1441,37 +1123,11 @@
         "x_part": "left",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_left_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "left",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_back_left_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "left",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_left_lit",
-        "y": 180
       }
     },
     {
@@ -1493,36 +1149,11 @@
         "x_part": "left",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_left_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "left",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_back_left_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "center",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_center_lit"
       }
     },
     {
@@ -1543,37 +1174,11 @@
         "x_part": "center",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_center_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "center",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_back_center_spray",
         "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "center",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_center_lit",
-        "y": 180
       }
     },
     {
@@ -1595,36 +1200,11 @@
         "x_part": "center",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_center_lit",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "center",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_back_center_spray",
         "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "x_part": "right",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_right_lit"
       }
     },
     {
@@ -1645,19 +1225,6 @@
         "x_part": "right",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_right_lit",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "x_part": "right",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
@@ -1671,37 +1238,11 @@
         "x_part": "right",
         "depth_part": "back",
         "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_right_lit",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "x_part": "right",
-        "depth_part": "back",
-        "layer_part": "wall",
         "spraying": "true"
       },
       "apply": {
         "model": "jdte:block/large_greenhouse_wall_back_right_spray",
         "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "x_part": "right",
-        "depth_part": "back",
-        "layer_part": "wall",
-        "lit": "true"
-      },
-      "apply": {
-        "model": "jdte:block/large_greenhouse_wall_back_right_lit",
-        "y": 270
       }
     },
     {

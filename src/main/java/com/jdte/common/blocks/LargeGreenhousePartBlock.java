@@ -26,7 +26,7 @@ public class LargeGreenhousePartBlock extends MultiblockPartBlock {
 
     public LargeGreenhousePartBlock() {
         super(Properties.of().sound(SoundType.GLASS).strength(3.0F)
-                .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
+                .lightLevel(state -> state.getValue(LIT) && isLampCell(state) ? 15 : 0));
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(X, HorizontalPart.CENTER)
@@ -66,10 +66,16 @@ public class LargeGreenhousePartBlock extends MultiblockPartBlock {
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(SPRAYING) || random.nextInt(3) != 0) return;
+        if (!state.getValue(SPRAYING) || isLampCell(state) || random.nextInt(3) != 0) return;
         double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
         double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
         level.addParticle(ParticleTypes.FALLING_WATER, x, pos.getY() + 0.02, z, 0.0, 0.0, 0.0);
+    }
+
+    /** The upper centre cell holds the pendant lamp, the only real light source. */
+    public static boolean isLampCell(BlockState state) {
+        return state.getValue(X) == HorizontalPart.CENTER && state.getValue(DEPTH) == DepthPart.MIDDLE
+                && state.getValue(LAYER) == LayerPart.WALL;
     }
 
     public enum LayerPart implements StringRepresentable {

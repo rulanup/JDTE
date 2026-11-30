@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false,
-  "render_type": "minecraft:translucent",
-  "textures": {"particle": "jdte:block/large_greenhouse_trim", "glass_glow": "jdte:block/large_greenhouse_lamp_glow"},
-  "elements": [
-    {"name": "lit: lamp glow", "from": [6.5, 9.5, 2.5], "to": [9.5, 10.75, 16], "faces": {"north": {"uv": [6.5, 5.25, 9.5, 6.5], "texture": "#glass_glow"}, "east": {"uv": [0.0, 5.25, 13.5, 6.5], "texture": "#glass_glow"}, "west": {"uv": [2.5, 5.25, 16.0, 6.5], "texture": "#glass_glow"}, "down": {"uv": [6.5, 0.0, 9.5, 13.5], "texture": "#glass_glow"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}}
-  ]
-}
