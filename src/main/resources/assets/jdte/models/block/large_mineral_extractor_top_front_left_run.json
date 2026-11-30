@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/large_mineral_extractor_frame", "lamp": "jdte:block/large_mineral_extractor_lamp"},
+  "elements": [
+    {"name": "run: beacon", "from": [1.5, 15.5, 1.5], "to": [3.5, 15.95, 3.5], "faces": {"up": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}}
+  ]
+}

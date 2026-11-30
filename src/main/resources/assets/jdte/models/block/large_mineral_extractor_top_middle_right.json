@@ -1,13 +1,12 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "render_type": "minecraft:translucent",
-  "textures": {"glass_side": "jdte:block/large_mineral_extractor_facade_side", "glass_roof": "jdte:block/large_mineral_extractor_roof", "steel": "jdte:block/large_mineral_extractor_steel", "particle": "jdte:block/large_mineral_extractor_steel", "hazard": "jdte:block/large_mineral_extractor_hazard"},
+  "textures": {"frame": "jdte:block/large_mineral_extractor_frame", "particle": "jdte:block/large_mineral_extractor_frame", "girder": "jdte:block/large_mineral_extractor_girder"},
   "elements": [
-    {"name": "ring beam east", "from": [14, 12, 0], "to": [16, 16, 16], "faces": {"east": {"uv": [5.3333, 0.0, 10.6667, 2.0], "texture": "#glass_side"}, "west": {"uv": [0.0, 0.0, 16.0, 4.0], "texture": "#steel"}, "up": {"uv": [15.3333, 5.3333, 16.0, 10.6667], "texture": "#glass_roof"}, "down": {"uv": [14.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
-    {"name": "east wall", "from": [15, 0, 0], "to": [16, 12, 16], "faces": {"east": {"uv": [5.3333, 2.0, 10.6667, 8.0], "texture": "#glass_side"}, "west": {"uv": [10.6667, 2.0, 5.3333, 8.0], "texture": "#glass_side"}}},
-    {"name": "roof", "from": [0, 15, 0], "to": [14, 16, 16], "faces": {"up": {"uv": [10.6667, 5.3333, 15.3333, 10.6667], "texture": "#glass_roof"}, "down": {"uv": [10.6667, 10.6667, 15.3333, 5.3333], "texture": "#glass_roof"}}},
-    {"name": "gantry beam", "from": [0, 10, 5], "to": [14, 12, 7], "faces": {"north": {"uv": [2.0, 4.0, 16.0, 6.0], "texture": "#steel"}, "east": {"uv": [9.0, 4.0, 11.0, 6.0], "texture": "#steel"}, "south": {"uv": [0.0, 4.0, 14.0, 6.0], "texture": "#steel"}, "down": {"uv": [0.0, 9.0, 14.0, 11.0], "texture": "#hazard"}}},
-    {"name": "gantry beam", "from": [0, 10, 9], "to": [14, 12, 11], "faces": {"north": {"uv": [2.0, 4.0, 16.0, 6.0], "texture": "#steel"}, "east": {"uv": [5.0, 4.0, 7.0, 6.0], "texture": "#steel"}, "south": {"uv": [0.0, 4.0, 14.0, 6.0], "texture": "#steel"}, "down": {"uv": [0.0, 5.0, 14.0, 7.0], "texture": "#hazard"}}}
+    {"name": "bay post", "from": [13, 0, 0], "to": [16, 13, 1], "faces": {"east": {"uv": [15.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "south": {"uv": [13.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "west": {"uv": [0.0, 3.0, 1.0, 16.0], "texture": "#frame"}, "up": {"uv": [13.0, 0.0, 16.0, 1.0], "texture": "#frame"}}},
+    {"name": "bay post", "from": [13, 0, 15], "to": [16, 13, 16], "faces": {"north": {"uv": [0.0, 3.0, 3.0, 16.0], "texture": "#frame"}, "east": {"uv": [0.0, 3.0, 1.0, 16.0], "texture": "#frame"}, "west": {"uv": [15.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "up": {"uv": [13.0, 15.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "rail", "from": [14, 5, 0], "to": [15.5, 6.5, 16], "faces": {"east": {"uv": [0.0, 9.5, 16.0, 11.0], "texture": "#girder"}, "west": {"uv": [0.0, 9.5, 16.0, 11.0], "texture": "#girder"}, "up": {"uv": [14.0, 0.0, 15.5, 16.0], "texture": "#frame"}, "down": {"uv": [14.0, 0.0, 15.5, 16.0], "texture": "#frame"}}},
+    {"name": "top girder", "from": [13, 13, 0], "to": [16, 16, 16], "faces": {"east": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#girder"}, "west": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#girder"}, "up": {"uv": [13.0, 0.0, 16.0, 16.0], "texture": "#frame"}, "down": {"uv": [13.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "gantry beam", "from": [0, 11, 6], "to": [11, 13, 10], "faces": {"north": {"uv": [5.0, 3.0, 16.0, 5.0], "texture": "#girder"}, "east": {"uv": [6.0, 3.0, 10.0, 5.0], "texture": "#girder"}, "south": {"uv": [0.0, 3.0, 11.0, 5.0], "texture": "#girder"}, "up": {"uv": [0.0, 6.0, 11.0, 10.0], "texture": "#frame"}, "down": {"uv": [0.0, 6.0, 11.0, 10.0], "texture": "#frame"}}}
   ]
 }

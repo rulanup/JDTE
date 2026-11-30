@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/life_synthesis_frame", "lamp": "jdte:block/life_synthesis_lamp"},
+  "elements": [
+    {"name": "run: status lamp", "from": [11.5, 7.5, 0.85], "to": [12.5, 9.5, 0.9], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}}
+  ]
+}

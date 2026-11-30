@@ -1,11 +1,13 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "render_type": "minecraft:translucent",
-  "textures": {"glass_front": "jdte:block/life_synthesis_facade_front", "steel": "jdte:block/life_synthesis_steel", "particle": "jdte:block/life_synthesis_steel", "deck": "jdte:block/life_synthesis_deck", "screen": "jdte:block/life_synthesis_screen"},
+  "textures": {"frame": "jdte:block/life_synthesis_frame", "particle": "jdte:block/life_synthesis_frame", "trim": "jdte:block/life_synthesis_trim", "panel": "jdte:block/life_synthesis_panel", "vent": "jdte:block/life_synthesis_vent", "deck": "jdte:block/life_synthesis_deck", "gauge": "jdte:block/life_synthesis_gauge"},
   "elements": [
-    {"name": "plinth", "from": [0, 0, 0], "to": [16, 4, 16], "faces": {"north": {"uv": [5.3333, 14.0, 10.6667, 16.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
-    {"name": "front glazing", "from": [0, 4, 0], "to": [16, 16, 1], "faces": {"north": {"uv": [5.3333, 8.0, 10.6667, 14.0], "texture": "#glass_front"}, "south": {"uv": [10.6667, 8.0, 5.3333, 14.0], "texture": "#glass_front"}}},
-    {"name": "console", "from": [2, 4, 2], "to": [14, 8, 6], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 12.0], "texture": "#steel"}, "east": {"uv": [10.0, 8.0, 14.0, 12.0], "texture": "#steel"}, "south": {"uv": [2.0, 8.0, 14.0, 12.0], "texture": "#steel"}, "west": {"uv": [2.0, 8.0, 6.0, 12.0], "texture": "#steel"}, "up": {"uv": [2.0, 2.0, 14.0, 6.0], "texture": "#screen"}}}
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 5, 16], "faces": {"north": {"uv": [0.0, 11.0, 16.0, 16.0], "texture": "#trim"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [0, 5, 0], "to": [1, 16, 3], "faces": {"north": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "east": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "down": {"uv": [0.0, 13.0, 1.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [15, 5, 0], "to": [16, 16, 3], "faces": {"north": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "south": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "west": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "down": {"uv": [15.0, 13.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "console", "from": [1, 5, 1], "to": [15, 16, 3], "faces": {"north": {"uv": [1.0, 0.0, 15.0, 11.0], "texture": "#panel"}, "south": {"uv": [1.0, 0.0, 15.0, 11.0], "texture": "#panel"}}},
+    {"name": "gauge bezel", "from": [2, 8, 0], "to": [14, 16, 1], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#gauge"}, "east": {"uv": [15.0, 0.0, 16.0, 8.0], "texture": "#frame"}, "south": {"uv": [2.0, 0.0, 14.0, 8.0], "texture": "#frame"}, "west": {"uv": [0.0, 0.0, 1.0, 8.0], "texture": "#frame"}, "down": {"uv": [2.0, 15.0, 14.0, 16.0], "texture": "#frame"}}},
+    {"name": "console vent", "from": [3, 5.5, 0.95], "to": [13, 7.5, 1], "faces": {"north": {"uv": [3.0, 8.5, 13.0, 10.5], "texture": "#vent"}}}
   ]
 }
