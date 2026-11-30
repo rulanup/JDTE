@@ -6,7 +6,7 @@
   "elements": [
     {"name": "plinth", "from": [0, 0, 0], "to": [16, 3, 16], "faces": {"south": {"uv": [5.3333, 14.5, 10.6667, 16.0], "texture": "#glass_side"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
     {"name": "back wall", "from": [0, 3, 15], "to": [16, 16, 16], "faces": {"north": {"uv": [10.6667, 8.0, 5.3333, 14.5], "texture": "#glass_side"}, "south": {"uv": [5.3333, 8.0, 10.6667, 14.5], "texture": "#glass_side"}}},
-    {"name": "bore ring", "from": [0, 3, 0], "to": [16, 4, 1], "faces": {"south": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#hazard"}}},
+    {"name": "bore ring", "from": [0, 3, 0], "to": [16, 4, 1], "faces": {"south": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#steel"}}},
     {"name": "power bus", "from": [0, 3, 7], "to": [16, 16, 14], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 13.0], "texture": "#steel"}, "south": {"uv": [0.0, 0.0, 16.0, 13.0], "texture": "#steel"}, "up": {"uv": [0.0, 7.0, 16.0, 14.0], "texture": "#deck"}}},
     {"name": "bus screen", "from": [1, 7, 6.75], "to": [15, 14, 7], "faces": {"north": {"uv": [1.0, 2.0, 15.0, 9.0], "texture": "#screen"}}, "neoforge_data": {"block_light": 6, "sky_light": 6}}
   ]

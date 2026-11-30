@@ -1,0 +1,504 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "jdte:block/large_mineral_extractor_bit_glow",
+  "glow": "jdte:block/large_mineral_extractor_bit_glow"
+ },
+ "elements": [
+  {
+   "name": "spindle ring",
+   "from": [
+    6.38,
+    21,
+    6.38
+   ],
+   "to": [
+    9.62,
+    21.75,
+    9.62
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      3.0222,
+      16,
+      3.5556
+     ],
+     "texture": "#glow"
+    },
+    "south": {
+     "uv": [
+      0,
+      3.0222,
+      16,
+      3.5556
+     ],
+     "texture": "#glow"
+    },
+    "east": {
+     "uv": [
+      0,
+      3.0222,
+      16,
+      3.5556
+     ],
+     "texture": "#glow"
+    },
+    "west": {
+     "uv": [
+      0,
+      3.0222,
+      16,
+      3.5556
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "spindle ring",
+   "from": [
+    6.38,
+    23.5,
+    6.38
+   ],
+   "to": [
+    9.62,
+    24.25,
+    9.62
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      1.2444,
+      16,
+      1.7778
+     ],
+     "texture": "#glow"
+    },
+    "south": {
+     "uv": [
+      0,
+      1.2444,
+      16,
+      1.7778
+     ],
+     "texture": "#glow"
+    },
+    "east": {
+     "uv": [
+      0,
+      1.2444,
+      16,
+      1.7778
+     ],
+     "texture": "#glow"
+    },
+    "west": {
+     "uv": [
+      0,
+      1.2444,
+      16,
+      1.7778
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 0",
+   "from": [
+    7.7,
+    13.5,
+    4.8
+   ],
+   "to": [
+    8.3,
+    16.0,
+    5.1
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      7.1111,
+      16,
+      8.8889
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 0",
+   "from": [
+    7.7,
+    13.5,
+    10.9
+   ],
+   "to": [
+    8.3,
+    16.0,
+    11.2
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      7.1111,
+      16,
+      8.8889
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 0",
+   "from": [
+    4.8,
+    13.5,
+    7.7
+   ],
+   "to": [
+    5.1,
+    16.0,
+    8.3
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      7.1111,
+      16,
+      8.8889
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 0",
+   "from": [
+    10.9,
+    13.5,
+    7.7
+   ],
+   "to": [
+    11.2,
+    16.0,
+    8.3
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      7.1111,
+      16,
+      8.8889
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 1",
+   "from": [
+    7.7,
+    10.5,
+    5.35
+   ],
+   "to": [
+    8.3,
+    12.5,
+    5.65
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      9.6,
+      16,
+      11.0222
+     ],
+     "texture": "#glow"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "name": "flute glow 1",
+   "from": [
+    7.7,
+    10.5,
+    10.35
+   ],
+   "to": [
+    8.3,
+    12.5,
+    10.65
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      9.6,
+      16,
+      11.0222
+     ],
+     "texture": "#glow"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "name": "flute glow 1",
+   "from": [
+    5.35,
+    10.5,
+    7.7
+   ],
+   "to": [
+    5.65,
+    12.5,
+    8.3
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      9.6,
+      16,
+      11.0222
+     ],
+     "texture": "#glow"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "name": "flute glow 1",
+   "from": [
+    10.35,
+    10.5,
+    7.7
+   ],
+   "to": [
+    10.65,
+    12.5,
+    8.3
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      9.6,
+      16,
+      11.0222
+     ],
+     "texture": "#glow"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "name": "flute glow 2",
+   "from": [
+    7.7,
+    8.0,
+    5.9
+   ],
+   "to": [
+    8.3,
+    9.5,
+    6.2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      11.7333,
+      16,
+      12.8
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 2",
+   "from": [
+    7.7,
+    8.0,
+    9.8
+   ],
+   "to": [
+    8.3,
+    9.5,
+    10.1
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      11.7333,
+      16,
+      12.8
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 2",
+   "from": [
+    5.9,
+    8.0,
+    7.7
+   ],
+   "to": [
+    6.2,
+    9.5,
+    8.3
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      11.7333,
+      16,
+      12.8
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "flute glow 2",
+   "from": [
+    9.8,
+    8.0,
+    7.7
+   ],
+   "to": [
+    10.1,
+    9.5,
+    8.3
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      11.7333,
+      16,
+      12.8
+     ],
+     "texture": "#glow"
+    }
+   }
+  },
+  {
+   "name": "tip",
+   "from": [
+    7.55,
+    3.5,
+    7.55
+   ],
+   "to": [
+    8.45,
+    4.6,
+    8.45
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      15.2178,
+      16,
+      16.0
+     ],
+     "texture": "#glow"
+    },
+    "south": {
+     "uv": [
+      0,
+      15.2178,
+      16,
+      16.0
+     ],
+     "texture": "#glow"
+    },
+    "east": {
+     "uv": [
+      0,
+      15.2178,
+      16,
+      16.0
+     ],
+     "texture": "#glow"
+    },
+    "west": {
+     "uv": [
+      0,
+      15.2178,
+      16,
+      16.0
+     ],
+     "texture": "#glow"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#glow"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#glow"
+    }
+   }
+  }
+ ]
+}

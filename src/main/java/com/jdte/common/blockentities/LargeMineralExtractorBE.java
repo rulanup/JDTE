@@ -31,11 +31,38 @@ public final class LargeMineralExtractorBE extends MineralExtractorBE {
         return cachedBoundaryNeighbors;
     }
 
-    /** Flips the running overlay on the parts; only when the running flag actually changes. */
+    /**
+     * The production state flips between RUNNING and short stalls (energy, output, settlement gaps),
+     * so the running overlay stays on for a grace period after the last RUNNING state instead of
+     * following every flip. Parts are only touched when the debounced flag changes.
+     */
+    private static final int RUNNING_GRACE_TICKS = 100;
+    private static final int RUNNING_CHECK_INTERVAL = 10;
+    private boolean runningNow;
+    private long lastRunningTime = Long.MIN_VALUE / 2;
+    /** Null until the first check, so a stale overlay left from before a reload is corrected. */
+    private Boolean partsRunning;
+
     @Override
     protected void onStateChanged(State next) {
+        runningNow = next == State.RUNNING;
+        if (runningNow && level != null) lastRunningTime = level.getGameTime();
+    }
+
+    @Override
+    public void tickServer() {
+        super.tickServer();
         if (level == null || level.isClientSide()) return;
-        boolean on = next == State.RUNNING;
+        long now = level.getGameTime();
+        if (runningNow) lastRunningTime = now;
+        if (now % RUNNING_CHECK_INTERVAL != 3) return;
+        boolean on = now - lastRunningTime < RUNNING_GRACE_TICKS;
+        if (partsRunning != null && partsRunning == on) return;
+        partsRunning = on;
+        updateRunningParts(on);
+    }
+
+    private void updateRunningParts(boolean on) {
         Direction facing = LargeMineralExtractorStructure.horizontalFacing(getBlockState());
         for (int y = 0; y < LargeMineralExtractorStructure.HEIGHT; y++) {
             for (int depth = 0; depth < LargeMineralExtractorStructure.DEPTH; depth++) {

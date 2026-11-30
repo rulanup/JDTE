@@ -6,7 +6,7 @@
   "elements": [
     {"name": "plinth", "from": [0, 0, 0], "to": [16, 3, 16], "faces": {"north": {"uv": [5.3333, 14.5, 10.6667, 16.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
     {"name": "front wall", "from": [0, 3, 0], "to": [16, 16, 1], "faces": {"north": {"uv": [5.3333, 8.0, 10.6667, 14.5], "texture": "#glass_front"}, "south": {"uv": [10.6667, 8.0, 5.3333, 14.5], "texture": "#glass_front"}}},
-    {"name": "bore ring", "from": [0, 3, 15], "to": [16, 4, 16], "faces": {"north": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#hazard"}}},
+    {"name": "bore ring", "from": [0, 3, 15], "to": [16, 4, 16], "faces": {"north": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#steel"}}},
     {"name": "console", "from": [2, 3, 2], "to": [14, 8, 6], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "east": {"uv": [10.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "south": {"uv": [2.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "west": {"uv": [2.0, 8.0, 6.0, 13.0], "texture": "#steel"}, "up": {"uv": [2.0, 2.0, 14.0, 6.0], "texture": "#screen"}}}
   ]
 }
