@@ -186,11 +186,11 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     private boolean cacheValid;
     // 直连输出缓存
     private Direction cachedBoundaryFacing;
-    private List<LifeSynthesisStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
-    private final List<LifeSynthesisStructure.BoundaryNeighbor> outputPreference = new ArrayList<>();
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
+    private final List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> outputPreference = new ArrayList<>();
     /** 直连输出邻居失败退避截止 gameTime，防全满/不支持时每结算全量能力探测。 */
     private static final int NEIGHBOR_RETRY_TICKS = 100;
-    private final Map<LifeSynthesisStructure.BoundaryNeighbor, Long> neighborCooldown = new HashMap<>();
+    private final Map<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor, Long> neighborCooldown = new HashMap<>();
     /** 客户端舱内展示物，只在输入库存变化后重新选择。 */
     private int renderInputRevision;
     private int cachedRenderInputRevision = -1;
@@ -357,7 +357,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         Fluid lifeFluid = JDTEFluids.LIFE_FLUID_SOURCE.get();
         // 迭代副本：循环内 moveNeighborToFront 会重排 outputPreference（remove+add），
         // 直接迭代原列表会在第二个成功邻居处抛 ConcurrentModificationException
-        for (LifeSynthesisStructure.BoundaryNeighbor neighbor : List.copyOf(getOutputNeighbors())) {
+        for (com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor neighbor : List.copyOf(getOutputNeighbors())) {
             if (remaining <= 0) break;
             // 失败邻居短期退避，避免全满/不支持时每结算做全量能力探测
             Long retryUntil = neighborCooldown.get(neighbor);
@@ -492,7 +492,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     // 直连输出
     // ============================================================
 
-    private List<LifeSynthesisStructure.BoundaryNeighbor> getOutputNeighbors() {
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getOutputNeighbors() {
         Direction facing = LifeSynthesisStructure.horizontalFacing(getBlockState());
         if (cachedBoundaryFacing != facing) {
             cachedBoundaryFacing = facing;
@@ -504,7 +504,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         return outputPreference;
     }
 
-    private void moveNeighborToFront(LifeSynthesisStructure.BoundaryNeighbor neighbor) {
+    private void moveNeighborToFront(com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor neighbor) {
         if (outputPreference.size() < 2) return;
         int index = outputPreference.indexOf(neighbor);
         if (index > 0) {
@@ -514,7 +514,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     }
 
     /** 供自动 I/O 按结构边界探测外部邻居（与蒸馏直连共用同一缓存）。 */
-    public List<LifeSynthesisStructure.BoundaryNeighbor> getBoundaryNeighbors() {
+    public List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getBoundaryNeighbors() {
         return getOutputNeighbors();
     }
 

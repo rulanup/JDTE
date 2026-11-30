@@ -217,7 +217,7 @@ public class LargeGreenhouseBE extends BaseMachineBE implements PoweredMachineBE
     private int syncedMaxMultiplier = 32;
     private int multiplier;
     private Direction cachedBoundaryFacing;
-    private List<LargeGreenhouseStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
     private long activeOutputSlotsTick = Long.MIN_VALUE;
     private int cachedActiveOutputSlots = BASE_OUTPUT_SLOTS;
     private long outputSlotLimitTick = Long.MIN_VALUE;
@@ -723,7 +723,7 @@ public class LargeGreenhouseBE extends BaseMachineBE implements PoweredMachineBE
         return offered - remainder.getCount();
     }
 
-    public List<LargeGreenhouseStructure.BoundaryNeighbor> getBoundaryNeighbors() {
+    public List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getBoundaryNeighbors() {
         Direction facing = LargeGreenhouseStructure.horizontalFacing(getBlockState());
         if (cachedBoundaryFacing != facing) {
             cachedBoundaryFacing = facing;

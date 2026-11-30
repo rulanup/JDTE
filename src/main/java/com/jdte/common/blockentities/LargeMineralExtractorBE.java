@@ -13,13 +13,13 @@ public final class LargeMineralExtractorBE extends MineralExtractorBE {
     public static final int BASE_SPEED_MULTIPLIER = 4;
 
     private Direction cachedBoundaryFacing;
-    private List<LargeMineralExtractorStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
 
     public LargeMineralExtractorBE(BlockPos pos, BlockState state) {
         super(JDTEBlockEntities.LARGE_MINERAL_EXTRACTOR.get(), pos, state);
     }
 
-    public List<LargeMineralExtractorStructure.BoundaryNeighbor> getBoundaryNeighbors() {
+    public List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getBoundaryNeighbors() {
         Direction facing = LargeMineralExtractorStructure.horizontalFacing(getBlockState());
         if (cachedBoundaryFacing != facing) {
             cachedBoundaryFacing = facing;
