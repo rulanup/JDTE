@@ -51,7 +51,7 @@ sourceSets.main.resources.srcDir('src/generated/resources')
 sourceSets {
     clientRuntime {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath + configurations.clientLocalRuntime
+        runtimeClasspath += sourceSets.main.runtimeClasspath + configurations.clientLocalRuntime
     }
 }
 
