@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"body": "jdte:block/life_synthesis_vat", "glass": "jdte:block/life_synthesis_glazing", "particle": "jdte:block/life_synthesis_frame"},
+  "elements": [
+    {"name": "West smoked glass", "from": [2, 0, 0], "to": [2.3, 8.6, 16], "faces": {"east": {"uv": [1.5, 0.25, 2.5, 0.7841615], "texture": "#glass"}, "west": {"uv": [1.5, 0.25, 2.5, 0.7841615], "texture": "#glass"}, "up": {"uv": [0.25, 0.9375, 0.3125, 1.9375], "texture": "#glass"}}},
+    {"name": "Longitudinal gasket at 1.25", "from": [1.25, 0, 0], "to": [4.25, 1.5, 16], "faces": {"east": {"uv": [3.8802083, 8.625, 4.8697917, 8.75], "texture": "#body"}, "west": {"uv": [3.8802083, 8.625, 4.8697917, 8.75], "texture": "#body"}, "up": {"uv": [9.5625, 0.9427083, 9.75, 1.9322917], "texture": "#body"}, "down": {"uv": [9.5625, 0.9427083, 9.75, 1.9322917], "texture": "#body"}}},
+    {"name": "Chamber top rim left", "from": [1, 8.8, 0], "to": [4.5, 11.5, 16], "faces": {"east": {"uv": [12.8125, 7.1875, 13.8125, 7.375], "texture": "#body"}, "west": {"uv": [12.8125, 7.1875, 13.8125, 7.375], "texture": "#body"}, "up": {"uv": [8.0625, 0.9375, 8.3125, 1.9375], "texture": "#body"}, "down": {"uv": [8.8125, 0.9375, 9.0625, 1.9375], "texture": "#body"}}},
+    {"name": "Vented condenser base 4.5", "from": [4.5, 9.3, 0], "to": [16, 12.5, 16], "faces": {"west": {"uv": [0.4375, 7.9375, 1.4375, 8.125], "texture": "#body"}, "up": {"uv": [12.125, 0.4375, 12.84375, 1.4375], "texture": "#body"}, "down": {"uv": [13.4375, 0.4375, 14.15625, 1.4375], "texture": "#body"}}},
+    {"name": "Porcelain condenser cover 4.5", "from": [5.5, 12.5, 0], "to": [16, 15, 16], "faces": {"west": {"uv": [6.125, 8.625, 7.125, 8.75], "texture": "#body"}, "up": {"uv": [0.25, 3.6875, 0.90625, 4.6875], "texture": "#body"}, "down": {"uv": [1.4375, 3.6875, 2.09375, 4.6875], "texture": "#body"}}}
+  ]
+}

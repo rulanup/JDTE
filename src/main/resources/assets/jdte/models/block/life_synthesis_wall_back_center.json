@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"body": "jdte:block/life_synthesis_vat", "glass": "jdte:block/life_synthesis_glazing", "particle": "jdte:block/life_synthesis_frame"},
+  "elements": [
+    {"name": "Rear smoked glass", "from": [0, 0, 13.7], "to": [16, 8.6, 14], "faces": {"north": {"uv": [1.5, 0.25, 2.5, 0.7841615], "texture": "#glass"}, "south": {"uv": [1.5, 0.25, 2.5, 0.7841615], "texture": "#glass"}, "up": {"uv": [7.75, 0.25, 8.75, 0.3125], "texture": "#glass"}}},
+    {"name": "Chamber top rim back", "from": [0, 8.8, 11.5], "to": [16, 11.5, 15], "faces": {"north": {"uv": [12.8125, 7.1875, 13.8125, 7.375], "texture": "#body"}, "south": {"uv": [12.8125, 7.1875, 13.8125, 7.375], "texture": "#body"}, "up": {"uv": [11.4375, 6.375, 12.4375, 6.625], "texture": "#body"}, "down": {"uv": [0.9375, 7.1875, 1.9375, 7.4375], "texture": "#body"}}},
+    {"name": "South roof baffle", "from": [0, 9.5, 3], "to": [16, 11.1, 11.5], "faces": {"north": {"uv": [0.96875, 8.625, 1.96875, 8.75], "texture": "#body"}, "south": {"uv": [0.96875, 8.625, 1.96875, 8.75], "texture": "#body"}, "up": {"uv": [3.71875, 5.25, 4.71875, 5.75], "texture": "#body"}, "down": {"uv": [6.65625, 5.25, 7.65625, 5.75], "texture": "#body"}}},
+    {"name": "Vented condenser base 4.5", "from": [0, 9.3, 0], "to": [1.5, 12.5, 3], "faces": {"east": {"uv": [0.25, 7.9375, 0.4375, 8.125], "texture": "#body"}, "south": {"uv": [5.46875, 7.9375, 5.5625, 8.125], "texture": "#body"}, "up": {"uv": [12.84375, 1.4375, 12.9375, 1.625], "texture": "#body"}, "down": {"uv": [14.15625, 0.25, 14.25, 0.4375], "texture": "#body"}}},
+    {"name": "Porcelain condenser cover 4.5", "from": [0, 12.5, 0], "to": [0.5, 15, 1], "faces": {"east": {"uv": [6.0625, 8.625, 6.125, 8.75], "texture": "#body"}, "south": {"uv": [1.5625, 6.375, 1.625, 6.6875], "texture": "#body"}, "up": {"uv": [0.90625, 4.6875, 0.9375, 4.75], "texture": "#body"}, "down": {"uv": [2.09375, 3.625, 2.125, 3.6875], "texture": "#body"}}},
+    {"name": "Vented condenser base 30.5", "from": [14.5, 9.3, 0], "to": [16, 12.5, 3], "faces": {"south": {"uv": [4.75, 7.9375, 4.84375, 8.125], "texture": "#body"}, "west": {"uv": [1.4375, 7.9375, 1.625, 8.125], "texture": "#body"}, "up": {"uv": [12.125, 1.4375, 12.21875, 1.625], "texture": "#body"}, "down": {"uv": [13.4375, 0.25, 13.53125, 0.4375], "texture": "#body"}}},
+    {"name": "Porcelain condenser cover 30.5", "from": [15.5, 12.5, 0], "to": [16, 15, 1], "faces": {"south": {"uv": [2.125, 6.375, 2.1875, 6.6875], "texture": "#body"}, "west": {"uv": [7.125, 8.625, 7.1875, 8.75], "texture": "#body"}, "up": {"uv": [0.25, 4.6875, 0.28125, 4.75], "texture": "#body"}, "down": {"uv": [1.4375, 3.625, 1.46875, 3.6875], "texture": "#body"}}},
+    {"name": "Roof span behind emitter", "from": [1.5, 10, 0], "to": [14.5, 11.6, 3.01], "faces": {"east": {"uv": [14.875, 8.625, 15.0798548, 8.75], "texture": "#body"}, "south": {"uv": [7.6875, 8.625, 8.5, 8.75], "texture": "#body"}, "west": {"uv": [15.0451452, 8.625, 15.25, 8.75], "texture": "#body"}, "up": {"uv": [14.375, 5.4201452, 15.1875, 5.625], "texture": "#body"}, "down": {"uv": [14.375, 5.25, 15.1875, 5.4548548], "texture": "#body"}}}
+  ]
+}

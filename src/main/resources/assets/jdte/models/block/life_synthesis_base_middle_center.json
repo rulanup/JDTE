@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"body": "jdte:block/life_synthesis_vat", "particle": "jdte:block/life_synthesis_frame"},
+  "elements": [
+    {"name": "Recessed steel pallet", "from": [0, 0.25, 0], "to": [16, 3, 16], "faces": {"down": {"uv": [1.1842177, 1.1842177, 2.1907823, 2.1907823], "texture": "#body"}}},
+    {"name": "Ceramic chamber floor", "from": [0, 3.1, 0], "to": [16, 4.5, 16], "faces": {"up": {"uv": [4.46875, 1.09375, 5.46875, 2.09375], "texture": "#body"}, "down": {"uv": [4.46875, 1.09375, 5.46875, 2.09375], "texture": "#body"}}},
+    {"name": "Emitter base", "from": [2.5, 4.5, 2.5], "to": [13.5, 5.5, 13.5], "faces": {"north": {"uv": [9.375, 9.25, 10.0625, 9.3125], "texture": "#body"}, "east": {"uv": [9.375, 9.25, 10.0625, 9.3125], "texture": "#body"}, "south": {"uv": [9.375, 9.25, 10.0625, 9.3125], "texture": "#body"}, "west": {"uv": [9.375, 9.25, 10.0625, 9.3125], "texture": "#body"}, "up": {"uv": [10.25, 0.25, 11.625, 1.625], "texture": "#body"}, "down": {"uv": [13.375, 3.625, 14.0625, 4.3125], "texture": "#body"}}}
+  ]
+}

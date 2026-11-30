@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"body": "jdte:block/life_synthesis_vat", "glass": "jdte:block/life_synthesis_glazing", "particle": "jdte:block/life_synthesis_frame"},
+  "elements": [
+    {"name": "Recessed steel pallet", "from": [0, 0.25, 0], "to": [14.85, 3, 16], "faces": {"east": {"uv": [9.6842177, 7.1875, 10.6907823, 7.375], "texture": "#body"}, "down": {"uv": [2.1907823, 1.1842177, 3.125, 2.1907823], "texture": "#body"}}},
+    {"name": "Ceramic chamber floor", "from": [0, 3.1, 0], "to": [13.5, 4.5, 16], "faces": {"east": {"uv": [4.40625, 9.25, 5.40625, 9.3125], "texture": "#body"}, "up": {"uv": [5.46875, 1.09375, 6.3125, 2.09375], "texture": "#body"}, "down": {"uv": [5.46875, 1.09375, 6.3125, 2.09375], "texture": "#body"}}},
+    {"name": "Ceramic lower shell right", "from": [12.4, 3, 0], "to": [14.9, 7, 16], "faces": {"east": {"uv": [8.5, 6.375, 9.5, 6.625], "texture": "#body"}, "west": {"uv": [8.5, 6.375, 9.5, 6.625], "texture": "#body"}, "up": {"uv": [6.8125, 1.0, 6.9375, 2.0], "texture": "#body"}, "down": {"uv": [6.8125, 1.0, 6.9375, 2.0], "texture": "#body"}}},
+    {"name": "Cultivation seal right", "from": [12.58, 7, 0], "to": [14.83, 8.5, 16], "faces": {"east": {"uv": [12.4375, 7.9375, 13.4375, 8.0625], "texture": "#body"}, "west": {"uv": [12.4375, 7.9375, 13.4375, 8.0625], "texture": "#body"}, "up": {"uv": [7.4375, 1.0, 7.5625, 2.0], "texture": "#body"}, "down": {"uv": [7.4375, 1.0, 7.5625, 2.0], "texture": "#body"}}},
+    {"name": "East smoked glass", "from": [13.7, 8.5, 0], "to": [14, 16, 16], "faces": {"east": {"uv": [1.5, 0.7841615, 2.5, 1.25], "texture": "#glass"}, "west": {"uv": [1.5, 0.7841615, 2.5, 1.25], "texture": "#glass"}, "down": {"uv": [0.25, 0.9375, 0.3125, 1.9375], "texture": "#glass"}}},
+    {"name": "Lower heat sink at 43.75", "from": [11.25, 7.7, 3], "to": [15.25, 13, 13], "faces": {"north": {"uv": [6.375, 6.375, 6.625, 6.6875], "texture": "#body"}, "east": {"uv": [5.25, 6.375, 5.875, 6.6875], "texture": "#body"}, "south": {"uv": [6.375, 6.375, 6.625, 6.6875], "texture": "#body"}, "west": {"uv": [5.25, 6.375, 5.875, 6.6875], "texture": "#body"}, "up": {"uv": [2.25, 5.25, 2.5, 5.875], "texture": "#body"}, "down": {"uv": [2.25, 5.25, 2.5, 5.875], "texture": "#body"}}}
+  ]
+}

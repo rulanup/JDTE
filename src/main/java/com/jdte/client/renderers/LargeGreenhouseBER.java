@@ -45,8 +45,9 @@ public class LargeGreenhouseBER implements BlockEntityRenderer<LargeGreenhouseBE
     private void renderCrop(BlockState crop, double x, double z, PoseStack poseStack,
                             MultiBufferSource buffers, int packedLight) {
         poseStack.pushPose();
-        poseStack.translate(x, 0.25D, z);
-        poseStack.translate(-0.5D, 0.0D, -0.5D);
+        // Centre the half-size crop on the planting bed, whose soil is 6 px high.
+        poseStack.translate(x, 0.375D, z);
+        poseStack.translate(-0.25D, 0.0D, -0.25D);
         poseStack.scale(0.5F, 0.5F, 0.5F);
         blockRenderer.renderSingleBlock(crop, poseStack, buffers, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();

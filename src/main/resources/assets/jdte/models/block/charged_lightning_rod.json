@@ -1,8 +1,119 @@
 {
-  "textures": { "particle": "minecraft:block/copper_block", "copper": "minecraft:block/copper_block", "rod": "minecraft:block/lightning_rod" },
+  "format_version": "1.9.0",
+  "parent": "minecraft:block/block",
+  "texture_size": [64, 64],
+  "textures": {
+    "body": "jdte:block/charged_lightning_rod",
+    "vanilla_rod": "block/lightning_rod",
+    "particle": "jdte:block/universal_bottom"
+  },
   "elements": [
-    { "from": [2, 0, 2], "to": [14, 2, 14], "faces": { "north": { "texture": "#copper" }, "south": { "texture": "#copper" }, "east": { "texture": "#copper" }, "west": { "texture": "#copper" }, "up": { "texture": "#copper" }, "down": { "texture": "#copper", "cullface": "down" } } },
-    { "from": [6, 2, 6], "to": [10, 4, 10], "faces": { "north": { "texture": "#copper" }, "south": { "texture": "#copper" }, "east": { "texture": "#copper" }, "west": { "texture": "#copper" }, "up": { "texture": "#copper" } } },
-    { "from": [7, 4, 7], "to": [9, 15, 9], "faces": { "north": { "uv": [7, 0, 9, 16], "texture": "#rod" }, "south": { "uv": [7, 0, 9, 16], "texture": "#rod" }, "east": { "uv": [7, 0, 9, 16], "texture": "#rod" }, "west": { "uv": [7, 0, 9, 16], "texture": "#rod" }, "up": { "texture": "#rod" } } }
-  ]
+    {
+      "name": "Mounting plinth",
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": {"uv": [5, 5.5, 8.5, 6], "texture": "#body"},
+        "east": {"uv": [5, 5.5, 8.5, 6], "texture": "#body"},
+        "south": {"uv": [5, 5.5, 8.5, 6], "texture": "#body"},
+        "west": {"uv": [5, 5.5, 8.5, 6], "texture": "#body"},
+        "up": {"uv": [0.5, 4.5, 4, 8], "texture": "#body"},
+        "down": {"uv": [0.5, 9, 4, 12.5], "texture": "#body", "cullface": "down"}
+      }
+    },
+    {
+      "name": "Arrester housing",
+      "from": [2, 2, 2],
+      "to": [14, 8, 14],
+      "faces": {
+        "north": {"uv": [4.5, 0.5, 7.5, 2], "texture": "#body"},
+        "east": {"uv": [4.5, 3, 7.5, 4.5], "texture": "#body"},
+        "south": {"uv": [4.5, 0.5, 7.5, 2], "texture": "#body"},
+        "west": {"uv": [4.5, 3, 7.5, 4.5], "texture": "#body"},
+        "up": {"uv": [0.5, 0.5, 3.5, 3.5], "texture": "#body"}
+      }
+    },
+    {
+      "name": "Socket mounting plate",
+      "from": [4, 8, 4],
+      "to": [12, 10, 12],
+      "faces": {
+        "north": {"uv": [9, 5.5, 11, 6], "texture": "#body"},
+        "east": {"uv": [9, 5.5, 11, 6], "texture": "#body"},
+        "south": {"uv": [9, 5.5, 11, 6], "texture": "#body"},
+        "west": {"uv": [9, 5.5, 11, 6], "texture": "#body"},
+        "up": {"uv": [5, 7.25, 7, 9.25], "texture": "#body"}
+      }
+    },
+    {
+      "name": "Ceramic insulator",
+      "from": [5, 10, 5],
+      "to": [11, 13, 11],
+      "faces": {
+        "north": {"uv": [11.25, 1, 12.75, 1.75], "texture": "#body"},
+        "east": {"uv": [11.25, 1, 12.75, 1.75], "texture": "#body"},
+        "south": {"uv": [11.25, 1, 12.75, 1.75], "texture": "#body"},
+        "west": {"uv": [11.25, 1, 12.75, 1.75], "texture": "#body"},
+        "up": {"uv": [8.75, 0.75, 10.25, 2.25], "texture": "#body"}
+      }
+    },
+    {
+      "name": "Copper collar",
+      "from": [6, 13, 6],
+      "to": [10, 15, 10],
+      "faces": {
+        "north": {"uv": [11.25, 3, 12.25, 3.5], "texture": "#body"},
+        "east": {"uv": [11.25, 3, 12.25, 3.5], "texture": "#body"},
+        "south": {"uv": [11.25, 3, 12.25, 3.5], "texture": "#body"},
+        "west": {"uv": [11.25, 3, 12.25, 3.5], "texture": "#body"},
+        "up": {"uv": [13.75, 3, 14.75, 4], "texture": "#body"}
+      }
+    },
+    {
+      "name": "Vanilla rod contact",
+      "from": [7, 15, 7],
+      "to": [9, 16, 9],
+      "faces": {
+        "north": {"uv": [0, 15, 2, 16], "texture": "#vanilla_rod"},
+        "east": {"uv": [0, 15, 2, 16], "texture": "#vanilla_rod"},
+        "south": {"uv": [0, 15, 2, 16], "texture": "#vanilla_rod"},
+        "west": {"uv": [0, 15, 2, 16], "texture": "#vanilla_rod"},
+        "up": {"uv": [0, 14, 2, 16], "texture": "#vanilla_rod", "cullface": "up"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 1, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, -135, 0],
+      "translation": [0, 1, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "gui": {
+      "rotation": [30, -135, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "fixed": {
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
 }
