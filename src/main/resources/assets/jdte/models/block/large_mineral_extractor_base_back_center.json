@@ -1,12 +1,13 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"body": "jdte:block/large_mineral_extractor", "particle": "justdirethings:block/eclipsealloy_block"},
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_side": "jdte:block/large_mineral_extractor_facade_side", "steel": "jdte:block/large_mineral_extractor_steel", "particle": "jdte:block/large_mineral_extractor_steel", "deck": "jdte:block/large_mineral_extractor_deck", "hazard": "jdte:block/large_mineral_extractor_hazard", "screen": "jdte:block/large_mineral_extractor_screen"},
   "elements": [
-    {"name": "Welded undercarriage", "from": [0, 1.7, 0], "to": [16, 4.75, 15], "faces": {"south": {"uv": [6.875, 8.1875, 7.875, 8.375], "texture": "#body"}, "up": {"uv": [1.1875, 2.1875, 2.1875, 3.125], "texture": "#body"}, "down": {"uv": [4.5625, 0.25, 5.5625, 1.1875], "texture": "#body"}}},
-    {"name": "Machine bed guide rail back", "from": [0, 3, 12.75], "to": [16, 6, 15.85], "faces": {"north": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}, "south": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}, "up": {"uv": [13.0625, 8.1875, 14.0625, 8.375], "texture": "#body"}, "down": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}}},
-    {"name": "Shock strip back", "from": [0, 1.5, 14.55], "to": [16, 3, 15.65], "faces": {"north": {"uv": [11.0061728, 8.9375, 11.9938272, 9.0625], "texture": "#body"}, "south": {"uv": [11.0061728, 8.9375, 11.9938272, 9.0625], "texture": "#body"}, "up": {"uv": [12.0061728, 9.625, 12.9938272, 9.6875], "texture": "#body"}, "down": {"uv": [12.0061728, 9.625, 12.9938272, 9.6875], "texture": "#body"}}},
-    {"name": "Cuttings collection table", "from": [0, 4.75, 0], "to": [16, 5.25, 1], "faces": {"south": {"uv": [5.1875, 10.25, 6.1875, 10.3125], "texture": "#body"}, "up": {"uv": [12.125, 1.3125, 13.125, 1.375], "texture": "#body"}, "down": {"uv": [13.75, 0.25, 14.75, 0.3125], "texture": "#body"}}},
-    {"name": "Rear bus connector", "from": [3.5, 5, 13], "to": [12.5, 12.75, 16], "faces": {"north": {"uv": [14.75, 5.125, 15.3125, 5.625], "texture": "#body"}, "east": {"uv": [2.75, 6.3125, 2.9375, 6.8125], "texture": "#body"}, "south": {"uv": [0.25, 3.625, 1.375, 4.625], "texture": "#body"}, "west": {"uv": [2.75, 6.3125, 2.9375, 6.8125], "texture": "#body"}, "up": {"uv": [4.25, 8.9375, 4.8125, 9.125], "texture": "#body"}, "down": {"uv": [4.25, 8.9375, 4.8125, 9.125], "texture": "#body"}}}
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 3, 16], "faces": {"south": {"uv": [5.3333, 14.5, 10.6667, 16.0], "texture": "#glass_side"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
+    {"name": "back wall", "from": [0, 3, 15], "to": [16, 16, 16], "faces": {"north": {"uv": [10.6667, 8.0, 5.3333, 14.5], "texture": "#glass_side"}, "south": {"uv": [5.3333, 8.0, 10.6667, 14.5], "texture": "#glass_side"}}},
+    {"name": "bore ring", "from": [0, 3, 0], "to": [16, 4, 1], "faces": {"south": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#hazard"}}},
+    {"name": "power bus", "from": [0, 3, 7], "to": [16, 16, 14], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 13.0], "texture": "#steel"}, "south": {"uv": [0.0, 0.0, 16.0, 13.0], "texture": "#steel"}, "up": {"uv": [0.0, 7.0, 16.0, 14.0], "texture": "#deck"}}},
+    {"name": "bus screen", "from": [1, 7, 6.75], "to": [15, 14, 7], "faces": {"north": {"uv": [1.0, 2.0, 15.0, 9.0], "texture": "#screen"}}, "neoforge_data": {"block_light": 6, "sky_light": 6}}
   ]
 }

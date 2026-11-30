@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/large_mineral_extractor_steel", "drill": "jdte:block/large_mineral_extractor_drill", "bore": "jdte:block/large_mineral_extractor_bore_glow"},
+  "elements": [
+    {"name": "run: bore glow", "from": [1.5, 3.55, 1.5], "to": [14.5, 3.6, 14.5], "faces": {"up": {"uv": [1.5, 1.5, 14.5, 14.5], "texture": "#bore"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}},
+    {"name": "run: auger spin", "from": [6.4, 3.6, 6.4], "to": [9.6, 11, 9.6], "faces": {"north": {"uv": [6.4, 5.0, 9.6, 12.4], "texture": "#drill"}, "east": {"uv": [6.4, 5.0, 9.6, 12.4], "texture": "#drill"}, "south": {"uv": [6.4, 5.0, 9.6, 12.4], "texture": "#drill"}, "west": {"uv": [6.4, 5.0, 9.6, 12.4], "texture": "#drill"}}, "neoforge_data": {"block_light": 4, "sky_light": 4}}
+  ]
+}

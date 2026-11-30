@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"body": "jdte:block/large_mineral_extractor", "particle": "justdirethings:block/eclipsealloy_block"},
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_front": "jdte:block/large_mineral_extractor_facade_front", "steel": "jdte:block/large_mineral_extractor_steel", "particle": "jdte:block/large_mineral_extractor_steel", "deck": "jdte:block/large_mineral_extractor_deck", "hazard": "jdte:block/large_mineral_extractor_hazard", "screen": "jdte:block/large_mineral_extractor_screen"},
   "elements": [
-    {"name": "Welded undercarriage", "from": [0, 1.7, 1], "to": [16, 4.75, 16], "faces": {"north": {"uv": [6.875, 8.1875, 7.875, 8.375], "texture": "#body"}, "up": {"uv": [1.1875, 0.25, 2.1875, 1.1875], "texture": "#body"}, "down": {"uv": [4.5625, 2.1875, 5.5625, 3.125], "texture": "#body"}}},
-    {"name": "Machine bed guide rail front", "from": [0, 3, 0.15], "to": [16, 6, 3.25], "faces": {"north": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}, "south": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}, "up": {"uv": [13.0625, 8.1875, 14.0625, 8.375], "texture": "#body"}, "down": {"uv": [10.0625, 8.1875, 11.0625, 8.375], "texture": "#body"}}},
-    {"name": "Shock strip front", "from": [0, 1.5, 0.35], "to": [16, 3, 1.45], "faces": {"north": {"uv": [11.0061728, 8.9375, 11.9938272, 9.0625], "texture": "#body"}, "south": {"uv": [11.0061728, 8.9375, 11.9938272, 9.0625], "texture": "#body"}, "up": {"uv": [12.0061728, 9.625, 12.9938272, 9.6875], "texture": "#body"}, "down": {"uv": [12.0061728, 9.625, 12.9938272, 9.6875], "texture": "#body"}}},
-    {"name": "Cuttings collection table", "from": [0, 4.75, 15], "to": [16, 5.25, 16], "faces": {"north": {"uv": [5.1875, 10.25, 6.1875, 10.3125], "texture": "#body"}, "up": {"uv": [12.125, 0.25, 13.125, 0.3125], "texture": "#body"}, "down": {"uv": [13.75, 1.3125, 14.75, 1.375], "texture": "#body"}}},
-    {"name": "Operator station", "from": [1.25, 4.85, 0], "to": [14.75, 12.5, 3.4], "faces": {"north": {"uv": [2.625, 3.625, 4.3125, 4.5625], "texture": "#body"}, "east": {"uv": [2.0625, 6.3125, 2.25, 6.8125], "texture": "#body"}, "south": {"uv": [10.75, 5.125, 11.625, 5.625], "texture": "#body"}, "west": {"uv": [2.0625, 6.3125, 2.25, 6.8125], "texture": "#body"}, "up": {"uv": [0.25, 8.9375, 1.125, 9.125], "texture": "#body"}, "down": {"uv": [1.625, 8.9375, 2.5, 9.125], "texture": "#body"}}}
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 3, 16], "faces": {"north": {"uv": [5.3333, 14.5, 10.6667, 16.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#steel"}}},
+    {"name": "front wall", "from": [0, 3, 0], "to": [16, 16, 1], "faces": {"north": {"uv": [5.3333, 8.0, 10.6667, 14.5], "texture": "#glass_front"}, "south": {"uv": [10.6667, 8.0, 5.3333, 14.5], "texture": "#glass_front"}}},
+    {"name": "bore ring", "from": [0, 3, 15], "to": [16, 4, 16], "faces": {"north": {"uv": [0.0, 12.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#hazard"}}},
+    {"name": "console", "from": [2, 3, 2], "to": [14, 8, 6], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "east": {"uv": [10.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "south": {"uv": [2.0, 8.0, 14.0, 13.0], "texture": "#steel"}, "west": {"uv": [2.0, 8.0, 6.0, 13.0], "texture": "#steel"}, "up": {"uv": [2.0, 2.0, 14.0, 6.0], "texture": "#screen"}}}
   ]
 }

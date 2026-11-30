@@ -1,11 +1,12 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"body": "jdte:block/large_mineral_extractor", "particle": "justdirethings:block/eclipsealloy_block"},
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_side": "jdte:block/large_mineral_extractor_facade_side", "glass_roof": "jdte:block/large_mineral_extractor_roof", "steel": "jdte:block/large_mineral_extractor_steel", "particle": "jdte:block/large_mineral_extractor_steel", "copper": "jdte:block/large_mineral_extractor_copper"},
   "elements": [
-    {"name": "Transverse gantry beam 40.85", "from": [0, 9.75, 8.85], "to": [16, 13.3, 14.35], "faces": {"north": {"uv": [11.0072464, 7.3125, 11.9927536, 7.5625], "texture": "#body"}, "south": {"uv": [11.0072464, 7.3125, 11.9927536, 7.5625], "texture": "#body"}, "up": {"uv": [9.5697464, 6.3125, 10.5552536, 6.6875], "texture": "#body"}, "down": {"uv": [12.1947464, 6.3125, 13.1802536, 6.6875], "texture": "#body"}}},
-    {"name": "Corrosion-resistant orange beam seam 40.85", "from": [0, 9.15, 9.5], "to": [16, 9.75, 13.7], "faces": {"north": {"uv": [0.75, 10.25, 1.75, 10.3125], "texture": "#body"}, "south": {"uv": [0.75, 10.25, 1.75, 10.3125], "texture": "#body"}, "up": {"uv": [0.75, 8.1875, 1.75, 8.4375], "texture": "#body"}, "down": {"uv": [0.75, 8.1875, 1.75, 8.4375], "texture": "#body"}}},
-    {"name": "Coolant overhead line", "from": [0, 6.75, 2.5], "to": [1, 9, 4.75], "faces": {"north": {"uv": [4.25, 9.625, 4.3095238, 9.75], "texture": "#body"}, "east": {"uv": [9.5, 9.625, 9.625, 9.75], "texture": "#body"}, "south": {"uv": [4.8154762, 9.625, 4.875, 9.75], "texture": "#body"}, "up": {"uv": [4.8154762, 9.625, 4.875, 9.75], "texture": "#body"}, "down": {"uv": [4.8154762, 9.625, 4.875, 9.75], "texture": "#body"}}},
-    {"name": "Coolant return elbow", "from": [0, 6.75, 0], "to": [1.1, 9.1, 2.5], "faces": {"east": {"uv": [7.9375, 9.625, 8.0985825, 9.75], "texture": "#body"}, "south": {"uv": [9.5595238, 9.625, 9.625, 9.75], "texture": "#body"}, "up": {"uv": [9.8720238, 7.4639175, 9.9375, 7.625], "texture": "#body"}, "down": {"uv": [9.8720238, 7.3125, 9.9375, 7.4735825], "texture": "#body"}}}
+    {"name": "ring beam back", "from": [0, 12, 14], "to": [16, 16, 16], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 4.0], "texture": "#steel"}, "south": {"uv": [5.3333, 0.0, 10.6667, 2.0], "texture": "#glass_side"}, "up": {"uv": [5.3333, 15.3333, 10.6667, 16.0], "texture": "#glass_roof"}, "down": {"uv": [0.0, 0.0, 16.0, 2.0], "texture": "#steel"}}},
+    {"name": "back wall", "from": [0, 0, 15], "to": [16, 12, 16], "faces": {"north": {"uv": [10.6667, 2.0, 5.3333, 8.0], "texture": "#glass_side"}, "south": {"uv": [5.3333, 2.0, 10.6667, 8.0], "texture": "#glass_side"}}},
+    {"name": "roof", "from": [0, 15, 0], "to": [16, 16, 14], "faces": {"up": {"uv": [5.3333, 10.6667, 10.6667, 15.3333], "texture": "#glass_roof"}, "down": {"uv": [5.3333, 15.3333, 10.6667, 10.6667], "texture": "#glass_roof"}}},
+    {"name": "coolant line", "from": [0, 6, 8], "to": [16, 8, 10], "faces": {"north": {"uv": [0.0, 8.0, 16.0, 10.0], "texture": "#copper"}, "south": {"uv": [0.0, 8.0, 16.0, 10.0], "texture": "#copper"}, "up": {"uv": [0.0, 8.0, 16.0, 10.0], "texture": "#copper"}, "down": {"uv": [0.0, 6.0, 16.0, 8.0], "texture": "#copper"}}}
   ]
 }

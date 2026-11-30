@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 import java.util.Locale;
@@ -16,18 +17,23 @@ import java.util.Locale;
 public class LargeMineralExtractorPartBlock extends MultiblockPartBlock {
     public static final EnumProperty<LayerPart> LAYER = EnumProperty.create("layer_part", LayerPart.class);
 
+    /** Extractor drilling: shows the bore glow, spinning auger, moving belts and status lamps. */
+    public static final BooleanProperty RUNNING = BooleanProperty.create("running");
+
     public LargeMineralExtractorPartBlock() {
-        super(Properties.of().sound(SoundType.METAL).strength(4.0F));
+        super(Properties.of().sound(SoundType.METAL).strength(4.0F)
+                .lightLevel(state -> state.getValue(RUNNING) ? 6 : 0));
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(X, HorizontalPart.CENTER)
                 .setValue(DEPTH, DepthPart.FRONT)
-                .setValue(LAYER, LayerPart.BASE));
+                .setValue(LAYER, LayerPart.BASE)
+                .setValue(RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, X, DEPTH, LAYER);
+        builder.add(FACING, X, DEPTH, LAYER, RUNNING);
     }
 
     @Override
