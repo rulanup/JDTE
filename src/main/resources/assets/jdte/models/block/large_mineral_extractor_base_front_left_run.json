@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false,
-  "textures": {"particle": "jdte:block/large_mineral_extractor_frame", "energy": "jdte:block/large_mineral_extractor_energy"},
-  "elements": [
-    {"name": "run: capacitor light", "from": [7, 6, 3.85], "to": [11, 7, 3.9], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#energy"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}}
-  ]
-}

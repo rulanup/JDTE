@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"frame": "jdte:block/large_mineral_extractor_frame", "particle": "jdte:block/large_mineral_extractor_frame", "girder": "jdte:block/large_mineral_extractor_girder"},
+  "textures": {"casing": "jdte:block/large_mineral_extractor_casing", "particle": "jdte:block/large_mineral_extractor_casing", "frame": "jdte:block/large_mineral_extractor_frame", "vent": "jdte:block/large_mineral_extractor_vent"},
   "elements": [
-    {"name": "bay post", "from": [15, 0, 13], "to": [16, 13, 16], "faces": {"north": {"uv": [0.0, 3.0, 1.0, 16.0], "texture": "#frame"}, "south": {"uv": [15.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "west": {"uv": [13.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "up": {"uv": [15.0, 13.0, 16.0, 16.0], "texture": "#frame"}}},
-    {"name": "bay post", "from": [0, 0, 13], "to": [1, 13, 16], "faces": {"north": {"uv": [15.0, 3.0, 16.0, 16.0], "texture": "#frame"}, "east": {"uv": [0.0, 3.0, 3.0, 16.0], "texture": "#frame"}, "south": {"uv": [0.0, 3.0, 1.0, 16.0], "texture": "#frame"}, "up": {"uv": [0.0, 13.0, 1.0, 16.0], "texture": "#frame"}}},
-    {"name": "rail", "from": [0, 5, 14], "to": [16, 6.5, 15.5], "faces": {"north": {"uv": [0.0, 9.5, 16.0, 11.0], "texture": "#girder"}, "south": {"uv": [0.0, 9.5, 16.0, 11.0], "texture": "#girder"}, "up": {"uv": [0.0, 14.0, 16.0, 15.5], "texture": "#frame"}, "down": {"uv": [0.0, 0.5, 16.0, 2.0], "texture": "#frame"}}},
-    {"name": "top girder", "from": [0, 13, 13], "to": [16, 16, 16], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#girder"}, "south": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#girder"}, "up": {"uv": [0.0, 13.0, 16.0, 16.0], "texture": "#frame"}, "down": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#frame"}}},
-    {"name": "gantry beam", "from": [6, 11, 0], "to": [10, 13, 11], "faces": {"east": {"uv": [5.0, 3.0, 16.0, 5.0], "texture": "#girder"}, "south": {"uv": [6.0, 3.0, 10.0, 5.0], "texture": "#girder"}, "west": {"uv": [0.0, 3.0, 11.0, 5.0], "texture": "#girder"}, "up": {"uv": [6.0, 0.0, 10.0, 11.0], "texture": "#frame"}, "down": {"uv": [6.0, 5.0, 10.0, 16.0], "texture": "#frame"}}}
+    {"name": "back wall", "from": [0, 0, 13], "to": [16, 6, 16], "faces": {"north": {"uv": [0.0, 10.0, 16.0, 16.0], "texture": "#casing"}, "south": {"uv": [0.0, 10.0, 16.0, 16.0], "texture": "#casing"}}},
+    {"name": "back vent", "from": [2, 0, 12.9], "to": [14, 2, 13], "faces": {"north": {"uv": [2.0, 14.0, 14.0, 16.0], "texture": "#vent"}}},
+    {"name": "housing", "from": [0, 6, 0], "to": [16, 15.5, 16], "faces": {"south": {"uv": [0.0, 0.5, 16.0, 10.0], "texture": "#casing"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#casing"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#casing"}}},
+    {"name": "roof rim", "from": [0, 15.5, 14], "to": [16, 16, 16], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 0.5], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 16.0, 0.5], "texture": "#frame"}, "up": {"uv": [0.0, 14.0, 16.0, 16.0], "texture": "#frame"}, "down": {"uv": [0.0, 0.0, 16.0, 2.0], "texture": "#frame"}}},
+    {"name": "roof vent", "from": [0, 15.5, 1], "to": [16, 16, 11], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 0.5], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 16.0, 0.5], "texture": "#frame"}, "up": {"uv": [0.0, 1.0, 16.0, 11.0], "texture": "#vent"}}}
   ]
 }

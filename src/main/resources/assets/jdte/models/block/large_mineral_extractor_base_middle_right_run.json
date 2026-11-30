@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false,
-  "textures": {"particle": "jdte:block/large_mineral_extractor_frame", "belt": "jdte:block/large_mineral_extractor_belt"},
-  "elements": [
-    {"name": "run: conveyor belt", "from": [1, 6.45, 6], "to": [3, 6.5, 10], "faces": {"up": {"uv": [1.0, 0.0, 15.0, 16.0], "texture": "#belt"}}}
-  ]
-}

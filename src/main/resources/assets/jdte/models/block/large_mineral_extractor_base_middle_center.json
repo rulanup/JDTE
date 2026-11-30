@@ -1,17 +1,13 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"frame": "jdte:block/large_mineral_extractor_frame", "particle": "jdte:block/large_mineral_extractor_frame", "armour": "jdte:block/large_mineral_extractor_armour", "hazard": "jdte:block/large_mineral_extractor_hazard", "deck": "jdte:block/large_mineral_extractor_deck", "energy": "jdte:block/large_mineral_extractor_energy", "bore_dark": "jdte:block/large_mineral_extractor_bore"},
+  "textures": {"casing": "jdte:block/large_mineral_extractor_casing", "particle": "jdte:block/large_mineral_extractor_casing", "frame": "jdte:block/large_mineral_extractor_frame", "deck": "jdte:block/large_mineral_extractor_deck", "bore_dark": "jdte:block/large_mineral_extractor_bore"},
   "elements": [
-    {"name": "plinth", "from": [0, 0, 0], "to": [16, 3, 16], "faces": {"up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
-    {"name": "bore collar", "from": [0, 3, 0], "to": [16, 5, 1], "faces": {"south": {"uv": [0.0, 11.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#armour"}}},
-    {"name": "bore collar", "from": [0, 3, 15], "to": [16, 5, 16], "faces": {"north": {"uv": [0.0, 11.0, 16.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#armour"}}},
-    {"name": "bore collar", "from": [0, 3, 1], "to": [1, 5, 15], "faces": {"north": {"uv": [15.0, 11.0, 16.0, 13.0], "texture": "#hazard"}, "east": {"uv": [1.0, 11.0, 15.0, 13.0], "texture": "#hazard"}, "south": {"uv": [0.0, 11.0, 1.0, 13.0], "texture": "#hazard"}, "up": {"uv": [0.0, 1.0, 1.0, 15.0], "texture": "#armour"}}},
-    {"name": "bore collar", "from": [15, 3, 1], "to": [16, 5, 15], "faces": {"north": {"uv": [0.0, 11.0, 1.0, 13.0], "texture": "#hazard"}, "south": {"uv": [15.0, 11.0, 16.0, 13.0], "texture": "#hazard"}, "west": {"uv": [1.0, 11.0, 15.0, 13.0], "texture": "#hazard"}, "up": {"uv": [15.0, 1.0, 16.0, 15.0], "texture": "#armour"}}},
-    {"name": "bore pit", "from": [1, 3, 1], "to": [15, 3.25, 15], "faces": {"up": {"uv": [1.0, 1.0, 15.0, 15.0], "texture": "#bore_dark"}}},
-    {"name": "bore light", "from": [1, 5, 0.9], "to": [15, 5.6, 1], "faces": {"north": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "east": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "south": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "west": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}}},
-    {"name": "bore light", "from": [1, 5, 15], "to": [15, 5.6, 15.1], "faces": {"north": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "east": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "south": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "west": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}}},
-    {"name": "bore light", "from": [0.9, 5, 1], "to": [1, 5.6, 15], "faces": {"north": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "east": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "south": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "west": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}}},
-    {"name": "bore light", "from": [15, 5, 1], "to": [15.1, 5.6, 15], "faces": {"north": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "east": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "south": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}, "west": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#energy"}}}
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 4, 16], "faces": {"up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#casing"}}},
+    {"name": "bore collar", "from": [0, 4, 0], "to": [16, 5, 1], "faces": {"south": {"uv": [0.0, 11.0, 16.0, 12.0], "texture": "#frame"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#casing"}}},
+    {"name": "bore collar", "from": [0, 4, 15], "to": [16, 5, 16], "faces": {"north": {"uv": [0.0, 11.0, 16.0, 12.0], "texture": "#frame"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#casing"}}},
+    {"name": "bore collar", "from": [0, 4, 1], "to": [1, 5, 15], "faces": {"north": {"uv": [15.0, 11.0, 16.0, 12.0], "texture": "#frame"}, "east": {"uv": [1.0, 11.0, 15.0, 12.0], "texture": "#frame"}, "south": {"uv": [0.0, 11.0, 1.0, 12.0], "texture": "#frame"}, "up": {"uv": [0.0, 1.0, 1.0, 15.0], "texture": "#casing"}}},
+    {"name": "bore collar", "from": [15, 4, 1], "to": [16, 5, 15], "faces": {"north": {"uv": [0.0, 11.0, 1.0, 12.0], "texture": "#frame"}, "south": {"uv": [15.0, 11.0, 16.0, 12.0], "texture": "#frame"}, "west": {"uv": [1.0, 11.0, 15.0, 12.0], "texture": "#frame"}, "up": {"uv": [15.0, 1.0, 16.0, 15.0], "texture": "#casing"}}},
+    {"name": "bore pit", "from": [1, 4, 1], "to": [15, 4.25, 15], "faces": {"up": {"uv": [1.0, 1.0, 15.0, 15.0], "texture": "#bore_dark"}}}
   ]
 }
