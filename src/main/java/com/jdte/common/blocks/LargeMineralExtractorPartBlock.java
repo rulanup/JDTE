@@ -3,9 +3,13 @@ package com.jdte.common.blocks;
 import com.jdte.common.blockentities.LargeMineralExtractorBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -17,7 +21,7 @@ import java.util.Locale;
 public class LargeMineralExtractorPartBlock extends MultiblockPartBlock {
     public static final EnumProperty<LayerPart> LAYER = EnumProperty.create("layer_part", LayerPart.class);
 
-    /** Extractor drilling: shows the bore glow, spinning auger, moving belts and status lamps. */
+    /** Extractor drilling: lights the lava in the bore, the motor vents and spins the drill. */
     public static final BooleanProperty RUNNING = BooleanProperty.create("running");
 
     public LargeMineralExtractorPartBlock() {
@@ -53,6 +57,29 @@ public class LargeMineralExtractorPartBlock extends MultiblockPartBlock {
 
     public LargeMineralExtractorBE getController(Level level, BlockPos pos, BlockState state) {
         return getControllerEntity(level, pos, state) instanceof LargeMineralExtractorBE controller ? controller : null;
+    }
+
+    /**
+     * Client-only and called only for blocks near the player. While drilling, the bore cell
+     * throws up a few rock chips and the odd spark around the drill bit.
+     */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(RUNNING) || !isBoreCell(state) || random.nextInt(2) != 0) return;
+        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
+        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
+        double y = pos.getY() + 0.45;
+        level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()),
+                x, y, z, (random.nextDouble() - 0.5) * 0.1, 0.08, (random.nextDouble() - 0.5) * 0.1);
+        if (random.nextInt(6) == 0) {
+            level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.02, 0.0);
+        }
+    }
+
+    /** The lower centre cell holds the bore and the drill bit. */
+    public static boolean isBoreCell(BlockState state) {
+        return state.getValue(X) == HorizontalPart.CENTER && state.getValue(DEPTH) == DepthPart.MIDDLE
+                && state.getValue(LAYER) == LayerPart.BASE;
     }
 
     public enum LayerPart implements StringRepresentable {

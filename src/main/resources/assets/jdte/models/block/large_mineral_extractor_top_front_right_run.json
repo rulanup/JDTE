@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false,
-  "textures": {"particle": "jdte:block/large_mineral_extractor_casing", "lamp": "jdte:block/large_mineral_extractor_lamp"},
-  "elements": [
-    {"name": "run: led", "from": [1, 7.75, 0.85], "to": [2.5, 8.25, 0.9], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}}
-  ]
-}

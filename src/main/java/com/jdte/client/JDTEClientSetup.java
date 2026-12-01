@@ -203,8 +203,7 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(MineralExtractorBER.DRILL_BODY);
-        event.register(MineralExtractorBER.DRILL_GLOW);
+        event.register(MineralExtractorBER.DRILL);
     }
 
     @SubscribeEvent

@@ -30,11 +30,9 @@ public final class MineralExtractorBER implements BlockEntityRenderer<MineralExt
     private static final float ROTATION_SPEED = 2.0F;
     private static final float DRILL_SPEED = 9.0F;
 
-    /** Standalone drill models, registered in {@code JDTEClientSetup.registerAdditionalModels}. */
-    public static final ModelResourceLocation DRILL_BODY = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "block/large_mineral_extractor_bit"));
-    public static final ModelResourceLocation DRILL_GLOW = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "block/large_mineral_extractor_bit_glow"));
+    /** Standalone drill model, registered in {@code JDTEClientSetup.registerAdditionalModels}. */
+    public static final ModelResourceLocation DRILL = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "block/large_mineral_extractor_drill"));
 
     public MineralExtractorBER(BlockEntityRendererProvider.Context context) {
     }
@@ -63,8 +61,8 @@ public final class MineralExtractorBER implements BlockEntityRenderer<MineralExt
     }
 
     /**
-     * The drill sits in the structure's centre cell. It spins and its energy rings glow only
-     * while the parts show the (debounced) running overlay, so it never flickers with short stalls.
+     * The drill hangs from the roof motor into the bore of the centre cell. It spins only while the
+     * parts show the (debounced) running overlay, so it never flickers with short stalls.
      */
     private static void renderDrill(LargeMineralExtractorBE extractor, float partialTick, PoseStack poseStack,
                                     MultiBufferSource buffers, int packedLight, int packedOverlay) {
@@ -83,13 +81,9 @@ public final class MineralExtractorBER implements BlockEntityRenderer<MineralExt
         poseStack.mulPose(Axis.YP.rotationDegrees(angle));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         int light = Math.max(packedLight, LightTexture.pack(10, 10));
-        BakedModel body = modelManager.getModel(DRILL_BODY);
-        blockRenderer.renderModel(poseStack.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null, body,
+        BakedModel drill = modelManager.getModel(DRILL);
+        blockRenderer.renderModel(poseStack.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null, drill,
                 1.0F, 1.0F, 1.0F, light, packedOverlay);
-        BakedModel glow = modelManager.getModel(DRILL_GLOW);
-        float g = running ? 1.0F : 0.35F;
-        blockRenderer.renderModel(poseStack.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null, glow,
-                g, g, g, running ? LightTexture.FULL_BRIGHT : light, packedOverlay);
         poseStack.popPose();
     }
 

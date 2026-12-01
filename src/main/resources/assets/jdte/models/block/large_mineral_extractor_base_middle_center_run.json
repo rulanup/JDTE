@@ -1,8 +1,13 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": {"particle": "jdte:block/large_mineral_extractor_casing", "bore": "jdte:block/large_mineral_extractor_bore_glow"},
+  "render_type": "minecraft:translucent",
+  "textures": {"particle": "jdte:block/large_mineral_extractor_alloy", "lava": "jdte:block/large_mineral_extractor_lava", "glass_embers": "jdte:block/large_mineral_extractor_embers"},
   "elements": [
-    {"name": "run: bore glow", "from": [1, 4.3, 1], "to": [15, 4.35, 15], "faces": {"up": {"uv": [1.0, 1.0, 15.0, 15.0], "texture": "#bore"}}, "neoforge_data": {"block_light": 12, "sky_light": 12}}
+    {"name": "run: lava", "from": [2.0, 2.0, 2.0], "to": [14.0, 6.0, 14.0], "faces": {"up": {"uv": [2.0, 2.0, 14.0, 14.0], "texture": "#lava"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "run: embers", "from": [3.0, 6.0, 4.4], "to": [13.0, 13.0, 4.5], "faces": {"north": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}, "south": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "run: embers", "from": [4.4, 6.0, 3.0], "to": [4.5, 13.0, 13.0], "faces": {"east": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}, "west": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "run: embers", "from": [3.0, 6.0, 11.5], "to": [13.0, 13.0, 11.6], "faces": {"north": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}, "south": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "run: embers", "from": [11.5, 6.0, 3.0], "to": [11.6, 13.0, 13.0], "faces": {"east": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}, "west": {"uv": [3.0, 9.0, 13.0, 16.0], "texture": "#glass_embers"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}}
   ]
 }
