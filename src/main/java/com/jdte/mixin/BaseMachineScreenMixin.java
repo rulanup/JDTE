@@ -24,6 +24,7 @@ import com.jdte.common.containers.FilterPageHolder;
 import com.jdte.common.containers.GreenhouseContainer;
 import com.jdte.common.containers.LootFabricatorContainer;
 import com.jdte.common.containers.LargeGreenhouseContainer;
+import com.jdte.common.containers.MineralExtractorContainer;
 import com.jdte.common.network.data.FilterPagePayload;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeSlot;
@@ -103,7 +104,9 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
     @Inject(method = "setTopSection", at = @At("TAIL"))
     private void jdte$expandMachinePanel(CallbackInfo ci) {
-        this.extraHeight = Math.max(this.extraHeight, 0);
+        if (!((Object) this instanceof com.jdte.client.screens.util.CompactTopSection)) {
+            this.extraHeight = Math.max(this.extraHeight, 0);
+        }
         if (baseMachineBE != null) {
             if (UpgradeHelper.hasFluidStorageUpgrade(baseMachineBE)) {
                 this.extraWidth = Math.max(this.extraWidth, 60);
@@ -241,6 +244,12 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
     private void jdte$updateFilterButtonPositions() {
         if (container == null || baseMachineBE == null) return;
         if (!jdte$hasFilterUpgrades()) return;
+        if (container instanceof MineralExtractorContainer) {
+            jdte$filterPrevX = getGuiLeft() + com.jdte.client.screens.MineralExtractorScreen.FILTER_X - 1;
+            jdte$filterNextX = jdte$filterPrevX + 14;
+            jdte$filterButtonsY = getGuiTop() + com.jdte.client.screens.MineralExtractorScreen.FILTER_PAGER_Y;
+            return;
+        }
         int slotsPerPage = UpgradeHelper.getFilterSlotsPerUpgrade();
         jdte$filterPrevX = getGuiLeft() + 8 - 14;
         jdte$filterNextX = getGuiLeft() + 8 + slotsPerPage * JDTE_SLOT_SIZE;
@@ -336,6 +345,15 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
     @Unique
     private void jdte$updateIoConfigButtonPosition() {
+        if (container instanceof GreenhouseContainer
+                || container instanceof LargeGreenhouseContainer
+                || container instanceof BioFactoryContainer
+                || container instanceof LootFabricatorContainer
+                || container instanceof MineralExtractorContainer) {
+            jdte$ioConfigButtonX = getGuiLeft() - 45;
+            jdte$ioConfigButtonY = getGuiTop() + 80;
+            return;
+        }
         jdte$ioConfigButtonX = getGuiLeft() + 8 - 14 - 16;
         jdte$ioConfigButtonY = getGuiTop() + 56;
     }

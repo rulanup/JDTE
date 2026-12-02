@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The Greenhouse retains crops, flowers, or saplings as reusable templates and consumes FE plus each recipe's required fluid (Time Fluid by default) to generate their products. Displayed plants are client-only and no real crop blocks are placed or broken.$(br2)$(bold)Quick Start$()$(br2)1. Put up to four plant templates in the left slots. Templates are not consumed; stack size represents parallel plants.$(br)2. Supply FE and the recipe's required fluid (Time Fluid by default), then select a $(thing)1-32x$() speed.$(br)3. Products enter paged output slots and can be sent through auto I/O or directly into adjacent inventories.$(br2)$(bold)Production and Capacity$()"
+      "text": "The Greenhouse retains crops, flowers, or saplings as reusable templates and consumes FE plus each recipe's required fluid (Time Fluid by default) to generate their products. Displayed plants are client-only and no real crop blocks are placed or broken.$(br2)$(bold)Quick Start$()$(br2)1. Put up to four plant templates in the left slots. Templates are not consumed; stack size represents parallel plants.$(br)2. Supply FE and the recipe's required fluid (Time Fluid by default), then select a $(thing)1-32x$() speed.$(br)3. Products enter the output store and can be sent through auto I/O or directly into adjacent inventories.$(br2)$(bold)Production and Capacity$()"
     },
     {
       "type": "patchouli:text",

@@ -4,10 +4,9 @@ import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachin
 import com.jdte.common.blockentities.MineralExtractorBE;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.utils.ContainerDataEncoding;
-import com.jdte.common.utils.GuiUpgradeLayoutConfig;
+import com.jdte.mixin.AbstractContainerMenuInvoker;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
-import com.jdte.mixin.AbstractContainerMenuInvoker;
 import com.jdte.setup.JDTEMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,10 +25,14 @@ import org.anti_ad.mc.ipn.api.IPNSlotsIgnoreForInventoryTypes;
 
 @IPNSlotsIgnoreForInventoryTypes("com.jdte.common.containers.DynamicFilterSlot")
 public class MineralExtractorContainer extends BaseMachineContainer implements FilterPageHolder {
-    protected static final int OUTPUT_COLUMNS = 4;
-    protected static final int OUTPUT_ROWS = 4;
-    protected static final int OUTPUT_SLOTS_PER_PAGE = OUTPUT_COLUMNS * OUTPUT_ROWS;
-    private int outputPage;
+    public static final int SURVEY_X = 7;
+    public static final int SURVEY_START_Y = -80;
+    public static final int SURVEY_SPACING = 18;
+    public static final int OUTPUT_START_X = -55;
+    public static final int OUTPUT_START_Y = -3;
+    public static final int OUTPUT_COLUMNS = 16;
+    public static final int OUTPUT_ROWS = 4;
+
     private int filterPage;
 
     public MineralExtractorContainer(int id, Inventory inventory, FriendlyByteBuf data) {
@@ -47,26 +50,18 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
         addPlayerSlots(inventory);
     }
 
-    @Override public void addMachineSlots() {
+    @Override
+    public void addMachineSlots() {
         machineHandler = baseMachineBE.getMachineHandler();
-        var layout = GuiUpgradeLayoutConfig.getInstance();
         int surveySlots = getSurveySlotCount();
-        int surveyX = surveySlots == 1
-                ? layout.getMineralExtractorSurveyX() : layout.getLargeMineralExtractorSurveyX();
-        int surveyY = surveySlots == 1
-                ? layout.getMineralExtractorSurveyY() : layout.getLargeMineralExtractorSurveyY();
-        int surveySpacing = surveySlots == 1 ? 18 : layout.getLargeMineralExtractorSurveySpacing();
         for (int slot = 0; slot < surveySlots; slot++) {
             addSlot(new SurveySlot(machineHandler, slot,
-                    surveyX,
-                    surveyY + slot * surveySpacing));
+                    SURVEY_X, SURVEY_START_Y + slot * SURVEY_SPACING));
         }
-        for (int pageSlot = 0; pageSlot < OUTPUT_SLOTS_PER_PAGE; pageSlot++) {
-            addSlot(new PagedOutputSlot(machineHandler, pageSlot,
-                    layout.getMineralExtractorOutputStartX()
-                            + pageSlot % OUTPUT_COLUMNS * layout.getMineralExtractorOutputSpacing(),
-                    layout.getMineralExtractorOutputStartY()
-                            + pageSlot / OUTPUT_COLUMNS * layout.getMineralExtractorOutputSpacing(), this));
+        for (int out = 0; out < MineralExtractorBE.OUTPUT_SLOTS; out++) {
+            addSlot(new FixedOutputSlot(machineHandler, out,
+                    OUTPUT_START_X + (out % OUTPUT_COLUMNS) * 18,
+                    OUTPUT_START_Y + (out / OUTPUT_COLUMNS) * 18, this));
         }
     }
 
@@ -84,22 +79,36 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
     public int getFortunePercent() { return data(9, 0); }
     public boolean usesSurvey() { return data(10, 0) != 0; }
     public int getMineralCount() { return data(11, 0); }
-    public int getOutputPage() { return outputPage; }
-    public int getMaxOutputPage() { return Math.max(0, (getActiveOutputSlots() - 1) / OUTPUT_SLOTS_PER_PAGE); }
+
+    /** Retained as a no-op for legacy packet compatibility; all 64 output slots are shown at once. */
     public void setOutputPage(int page) {
-        int next = Math.clamp(page, 0, getMaxOutputPage());
-        if (next != outputPage) {
-            outputPage = next;
-            broadcastChanges();
-        }
     }
+
     @Override public int jdte$getFilterPage() { return filterPage; }
-    @Override public void jdte$setFilterPage(int page) {
+
+    @Override
+    public void jdte$setFilterPage(int page) {
         int next = Math.max(0, page);
         if (next != filterPage) {
             filterPage = next;
             broadcastChanges();
         }
+    }
+
+    public boolean isOutputSlot(Slot slot) {
+        int idx = slots.indexOf(slot);
+        int start = getSurveySlotCount();
+        return idx >= start && idx < start + MineralExtractorBE.OUTPUT_SLOTS;
+    }
+
+    public int countOccupiedOutputSlots() {
+        int active = Math.min(getActiveOutputSlots(), MineralExtractorBE.OUTPUT_SLOTS);
+        int start = getSurveySlotCount();
+        int used = 0;
+        for (int i = 0; i < active; i++) {
+            if (start + i < slots.size() && slots.get(start + i).hasItem()) used++;
+        }
+        return used;
     }
 
     private int data(int index, int fallback) {
@@ -113,18 +122,20 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
         return fluid == null ? Fluids.EMPTY : fluid;
     }
 
-    @Override public boolean stillValid(Player player) {
+    @Override
+    public boolean stillValid(Player player) {
         return stillValid(ContainerLevelAccess.create(player.level(), pos), player, JDTEBlocks.MINERAL_EXTRACTOR.get());
     }
 
-    @Override public ItemStack quickMoveStack(Player player, int index) {
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
         if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (!slot.isActive() || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         int surveySlots = getSurveySlotCount();
-        int machineEnd = surveySlots + OUTPUT_SLOTS_PER_PAGE;
+        int machineEnd = surveySlots + MineralExtractorBE.OUTPUT_SLOTS;
         int filterEnd = machineEnd + FILTER_SLOTS;
         int upgradeEnd = filterEnd + MineralExtractorBE.UPGRADE_SLOTS;
         if (index < machineEnd) {
@@ -150,7 +161,7 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
     }
 
     public int getMachineSlotCount() {
-        return getSurveySlotCount() + OUTPUT_SLOTS_PER_PAGE;
+        return getSurveySlotCount() + MineralExtractorBE.OUTPUT_SLOTS;
     }
 
     protected int outputStartSlot() {
@@ -167,41 +178,39 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
         @Override public int getMaxStackSize() { return 1; }
     }
 
-    private static final class PagedOutputSlot extends SlotItemHandler {
-        private final int pageSlot;
+    private static final class FixedOutputSlot extends SlotItemHandler {
+        private final int outputIndex;
         private final MineralExtractorContainer container;
-        private PagedOutputSlot(IItemHandler handler, int pageSlot, int x, int y,
+
+        private FixedOutputSlot(IItemHandler handler, int outputIndex, int x, int y,
                                 MineralExtractorContainer container) {
-            super(handler, container.outputStartSlot() + pageSlot, x, y);
-            this.pageSlot = pageSlot;
+            super(handler, container.outputStartSlot() + outputIndex, x, y);
+            this.outputIndex = outputIndex;
             this.container = container;
         }
-        @Override public int getSlotIndex() {
-            return container.outputStartSlot()
-                    + container.outputPage * OUTPUT_SLOTS_PER_PAGE + pageSlot;
+
+        @Override public boolean isActive() {
+            return outputIndex < container.getActiveOutputSlots()
+                    && getSlotIndex() < getItemHandler().getSlots();
         }
         @Override public ItemStack getItem() {
-            return active() ? getItemHandler().getStackInSlot(getSlotIndex()) : ItemStack.EMPTY;
+            return isActive() ? getItemHandler().getStackInSlot(getSlotIndex()) : ItemStack.EMPTY;
         }
         @Override public boolean hasItem() { return !getItem().isEmpty(); }
         @Override public void set(ItemStack stack) {
-            if (active()) ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(getSlotIndex(), stack);
+            if (isActive()) ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(getSlotIndex(), stack);
         }
         @Override public void initialize(ItemStack stack) { set(stack); }
         @Override public ItemStack remove(int amount) {
-            return active() ? getItemHandler().extractItem(getSlotIndex(), amount, false) : ItemStack.EMPTY;
+            return isActive() ? getItemHandler().extractItem(getSlotIndex(), amount, false) : ItemStack.EMPTY;
         }
         @Override public int getMaxStackSize() {
-            return active() ? getItemHandler().getSlotLimit(getSlotIndex()) : 0;
+            return isActive() ? getItemHandler().getSlotLimit(getSlotIndex()) : 0;
         }
         @Override public int getMaxStackSize(ItemStack stack) {
-            return active() ? getItemHandler().getSlotLimit(getSlotIndex()) : 0;
+            return isActive() ? getItemHandler().getSlotLimit(getSlotIndex()) : 0;
         }
         @Override public boolean mayPlace(ItemStack stack) { return false; }
-        @Override public boolean mayPickup(Player player) { return active() && !getItem().isEmpty(); }
-        private boolean active() {
-            return getSlotIndex() < container.outputStartSlot() + container.getActiveOutputSlots()
-                    && getSlotIndex() < getItemHandler().getSlots();
-        }
+        @Override public boolean mayPickup(Player player) { return isActive() && !getItem().isEmpty(); }
     }
 }

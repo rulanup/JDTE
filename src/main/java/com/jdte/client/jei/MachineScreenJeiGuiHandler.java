@@ -5,10 +5,12 @@ import com.jdte.JDTE;
 import com.jdte.client.MachineScreenAreaProvider;
 import com.jdte.client.screens.AdvancedPotionBrewerScreen;
 import com.jdte.client.screens.GelGeneratorScreen;
+import com.jdte.client.screens.GreenhouseScreenBase;
 import com.jdte.client.screens.InfusionMachineScreen;
 import com.jdte.client.screens.LootFabricatorScreen;
 import com.jdte.client.screens.MineralExtractorScreen;
 import com.jdte.client.jei.gelgenerator.GelGeneratorRecipeCategory;
+import com.jdte.client.jei.greenhouse.GreenhouseRecipeCategory;
 import com.jdte.common.content.JDTEContentControl;
 import com.jdte.client.jei.infusion.InfusionRecipeCategory;
 import com.jdte.client.jei.lootfabricator.LootFabricatorRecipeCategory;
@@ -18,6 +20,7 @@ import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -41,8 +44,8 @@ public final class MachineScreenJeiGuiHandler implements IGuiContainerHandler<Ba
     public Collection<IGuiClickableArea> getGuiClickableAreas(BaseMachineScreen<?> screen, double guiMouseX, double guiMouseY) {
         if (screen instanceof InfusionMachineScreen<?>) {
             return List.of(IGuiClickableArea.createBasic(
-                    INFUSION_PROGRESS_X, INFUSION_PROGRESS_Y,
-                    PROGRESS_WIDTH, PROGRESS_HEIGHT,
+                    InfusionMachineScreen.CHEVRON_X0, InfusionMachineScreen.CHEVRON_Y,
+                    InfusionMachineScreen.CHEVRON_X1 - InfusionMachineScreen.CHEVRON_X0, 7,
                     InfusionRecipeCategory.RECIPE_TYPE));
         }
         if (screen instanceof GelGeneratorScreen<?>) {
@@ -66,26 +69,34 @@ public final class MachineScreenJeiGuiHandler implements IGuiContainerHandler<Ba
                     || !control.isBlockEnabled(JDTE.id("loot_fabricator"))) {
                 return Collections.emptyList();
             }
-            GuiUpgradeLayoutConfig config = GuiUpgradeLayoutConfig.getInstance();
             return List.of(IGuiClickableArea.createBasic(
-                    config.getLootFabricatorProgressArrowX(), config.getLootFabricatorProgressArrowY(),
-                    PROGRESS_WIDTH, PROGRESS_HEIGHT,
+                    LootFabricatorScreen.CHEVRON_X, LootFabricatorScreen.CHEVRON_Y,
+                    LootFabricatorScreen.CHEVRON_W, 7,
                     LootFabricatorRecipeCategory.RECIPE_TYPE));
         }
-        if (screen instanceof MineralExtractorScreen extractorScreen) {
+        if (screen instanceof MineralExtractorScreen) {
             JDTEContentControl control = JDTEContentControl.current();
             if (!control.isBlockEnabled(JDTE.id("mineral_extractor"))
                     && !control.isBlockEnabled(JDTE.id("large_mineral_extractor"))) {
                 return Collections.emptyList();
             }
-            GuiUpgradeLayoutConfig config = GuiUpgradeLayoutConfig.getInstance();
-            boolean large = extractorScreen.getMenu().getSurveySlotCount() > 1;
-            int progressX = large ? config.getLargeMineralExtractorProgressX() : config.getMineralExtractorProgressX();
-            int progressY = large ? config.getLargeMineralExtractorProgressY() : config.getMineralExtractorProgressY();
             return List.of(IGuiClickableArea.createBasic(
-                    progressX, progressY,
-                    28, 9,
+                    MineralExtractorScreen.CHEVRON_X, MineralExtractorScreen.CHEVRON_Y,
+                    MineralExtractorScreen.CHEVRON_W, MineralExtractorScreen.CHEVRON_H,
                     MineralExtractorRecipeCategory.RECIPE_TYPE));
+        }
+        if (screen instanceof GreenhouseScreenBase<?> greenhouseScreen) {
+            JDTEContentControl control = JDTEContentControl.current();
+            ResourceLocation id = greenhouseScreen.getMenu().isLargeGreenhouse()
+                    ? JDTE.id("large_greenhouse") : JDTE.id("greenhouse");
+            if (!control.isBlockEnabled(id)) {
+                return Collections.emptyList();
+            }
+            GuiUpgradeLayoutConfig config = GuiUpgradeLayoutConfig.getInstance();
+            return List.of(IGuiClickableArea.createBasic(
+                    config.getGreenhouseV3DeckStartX(), config.getGreenhouseV3ChevronY(),
+                    config.getGreenhouseV3ChevronWidth(), 7,
+                    GreenhouseRecipeCategory.RECIPE_TYPE));
         }
         return Collections.emptyList();
     }

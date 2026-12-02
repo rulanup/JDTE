@@ -14,6 +14,11 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import javax.annotation.Nullable;
 
 public abstract class InfusionMachineContainer extends BaseMachineContainer {
+    public static final int INPUT_SLOT_X = 59;
+    public static final int INPUT_SLOT_Y = 30;
+    public static final int OUTPUT_SLOT_X = 126;
+    public static final int OUTPUT_SLOT_Y = 30;
+
     private final Block machineBlock;
     protected ContainerData infusionData;
 
@@ -35,10 +40,10 @@ public abstract class InfusionMachineContainer extends BaseMachineContainer {
     @Override
     public void addMachineSlots() {
         machineHandler = baseMachineBE.getMachineHandler();
-        addSlot(new SlotItemHandler(machineHandler, InfusionMachineBE.INPUT_SLOT, 56, 35));
-        addSlot(new SlotItemHandler(machineHandler, InfusionMachineBE.OUTPUT_SLOT, 116, 35) {
+        addSlot(new SlotItemHandler(machineHandler, InfusionMachineBE.INPUT_SLOT, INPUT_SLOT_X, INPUT_SLOT_Y));
+        addSlot(new SlotItemHandler(machineHandler, InfusionMachineBE.OUTPUT_SLOT, OUTPUT_SLOT_X, OUTPUT_SLOT_Y) {
             @Override
-            public boolean mayPickup(net.minecraft.world.entity.player.Player player) {
+            public boolean mayPickup(Player player) {
                 return true;
             }
         });

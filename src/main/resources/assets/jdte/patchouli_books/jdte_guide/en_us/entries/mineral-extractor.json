@@ -28,7 +28,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.$(li)The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.$(li)Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and paged-output rules are otherwise shared.$(li)FE, fluid, and item capabilities are available from the controller and every structure part; auto I/O still operates only across the outer boundary.$(li)Breaking the controller or any structure part dismantles the whole machine and"
+      "text": "$(li)It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.$(li)The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.$(li)Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and output-store rules are otherwise shared.$(li)FE, fluid, and item capabilities are available from the controller and every structure part; auto I/O still operates only across the outer boundary.$(li)Breaking the controller or any structure part dismantles the whole machine and"
     },
     {
       "type": "patchouli:text",
@@ -60,7 +60,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Supports Capacity, Fluid, Filter, Overclock, and Creative Upgrades, plus at most one JDT Smelter Upgrade.$(li)Smelting results are cached when the mineral source, filters, or upgrade state changes; settlements do not query recipes per cycle.$(li)Allowlist and denylist entries match final ore blocks; remaining mineral weights are normalized again after filtering.$(li)Auto I/O and pipes can supply Mineral Surveys, the two role fluids (default: JDT Experience Fluid and JDT Time Fluid), and FE, and extract products from paged outputs.$(li)Modpacks can describe custom world-generation features through $(thing)data/<namespace>/jdte/mineral_sources/*.json$() when automatic analysis cannot"
+      "text": "$(li)Supports Capacity, Fluid, Filter, Overclock, and Creative Upgrades, plus at most one JDT Smelter Upgrade.$(li)Smelting results are cached when the mineral source, filters, or upgrade state changes; settlements do not query recipes per cycle.$(li)Allowlist and denylist entries match final ore blocks; remaining mineral weights are normalized again after filtering.$(li)Auto I/O and pipes can supply Mineral Surveys, the two role fluids (default: JDT Experience Fluid and JDT Time Fluid), and FE, and extract products from the output store.$(li)Modpacks can describe custom world-generation features through $(thing)data/<namespace>/jdte/mineral_sources/*.json$() when automatic analysis cannot"
     },
     {
       "type": "patchouli:text",

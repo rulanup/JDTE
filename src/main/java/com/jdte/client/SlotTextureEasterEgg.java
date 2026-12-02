@@ -2,7 +2,6 @@ package com.jdte.client;
 
 import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.jdte.JDTE;
-import com.jdte.common.containers.DynamicFilterSlot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -73,7 +72,7 @@ public final class SlotTextureEasterEgg {
             if (slot.container instanceof Inventory) {
                 continue;
             }
-            if (slot instanceof DynamicFilterSlot filterSlot && !filterSlot.isActive()) {
+            if (!slot.isActive()) {
                 continue;
             }
             guiGraphics.blit(TEXTURE, left + slot.x, top + slot.y, SLOT_INNER_SIZE, SLOT_INNER_SIZE,

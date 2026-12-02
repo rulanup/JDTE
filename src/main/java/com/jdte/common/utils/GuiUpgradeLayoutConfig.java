@@ -395,6 +395,38 @@ public class GuiUpgradeLayoutConfig {
     public int getGreenhouseOutputPageTextX() { return get("greenhouse_widgets", "output_page_text_x", 133); }
     public int getGreenhouseOutputPageTextY() { return get("greenhouse_widgets", "output_page_text_y", 53); }
 
+    // --- Greenhouse v3 shared layout getters ---
+
+    public int getGreenhouseV3ExtraWidth() { return get("greenhouse_v3", "extra_width", 124); }
+    public int getGreenhouseV3ExtraHeight() { return get("greenhouse_v3", "extra_height", 52); }
+    public int getGreenhouseV3EnergyBarOffset() { return get("greenhouse_v3", "energy_bar_offset", 6); }
+    public int getGreenhouseV3FluidBarOffset() { return get("greenhouse_v3", "fluid_bar_offset", 26); }
+    public int getGreenhouseV3DeckStartX() { return get("greenhouse_v3", "deck_start_x", -10); }
+    public int getGreenhouseV3PipeStartX() { return get("greenhouse_v3", "pipe_start_x", -18); }
+    public int getGreenhouseV3PipeY() { return get("greenhouse_v3", "pipe_y", -71); }
+    public int getGreenhouseV3WindowTopY() { return get("greenhouse_v3", "window_top_y", -64); }
+    public int getGreenhouseV3WindowHeight() { return get("greenhouse_v3", "window_height", 30); }
+    public int getGreenhouseV3NormalWindowWidth() { return get("greenhouse_v3", "normal_window_width", 50); }
+    public int getGreenhouseV3NormalWindowStride() { return get("greenhouse_v3", "normal_window_stride", 56); }
+    public int getGreenhouseV3LargeWindowWidth() { return get("greenhouse_v3", "large_window_width", 18); }
+    public int getGreenhouseV3LargeGroupGap() { return get("greenhouse_v3", "large_group_gap", 2); }
+    public int getGreenhouseV3SeedSlotY() { return get("greenhouse_v3", "seed_slot_y", -32); }
+    public int getGreenhouseV3GaugeY() { return get("greenhouse_v3", "gauge_y", -14); }
+    public int getGreenhouseV3ChevronY() { return get("greenhouse_v3", "chevron_y", -8); }
+    public int getGreenhouseV3ChevronWidth() { return get("greenhouse_v3", "chevron_width", 220); }
+    public int getGreenhouseV3OutputStartX() { return get("greenhouse_v3", "output_start_x", -55); }
+    public int getGreenhouseV3OutputStartY() { return get("greenhouse_v3", "output_start_y", 1); }
+    public int getGreenhouseV3OutputSpacing() { return get("greenhouse_v3", "output_spacing", 18); }
+    public int getGreenhouseV3OutputColumns() { return get("greenhouse_v3", "output_columns", 16); }
+    public int getGreenhouseV3OutputRows() { return get("greenhouse_v3", "output_rows", 4); }
+    public int getGreenhouseV3SideButtonX() { return get("greenhouse_v3", "side_button_x", 215); }
+    public int getGreenhouseV3RedstoneY() { return get("greenhouse_v3", "redstone_y", -64); }
+    public int getGreenhouseV3SpeedX() { return get("greenhouse_v3", "speed_x", 212); }
+    public int getGreenhouseV3SpeedY() { return get("greenhouse_v3", "speed_y", -45); }
+    public int getGreenhouseV3SpeedWidth() { return get("greenhouse_v3", "speed_width", 22); }
+    public int getGreenhouseV3CollectY() { return get("greenhouse_v3", "collect_y", -30); }
+    public int getGreenhouseV3CountTextY() { return get("greenhouse_v3", "count_text_y", -11); }
+
     // --- Bio factory layout getters ---
 
     public int getBioFactoryExtraWidth() { return get("bio_factory_layout", "extra_width", 60); }

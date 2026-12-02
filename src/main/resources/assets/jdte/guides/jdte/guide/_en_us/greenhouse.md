@@ -17,7 +17,7 @@ The Greenhouse retains crops, flowers, or saplings as reusable templates and con
 
 1. Put up to four plant templates in the left slots. Templates are not consumed; stack size represents parallel plants.
 2. Supply FE and the recipe's required fluid (Time Fluid by default), then select a `1-32x` speed.
-3. Products enter paged output slots and can be sent through auto I/O or directly into adjacent inventories.
+3. Products enter the output store (all slots on one screen; locked tiers unlock with Capacity Upgrades) and can be sent through auto I/O or directly into adjacent inventories.
 
 ## Production and Capacity
 
