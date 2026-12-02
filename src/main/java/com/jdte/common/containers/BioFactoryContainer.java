@@ -66,6 +66,8 @@ public class BioFactoryContainer extends BaseMachineContainer {
     public double getProductivityMultiplier() { return getData(8, 100) / 100.0D; }
     public int getMultiplier() { return getData(9, 1); }
     public int getMaxMultiplier() { return getData(10, 32); }
+    /** Cycles are finishing at least once a second, so the per-cycle progress value is meaningless. */
+    public boolean isRapidCycling() { return getData(16, 0) != 0; }
 
     private int getData(int index, int fallback) {
         return baseMachineBE instanceof BioFactoryBE factory ? factory.getMachineData().get(index) : fallback;

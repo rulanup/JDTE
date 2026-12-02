@@ -36,18 +36,20 @@ public abstract class InfusionMachineScreen<T extends InfusionMachineContainer> 
         implements CompactTopSection {
     private static final int BAR_Y = -3;
     private static final int FLUID_X = 26;
-    private static final int MID_Y = 38;
 
-    public static final int CHAMBER_X = 52;
-    public static final int CHAMBER_Y = MID_Y - 19;
-    public static final int CHAMBER_W = 30;
-    public static final int CHAMBER_H = 38;
+    /** Infusion vat sprite (36x58); the glass interior is x+3..x+33, y+9..y+49. */
+    private static final int VAT_X = 56;
+    private static final int VAT_Y = 4;
+    private static final int VAT_INNER_H = 40;
 
-    /** Progress chevrons = JEI recipe click area (the basin holds the input slot, so it cannot be one). */
-    public static final int CHEVRON_X0 = 90;
-    public static final int CHEVRON_X1 = 114;
-    public static final int CHEVRON_Y = MID_Y - 4;
-    private static final int RESULT_X0 = 121;
+    /** Transfer tube between vat and result = progress bar and JEI recipe click area. */
+    public static final int TUBE_X = 92;
+    public static final int TUBE_Y = 29;
+    public static final int TUBE_W = 26;
+    public static final int TUBE_H = 8;
+
+    private static final int RESULT_X0 = 118;
+    private static final int RESULT_Y0 = 20;
     private static final int BUTTON_X = 152;
 
     private ItemStack cachedInput = ItemStack.EMPTY;
@@ -121,46 +123,46 @@ public abstract class InfusionMachineScreen<T extends InfusionMachineContainer> 
         int[] colors = MachineGuiStyle.resolveFluidColors(fluid);
         int left = getGuiLeft();
         int top = getGuiTop();
-        int cy = top + MID_Y;
         int capacity = baseMachineBE instanceof InfusionMachineBE infusion
                 ? infusion.getMaxMB() : InfusionMachineBE.BASE_FLUID_CAPACITY;
 
         MachineFluidBarRenderer.renderBar(graphics, fluid, container.getFluidAmount(), Math.max(1, capacity),
                 left + FLUID_X, top + BAR_Y);
 
-        // supply line: tank -> over -> down into the basin
-        int bx0 = left + CHAMBER_X;
-        int by0 = top + CHAMBER_Y;
-        int bx1 = bx0 + CHAMBER_W;
-        int by1 = by0 + CHAMBER_H;
-        int pipeX = left + 65;
-        MachineGuiStyle.drawPipeH(graphics, left + FLUID_X + 18, pipeX + 4, cy - 31, colors, hasFluid, active, animMs, true);
-        MachineGuiStyle.drawPipeV(graphics, pipeX, cy - 28, by0, colors, hasFluid, active, animMs, true);
+        // supply line: tank -> over -> down into the vat inlet
+        int vx = left + VAT_X;
+        int vy = top + VAT_Y;
+        MachineGuiStyle.drawPipeH(graphics, left + FLUID_X + 18, vx + 20, top - 2, colors, hasFluid, active, animMs, true);
+        MachineGuiStyle.drawPipeV(graphics, vx + 16, top + 1, vy + 1, colors, hasFluid, active, animMs, true);
 
-        // glass basin; the fluid level is the progress
-        MachineGuiStyle.drawRecess(graphics, bx0, by0, bx1, by1);
-        graphics.fill(bx0 + 1, by0 + 1, bx1 - 1, by1 - 1, MachineGuiStyle.COL_GLASS);
-        int innerH = CHAMBER_H - 2;
-        int fillH = active && hasFluid ? Math.max(2, (int) (innerH * frac)) : 0;
+        // vat: the fluid level is the progress
+        MachineGuiStyle.drawStage(graphics, vx, vy, 0, 0, 36, 58);
+        int fillH = active && hasFluid ? Math.max(2, (int) (VAT_INNER_H * frac)) : 0;
+        int floor = vy + 49;
         if (fillH > 0) {
-            MachineFluidBarRenderer.renderFluid(graphics, fluid, bx0 + 1, by1 - 1, CHAMBER_W - 2, fillH);
-            graphics.fill(bx0 + 1, by1 - 1 - fillH, bx1 - 1, by1 - fillH, colors[1]);
-            MachineGuiStyle.drawBubbles(graphics, bx0 + 1, by1 - 1 - fillH, bx1 - 1, by1 - 1, animMs, 4);
-            int dropY = by0 + 2 + (int) ((animMs / 70L) % Math.max(4, innerH - fillH));
-            if (dropY < by1 - 3 - fillH) {
-                graphics.fill(pipeX + 1, dropY, pipeX + 3, dropY + 2, colors[0]);
-                graphics.fill(pipeX + 1, dropY, pipeX + 2, dropY + 1, colors[1]);
-            }
+            MachineFluidBarRenderer.renderFluid(graphics, fluid, vx + 3, floor, 30, fillH);
+            graphics.fill(vx + 3, floor - fillH, vx + 33, floor - fillH + 1, colors[1]);
+            MachineGuiStyle.drawBubbles(graphics, vx + 3, floor - fillH, vx + 33, floor, animMs, 4);
         }
         Slot input = container.slots.get(InfusionMachineBE.INPUT_SLOT);
         graphics.blitSprite(MachineGuiStyle.SLOT_SPRITE, left + input.x - 1, top + input.y - 1, 18, 18);
+        MachineGuiStyle.drawStage(graphics, vx, vy, 40, 0, 36, 58);
 
-        // basin -> result
-        MachineGuiStyle.drawChevronsRight(graphics, left + CHEVRON_X0, left + CHEVRON_X1, cy - 4, frac);
-        MachineGuiStyle.drawScaledTextCentered(graphics, font, active ? (int) (frac * 100) + "%" : "--",
-                left + (CHEVRON_X0 + CHEVRON_X1) / 2 - 1, cy + 8, 0.75F, MachineGuiStyle.COL_TEXT);
+        // transfer tube fills towards the result
+        int tx = left + TUBE_X;
+        int ty = top + TUBE_Y;
+        MachineGuiStyle.drawStage(graphics, tx, ty, 80, 0, TUBE_W, TUBE_H);
+        int tubeFill = active ? (int) (20 * frac) : 0;
+        if (tubeFill > 0) {
+            graphics.fill(tx + 3, ty + 2, tx + 3 + tubeFill, ty + 6, colors[0]);
+            graphics.fill(tx + 3, ty + 2, tx + 3 + tubeFill, ty + 3, colors[1]);
+        }
+        if (active) {
+            MachineGuiStyle.drawScaledTextCentered(graphics, font, (int) (frac * 100) + "%",
+                    tx + TUBE_W / 2, ty + 11, 0.75F, MachineGuiStyle.COL_TEXT);
+        }
 
-        MachineGuiStyle.drawRecess(graphics, left + RESULT_X0, cy - 13, left + RESULT_X0 + 26, cy + 13);
+        MachineGuiStyle.drawRecess(graphics, left + RESULT_X0, top + RESULT_Y0, left + RESULT_X0 + 26, top + RESULT_Y0 + 26);
         Slot output = container.slots.get(InfusionMachineBE.OUTPUT_SLOT);
         if (!output.hasItem()) {
             MachineGuiStyle.drawGhostItem(graphics, expectedResult(input.getItem(), fluid),
@@ -199,14 +201,6 @@ public abstract class InfusionMachineScreen<T extends InfusionMachineContainer> 
             graphics.renderTooltip(font, Component.translatable("justdirethings.screen.fluid", fluid.getHoverName(),
                     MagicHelpers.withSuffix(container.getFluidAmount()), MagicHelpers.withSuffix(capacity)), mouseX, mouseY);
             return;
-        }
-        boolean overBasin = hoveredSlot == null
-                && MiscTools.inBounds(left + CHAMBER_X, top + CHAMBER_Y, CHAMBER_W, CHAMBER_H, mouseX, mouseY);
-        if (overBasin || MiscTools.inBounds(left + CHEVRON_X0, top + MID_Y - 4, CHEVRON_X1 - CHEVRON_X0, 7, mouseX, mouseY)) {
-            int pct = getMenu().getProgress() * 100 / Math.max(1, getMenu().getProgressMax());
-            graphics.renderTooltip(font,
-                    Component.translatable("jdte.screen.infusion.progress", pct).withStyle(ChatFormatting.AQUA),
-                    mouseX, mouseY);
         }
     }
 }

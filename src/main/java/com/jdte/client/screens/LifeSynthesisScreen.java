@@ -48,7 +48,11 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
     public static final int CHAMBER_W = 50;
     public static final int CHAMBER_H = 52;
 
-    private static final int TIER_Y = 52;
+    /** Tier lamp row = JEI recipe click area. */
+    public static final int TIER_X = CHAMBER_X;
+    public static final int TIER_Y = 52;
+    public static final int TIER_W = 51;
+    public static final int TIER_H = 17;
     private static final int REDSTONE_X = 182;
     private static final int SPEED_X = 181;
     private static final String[] TANK_KEYS = {"nutrient", "time", "life"};
@@ -89,7 +93,10 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
     protected void drawMachineSlot(GuiGraphics graphics, Slot slot) {
         if (slot instanceof UpgradeSlot) {
             super.drawMachineSlot(graphics, slot);
+            return;
         }
+        graphics.blitSprite(MachineGuiStyle.SLOT_SPRITE,
+                getGuiLeft() + slot.x - 1, getGuiTop() + slot.y - 1, 18, 18);
     }
 
     @Override

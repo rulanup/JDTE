@@ -192,6 +192,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
                 case 13 -> ContainerDataEncoding.high16(isClientSide() ? syncedProcessFluid : processFluidTank.getFluidAmount());
                 case 14 -> ContainerDataEncoding.high16(isClientSide() ? syncedProductFluid : productFluidTank.getFluidAmount());
                 case 15 -> ContainerDataEncoding.high16(isClientSide() ? syncedFluidCapacity : getMaxFluidCapacity());
+                case 16 -> isClientSide() ? syncedRapidCycling : (isRapidCycling() ? 1 : 0);
                 default -> 0;
             };
         }
@@ -213,16 +214,20 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
                 case 13 -> syncedProcessFluid = ContainerDataEncoding.withHigh16(syncedProcessFluid, value);
                 case 14 -> syncedProductFluid = ContainerDataEncoding.withHigh16(syncedProductFluid, value);
                 case 15 -> syncedFluidCapacity = ContainerDataEncoding.withHigh16(syncedFluidCapacity, value);
+                case 16 -> syncedRapidCycling = value;
                 default -> { }
             }
         }
-        @Override public int getCount() { return 16; }
+        @Override public int getCount() { return 17; }
     };
 
     private int progress;
     private int settlementTicker;
     private boolean clientSyncPending;
     private int syncedProcessTicks = 600;
+    private int syncedRapidCycling;
+    /** Game time of the last finished cycle; not saved, only drives the GUI's "running flat out" readout. */
+    private long lastCycleGameTime = Long.MIN_VALUE;
     private int syncedOutputSlots = BASE_OUTPUT_SLOTS;
     private int syncedLifeFluid;
     private int syncedTimeFluid;
@@ -380,7 +385,14 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
                 && processFluidTank.getFluidAmount() >= recipe.processFluidAmount();
     }
 
+    /** True while cycles finish faster than a progress readout can show (one or more per second). */
+    private boolean isRapidCycling() {
+        return level != null && lastCycleGameTime != Long.MIN_VALUE
+                && level.getGameTime() - lastCycleGameTime <= 20L;
+    }
+
     private void completeCycle() {
+        if (level != null) lastCycleGameTime = level.getGameTime();
         BioFactoryRecipe completedRecipe = cachedRecipe;
         int[] completedInputSlots = cachedRecipeInputSlots == null ? null : cachedRecipeInputSlots.clone();
         boolean creative = UpgradeHelper.hasCreativeUpgrade(this);

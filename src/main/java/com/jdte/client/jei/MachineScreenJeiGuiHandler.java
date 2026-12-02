@@ -44,8 +44,8 @@ public final class MachineScreenJeiGuiHandler implements IGuiContainerHandler<Ba
     public Collection<IGuiClickableArea> getGuiClickableAreas(BaseMachineScreen<?> screen, double guiMouseX, double guiMouseY) {
         if (screen instanceof InfusionMachineScreen<?>) {
             return List.of(IGuiClickableArea.createBasic(
-                    InfusionMachineScreen.CHEVRON_X0, InfusionMachineScreen.CHEVRON_Y,
-                    InfusionMachineScreen.CHEVRON_X1 - InfusionMachineScreen.CHEVRON_X0, 7,
+                    InfusionMachineScreen.TUBE_X, InfusionMachineScreen.TUBE_Y,
+                    InfusionMachineScreen.TUBE_W, InfusionMachineScreen.TUBE_H,
                     InfusionRecipeCategory.RECIPE_TYPE));
         }
         if (screen instanceof GelGeneratorScreen<?>) {

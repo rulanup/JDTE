@@ -14,10 +14,10 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import javax.annotation.Nullable;
 
 public abstract class InfusionMachineContainer extends BaseMachineContainer {
-    public static final int INPUT_SLOT_X = 59;
-    public static final int INPUT_SLOT_Y = 30;
-    public static final int OUTPUT_SLOT_X = 126;
-    public static final int OUTPUT_SLOT_Y = 30;
+    public static final int INPUT_SLOT_X = 66;
+    public static final int INPUT_SLOT_Y = 25;
+    public static final int OUTPUT_SLOT_X = 123;
+    public static final int OUTPUT_SLOT_Y = 25;
 
     private final Block machineBlock;
     protected ContainerData infusionData;

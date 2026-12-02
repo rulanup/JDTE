@@ -167,8 +167,10 @@ public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> {
         BioFactoryBE factory = factoryContainer.getFactory();
         int capacity = Math.max(1, factoryContainer.getFluidCapacity());
         int progress = factoryContainer.getProgress();
-        float frac = Math.clamp(progress / (float) Math.max(1, factoryContainer.getProcessTicks()), 0.0F, 1.0F);
-        boolean active = progress > 0;
+        boolean rapid = factoryContainer.isRapidCycling();
+        float frac = rapid ? 1.0F
+                : Math.clamp(progress / (float) Math.max(1, factoryContainer.getProcessTicks()), 0.0F, 1.0F);
+        boolean active = rapid || progress > 0;
 
         MachineFluidBarRenderer.renderBar(graphics, factory.getLifeFluidTank().getFluid(),
                 factoryContainer.getLifeFluid(), capacity, left + LIFE_X, top + BAND_Y);

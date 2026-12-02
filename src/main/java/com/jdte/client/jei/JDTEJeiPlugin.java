@@ -175,8 +175,8 @@ public class JDTEJeiPlugin implements IModPlugin {
                     BioFactoryScreen.CHEVRON_W, 9, BioFactoryRecipeCategory.RECIPE_TYPE);
         }
         registration.addRecipeClickArea(LifeSynthesisScreen.class,
-                LifeSynthesisScreen.CHAMBER_X, LifeSynthesisScreen.CHAMBER_Y,
-                LifeSynthesisScreen.CHAMBER_W, LifeSynthesisScreen.CHAMBER_H, LifeSynthesisRecipeCategory.RECIPE_TYPE);
+                LifeSynthesisScreen.TIER_X, LifeSynthesisScreen.TIER_Y,
+                LifeSynthesisScreen.TIER_W, LifeSynthesisScreen.TIER_H, LifeSynthesisRecipeCategory.RECIPE_TYPE);
         registration.addRecipeClickArea(AdvancedFluidMixerScreen.class, com.jdte.client.screens.FluidMixerScreen.ARROW_X, com.jdte.client.screens.FluidMixerScreen.ARROW_Y, com.jdte.client.screens.FluidMixerScreen.ARROW_WIDTH, com.jdte.client.screens.FluidMixerScreen.ARROW_HEIGHT, FluidMixerRecipeCategory.RECIPE_TYPE);
         registration.addRecipeClickArea(ExtendedFluidMixerScreen.class, com.jdte.client.screens.FluidMixerScreen.ARROW_X, com.jdte.client.screens.FluidMixerScreen.ARROW_Y, com.jdte.client.screens.FluidMixerScreen.ARROW_WIDTH, com.jdte.client.screens.FluidMixerScreen.ARROW_HEIGHT, FluidMixerRecipeCategory.RECIPE_TYPE);
     }

@@ -28,6 +28,8 @@ public final class MachineGuiStyle {
     public static final ResourceLocation WIDGETS = JDTE.id("textures/gui/greenhouse_widgets.png");
     public static final int WIDGETS_W = 128;
     public static final int WIDGETS_H = 32;
+    /** Hand-shaded stage sprites (infusion vat, mixing flask, product trough); see blockbench/design/gui/machines6.py. */
+    public static final ResourceLocation STAGE = JDTE.id("textures/gui/machine_stage_widgets.png");
     public static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
     public static final ResourceLocation PULL_ITEMS_ICON =
             ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/buttons/pullitems.png");
@@ -341,8 +343,19 @@ public final class MachineGuiStyle {
      * Round mixing vessel: fluids A and B spiral into each other, the product colour spreads from the centre
      * with progress. Pass {@code null} for a missing input fluid.
      */
+    public static void drawStage(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) {
+        RenderSystem.enableBlend();
+        graphics.blit(STAGE, x, y, u, v, w, h, 128, 128);
+        RenderSystem.disableBlend();
+    }
+
     public static void drawSwirlVessel(GuiGraphics graphics, int cx, int cy, int r, int[] colA, int[] colB,
                                        int[] colOut, float progress, float phase) {
+        drawSwirl(graphics, cx, cy, r, colA, colB, colOut, progress, phase, true);
+    }
+
+    public static void drawSwirl(GuiGraphics graphics, int cx, int cy, int r, int[] colA, int[] colB,
+                                 int[] colOut, float progress, float phase, boolean ring) {
         int[] a = colA == null ? new int[]{COL_DARK_GLASS, COL_DARK_GLASS} : colA;
         int[] b = colB == null ? new int[]{COL_DARK_GLASS, COL_DARK_GLASS} : colB;
         for (int y = -r; y <= r; y++) {
@@ -368,6 +381,7 @@ public final class MachineGuiStyle {
                 }
             }
         }
+        if (!ring) return;
         for (int y = -r - 1; y <= r + 1; y++) {
             for (int x = -r - 1; x <= r + 1; x++) {
                 double d = Math.hypot(x, y);

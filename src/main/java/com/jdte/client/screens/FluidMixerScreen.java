@@ -31,20 +31,22 @@ public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends Ba
     public static final int TANK_B_X = 128;
     public static final int TANKS_Y = -3;
 
-    private static final int VESSEL_CX = 87;
-    private static final int VESSEL_CY = 35;
-    private static final int VESSEL_R = 13;
+    /** Mixing flask sprite (33x33); fluid radius 14 around its centre. */
+    private static final int FLASK_X = 71;
+    private static final int FLASK_Y = 19;
+    private static final int VESSEL_R = 14;
 
-    /** Mixing vessel = JEI recipe click area. */
-    public static final int ARROW_X = VESSEL_CX - VESSEL_R - 1;
-    public static final int ARROW_Y = VESSEL_CY - VESSEL_R - 1;
-    public static final int ARROW_WIDTH = VESSEL_R * 2 + 3;
-    public static final int ARROW_HEIGHT = VESSEL_R * 2 + 3;
+    /** Mixing flask = JEI recipe click area. */
+    public static final int ARROW_X = FLASK_X;
+    public static final int ARROW_Y = FLASK_Y;
+    public static final int ARROW_WIDTH = 33;
+    public static final int ARROW_HEIGHT = 33;
 
-    private static final int OUT_X0 = 50;
-    private static final int OUT_Y0 = 51;
-    private static final int OUT_X1 = 124;
-    private static final int OUT_Y1 = 67;
+    /** Product trough sprite (78x16); the glass window is x+4..x+74, y+4..y+12. */
+    private static final int OUT_X0 = 48;
+    private static final int OUT_Y0 = 53;
+    private static final int OUT_X1 = OUT_X0 + 78;
+    private static final int OUT_Y1 = OUT_Y0 + 16;
 
     public static final int REDSTONE_X = 152;
     public static final int REDSTONE_Y = -3;
@@ -117,35 +119,37 @@ public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends Ba
         MachineFluidBarRenderer.renderBar(graphics, fluidB, mixer.getInputBFluidAmount(), capacity,
                 left + TANK_B_X, top + TANKS_Y);
 
-        int cx = left + VESSEL_CX;
-        int cy = top + VESSEL_CY;
-        boolean hasCatalyst = !container.slots.getFirst().getItem().isEmpty();
-        int[] gold = {MachineGuiStyle.COL_GOLD, MachineGuiStyle.COL_GOLD_HI};
-        MachineGuiStyle.drawPipeV(graphics, cx - 2, top + 16, cy - VESSEL_R, gold, hasCatalyst, active, animMs, true);
-        MachineGuiStyle.drawPipeH(graphics, left + TANK_A_X + 18, cx - VESSEL_R, cy - 2, colA, hasA, active, animMs, true);
-        MachineGuiStyle.drawPipeH(graphics, cx + VESSEL_R + 1, left + TANK_B_X, cy - 2, colB, hasB, active, animMs, false);
-        MachineGuiStyle.drawPipeV(graphics, cx - 2, cy + VESSEL_R + 1, top + OUT_Y0, colOut,
-                active || hasOut, active, animMs, true);
+        int fx = left + FLASK_X;
+        int fy = top + FLASK_Y;
+        MachineGuiStyle.drawPipeH(graphics, left + TANK_A_X + 18, fx + 1, fy + 14, colA, hasA, active, animMs, true);
+        MachineGuiStyle.drawPipeH(graphics, fx + 32, left + TANK_B_X, fy + 14, colB, hasB, active, animMs, false);
 
-        float phase = active ? (animMs % 6283L) / 1000.0F : 0.4F;
-        MachineGuiStyle.drawSwirlVessel(graphics, cx, cy, VESSEL_R,
-                hasA ? colA : null, hasB ? colB : null, colOut, frac, phase);
+        // flask: both inputs swirl, the product colour spreads from the centre with progress
+        MachineGuiStyle.drawStage(graphics, fx, fy, 0, 64, 33, 33);
+        if (active || hasA && hasB) {
+            float phase = active ? (animMs % 6283L) / 1000.0F : 0.4F;
+            MachineGuiStyle.drawSwirl(graphics, fx + 16, fy + 16, VESSEL_R, colA, colB, colOut, frac, phase, false);
+        }
+        MachineGuiStyle.drawStage(graphics, fx, fy, 40, 64, 33, 33);
+        MachineGuiStyle.drawStage(graphics, left + 80, top + 15, 80, 64, 14, 4);
 
-        // wide product tank, filling left to right
+        // product trough, filling left to right
         int ox0 = left + OUT_X0;
         int oy0 = top + OUT_Y0;
-        int ox1 = left + OUT_X1;
-        int oy1 = top + OUT_Y1;
-        MachineGuiStyle.drawHTankFrame(graphics, ox0, oy0, ox1, oy1);
+        MachineGuiStyle.drawStage(graphics, ox0, oy0, 0, 104, 78, 16);
         if (hasOut) {
-            int innerW = OUT_X1 - OUT_X0 - 2;
-            int fillW = Math.clamp((long) innerW * mixer.getOutputFluidAmount() / capacity, 1, innerW);
-            MachineFluidBarRenderer.renderFluid(graphics, fluidOut, ox0 + 1, oy1 - 1, fillW, OUT_Y1 - OUT_Y0 - 2);
+            int fillW = Math.clamp((long) 70 * mixer.getOutputFluidAmount() / capacity, 1, 70);
+            MachineFluidBarRenderer.renderFluid(graphics, fluidOut, ox0 + 4, oy0 + 12, fillW, 8);
         }
-        MachineGuiStyle.drawHTankTicks(graphics, ox0, oy0, ox1, oy1);
+        for (int k = 1; k < 4; k++) {
+            int xx = ox0 + 4 + 70 * k / 4;
+            graphics.fill(xx, oy0 + 9, xx + 1, oy0 + 12, 0xFF2E3038);
+        }
 
-        MachineGuiStyle.drawScaledTextRight(graphics, font, active ? (int) (frac * 100) + "%" : "--",
-                ox1, cy + 6, 0.75F, MachineGuiStyle.COL_TEXT);
+        if (active) {
+            MachineGuiStyle.drawScaledTextRight(graphics, font, (int) (frac * 100) + "%",
+                    left + OUT_X1, fy + 22, 0.75F, MachineGuiStyle.COL_TEXT);
+        }
     }
 
     @Override
@@ -175,11 +179,6 @@ public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends Ba
             graphics.renderTooltip(font, Component.translatable("jdte.slot.fluid_mixer_catalyst")
                     .withStyle(ChatFormatting.GRAY), mouseX, mouseY);
             return;
-        }
-        if (MiscTools.inBounds(left + ARROW_X, top + ARROW_Y, ARROW_WIDTH, ARROW_HEIGHT, mouseX, mouseY)) {
-            int percent = mixer.getProgress() * 100 / Math.max(1, mixer.getProgressMax());
-            graphics.renderTooltip(font, Component.translatable("jdte.screen.fluid_mixer.progress", percent)
-                    .withStyle(ChatFormatting.AQUA), mouseX, mouseY);
         }
     }
 

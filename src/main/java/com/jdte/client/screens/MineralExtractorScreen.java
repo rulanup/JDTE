@@ -331,7 +331,8 @@ public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorCo
             )), mouseX, mouseY);
             return;
         }
-        if (MiscTools.inBounds(left + STRATA_X0, top + STRATA_Y0, STRATA_X1 - STRATA_X0, STRATA_Y1 - STRATA_Y0,
+        if (MiscTools.inBounds(left + STRATA_X0, top + STRATA_Y0 + CHEVRON_H, STRATA_X1 - STRATA_X0,
+                STRATA_Y1 - STRATA_Y0 - CHEVRON_H,
                 mouseX, mouseY)) {
             graphics.renderTooltip(font, Language.getInstance().getVisualOrder(List.<FormattedText>of(
                     Component.translatable(stateTranslation())
