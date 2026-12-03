@@ -26,7 +26,12 @@ import java.util.Arrays;
  * swirls both inputs and turns product-coloured from the centre as the batch progresses.
  */
 public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends BaseMachineScreen<T>
-        implements CompactTopSection {
+        implements CompactTopSection, com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(TANK_A_X, TANKS_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TANK_B_X, TANKS_Y), {OUT_X0, OUT_Y0, OUT_X1 - OUT_X0, OUT_Y1 - OUT_Y0}};
+    }
+
     public static final int TANK_A_X = 28;
     public static final int TANK_B_X = 128;
     public static final int TANKS_Y = -3;

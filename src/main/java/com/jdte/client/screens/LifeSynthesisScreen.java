@@ -37,7 +37,12 @@ import java.util.List;
  * The vat keeps a nutrient bath and the Life Fluid rises from the bottom as the batch matures; the running
  * recipe tier is lit under the vat.
  */
-public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContainer> implements CompactTopSection {
+public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContainer> implements CompactTopSection, com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(NUTRIENT_X, BAR_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAR_Y), com.jdte.client.screens.util.GuiTankLayout.bar(LIFE_X, BAR_Y)};
+    }
+
     private static final int BAR_Y = -3;
     private static final int NUTRIENT_X = -4;
     private static final int TIME_X = 16;

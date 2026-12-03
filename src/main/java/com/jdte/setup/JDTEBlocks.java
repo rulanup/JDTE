@@ -122,6 +122,7 @@ public class JDTEBlocks {
     public static final DeferredHolder<Block, LootFabricatorBlock> LOOT_FABRICATOR = BLOCKS.register("loot_fabricator", LootFabricatorBlock::new);
 
     // Advanced Energy Transmitter
+    public static final DeferredHolder<Block, CreativeEnergyCellBlock> CREATIVE_ENERGY_CELL = BLOCKS.register("creative_energy_cell", CreativeEnergyCellBlock::new);
     public static final DeferredHolder<Block, AdvancedEnergyTransmitterBlock> ADVANCED_ENERGY_TRANSMITTER = BLOCKS.register("advanced_energy_transmitter", AdvancedEnergyTransmitterBlock::new);
 
     // Fluid Mixer

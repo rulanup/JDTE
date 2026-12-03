@@ -8,7 +8,9 @@ import com.jdte.common.network.data.AutoIoConfigPayload;
 import com.jdte.common.network.data.AutoIoConfigSyncPayload;
 import com.jdte.common.network.data.BioCrusherPayload;
 import com.jdte.common.network.data.FilterPagePayload;
+import com.jdte.common.network.data.CreativeEnergyCellPayload;
 import com.jdte.common.network.data.GreenhouseCollectPayload;
+import com.jdte.common.network.data.MachineTankClickPayload;
 import com.jdte.common.network.data.GelGeneratorPayload;
 import com.jdte.common.network.data.LifeExtractorPayload;
 import com.jdte.common.network.data.PotionBrewerRecipeLockPayload;
@@ -58,7 +60,9 @@ import com.jdte.common.network.handler.LifeSynthesisRunningPacket;
 import com.jdte.common.network.handler.AutoIoConfigPacket;
 import com.jdte.common.network.handler.BioCrusherPacket;
 import com.jdte.common.network.handler.FilterPagePacket;
+import com.jdte.common.network.handler.CreativeEnergyCellPacket;
 import com.jdte.common.network.handler.GreenhouseCollectPacket;
+import com.jdte.common.network.handler.MachineTankClickPacket;
 import com.jdte.common.network.handler.GelGeneratorPacket;
 import com.jdte.common.network.handler.LifeExtractorPacket;
 import com.jdte.common.network.handler.PotionBrewerRecipeLockPacket;
@@ -138,5 +142,11 @@ public class JDTEPacketHandler {
         registrar.playToServer(GreenhouseCollectPayload.TYPE,
                 GreenhouseCollectPayload.STREAM_CODEC,
                 GreenhouseCollectPacket::handle);
+        registrar.playToServer(CreativeEnergyCellPayload.TYPE,
+                CreativeEnergyCellPayload.STREAM_CODEC,
+                CreativeEnergyCellPacket::handle);
+        registrar.playToServer(MachineTankClickPayload.TYPE,
+                MachineTankClickPayload.STREAM_CODEC,
+                MachineTankClickPacket::handle);
     }
 }

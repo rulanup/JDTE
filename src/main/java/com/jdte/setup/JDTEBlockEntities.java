@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.jdte.common.blockentities.CreativeEnergyCellBE;
 public class JDTEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JDTE.MODID);
 
@@ -161,6 +162,8 @@ public class JDTEBlockEntities {
             "loot_fabricator", () -> BlockEntityType.Builder.of(LootFabricatorBE::new, JDTEBlocks.LOOT_FABRICATOR.get()).build(null));
 
     // Advanced Energy Transmitter
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeEnergyCellBE>> CREATIVE_ENERGY_CELL = BLOCK_ENTITIES.register(
+            "creative_energy_cell", () -> BlockEntityType.Builder.of(CreativeEnergyCellBE::new, JDTEBlocks.CREATIVE_ENERGY_CELL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedEnergyTransmitterBE>> ADVANCED_ENERGY_TRANSMITTER = BLOCK_ENTITIES.register(
             "advanced_energy_transmitter", () -> BlockEntityType.Builder.of(AdvancedEnergyTransmitterBE::new, JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get()).build(null));
 

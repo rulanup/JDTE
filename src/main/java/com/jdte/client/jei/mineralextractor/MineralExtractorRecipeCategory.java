@@ -1,9 +1,12 @@
 package com.jdte.client.jei.mineralextractor;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.OutputScrollGrid;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
+import com.mojang.blaze3d.platform.InputConstants;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -32,31 +35,31 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
 
     private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final ResourceLocation JDT_BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
-    private static final ResourceLocation JDT_POWER_BAR = ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/powerbar.png");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "textures/gui/fluid_bar.png");
 
-    private static final int WIDTH = 192;
-    private static final int HEIGHT = 90;
-    private static final int INPUT_X = 6;
-    private static final int INPUT_Y = 43;
-    private static final int FLUID_FORTUNE_X = 28;
-    private static final int FLUID_ACCELERATION_X = 48;
-    private static final int FLUID_Y = 16;
-    private static final int ARROW_X = 68;
-    private static final int ARROW_Y = 43;
-    private static final int OUTPUT_START_X = 94;
-    private static final int OUTPUT_START_Y = 16;
-    private static final int ENERGY_X = 170;
-    private static final int ENERGY_Y = 16;
+    private static final int WIDTH = 200;
+    private static final int HEIGHT = 102;
+    private static final int BAND_Y = 16;
+    private static final int FLUID_FORTUNE_X = 6;
+    private static final int FLUID_ACCELERATION_X = 26;
+    private static final int FLUID_Y = BAND_Y;
+    private static final int INPUT_X = 48;
+    private static final int INPUT_Y = BAND_Y;
+    private static final int STRATA_X0 = 70;
+    private static final int STRATA_X1 = 104;
+    private static final int OUTPUT_START_X = 108;
+    private static final int OUTPUT_START_Y = BAND_Y;
 
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
+    private final OutputScrollGrid outputs;
 
     public MineralExtractorRecipeCategory(IGuiHelper guiHelper) {
         icon = guiHelper.createDrawableItemStack(new ItemStack(JDTEBlocks.MINERAL_EXTRACTOR.get()));
         fluidBackground = guiHelper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = guiHelper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
+        outputs = new OutputScrollGrid(guiHelper, OUTPUT_START_X, OUTPUT_START_Y, 4, 4);
     }
 
     @Override
@@ -136,24 +139,36 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
                     });
         }
 
-        for (int i = 0; i < recipe.minerals().size(); i++) {
-            MineralExtractorJeiRecipe.DisplayMineral mineral = recipe.minerals().get(i);
-            int col = i % 4;
-            int row = i / 4;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_START_X + col * 18 + 1, OUTPUT_START_Y + row * 18 + 1)
-                    .addItemStack(mineral.stack())
-                    .addRichTooltipCallback((view, tooltip) -> {
-                        tooltip.add(Component.translatable("jei.jdte.mineral_extractor.chance", mineral.chancePercent())
-                                .withStyle(ChatFormatting.GOLD));
-                        tooltip.add(Component.translatable("jdte.screen.mineral_survey.details",
-                                formatHeight(mineral.entry().minY()),
-                                formatHeight(mineral.entry().maxY()),
-                                mineral.entry().veinSize(),
-                                Component.translatable("jdte.mineral.confidence."
-                                        + mineral.entry().confidence().name().toLowerCase(Locale.ROOT)))
-                                .withStyle(ChatFormatting.GRAY));
-                    });
-        }
+        outputs.addOutputs(builder, stacks(recipe),
+                (index, tooltip) -> addMineralTooltip(tooltip, recipe.minerals().get(index)));
+    }
+
+    private static List<ItemStack> stacks(MineralExtractorJeiRecipe recipe) {
+        return recipe.minerals().stream().map(MineralExtractorJeiRecipe.DisplayMineral::stack).toList();
+    }
+
+    private static void addMineralTooltip(ITooltipBuilder tooltip, MineralExtractorJeiRecipe.DisplayMineral mineral) {
+        tooltip.add(Component.translatable("jei.jdte.mineral_extractor.chance", mineral.chancePercent())
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("jdte.screen.mineral_survey.details",
+                formatHeight(mineral.entry().minY()),
+                formatHeight(mineral.entry().maxY()),
+                mineral.entry().veinSize(),
+                Component.translatable("jdte.mineral.confidence."
+                        + mineral.entry().confidence().name().toLowerCase(Locale.ROOT)))
+                .withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, MineralExtractorJeiRecipe recipe, IRecipeSlotsView slots,
+                           double mouseX, double mouseY) {
+        outputs.getTooltip(tooltip, recipe.id(), stacks(recipe), mouseX, mouseY,
+                (index, builder) -> addMineralTooltip(builder, recipe.minerals().get(index)));
+    }
+
+    @Override
+    public boolean handleInput(MineralExtractorJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
+        return outputs.handleInput(recipe.id(), stacks(recipe), mouseX, mouseY, input);
     }
 
     @Override
@@ -161,52 +176,24 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
         graphics.blitSprite(JDT_BACKGROUND, 0, 0, WIDTH, HEIGHT);
 
         Component biomeName = Component.translatable(net.minecraft.Util.makeDescriptionId("biome", recipe.biomeId()));
-        int maxTitleWidth = recipe.totalPages() > 1 ? WIDTH - 40 : WIDTH - 12;
-        var titleLines = Minecraft.getInstance().font.split(biomeName, maxTitleWidth);
+        var titleLines = Minecraft.getInstance().font.split(biomeName, WIDTH - 12);
         if (!titleLines.isEmpty()) {
             graphics.drawString(Minecraft.getInstance().font, titleLines.getFirst(), 6, 5, 0xFF30271D, false);
         }
-        if (recipe.totalPages() > 1) {
-            String pageText = (recipe.outputPage() + 1) + "/" + recipe.totalPages();
-            graphics.drawString(Minecraft.getInstance().font, pageText,
-                    WIDTH - 6 - Minecraft.getInstance().font.width(pageText), 5, 0xFF75664F, false);
-        }
 
         graphics.blitSprite(SLOT, INPUT_X, INPUT_Y, 18, 18);
-        for (int i = 0; i < 16; i++) {
-            int col = i % 4;
-            int row = i / 4;
-            graphics.blitSprite(SLOT, OUTPUT_START_X + col * 18, OUTPUT_START_Y + row * 18, 18, 18);
-        }
+        outputs.draw(graphics, recipe.id(), stacks(recipe), mouseX, mouseY);
 
-        drawArrow(graphics, ARROW_X, ARROW_Y);
+        // ground cross-section with the drill sinking over one cycle, like the machine screen
+        float frac = (System.currentTimeMillis() % 3000L) / 3000.0F;
+        com.jdte.client.screens.util.MachineGuiStyle.drawStrata(graphics, Minecraft.getInstance().font,
+                STRATA_X0, BAND_Y, STRATA_X1, BAND_Y + 72, frac, null);
 
-        int fill = 1 + (int) ((System.currentTimeMillis() / 35) % 70);
-        graphics.blit(JDT_POWER_BAR, ENERGY_X, ENERGY_Y, 0, 0, 18, 72, 36, 72);
-        graphics.blit(JDT_POWER_BAR, ENERGY_X + 1, ENERGY_Y + 70 - fill, 19, 70 - fill, 16, fill, 36, 72);
-        if (mouseX >= ENERGY_X && mouseX < ENERGY_X + 18 && mouseY >= ENERGY_Y && mouseY < ENERGY_Y + 72) {
-            graphics.renderTooltip(Minecraft.getInstance().font,
-                    Component.literal(recipe.energyCost() + " FE / cycle"), (int) mouseX, (int) mouseY);
-        }
-    }
-
-    private static void drawArrow(GuiGraphics graphics, int x, int y) {
-        int progressWidth = (int) ((System.currentTimeMillis() / 80) % 24);
-        drawArrowLayer(graphics, x, y, 24, 0xFF2B2B2B);
-        drawArrowLayer(graphics, x + 1, y + 1, 22, 0xFF8A8A8A);
-        if (progressWidth > 0) {
-            drawArrowLayer(graphics, x + 1, y + 1, Math.min(22, progressWidth), 0xFF287B91);
-        }
-    }
-
-    private static void drawArrowLayer(GuiGraphics graphics, int x, int y, int width, int color) {
-        int headStart = Math.max(0, width - 8);
-        if (headStart > 0) {
-            graphics.fill(x, y + 4, x + headStart, y + 11, color);
-        }
-        for (int i = 0; i < Math.min(8, width); i++) {
-            int currentX = x + headStart + i;
-            graphics.fill(currentX, y + 7 - i, currentX + 1, y + 8 + i, color);
+        com.jdte.client.screens.util.MachineGuiStyle.drawScaledTextLeft(graphics, Minecraft.getInstance().font,
+                recipe.energyCost() + " FE", 6, HEIGHT - 10, 0.75F, 0xFF545454);
+        if (recipe.fortuneBonusPercent() > 0) {
+            com.jdte.client.screens.util.MachineGuiStyle.drawScaledTextRight(graphics, Minecraft.getInstance().font,
+                    "+" + recipe.fortuneBonusPercent() + "%", OUTPUT_START_X + 72, HEIGHT - 10, 0.75F, 0xFF8A6A10);
         }
     }
 

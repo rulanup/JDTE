@@ -74,6 +74,11 @@ public final class MachineCapabilities {
     private static final IBlockCapabilityProvider<IEnergyStorage, Direction> POWERED_ENERGY =
             (level, pos, state, be, side) -> be instanceof PoweredMachineBE powered ? powered.getEnergyStorage() : null;
 
+    /** Creative Energy Cell: an inexhaustible source on every side. */
+    private static final IBlockCapabilityProvider<IEnergyStorage, Direction> CREATIVE_CELL_ENERGY =
+            (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.CreativeEnergyCellBE cell
+                    ? cell.getEnergyStorage() : null;
+
     private static final IBlockCapabilityProvider<IEnergyStorage, Direction> SOLAR_PANEL_ENERGY =
             (level, pos, state, be, side) -> be instanceof SolarPanelBE solar ? solar.getEnergyStorage() : null;
 
@@ -321,6 +326,7 @@ public final class MachineCapabilities {
             machine(JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER,
                     energy(EXTENDED_TRANSMITTER_INPUT_ENERGY), items(MACHINE_ITEMS)),
             machine(JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER, energy(TRANSMITTER_INPUT_ENERGY), items(MACHINE_ITEMS)),
+            machine(JDTEBlocks.CREATIVE_ENERGY_CELL, energy(CREATIVE_CELL_ENERGY)),
 
             // --- Tiered Solar Panels ---
             machine(JDTEBlocks.CONCENTRATED_SOLAR_PANEL, energy(SOLAR_PANEL_ENERGY)),

@@ -36,7 +36,8 @@ public record MineralExtractorJeiRecipe(
         int fortuneBonusPercent,
         int energyCost
 ) {
-    public static final int PAGE_SIZE = 16;
+    /** Every mineral of a biome goes on one page; the category scrolls its output grid. */
+    public static final int PAGE_SIZE = 4096;
 
     public record DisplayMineral(ItemStack stack, MineralEntry entry, String chancePercent) { }
 

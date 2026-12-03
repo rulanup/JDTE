@@ -33,7 +33,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * infuses, chevrons light towards the result frame, and the result frame previews the expected item as a ghost.
  */
 public abstract class InfusionMachineScreen<T extends InfusionMachineContainer> extends BaseMachineScreen<T>
-        implements CompactTopSection {
+        implements CompactTopSection, com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(FLUID_X, BAR_Y)};
+    }
+
     private static final int BAR_Y = -3;
     private static final int FLUID_X = 26;
 

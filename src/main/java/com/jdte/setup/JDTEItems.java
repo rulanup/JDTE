@@ -190,6 +190,8 @@ public class JDTEItems {
     public static final DeferredHolder<Item, BlockItem> LOOT_FABRICATOR = ITEMS.register("loot_fabricator", () -> new BlockItem(JDTEBlocks.LOOT_FABRICATOR.get(), new Item.Properties()));
 
     // Advanced Energy Transmitter
+    public static final DeferredHolder<Item, BlockItem> CREATIVE_ENERGY_CELL = blockItem(
+            "creative_energy_cell", JDTEBlocks.CREATIVE_ENERGY_CELL);
     public static final DeferredHolder<Item, BlockItem> ADVANCED_ENERGY_TRANSMITTER = ITEMS.register("advanced_energy_transmitter", () -> new BlockItem(JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get(), new Item.Properties()));
 
     // Tiered Solar Panels

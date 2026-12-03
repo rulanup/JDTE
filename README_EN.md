@@ -245,6 +245,7 @@ Overclock and Underclock cannot be installed together. The Creative Upgrade also
 |---|---|
 | Advanced Item Collector | Inserts drops into its facing inventory before they enter the world; supports oversized-stack pre-transfer, AE2 `ME_STORAGE`, and ExtendedAE interfaces |
 | Advanced Energy Transmitter | Fairly supplies every FE receiver in a configurable 3D area; fixed-budget demand batching raises overclocked throughput without more scans, AE2 plus Applied Flux enables direct ME-cable access to FE stored on energy disks, and an optional player binding prioritizes FE equipment in the online player's hotbar, hands, armor, and Curios slots across dimensions |
+| Creative Energy Cell | Creative-only inexhaustible FE source that pushes into the energy handlers on all six sides; 64,000 FE/t per side by default, with GUI toggles for per-second transfer (one full top-up every second) and ignoring the transfer limit |
 | AE Extraction Upgrade | Bind it in an AE2 Wireless Access Point, then smith it onto a JDT/JDTE FE or fluid item to refill carried resources; Applied Flux is optional and empty universal fluid containers are never selected speculatively |
 | Entity Suppressor | Suppresses entity updates, prevents entity spawning, disables entity rendering, disables block entity rendering, or disables particles |
 | Range Blocker | Contains mobs inside an area or prevents player magnets from attracting items within it |

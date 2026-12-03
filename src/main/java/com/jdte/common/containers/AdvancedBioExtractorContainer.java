@@ -24,7 +24,7 @@ public class AdvancedBioExtractorContainer extends BioExtractorContainer {
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 3; col++) {
                     int slotIndex = row * 3 + col;
-                    addSlot(new SlotItemHandler(machineHandler, slotIndex, 62 + col * 18, 20 + row * 18));
+                    addSlot(new SlotItemHandler(machineHandler, slotIndex, 116 + col * 18, -4 + row * 18));
                 }
             }
         }

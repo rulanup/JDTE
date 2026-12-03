@@ -37,7 +37,12 @@ import java.util.Locale;
  * cross-section whose drill sinks from the surface to the deepslate over one cycle, the 3x3 filter block,
  * the button column and the fixed 16x4 store.
  */
-public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorContainer> {
+public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorContainer> implements com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(EXP_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAND_Y)};
+    }
+
     private static final int BAND_Y = -81;
     private static final int EXP_X = -36;
     private static final int TIME_X = -16;
@@ -61,9 +66,6 @@ public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorCo
 
     private static final int SIDE_BTN_X = 214;
     private static final int SPEED_X = 213;
-
-    private static final int[] SHALLOW_ORES = {0xFFD8AF93, 0xFF2E2E2E, 0xFFE07C4E, 0xFF2E2E2E, 0xFFD8AF93};
-    private static final int[] DEEP_ORES = {0xFF5DECF5, 0xFFE0281E, 0xFF2C5FC0, 0xFFFCEE4B, 0xFFD8AF93, 0xFF17DD62};
 
     private final MineralExtractorContainer extractorContainer;
     private NumberButton multiplierButton;
@@ -180,11 +182,11 @@ public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorCo
         FluidDisplays displays = fluidDisplays();
         MachineFluidBarRenderer.renderBar(graphics,
                 displays.experience().renderedFluid(), displays.experience().amount(),
-                displays.experience().capacity(), displays.experience().configuredGhost(),
+                displays.experience().capacity(),
                 left + EXP_X, top + BAND_Y);
         MachineFluidBarRenderer.renderBar(graphics,
                 displays.acceleration().renderedFluid(), displays.acceleration().amount(),
-                displays.acceleration().capacity(), displays.acceleration().configuredGhost(),
+                displays.acceleration().capacity(),
                 left + TIME_X, top + BAND_Y);
 
         // survey slot column
@@ -198,7 +200,8 @@ public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorCo
             }
         }
 
-        renderStrata(graphics, left + STRATA_X0, top + STRATA_Y0, left + STRATA_X1, top + STRATA_Y1, frac, running);
+        MachineGuiStyle.drawStrata(graphics, font, left + STRATA_X0, top + STRATA_Y0, left + STRATA_X1,
+                top + STRATA_Y1, frac, running ? (int) (frac * 100) + "%" : "--");
 
         int activeSlots = extractorContainer.getActiveOutputSlots();
         MachineGuiStyle.drawStore(graphics, font, left + MineralExtractorContainer.OUTPUT_START_X,
@@ -207,55 +210,6 @@ public class MineralExtractorScreen extends BaseMachineScreen<MineralExtractorCo
         int used = extractorContainer.countOccupiedOutputSlots();
         MachineGuiStyle.drawScaledTextCentered(graphics, font, used + "/" + activeSlots,
                 left + SIDE_BTN_X + 8, top + BAND_Y + 51, 0.5F, 0x606060);
-    }
-
-    /** Ground cross-section; the drill string sinks from the surface into the deepslate over one cycle. */
-    private void renderStrata(GuiGraphics graphics, int x0, int y0, int x1, int y1, float frac, boolean running) {
-        MachineGuiStyle.drawRecess(graphics, x0, y0, x1, y1);
-        int ix0 = x0 + 1;
-        int ix1 = x1 - 1;
-        int surface = y0 + 9;
-        graphics.fill(ix0, y0 + 1, ix1, surface, MachineGuiStyle.COL_GLASS);
-        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("grass_block_top"),
-                ix0, surface, ix1, surface + 3, x0, surface, 0x7CBD6B);
-        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("dirt"),
-                ix0, surface + 3, ix1, surface + 11, x0, surface + 3, 0xFFFFFF);
-        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("stone"),
-                ix0, surface + 11, ix1, surface + 35, x0, surface + 11, 0xFFFFFF);
-        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("deepslate"),
-                ix0, surface + 35, ix1, y1 - 1, x0, surface + 35, 0xFFFFFF);
-
-        // ore specks, fixed pattern
-        int cx = (x0 + x1) / 2;
-        int step = (x1 - x0 - 14) / 9;
-        for (int band = 0; band < 2; band++) {
-            int[] ores = band == 0 ? SHALLOW_ORES : DEEP_ORES;
-            int ya = band == 0 ? surface + 13 : surface + 38;
-            int span = band == 0 ? 16 : Math.max(4, y1 - 9 - ya);
-            for (int k = 0; k < 9; k++) {
-                int ox = x0 + 4 + k * step + (k * 7 + band * 3) % 6;
-                if (Math.abs(ox + 2 - cx) < 9) continue;
-                int oy = ya + (k * 11 + band * 5) % span;
-                int col = ores[k % ores.length];
-                graphics.fill(ox, oy, ox + 2, oy + 2, col);
-                graphics.fill(ox + 3, oy + 1, ox + 5, oy + 3, col);
-                graphics.fill(ox + 1, oy + 3, ox + 3, oy + 4, col);
-            }
-        }
-
-        // derrick + drill string
-        int depth = surface + (int) ((y1 - 8 - surface) * frac);
-        graphics.fill(cx - 3, surface, cx + 3, depth, 0xFF242428);
-        graphics.fill(cx - 1, y0 + 3, cx + 1, depth, 0xFFB0B0B0);
-        graphics.fill(cx - 6, y0 + 2, cx + 6, y0 + 4, 0xFF5A5A60);
-        graphics.fill(cx - 6, y0 + 4, cx - 5, surface, 0xFF5A5A60);
-        graphics.fill(cx + 5, y0 + 4, cx + 6, surface, 0xFF5A5A60);
-        for (int k = 0; k < 5; k++) {
-            graphics.fill(cx - 3 + k / 2, depth + k, cx + 3 - k / 2, depth + k + 1,
-                    k < 3 ? MachineGuiStyle.COL_GOLD_HI : MachineGuiStyle.COL_GOLD_SH);
-        }
-        MachineGuiStyle.drawScaledTextRight(graphics, font, running ? (int) (frac * 100) + "%" : "--",
-                x1 - 3, y0 + 2, 0.5F, 0xFF464646);
     }
 
     private boolean isRunning() {

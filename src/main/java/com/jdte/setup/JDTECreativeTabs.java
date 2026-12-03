@@ -147,6 +147,7 @@ public class JDTECreativeTabs {
 
                 // Advanced Energy Transmitter
                 output.accept(JDTEItems.ADVANCED_ENERGY_TRANSMITTER.get());
+                output.accept(JDTEItems.CREATIVE_ENERGY_CELL.get());
 
                 // Tiered Solar Panels
                 output.accept(JDTEItems.CONCENTRATED_SOLAR_PANEL.get());

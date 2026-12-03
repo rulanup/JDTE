@@ -144,6 +144,10 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
             cir.setReturnValue(true);
             return;
         }
+        if ((button == 0 || button == 1) && jdte$clickTankWithContainer(mouseX, mouseY)) {
+            cir.setReturnValue(true);
+            return;
+        }
         if (button != 0) return;
 
         if (jdte$hasIoConfigTarget()) {
@@ -238,6 +242,38 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
         } else {
             jdte$ioConfigOpen = false;
         }
+    }
+
+    /** Clicking a fluid tank while carrying a bucket or fluid container fills or empties it server-side. */
+    @Unique
+    private boolean jdte$clickTankWithContainer(double mouseX, double mouseY) {
+        if (container == null || baseMachineBE == null) return false;
+        net.minecraft.world.item.ItemStack carried = container.getCarried();
+        if (carried.isEmpty()
+                || carried.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) == null) {
+            return false;
+        }
+        int tank = -1;
+        if ((Object) this instanceof com.jdte.client.screens.util.GuiTankLayout layout) {
+            int[][] areas = layout.getGuiTankAreas();
+            for (int i = 0; i < areas.length; i++) {
+                if (MiscTools.inBounds(getGuiLeft() + areas[i][0], getGuiTop() + areas[i][1],
+                        areas[i][2], areas[i][3], mouseX, mouseY)) {
+                    tank = i;
+                    break;
+                }
+            }
+        } else if (!com.jdte.common.utils.MachineGuiTanks.tanks(baseMachineBE).isEmpty()) {
+            int offset = UpgradeHelper.hasFluidStorageUpgrade(baseMachineBE)
+                    ? jdte$getClickerFluidBarOffset() : ((BaseMachineScreen<?>) (Object) this).getFluidBarOffset();
+            if (MiscTools.inBounds(topSectionLeft + offset, topSectionTop + 5, 18, 72, mouseX, mouseY)) {
+                tank = 0;
+            }
+        }
+        if (tank < 0) return false;
+        PacketDistributor.sendToServer(new com.jdte.common.network.data.MachineTankClickPayload(tank));
+        jdte$playClickSound();
+        return true;
     }
 
     @Unique

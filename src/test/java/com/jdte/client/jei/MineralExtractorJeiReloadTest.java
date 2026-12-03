@@ -80,13 +80,14 @@ class MineralExtractorJeiReloadTest {
         assertEquals(original.id(), edited.id(), "Biome recipes retain stable id");
         assertTrue(edited.minerals().getFirst().stack().is(Items.DIAMOND_ORE));
 
-        // Paging test: 18 entries produce 2 pages
+        // More minerals than one screen of slots stay on a single recipe; the page scrolls its output grid
         List<MineralEntry> eighteenEntries = new ArrayList<>();
         for (int i = 0; i < 18; i++) {
             eighteenEntries.add(entry("minecraft:iron_ore", 10L));
         }
         MineralSurveyClientCache.set(List.of(survey("minecraft:plains", eighteenEntries)));
-        assertEquals(2, visible.size(), "18 minerals should be split into 2 pages of 16 and 2");
+        assertEquals(1, visible.size(), "18 minerals stay on one scrollable recipe page");
+        assertEquals(18, visible.iterator().next().minerals().size());
 
         // Clear cache
         MineralSurveyClientCache.set(List.of());

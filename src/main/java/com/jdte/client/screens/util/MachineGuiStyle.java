@@ -214,7 +214,7 @@ public final class MachineGuiStyle {
         float height = Math.max(0.45F, entity.getBbHeight());
         float scale = Math.min(boxW / width, boxH / height) * 0.72F;
 
-        graphics.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
+        enableScissor(graphics, x0 + 1, y0 + 1, x1 - 1, y1 - 1);
         PoseStack pose = graphics.pose();
         pose.pushPose();
         try {
@@ -269,7 +269,7 @@ public final class MachineGuiStyle {
     public static void fillSprite(GuiGraphics graphics, TextureAtlasSprite sprite, int x0, int y0, int x1, int y1,
                                   int originX, int originY, int rgbTint) {
         if (x1 <= x0 || y1 <= y0) return;
-        graphics.enableScissor(x0, y0, x1, y1);
+        enableScissor(graphics, x0, y0, x1, y1);
         graphics.setColor((rgbTint >> 16 & 0xFF) / 255.0F, (rgbTint >> 8 & 0xFF) / 255.0F, (rgbTint & 0xFF) / 255.0F, 1.0F);
         int startX = originX + Math.floorDiv(x0 - originX, 16) * 16;
         int startY = originY + Math.floorDiv(y0 - originY, 16) * 16;
@@ -280,6 +280,79 @@ public final class MachineGuiStyle {
         }
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         graphics.disableScissor();
+    }
+
+    private static final int[] SHALLOW_ORES = {0xFFD8AF93, 0xFF2E2E2E, 0xFFE07C4E, 0xFF2E2E2E, 0xFFD8AF93};
+    private static final int[] DEEP_ORES = {0xFF5DECF5, 0xFFE0281E, 0xFF2C5FC0, 0xFFFCEE4B, 0xFFD8AF93, 0xFF17DD62};
+
+    /** Scissor in GUI coordinates that also honours the current pose translation (JEI draws translated). */
+    public static void enableScissor(GuiGraphics graphics, int x0, int y0, int x1, int y1) {
+        org.joml.Matrix4f pose = graphics.pose().last().pose();
+        org.joml.Vector3f a = pose.transformPosition(x0, y0, 0.0F, new org.joml.Vector3f());
+        org.joml.Vector3f b = pose.transformPosition(x1, y1, 0.0F, new org.joml.Vector3f());
+        graphics.enableScissor(Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y));
+    }
+
+    /** Ground cross-section; the drill string sinks from the surface into the deepslate with {@code frac}. */
+    public static void drawStrata(GuiGraphics graphics, Font font, int x0, int y0, int x1, int y1, float frac, String label) {
+        drawRecess(graphics, x0, y0, x1, y1);
+        int ix0 = x0 + 1;
+        int ix1 = x1 - 1;
+        int height = y1 - y0;
+        int surface = y0 + Math.max(5, height / 8);
+        int dirtEnd = surface + 3 + Math.max(4, height / 9);
+        int stoneEnd = dirtEnd + height / 3;
+        graphics.fill(ix0, y0 + 1, ix1, surface, COL_GLASS);
+        fillSprite(graphics, blockSprite("grass_block_top"), ix0, surface, ix1, surface + 3, x0, surface, 0x7CBD6B);
+        fillSprite(graphics, blockSprite("dirt"), ix0, surface + 3, ix1, dirtEnd, x0, surface + 3, 0xFFFFFF);
+        fillSprite(graphics, blockSprite("stone"), ix0, dirtEnd, ix1, stoneEnd, x0, dirtEnd, 0xFFFFFF);
+        fillSprite(graphics, blockSprite("deepslate"), ix0, stoneEnd, ix1, y1 - 1, x0, stoneEnd, 0xFFFFFF);
+
+        int cx = (x0 + x1) / 2;
+        int columns = Math.max(2, (x1 - x0 - 8) / 13);
+        int step = (x1 - x0 - 12) / columns;
+        for (int band = 0; band < 2; band++) {
+            int[] ores = band == 0 ? SHALLOW_ORES : DEEP_ORES;
+            int ya = band == 0 ? dirtEnd + 2 : stoneEnd + 3;
+            int span = Math.max(3, (band == 0 ? stoneEnd : y1 - 3) - ya - 4);
+            for (int k = 0; k < columns; k++) {
+                int ox = x0 + 4 + k * step + (k * 7 + band * 3) % 6;
+                if (Math.abs(ox + 2 - cx) < 8 || ox + 6 > ix1) continue;
+                int oy = ya + (k * 11 + band * 5) % span;
+                int col = ores[k % ores.length];
+                graphics.fill(ox, oy, ox + 2, oy + 2, col);
+                graphics.fill(ox + 3, oy + 1, ox + 5, oy + 3, col);
+                graphics.fill(ox + 1, oy + 3, ox + 3, oy + 4, col);
+            }
+        }
+
+        int depth = surface + (int) ((y1 - 8 - surface) * Math.clamp(frac, 0.0F, 1.0F));
+        graphics.fill(cx - 3, surface, cx + 3, depth, 0xFF242428);
+        graphics.fill(cx - 1, y0 + 3, cx + 1, depth, 0xFFB0B0B0);
+        graphics.fill(cx - 6, y0 + 2, cx + 6, y0 + 4, 0xFF5A5A60);
+        graphics.fill(cx - 6, y0 + 4, cx - 5, surface, 0xFF5A5A60);
+        graphics.fill(cx + 5, y0 + 4, cx + 6, surface, 0xFF5A5A60);
+        for (int k = 0; k < 5; k++) {
+            graphics.fill(cx - 3 + k / 2, depth + k, cx + 3 - k / 2, depth + k + 1, k < 3 ? COL_GOLD_HI : COL_GOLD_SH);
+        }
+        if (label != null) {
+            drawScaledTextRight(graphics, font, label, x1 - 3, y0 + 2, 0.5F, 0xFF464646);
+        }
+    }
+
+    /** Small pasture backdrop (grey back wall, fence, grass strip) for windows that show a live animal. */
+    public static void drawPasture(GuiGraphics graphics, int x0, int y0, int x1, int y1) {
+        drawRecess(graphics, x0, y0, x1, y1);
+        graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFF9EA4A8);
+        TextureAtlasSprite planks = blockSprite("oak_planks");
+        for (int ry : new int[]{y1 - 26, y1 - 17}) {
+            if (ry > y0 + 2) fillSprite(graphics, planks, x0 + 1, ry, x1 - 1, ry + 3, x0, ry, 0xFFFFFF);
+        }
+        for (int fx = x0 + 6; fx < x1 - 6; fx += 18) {
+            fillSprite(graphics, planks, fx, Math.max(y0 + 1, y1 - 30), fx + 4, y1 - 8, fx, y1 - 30, 0xFFFFFF);
+        }
+        fillSprite(graphics, blockSprite("grass_block_top"), x0 + 1, y1 - 9, x1 - 1, y1 - 4, x0, y1 - 9, 0x7CBD6B);
+        fillSprite(graphics, blockSprite("dirt"), x0 + 1, y1 - 4, x1 - 1, y1 - 1, x0, y1 - 4, 0xFFFFFF);
     }
 
     /** Right-pointing engraved chevrons (8 px pitch, 7 px tall) lighting gold left to right. */

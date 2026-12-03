@@ -186,6 +186,7 @@ public class JDTEClientSetup {
 
         // Advanced Energy Transmitter
         event.register(JDTEMenus.ADVANCED_ENERGY_TRANSMITTER.get(), AdvancedEnergyTransmitterScreen::new);
+        event.register(JDTEMenus.CREATIVE_ENERGY_CELL.get(), CreativeEnergyCellScreen::new);
 
         // Fluid Mixer
         event.register(JDTEMenus.ADVANCED_FLUID_MIXER.get(), AdvancedFluidMixerScreen::new);

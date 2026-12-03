@@ -38,7 +38,12 @@ import java.util.Locale;
  * product tank and the right-hand button column; breeding hearts under the pen show the cycle, the fixed
  * 16x2 store sits below the bar band with locked tiers ghosted.
  */
-public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> {
+public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> implements com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(LIFE_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(CULTURE_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(PRODUCT_X, BAND_Y)};
+    }
+
     private static final int BAND_Y = -44;
     private static final int LIFE_X = -36;
     private static final int TIME_X = -16;
@@ -203,19 +208,7 @@ public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> {
         int py0 = top + PEN_Y0;
         int px1 = left + PEN_X1;
         int py1 = top + PEN_Y1;
-        MachineGuiStyle.drawRecess(graphics, px0, py0, px1, py1);
-        graphics.fill(px0 + 1, py0 + 1, px1 - 1, py1 - 1, 0xFF9EA4A8);
-        var planks = MachineGuiStyle.blockSprite("oak_planks");
-        var grass = MachineGuiStyle.blockSprite("grass_block_top");
-        for (int ry : new int[]{py1 - 26, py1 - 17}) {
-            MachineGuiStyle.fillSprite(graphics, planks, px0 + 1, ry, px1 - 1, ry + 3, px0, ry, 0xFFFFFF);
-        }
-        for (int fx = px0 + 6; fx < px1 - 6; fx += 18) {
-            MachineGuiStyle.fillSprite(graphics, planks, fx, py1 - 30, fx + 4, py1 - 8, fx, py1 - 30, 0xFFFFFF);
-        }
-        MachineGuiStyle.fillSprite(graphics, grass, px0 + 1, py1 - 9, px1 - 1, py1 - 4, px0, py1 - 9, 0x7CBD6B);
-        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("dirt"),
-                px0 + 1, py1 - 4, px1 - 1, py1 - 1, px0, py1 - 4, 0xFFFFFF);
+        MachineGuiStyle.drawPasture(graphics, px0, py0, px1, py1);
         MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("hay_block_side"),
                 px0 + 10, py1 - 24, px0 + 26, py1 - 8, px0 + 10, py1 - 24, 0xFFFFFF);
 

@@ -36,7 +36,12 @@ import java.util.List;
  * Loot Fabricator GUI (v5 grid): four spawner cages over their egg slots, one loot belt that lights as the
  * cycle runs, and the fixed 16x4 store under it.
  */
-public class LootFabricatorScreen extends BaseMachineScreen<LootFabricatorContainer> {
+public class LootFabricatorScreen extends BaseMachineScreen<LootFabricatorContainer> implements com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(LIFE_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAND_Y)};
+    }
+
     private static final int BAND_Y = -90;
     private static final int LIFE_X = -36;
     private static final int TIME_X = -16;
