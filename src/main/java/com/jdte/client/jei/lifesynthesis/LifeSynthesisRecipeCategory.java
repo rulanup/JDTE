@@ -1,8 +1,11 @@
 package com.jdte.client.jei.lifesynthesis;
 
 import com.jdte.JDTE;
+import com.jdte.client.screens.util.MachineFluidBarRenderer;
+import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEItems;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -10,32 +13,36 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
+/**
+ * Life Synthesis Vat recipe page drawn like the vat screen: culture media, nutrient tank, the glass vat where
+ * the nutrient bath turns into rising life fluid, and the life fluid output tank.
+ */
 public class LifeSynthesisRecipeCategory implements IRecipeCategory<LifeSynthesisJeiRecipe> {
     public static final ResourceLocation UID = JDTE.id("life_synthesis");
     public static final RecipeType<LifeSynthesisJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, LifeSynthesisJeiRecipe.class);
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
-    private static final ResourceLocation POWER_BAR = ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/powerbar.png");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");
-    /** 紧凑布局：培养基、养分、进度、生命流体、FE；最多三列培养基。 */
-    private static final int INPUT_X = 4;
-    private static final int INPUT_Y = 7;
-    private static final int SLOT_SPACING = 18;
-    private static final int MAX_COLUMNS = 3;
-    private static final int INPUT_FLUID_GAP = 8;
-    private static final int PROGRESS_GAP = 6;
-    private static final int PROGRESS_SIZE = 14;
-    private static final int OUTPUT_GAP = 6;
-    private static final int FLUID_SPACING = 24;
-    private static final int FLUID_Y = 6;
-    private static final int HEIGHT = 84;
-    private static final int PULSE_Y = 31;
+
+    private static final int WIDTH = 156;
+    private static final int HEIGHT = 100;
+    private static final int BAND_Y = 16;
+    private static final int INPUT_X = 6;
+    private static final int INPUT_COLUMNS = 3;
+    private static final int NUTRIENT_X = 64;
+    private static final int VAT_X0 = 90;
+    private static final int VAT_X1 = 124;
+    private static final int VAT_Y1 = BAND_Y + 72;
+    private static final int LIFE_X = 132;
+
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
@@ -49,55 +56,18 @@ public class LifeSynthesisRecipeCategory implements IRecipeCategory<LifeSynthesi
     @Override public RecipeType<LifeSynthesisJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
     @Override public Component getTitle() { return Component.translatable("block.jdte.life_synthesis_vat"); }
     @Override public IDrawable getIcon() { return icon; }
-    @Override public int getWidth() { return layoutWidth(maxDisplayedInputs()); }
+    @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(LifeSynthesisJeiRecipe recipe) { return recipe.id(); }
 
-    /** 按输入行数计算紧凑列数，超过三行时向下换行。 */
-    private static int columns(int inputCount) {
-        return Math.min(MAX_COLUMNS, Math.max(1, inputCount));
-    }
-
-    private static int fluidX(int inputCount) {
-        return INPUT_X + columns(inputCount) * SLOT_SPACING + INPUT_FLUID_GAP;
-    }
-
-    private static int progressX(int inputCount) {
-        return fluidX(inputCount) + 18 + PROGRESS_GAP;
-    }
-
-    private static int outputX(int inputCount) {
-        return progressX(inputCount) + PROGRESS_SIZE + OUTPUT_GAP;
-    }
-
-    private static int energyX(int inputCount) {
-        return outputX(inputCount) + FLUID_SPACING;
-    }
-
-    private static int maxDisplayedInputs() {
-        return LifeSynthesisJeiRecipe.getRecipes().stream()
-                .mapToInt(recipe -> recipe.inputs().size())
-                .max()
-                .orElse(1);
-    }
-
-    private static int contentOffsetX(int inputCount) {
-        return Math.max(0, (layoutWidth(maxDisplayedInputs()) - layoutWidth(inputCount)) / 2);
-    }
-
-    /** 分类宽度只覆盖当前已加载配方真正需要的内容。 */
-    private static int layoutWidth(int inputCount) {
-        return energyX(inputCount) + 18 + 4;
-    }
-
-    @Override public void setRecipe(IRecipeLayoutBuilder builder, LifeSynthesisJeiRecipe recipe, IFocusGroup focuses) {
-        int count = recipe.inputs().size();
-        int cols = columns(count);
-        int offsetX = contentOffsetX(count);
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, LifeSynthesisJeiRecipe recipe, IFocusGroup focuses) {
+        int count = Math.min(recipe.inputs().size(), INPUT_COLUMNS * 4);
         for (int input = 0; input < count; input++) {
             var recipeInput = recipe.inputs().get(input);
-            builder.addSlot(RecipeIngredientRole.INPUT, offsetX + INPUT_X + (input % cols) * SLOT_SPACING,
-                            INPUT_Y + (input / cols) * SLOT_SPACING)
+            builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X + 1 + (input % INPUT_COLUMNS) * 18,
+                            BAND_Y + 1 + (input / INPUT_COLUMNS) * 18)
+                    .setStandardSlotBackground()
                     .addItemStacks(recipeInput.stacks())
                     .addRichTooltipCallback((view, tooltip) -> {
                         if (recipeInput.count() > 1) tooltip.add(Component.translatable(
@@ -105,13 +75,13 @@ public class LifeSynthesisRecipeCategory implements IRecipeCategory<LifeSynthesi
                     });
         }
         if (!recipe.nutrient().isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, offsetX + fluidX(count) + 1, FLUID_Y + 1)
+            builder.addSlot(RecipeIngredientRole.INPUT, NUTRIENT_X + 1, BAND_Y + 1)
                     .setBackground(fluidBackground, -1, -1).setOverlay(fluidOverlay, -1, -1)
                     .setFluidRenderer(Math.max(1, recipe.nutrient().getAmount()), false, 16, 70)
                     .addFluidStack(recipe.nutrient().getFluid(), recipe.nutrient().getAmount());
         }
         if (!recipe.output().isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, offsetX + outputX(count) + 1, FLUID_Y + 1)
+            builder.addSlot(RecipeIngredientRole.OUTPUT, LIFE_X + 1, BAND_Y + 1)
                     .setBackground(fluidBackground, -1, -1).setOverlay(fluidOverlay, -1, -1)
                     .setFluidRenderer(Math.max(1, recipe.output().getAmount()), false, 16, 70)
                     .addFluidStack(recipe.output().getFluid(), recipe.output().getAmount())
@@ -121,49 +91,56 @@ public class LifeSynthesisRecipeCategory implements IRecipeCategory<LifeSynthesi
         }
     }
 
-    @Override public void draw(LifeSynthesisJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics,
-                               double mouseX, double mouseY) {
-        int count = recipe.inputs().size();
-        int offsetX = contentOffsetX(count);
-        int cols = columns(count);
-        graphics.blitSprite(BACKGROUND, 0, 0, getWidth(), HEIGHT);
-        for (int i = 0; i < count; i++) {
-            graphics.blitSprite(SLOT, offsetX + INPUT_X - 1 + (i % cols) * SLOT_SPACING, INPUT_Y - 1 + (i / cols) * SLOT_SPACING, 18, 18);
+    @Override
+    public void draw(LifeSynthesisJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+        Font font = Minecraft.getInstance().font;
+        graphics.blitSprite(BACKGROUND, 0, 0, WIDTH, HEIGHT);
+        graphics.drawString(font, Component.translatable("jei.jdte.life_synthesis.tier." + recipe.tier()),
+                6, 5, 0xFF30271D, false);
+
+        long animMs = System.currentTimeMillis();
+        float frac = (animMs % 3000L) / 3000.0F;
+        MachineGuiStyle.drawTriangle(graphics, VAT_X0 - 6, BAND_Y + 32, true);
+        MachineGuiStyle.drawTriangle(graphics, VAT_X1 + 2, BAND_Y + 32, true);
+
+        MachineGuiStyle.drawRecess(graphics, VAT_X0, BAND_Y, VAT_X1, VAT_Y1);
+        graphics.fill(VAT_X0 + 1, BAND_Y + 1, VAT_X1 - 1, VAT_Y1 - 1, MachineGuiStyle.COL_GLASS);
+        int surf = BAND_Y + 20;
+        int innerW = VAT_X1 - VAT_X0 - 2;
+        int bathH = VAT_Y1 - 1 - surf;
+        if (!recipe.nutrient().isEmpty()) {
+            MachineFluidBarRenderer.renderFluid(graphics, recipe.nutrient(), VAT_X0 + 1, VAT_Y1 - 1, innerW, bathH);
         }
-        int pulseX = offsetX + progressX(count);
-        drawProductionPulse(graphics, pulseX, PULSE_Y);
-        if (mouseX >= pulseX && mouseX < pulseX + 14 && mouseY >= PULSE_Y && mouseY < PULSE_Y + 14) {
-            double seconds = recipe.processTicks() / 20.0D;
-            String formattedSeconds = seconds == Math.rint(seconds)
-                    ? Integer.toString((int) seconds) : String.format("%.1f", seconds);
-            graphics.renderTooltip(net.minecraft.client.Minecraft.getInstance().font,
-                    Component.translatable("jei.jdte.bio_factory.process_time",
-                            recipe.processTicks(), formattedSeconds), (int) mouseX, (int) mouseY);
+        int lifeH = (int) (bathH * frac);
+        if (lifeH > 0 && !recipe.output().isEmpty()) {
+            MachineFluidBarRenderer.renderFluid(graphics, recipe.output(), VAT_X0 + 1, VAT_Y1 - 1, innerW, lifeH);
+            graphics.fill(VAT_X0 + 1, VAT_Y1 - 1 - lifeH, VAT_X1 - 1, VAT_Y1 - lifeH, MachineGuiStyle.COL_CRIMSON_HI);
+            MachineGuiStyle.drawBubbles(graphics, VAT_X0 + 1, VAT_Y1 - 1 - lifeH, VAT_X1 - 1, VAT_Y1 - 1, animMs, 5);
         }
-        int energyX = offsetX + energyX(count);
-        int fill = 1 + (int) ((System.currentTimeMillis() / 35L) % 70L);
-        graphics.blit(POWER_BAR, energyX, FLUID_Y, 0, 0, 18, 72, 36, 72);
-        graphics.blit(POWER_BAR, energyX + 1, FLUID_Y + 70 - fill, 19, 70 - fill, 16, fill, 36, 72);
-        if (mouseX >= energyX && mouseX < energyX + 18 && mouseY >= FLUID_Y && mouseY < FLUID_Y + 72) {
-            graphics.renderTooltip(net.minecraft.client.Minecraft.getInstance().font,
-                    Component.literal(recipe.energy() + " FE"), (int) mouseX, (int) mouseY);
-        }
+        graphics.fill(VAT_X0 + 1, surf, VAT_X1 - 1, surf + 1, 0xFFA6E0D2);
+        graphics.fill(VAT_X0 + 2, BAND_Y + 3, VAT_X0 + 3, VAT_Y1 - 4, 0x66FFFFFF);
+        graphics.renderFakeItem(tierIcon(recipe.tier()), (VAT_X0 + VAT_X1) / 2 - 8, BAND_Y + 2);
+
+        String stats = Component.translatable("jdte.screen.life_synthesis_vat.recipe_stats",
+                recipe.energy(), recipe.processTicks()).getString();
+        MachineGuiStyle.drawScaledTextLeft(graphics, font, stats, INPUT_X, HEIGHT - 10, 0.75F, 0xFF545454);
     }
 
-    private void drawProductionPulse(GuiGraphics graphics, int x, int y) {
-        int stage = (int) ((System.currentTimeMillis() / 140L) % 6L);
-        int outer = stage < 3 ? stage : 6 - stage;
-        graphics.fill(x + 5, y + 2, x + 9, y + 14, 0xFF2B1A1A);
-        graphics.fill(x + 1, y + 6, x + 13, y + 10, 0xFF6A2A2A);
-        graphics.fill(x + 3, y + 4, x + 11, y + 12, 0xFFDC143C);
-        graphics.fill(x + 5, y + 6, x + 9, y + 10, 0xFFF4D35E);
-        if (outer >= 1) {
-            graphics.fill(x, y + 3, x + 2, y + 5, 0xFF69C7C2);
-            graphics.fill(x + 12, y + 11, x + 14, y + 13, 0xFF63A965);
-        }
-        if (outer >= 2) {
-            graphics.fill(x + 11, y + 1, x + 13, y + 3, 0xFF69C7C2);
-            graphics.fill(x + 1, y + 12, x + 3, y + 14, 0xFF63A965);
-        }
+    private static ItemStack tierIcon(String tier) {
+        return new ItemStack(switch (tier) {
+            case "protein" -> Items.BEEF;
+            case "enriched" -> Items.GOLDEN_APPLE;
+            default -> Items.WHEAT;
+        });
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, LifeSynthesisJeiRecipe recipe, IRecipeSlotsView slots,
+                           double mouseX, double mouseY) {
+        if (mouseX < VAT_X0 || mouseX >= VAT_X1 || mouseY < BAND_Y || mouseY >= VAT_Y1) return;
+        double seconds = recipe.processTicks() / 20.0D;
+        String formatted = seconds == Math.rint(seconds) ? Integer.toString((int) seconds) : String.format("%.1f", seconds);
+        tooltip.add(Component.translatable("jei.jdte.bio_factory.process_time", recipe.processTicks(), formatted));
+        tooltip.add(Component.literal(recipe.energy() + " FE").withStyle(ChatFormatting.GRAY));
     }
 }

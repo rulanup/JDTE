@@ -59,6 +59,7 @@ CATEGORIES = (
             "upgrades", "extended-upgrade", "extended-machines", "eclipsealloy-wrench", "boss-essences",
             "ultimate-portal-gun", "big-fluid-tank", "large-pocket-generator",
             "large-potion-canister", "large-fuel-canister", "time-multitool", "ultimate-time-wand", "repair-talisman",
+            "crafting-patterns",
         ),
         {"zh_cn": "升级与工具", "en_us": "Upgrades & Tools"},
         {
@@ -70,7 +71,8 @@ CATEGORIES = (
         "time_energy",
         "jdte:advanced_time_accelerator",
         20,
-        ("time-accelerator", "entity-accelerator", "time-freezer", "advanced-energy-transmitter"),
+        ("time-accelerator", "entity-accelerator", "time-freezer", "advanced-energy-transmitter",
+         "creative-energy-cell", "solar-panels"),
         {"zh_cn": "时间与能源", "en_us": "Time & Energy"},
         {
             "zh_cn": "时间流体、时间控制和能源传输。",
@@ -84,7 +86,7 @@ CATEGORIES = (
         (
             "advanced-item-collector", "item-sender", "item-receiver", "fluid-sender",
             "fluid-receiver", "fluid-stabilizer", "glue-activator", "gel-generator",
-            "factory-packer",
+            "factory-packer", "fluid-mixer",
         ),
         {"zh_cn": "物流与自动化", "en_us": "Logistics & Automation"},
         {

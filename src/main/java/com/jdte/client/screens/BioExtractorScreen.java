@@ -9,6 +9,7 @@ import com.jdte.common.containers.BioExtractorContainer;
 import com.jdte.common.upgrades.UpgradeSlot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,7 +48,7 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     @Override
     public void setTopSection() {
         extraWidth = 60;
-        extraHeight = 63;
+        extraHeight = 20;
         this.topPos = MachineGuiStyle.centeredTopPos(this.height, extraHeight);
     }
 
@@ -83,7 +84,33 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     @Override
     public void init() {
         super.init();
+        relocateOptionButtons();
         scanTargets();
+    }
+
+    /**
+     * JDT puts the filter, redstone and render-area buttons in one row across the panel, right where the stage
+     * now sits. Stack the filter buttons (allowlist, compare NBT, block/item) under the energy bar and the
+     * redstone and render-area buttons under the fluid bar instead.
+     */
+    private void relocateOptionButtons() {
+        int row = topSectionTop + 62;
+        int belowBars = topSectionTop + 5 + 72 + 2;
+        int energyX = topSectionLeft + getEnergyBarOffset() + 1;
+        int fluidX = topSectionLeft + getFluidBarOffset() + 1;
+        int leftCount = 0;
+        int rightCount = 0;
+        for (var child : children()) {
+            if (!(child instanceof AbstractWidget widget) || widget.getY() != row) continue;
+            int relX = widget.getX() - getGuiLeft();
+            if (relX == 8 || relX == 26 || relX == 44) {
+                widget.setX(energyX);
+                widget.setY(belowBars + leftCount++ * 17);
+            } else if (relX == 134 || relX == 152) {
+                widget.setX(fluidX);
+                widget.setY(belowBars + rightCount++ * 17);
+            }
+        }
     }
 
     @Override

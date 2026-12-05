@@ -7,8 +7,6 @@ import com.jdte.client.screens.util.MachineEnergyBarRenderer;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.containers.CreativeEnergyCellContainer;
 import com.jdte.common.network.data.CreativeEnergyCellPayload;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -24,8 +22,12 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
     private static final ResourceLocation INSTANT_ICON = JDTE.id("textures/item/overclock_upgrade.png");
     private static final ResourceLocation LIMIT_ICON = JDTE.id("textures/item/energy_overload_upgrade.png");
 
-    private static final Component INSTANT_TOOLTIP = Component.translatable("jdte.screen.creative_energy_cell.instant");
-    private static final Component LIMIT_TOOLTIP = Component.translatable("jdte.screen.creative_energy_cell.limit");
+    // JDT's BaseScreen already draws a GrayscaleButton's own tooltip (enabled / disabled text), so the screen
+    // must not draw a second one over it.
+    private static final Component INSTANT_ON = Component.translatable("jdte.screen.creative_energy_cell.instant.on");
+    private static final Component INSTANT_OFF = Component.translatable("jdte.screen.creative_energy_cell.instant.off");
+    private static final Component LIMIT_ON = Component.translatable("jdte.screen.creative_energy_cell.limit.on");
+    private static final Component LIMIT_OFF = Component.translatable("jdte.screen.creative_energy_cell.limit.off");
 
     private static final int BUTTON_X = 152;
     private static final int STAGE_X0 = 40;
@@ -84,13 +86,13 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
         instant = cellContainer.isInstantTransfer();
         ignoreLimit = cellContainer.isIgnoreTransferLimit();
         instantButton = new GrayscaleButton(getGuiLeft() + BUTTON_X, getGuiTop() - 3, 16, 16,
-                INSTANT_ICON, INSTANT_TOOLTIP, instant, button -> {
+                INSTANT_ICON, INSTANT_ON, INSTANT_OFF, instant, button -> {
                     instant = !instant;
                     instantButton.toggleActive();
                     sendOptions();
                 });
         limitButton = new GrayscaleButton(getGuiLeft() + BUTTON_X, getGuiTop() + 17, 16, 16,
-                LIMIT_ICON, LIMIT_TOOLTIP, ignoreLimit, button -> {
+                LIMIT_ICON, LIMIT_ON, LIMIT_OFF, ignoreLimit, button -> {
                     ignoreLimit = !ignoreLimit;
                     limitButton.toggleActive();
                     sendOptions();
@@ -153,21 +155,5 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
                 ? "jdte.screen.creative_energy_cell.mode_second"
                 : "jdte.screen.creative_energy_cell.mode_tick").getString();
         MachineGuiStyle.drawScaledTextCentered(graphics, font, mode, cx, y1 + 21, 0.75F, 0xFF7A4A96);
-    }
-
-    @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderTooltip(graphics, mouseX, mouseY);
-        if (instantButton != null && instantButton.isHovered()) {
-            graphics.renderTooltip(font, Component.translatable(instant
-                    ? "jdte.screen.creative_energy_cell.instant.on"
-                    : "jdte.screen.creative_energy_cell.instant.off").withStyle(ChatFormatting.LIGHT_PURPLE),
-                    mouseX, mouseY);
-        } else if (limitButton != null && limitButton.isHovered()) {
-            graphics.renderTooltip(font, Component.translatable(ignoreLimit
-                    ? "jdte.screen.creative_energy_cell.limit.on"
-                    : "jdte.screen.creative_energy_cell.limit.off").withStyle(ChatFormatting.LIGHT_PURPLE),
-                    mouseX, mouseY);
-        }
     }
 }
