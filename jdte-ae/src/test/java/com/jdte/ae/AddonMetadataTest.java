@@ -24,8 +24,11 @@ class AddonMetadataTest {
     void declaresAddonAndRequiredDependencies() throws IOException {
         Config modsToml = loadModsToml();
 
-        assertEquals("jdte_ae", onlyMod(modsToml).get("modId"));
-        assertDependency(modsToml, "jdte", "[0.6.5.8]");
+        Config mod = onlyMod(modsToml);
+        assertEquals("jdte_ae", mod.get("modId"));
+        // The addon and its JDTE dependency are both expanded from ${mod_version}, so the required
+        // range must track the addon's own version instead of a hard-coded release number.
+        assertDependency(modsToml, "jdte", "[" + mod.get("version") + "]");
         assertDependency(modsToml, "ae2", "[19.2.17,20)");
         assertDependency(modsToml, "minecraft", "[1.21.1,1.22)");
     }

@@ -50,7 +50,8 @@
     "GeneratorT1ScreenFuelTooltipMixin",
     "EntityRenderDispatcherMixin",
     "ItemEntityRendererMixin",
-    "ParticleEngineMixin"
+    "ParticleEngineMixin",
+    "ClientLevelSoundMixin"
   ],
   "minVersion": "0.8"
 }

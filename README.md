@@ -2,9 +2,15 @@
 
 JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things) 的 NeoForge 扩展模组，为 JDT 增加升级卡、扩展机器、时间加速、范围控制和自动化设备。
 
-当前版本：`0.6.5.4`
+当前版本：`0.6.5.9`
 
 [English README](README_EN.md)
+
+## 0.6.5.9 更新
+
+- 修复与 [Sunwell](https://www.curseforge.com/minecraft/mc-mods/sunwell) 的不兼容：两者此前都重定向 `LightningBolt#tick` 内同一个 `Level#playLocalSound` 调用，先到先得的重定向让后到者注入检查失败，导致类加载崩溃。充电避雷针的音效门控改为在 `ClientLevel#playLocalSound` 入口判定，不再与调用点重定向冲突。
+
+完整说明：[0.6.5.9 Release Notes](docs/releases/0.6.5.9.md)。
 
 ## 0.6.5.4 更新
 

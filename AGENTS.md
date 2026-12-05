@@ -8,7 +8,7 @@ JDT Extras (`jdte`) is a NeoForge extension for Just Dire Things (JDT). It adds 
 |----------|-------|
 | Mod ID | `jdte` |
 | Mod name | `JDT Extras` |
-| Current version | `0.6.5.4` |
+| Current version | `0.6.5.9` |
 | Minecraft | `1.21.1` |
 | NeoForge | `21.1.216+` |
 | Just Dire Things | `1.5.7+` |
@@ -74,7 +74,7 @@ Major features:
 - Time Multitool attack gating is client-only. `jdte.timeMultitool.continuousMiningHoldDelayMillis` defaults to 250 in the existing local CLIENT config, allows 0-2000, and resets on release, focus loss, screen/world changes, and hotbar changes. Existing explicitly enabled JDT area abilities remain active.
 - Manual Ultimate Portal Gun destinations cost 25 mB/block up to 25,000 mB in the same dimension, or 500 mB across dimensions. Quick-added and previous destinations keep JDT pricing.
 
-Detailed release notes: [0.6.5.4](docs/releases/0.6.5.4.md).
+Detailed release notes: [0.6.5.9](docs/releases/0.6.5.9.md).
 
 ## Naming conventions
 
@@ -380,6 +380,7 @@ Client mixins:
 | `ScreenMixin`, `AbstractContainerScreenMixin` | Expose screen layout fields |
 | `SlotAccessor` | Repositions menu slots dynamically |
 | `ParticleEngineMixin` | Rejects particles at the final client particle-engine insertion point for Entity Suppressor areas |
+| `ClientLevelSoundMixin` | Honours `Entity#isSilent()` for vanilla lightning thunder/impact at `ClientLevel#playLocalSound` entry, so the Charged Lightning Rod's sound toggle no longer claims a `LightningBolt#tick` redirect another mod may want |
 | `ItemEntityRendererMixin` | Freezes render interpolation for suppressed item entities |
 | `EntityRenderDispatcherMixin` | Skips filtered entity rendering in active Entity Suppressor areas |
 | `BlockEntityRenderDispatcherMixin` | Skips dynamic block entity rendering in active Entity Suppressor areas while preserving baked block models and suppressor rendering |
@@ -390,6 +391,7 @@ Mixin conventions:
 - Do not explicitly extend the target class.
 - Mark custom fields and methods `@Unique` and prefix them with `jdte$`.
 - Prefer `@Shadow` for mapped target fields and verify names against the active JDT jar.
+- Never `@Redirect` a call site another mod is likely to redirect (`Level#playLocalSound`, `LightningBolt#tick`, `Level#setSkyFlashTime`). Redirectors are first-come-first-served across mods and the loser fails its injection check at load, so gate the callee with `@Inject` instead. The `setSkyFlashTime` redirect in `LightningBoltEffectsMixin` is the one remaining call-site redirect; convert it to a callee-side gate before shipping if another mod starts redirecting it.
 - Prefer `@Invoker`/`@Accessor` mixins (e.g. `AbstractContainerMenuInvoker`, `FilterBasicHandlerAccessor`) over reflection when a method or field is not declared on the target type.
 - Move GUI slots only when state or layout changes, not every frame.
 - Declare new GUI layout in `gui_layout.json` and verify upgrade panels, filter pagination, auto I/O, and JEI click areas together.

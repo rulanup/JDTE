@@ -4,8 +4,6 @@ import com.jdte.common.entities.MachineLightningEffects;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +14,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Synced presentation controls on vanilla lightning.
+ *
+ * <p>The sound gate is a HEAD inject into {@code playLocalSound} rather than a {@code @Redirect} on
+ * {@code LightningBolt#tick}: redirectors are first-come-first-served across mods, and a second
+ * {@code @Redirect} on the same invoke is skipped (or fails its injection check) when another mod
+ * claims that call site. Injecting at the callee's own entry cannot collide with anyone.</p>
+ */
 @Mixin(LightningBolt.class)
 public abstract class LightningBoltEffectsMixin implements MachineLightningEffects {
     @Unique
@@ -46,15 +52,5 @@ public abstract class LightningBoltEffectsMixin implements MachineLightningEffec
             target = "Lnet/minecraft/world/level/Level;setSkyFlashTime(I)V"), require = 1)
     private void jdte$controlSkyFlash(Level level, int duration) {
         if (jdte$isLightningRenderEnabled()) level.setSkyFlashTime(duration);
-    }
-
-    @Redirect(method = "tick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/Level;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"), require = 2)
-    private void jdte$controlLightningSound(Level level, double x, double y, double z,
-                                           SoundEvent sound, SoundSource source, float volume,
-                                           float pitch, boolean distanceDelay) {
-        if (!((LightningBolt) (Object) this).isSilent()) {
-            level.playLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay);
-        }
     }
 }

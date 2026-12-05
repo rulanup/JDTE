@@ -2,7 +2,14 @@
 
 ### English
 
-#### v0.6.5.8 (Current) — 2026-11-28
+#### v0.6.5.9 (Current) — 2026-12-05
+
+- Fixed the Sunwell incompatibility: both mods used to `@Redirect` the same `Level#playLocalSound` invoke inside `LightningBolt#tick`, so whichever lost the redirector race threw a critical mixin injection failure at class load. The Charged Lightning Rod's sound gate now lives in a new client mixin at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect. See [diagnosis](docs/fixes/sunwell-mixin-conflict.md).
+- Updated JDTE and the matching optional JDTE-AE addon to 0.6.5.9.
+
+Full details: [0.6.5.9 release notes](docs/releases/0.6.5.9.md).
+
+#### v0.6.5.8 — 2026-11-28
 
 - Fixed the Fluid Mixer's catalyst slot: the visible slot frame and the real menu slot were 30 px / 26 px apart, so clicking the frame inserted nothing. The slot now uses the same top-section origin the screen draws with.
 - Updated JDTE and the matching optional JDTE-AE addon to 0.6.5.8.

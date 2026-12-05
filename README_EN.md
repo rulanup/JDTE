@@ -2,7 +2,13 @@
 
 JDT Extras (`jdte`) is a NeoForge addon for [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things). It adds upgrade cards, extended machines, time acceleration, area control, and automation devices for JDT.
 
-Current version: `0.6.5.4`
+Current version: `0.6.5.9`
+
+## What's new in 0.6.5.9
+
+- Fixed the incompatibility with [Sunwell](https://www.curseforge.com/minecraft/mc-mods/sunwell): both mods redirected the same `Level#playLocalSound` call inside `LightningBolt#tick`, and the first-come-first-served redirector race made the loser fail its injection check at class load. The Charged Lightning Rod's sound gate now runs at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect.
+
+See the [detailed release notes and installation guidance](docs/releases/0.6.5.9.md).
 
 ## What's new in 0.6.5.4
 
