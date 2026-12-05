@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ses", "ece", "ses"],
+  "key": {
+    "s": { "item": "justdirethings:blazegold_ingot" },
+    "e": { "item": "justdirethings:eclipsealloy_ingot" },
+    "c": { "item": "minecraft:ender_eye" }
+  },
+  "result": { "count": 1, "id": "jdte:player_clone_module" }
+}

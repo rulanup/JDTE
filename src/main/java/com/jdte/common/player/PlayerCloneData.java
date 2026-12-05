@@ -1,0 +1,156 @@
+package com.jdte.common.player;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+import javax.annotation.Nullable;
+
+/** The inactive body's state. The currently controlled body uses the real player's inventory. */
+public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
+    @Nullable
+    private Body parkedBody;
+    private boolean controllingClone;
+    private boolean stored;
+    private ListTag dormantAccessories = new ListTag();
+
+    @Nullable
+    public Body parkedBody() {
+        return parkedBody;
+    }
+
+    public boolean controllingClone() {
+        return controllingClone;
+    }
+
+    public boolean stored() {
+        return stored;
+    }
+
+    public boolean deployed() {
+        return parkedBody != null && !stored;
+    }
+
+    public void place(Position position) {
+        parkedBody = parkedBody == null ? new Body(position, new ListTag(), 0)
+                : new Body(position, parkedBody.items(), parkedBody.selectedSlot(), parkedBody.accessories());
+        stored = false;
+    }
+
+    public boolean store() {
+        if (!deployed() || controllingClone) {
+            return false;
+        }
+        stored = true;
+        return true;
+    }
+
+    public void exchange(Body outgoing) {
+        parkedBody = outgoing;
+        controllingClone = !controllingClone;
+    }
+
+    public void copyFrom(PlayerCloneData original) {
+        Body body = original.parkedBody;
+        parkedBody = body == null ? null : new Body(body.position(), body.items().copy(), body.selectedSlot(),
+                body.accessories().copy());
+        controllingClone = original.controllingClone;
+        stored = original.stored;
+        dormantAccessories = original.dormantAccessories.copy();
+    }
+
+    public ListTag dormantAccessories() {
+        return dormantAccessories;
+    }
+
+    public void setDormantAccessories(ListTag accessories) {
+        dormantAccessories = accessories;
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        if (parkedBody != null) {
+            Position pos = parkedBody.position();
+            tag.putString("dimension", pos.dimension().location().toString());
+            tag.putDouble("x", pos.x());
+            tag.putDouble("y", pos.y());
+            tag.putDouble("z", pos.z());
+            tag.putFloat("yaw", pos.yaw());
+            tag.putFloat("pitch", pos.pitch());
+            tag.put("items", parkedBody.items().copy());
+            if (!parkedBody.accessories().isEmpty()) {
+                tag.put("accessories", parkedBody.accessories().copy());
+            }
+            tag.putInt("selected_slot", parkedBody.selectedSlot());
+            tag.putBoolean("controlling_clone", controllingClone);
+            if (stored) {
+                tag.putBoolean("stored", true);
+            }
+        }
+        if (!dormantAccessories.isEmpty()) {
+            tag.put("dormant_accessories", dormantAccessories.copy());
+        }
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        ResourceLocation id = ResourceLocation.tryParse(tag.getString("dimension"));
+        if (tag.contains("dimension", Tag.TAG_STRING) && id != null) {
+            Position pos = new Position(ResourceKey.create(Registries.DIMENSION, id),
+                    tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), tag.getFloat("pitch"));
+            parkedBody = new Body(pos, tag.getList("items", Tag.TAG_COMPOUND).copy(),
+                    Mth.clamp(tag.getInt("selected_slot"), 0, Inventory.getSelectionSize() - 1),
+                    tag.getList("accessories", Tag.TAG_COMPOUND).copy());
+        } else {
+            parkedBody = null;
+        }
+        controllingClone = parkedBody != null && tag.getBoolean("controlling_clone");
+        stored = parkedBody != null && !controllingClone && tag.getBoolean("stored");
+        dormantAccessories = tag.getList("dormant_accessories", Tag.TAG_COMPOUND).copy();
+    }
+
+    public record Body(Position position, ListTag items, int selectedSlot, ListTag accessories) {
+        public Body(Position position, ListTag items, int selectedSlot) {
+            this(position, items, selectedSlot, new ListTag());
+        }
+
+        public static Body capture(ServerPlayer player, Position position) {
+            Inventory inventory = player.getInventory();
+            return new Body(position, inventory.save(new ListTag()), inventory.selected);
+        }
+
+        public void loadInto(Inventory inventory) {
+            inventory.load(items);
+            inventory.selected = selectedSlot;
+            inventory.setChanged();
+        }
+
+        public void saveInventory(Inventory inventory) {
+            items.clear();
+            inventory.save(items);
+        }
+    }
+
+    public record Position(ResourceKey<Level> dimension, double x, double y, double z, float yaw, float pitch) {
+        public static Position of(ServerPlayer player) {
+            return new Position(player.level().dimension(), player.getX(), player.getY(), player.getZ(),
+                    player.getYRot(), player.getXRot());
+        }
+
+        public BlockPos blockPos() {
+            return BlockPos.containing(x, y, z);
+        }
+    }
+}

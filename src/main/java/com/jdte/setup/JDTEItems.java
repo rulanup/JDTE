@@ -21,6 +21,7 @@ import com.jdte.common.items.LargePocketGeneratorItem;
 import com.jdte.common.items.LargePotionCanisterItem;
 import com.jdte.common.items.LootingUpgradeItem;
 import com.jdte.common.items.MineralSurveyItem;
+import com.jdte.common.items.PlayerCloneModuleItem;
 import com.jdte.common.items.RepairTalismanItem;
 import com.jdte.common.items.SharpnessUpgradeItem;
 import com.jdte.common.items.TimeMultitoolItem;
@@ -93,6 +94,8 @@ public class JDTEItems {
     public static final DeferredHolder<Item, LargeFuelCanisterItem> LARGE_FUEL_CANISTER = ITEMS.register("large_fuel_canister", LargeFuelCanisterItem::new);
     public static final DeferredHolder<Item, FactoryPackageItem> FACTORY_PACKAGE = ITEMS.register("factory_package", FactoryPackageItem::new);
     public static final DeferredHolder<Item, MineralSurveyItem> MINERAL_SURVEY = ITEMS.register("mineral_survey", MineralSurveyItem::new);
+    public static final DeferredHolder<Item, PlayerCloneModuleItem> PLAYER_CLONE_MODULE = ITEMS.register(
+            "player_clone_module", PlayerCloneModuleItem::new);
 
     public static final DeferredHolder<Item, BlockItem> BASIC_TIME_ACCELERATOR = ITEMS.register("basic_time_accelerator", () -> new BlockItem(JDTEBlocks.BASIC_TIME_ACCELERATOR.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> ADVANCED_TIME_ACCELERATOR = ITEMS.register("advanced_time_accelerator", () -> new BlockItem(JDTEBlocks.ADVANCED_TIME_ACCELERATOR.get(), new Item.Properties()));

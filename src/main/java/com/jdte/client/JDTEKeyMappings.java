@@ -29,4 +29,6 @@ public class JDTEKeyMappings {
             GLFW.GLFW_KEY_F,
             "key.categories.jdte"
     );
+    public static final KeyMapping PLAYER_CLONE = new KeyMapping(
+            "key.jdte.player_clone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.jdte");
 }

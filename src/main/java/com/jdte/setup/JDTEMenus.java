@@ -70,6 +70,8 @@ public class JDTEMenus {
             "upgrade_storage", () -> IMenuTypeExtension.create(UpgradeStorageContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<CraftingPatternContainer>> CRAFTING_PATTERN = MENUS.register(
             "crafting_pattern", () -> IMenuTypeExtension.create(CraftingPatternContainer::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<PlayerCloneContainer>> PLAYER_CLONE = MENUS.register(
+            "player_clone", () -> IMenuTypeExtension.create(PlayerCloneContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<AdvancedUpgradeStorageContainer>> ADVANCED_UPGRADE_STORAGE = MENUS.register(
             "advanced_upgrade_storage", () -> IMenuTypeExtension.create(AdvancedUpgradeStorageContainer::new));
 

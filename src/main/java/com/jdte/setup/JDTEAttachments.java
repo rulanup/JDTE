@@ -4,6 +4,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.jdte.JDTE;
 import com.jdte.common.autoioconfig.AutoIoConfigData;
 import com.jdte.common.player.LifeAppleData;
+import com.jdte.common.player.PlayerCloneData;
 import com.jdte.common.upgrades.ExtendedUpgradeItemStackHandler;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeItemStackHandler;
@@ -40,6 +41,9 @@ public class JDTEAttachments {
 
     public static final Supplier<AttachmentType<LifeAppleData>> LIFE_APPLE_DATA = ATTACHMENT_TYPES.register(
             "life_apple_data", () -> AttachmentType.serializable(LifeAppleData::new).build());
+
+    public static final Supplier<AttachmentType<PlayerCloneData>> PLAYER_CLONE = ATTACHMENT_TYPES.register(
+            "player_clone", () -> AttachmentType.serializable(PlayerCloneData::new).build());
 
     public static final Supplier<AttachmentType<com.jdte.common.entities.EntityAccelerationData>> ENTITY_ACCELERATION_DATA = ATTACHMENT_TYPES.register(
             "entity_acceleration_data", () -> AttachmentType.builder(com.jdte.common.entities.EntityAccelerationData::new)

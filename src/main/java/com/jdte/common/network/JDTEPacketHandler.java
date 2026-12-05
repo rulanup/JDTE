@@ -28,6 +28,7 @@ import com.jdte.common.network.data.MineralSurveySyncPayload;
 import com.jdte.common.network.data.MineralExtractorOutputPagePayload;
 import com.jdte.common.network.data.MineralSurveyOpenPayload;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
+import com.jdte.common.network.data.OpenPlayerClonePayload;
 import com.jdte.common.network.data.EntitySuppressorPayload;
 import com.jdte.common.network.data.EntitySuppressorSyncPayload;
 import com.jdte.common.network.data.ExtendedExperienceHolderPayload;
@@ -85,6 +86,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);
         registrar.playToServer(AdvancedEnergyTransmitterPayload.TYPE, AdvancedEnergyTransmitterPayload.STREAM_CODEC,
                 AdvancedEnergyTransmitterPacket::handle);
         registrar.playToServer(AdvancedEnergyTransmitterBindingPayload.TYPE,
