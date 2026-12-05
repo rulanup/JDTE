@@ -91,6 +91,7 @@ public final class PlayerCloneManager {
         if (!data.store()) {
             return message(player, "missing", false);
         }
+        PlayerCloneAutomationManager.stop(player);
         discardShell(player.getUUID());
         return message(player, "stored", true);
     }
@@ -106,6 +107,7 @@ public final class PlayerCloneManager {
         if (!hasModule(player)) {
             return message(player, "module_required", false);
         }
+        PlayerCloneAutomationManager.stop(player);
         return exchange(player, data);
     }
 
@@ -195,6 +197,9 @@ public final class PlayerCloneManager {
 
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getOriginal().hasData(JDTEAttachments.PLAYER_CLONE)) {
+            if (event.getOriginal() instanceof ServerPlayer player) {
+                PlayerCloneAutomationManager.stop(player);
+            }
             PlayerCloneData original = event.getOriginal().getData(JDTEAttachments.PLAYER_CLONE);
             event.getEntity().getData(JDTEAttachments.PLAYER_CLONE).copyFrom(original);
             discardShell(event.getOriginal().getUUID());
@@ -231,10 +236,14 @@ public final class PlayerCloneManager {
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerCloneAutomationManager.stop(player);
+        }
         discardShell(event.getEntity().getUUID());
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        PlayerCloneAutomationManager.tickActive();
         if (event.getServer().getTickCount() % 20 != 0) {
             return;
         }
@@ -246,6 +255,7 @@ public final class PlayerCloneManager {
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
+        PlayerCloneAutomationManager.clear();
         SHELLS.clear();
         EXCHANGING.clear();
     }
@@ -257,6 +267,10 @@ public final class PlayerCloneManager {
         }
         PlayerCloneEntity previous = SHELLS.get(player.getUUID());
         if (previous != null && !previous.isRemoved()) {
+            if (previous.isPassenger() && PlayerCloneAutomationManager.status(player) == 0) {
+                data.moveParked(new Position(previous.level().dimension(), previous.getX(), previous.getY(),
+                        previous.getZ(), previous.getYRot(), previous.getXRot()), body.selectedSlot());
+            }
             return;
         }
         Position pos = body.position();
@@ -280,6 +294,11 @@ public final class PlayerCloneManager {
         if (shell != null) {
             shell.discard();
         }
+    }
+
+    public static PlayerCloneEntity parkedShell(ServerPlayer player, PlayerCloneData data) {
+        refreshShell(player, data);
+        return SHELLS.get(player.getUUID());
     }
 
     public static void updateParkedEquipment(ServerPlayer player, Inventory inventory) {

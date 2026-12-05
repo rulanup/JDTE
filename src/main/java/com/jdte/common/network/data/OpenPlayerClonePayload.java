@@ -2,6 +2,7 @@ package com.jdte.common.network.data;
 
 import com.jdte.JDTE;
 import com.jdte.common.containers.PlayerCloneContainer;
+import com.jdte.common.manager.PlayerCloneAutomationManager;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -22,6 +23,7 @@ public enum OpenPlayerClonePayload implements CustomPacketPayload {
     public static void handle(OpenPlayerClonePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu == player.inventoryMenu) {
+                PlayerCloneAutomationManager.finishRecording(player);
                 PlayerCloneContainer.open(player);
             }
         });

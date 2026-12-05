@@ -51,6 +51,33 @@ class PlayerCloneDataTest {
     }
 
     @Test
+    void recordingsPersistIndependentlyOfDeploymentAndAreCopiedOnRespawn() {
+        PlayerCloneData data = new PlayerCloneData();
+        long frame = new PlayerCloneRecording.Frame(PlayerCloneRecording.SNEAK | PlayerCloneRecording.USE,
+                -173.25F, 32.5F, 8).pack();
+        data.setRecording(3, new long[]{frame});
+
+        var save = data.serializeNBT(null);
+        save.putLongArray("recording_1", new long[PlayerCloneRecording.MAX_TICKS + 1]);
+        PlayerCloneData loaded = new PlayerCloneData();
+        loaded.deserializeNBT(null, save);
+        assertFalse(loaded.deployed());
+        assertEquals(0, loaded.recording(1).length);
+        assertEquals(frame, loaded.recording(3)[0]);
+
+        PlayerCloneData copy = new PlayerCloneData();
+        copy.copyFrom(loaded);
+        copy.recording(3)[0] = 0;
+        assertEquals(frame, loaded.recording(3)[0]);
+
+        var decoded = PlayerCloneRecording.Frame.unpack(frame);
+        assertEquals(PlayerCloneRecording.SNEAK | PlayerCloneRecording.USE, decoded.flags());
+        assertEquals(-173.25F, decoded.yaw(), 0.01F);
+        assertEquals(32.5F, decoded.pitch(), 0.01F);
+        assertEquals(8, decoded.slot());
+    }
+
+    @Test
     void parkedAndDormantAccessorySnapshotsSurviveSavingAndCopying() {
         var position = new PlayerCloneData.Position(Level.OVERWORLD, 10.5, 64, 10.5, 0, 0);
         PlayerCloneData data = new PlayerCloneData();

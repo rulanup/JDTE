@@ -33,6 +33,8 @@ public final class PlayerCloneEntity extends Entity {
             PlayerCloneEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> MODEL_PARTS = SynchedEntityData.defineId(
             PlayerCloneEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ANIMATION = SynchedEntityData.defineId(
+            PlayerCloneEntity.class, EntityDataSerializers.INT);
     private static final Map<EquipmentSlot, EntityDataAccessor<ItemStack>> EQUIPMENT = new EnumMap<>(EquipmentSlot.class);
 
     static {
@@ -62,7 +64,21 @@ public final class PlayerCloneEntity extends Entity {
     }
 
     public void updateEquipment(Function<EquipmentSlot, ItemStack> equipment) {
-        EQUIPMENT.forEach((slot, accessor) -> entityData.set(accessor, equipment.apply(slot).copy()));
+        EQUIPMENT.forEach((slot, accessor) -> {
+            ItemStack next = equipment.apply(slot);
+            if (!ItemStack.matches(entityData.get(accessor), next)) {
+                entityData.set(accessor, next.copy());
+            }
+        });
+    }
+
+    public void updateAutomationPose(boolean sneaking, boolean sprinting, boolean swinging, float movement) {
+        int state = (sneaking ? 1 : 0) | (sprinting ? 2 : 0) | (swinging ? 4 : 0);
+        entityData.set(ANIMATION, state | (Math.min(255, (int) (movement * 256)) << 3));
+    }
+
+    public int animation() {
+        return entityData.get(ANIMATION);
     }
 
     public static ItemStack equipmentFrom(Inventory inventory, EquipmentSlot slot) {
@@ -113,13 +129,18 @@ public final class PlayerCloneEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(OWNER, Optional.empty()).define(LEFT_HANDED, false).define(MODEL_PARTS, 0);
+        builder.define(OWNER, Optional.empty()).define(LEFT_HANDED, false).define(MODEL_PARTS, 0).define(ANIMATION, 0);
         EQUIPMENT.values().forEach(accessor -> builder.define(accessor, ItemStack.EMPTY));
     }
 
     @Override
     public void tick() {
         // The parked body is a visual marker. Skip environmental and portal processing.
+    }
+
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return false;
     }
 
     @Override

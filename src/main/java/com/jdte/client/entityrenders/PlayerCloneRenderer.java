@@ -13,6 +13,7 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 
@@ -50,6 +51,11 @@ public final class PlayerCloneRenderer extends EntityRenderer<PlayerCloneEntity>
         preview.yBodyRot = preview.yBodyRotO = yaw;
         preview.yHeadRot = preview.yHeadRotO = yaw;
         preview.tickCount = clone.tickCount;
+        int animation = clone.animation();
+        preview.setShiftKeyDown((animation & 1) != 0);
+        preview.setPose(clone.isPassenger() ? Pose.SITTING : (animation & 1) != 0 ? Pose.CROUCHING : Pose.STANDING);
+        preview.setSprinting((animation & 2) != 0);
+        preview.animate(clone.tickCount, (animation & 4) != 0, animation >> 3);
         entityRenderDispatcher.getRenderer(preview).render(preview, yaw, partialTick, poseStack, buffers, packedLight);
     }
 
@@ -61,11 +67,27 @@ public final class PlayerCloneRenderer extends EntityRenderer<PlayerCloneEntity>
 
     private static final class PreviewPlayer extends RemotePlayer {
         private final WeakReference<PlayerCloneEntity> clone;
+        private int lastAnimationTick = -1;
+        private int swingStart = -1;
 
         private PreviewPlayer(PlayerCloneEntity clone) {
             super((ClientLevel) clone.level(), new GameProfile(clone.skinOwner(), "JDTE Clone"));
             this.clone = new WeakReference<>(clone);
             setMainArm(clone.mainArm());
+        }
+
+        private void animate(int tick, boolean swing, int movement) {
+            if (tick != lastAnimationTick) {
+                walkAnimation.update(Math.min(1, movement / 40F), 0.35F);
+                if (swing && (swingStart < 0 || tick - swingStart >= 6)) {
+                    swingStart = tick;
+                } else if (!swing) {
+                    swingStart = -1;
+                }
+                oAttackAnim = attackAnim;
+                attackAnim = swingStart < 0 ? 0.0F : (tick - swingStart) / 6.0F;
+                lastAnimationTick = tick;
+            }
         }
 
         @Override

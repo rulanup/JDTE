@@ -29,6 +29,7 @@ import com.jdte.common.network.data.MineralExtractorOutputPagePayload;
 import com.jdte.common.network.data.MineralSurveyOpenPayload;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
 import com.jdte.common.network.data.OpenPlayerClonePayload;
+import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.common.network.data.EntitySuppressorPayload;
 import com.jdte.common.network.data.EntitySuppressorSyncPayload;
 import com.jdte.common.network.data.ExtendedExperienceHolderPayload;
@@ -87,6 +88,10 @@ public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
         registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);
+        registrar.playToServer(PlayerCloneRecordingPayload.Sample.TYPE, PlayerCloneRecordingPayload.Sample.CODEC,
+                PlayerCloneRecordingPayload.Sample::handle);
+        registrar.playToClient(PlayerCloneRecordingPayload.State.TYPE, PlayerCloneRecordingPayload.State.CODEC,
+                PlayerCloneRecordingPayload.State::handle);
         registrar.playToServer(AdvancedEnergyTransmitterPayload.TYPE, AdvancedEnergyTransmitterPayload.STREAM_CODEC,
                 AdvancedEnergyTransmitterPacket::handle);
         registrar.playToServer(AdvancedEnergyTransmitterBindingPayload.TYPE,

@@ -23,6 +23,9 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private boolean controllingClone;
     private boolean stored;
     private ListTag dormantAccessories = new ListTag();
+    private final long[][] recordings = new long[PlayerCloneRecording.CLIPS][];
+    private static final long[] NO_RECORDING = {};
+    private int inventoryRevision;
 
     @Nullable
     public Body parkedBody() {
@@ -39,6 +42,32 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     public boolean deployed() {
         return parkedBody != null && !stored;
+    }
+
+    public long[] recording(int index) {
+        long[] clip = recordings[index];
+        return clip == null ? NO_RECORDING : clip;
+    }
+
+    public void setRecording(int index, long[] clip) {
+        recordings[index] = clip;
+    }
+
+    public void moveParked(Position position, int selectedSlot) {
+        if (parkedBody != null) {
+            parkedBody = new Body(position, parkedBody.items(), selectedSlot, parkedBody.accessories());
+        }
+    }
+
+    public int inventoryRevision() {
+        return inventoryRevision;
+    }
+
+    public void saveParkedInventory(Inventory inventory) {
+        if (parkedBody != null) {
+            parkedBody.saveInventory(inventory);
+            inventoryRevision++;
+        }
     }
 
     public void place(Position position) {
@@ -67,6 +96,9 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         controllingClone = original.controllingClone;
         stored = original.stored;
         dormantAccessories = original.dormantAccessories.copy();
+        for (int i = 0; i < recordings.length; i++) {
+            recordings[i] = original.recording(i).clone();
+        }
     }
 
     public ListTag dormantAccessories() {
@@ -101,6 +133,11 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         if (!dormantAccessories.isEmpty()) {
             tag.put("dormant_accessories", dormantAccessories.copy());
         }
+        for (int i = 0; i < recordings.length; i++) {
+            if (recording(i).length != 0) {
+                tag.putLongArray("recording_" + i, recordings[i]);
+            }
+        }
         return tag;
     }
 
@@ -119,6 +156,10 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         controllingClone = parkedBody != null && tag.getBoolean("controlling_clone");
         stored = parkedBody != null && !controllingClone && tag.getBoolean("stored");
         dormantAccessories = tag.getList("dormant_accessories", Tag.TAG_COMPOUND).copy();
+        for (int i = 0; i < recordings.length; i++) {
+            long[] clip = tag.getLongArray("recording_" + i);
+            recordings[i] = clip.length <= PlayerCloneRecording.MAX_TICKS ? clip : null;
+        }
     }
 
     public record Body(Position position, ListTag items, int selectedSlot, ListTag accessories) {

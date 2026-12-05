@@ -1,5 +1,7 @@
 # JDT Extras Developer Guide
 
+After implementing and verifying each feature, create a local Git commit for that feature.
+
 ## Project Overview
 
 JDT Extras (`jdte`) is a NeoForge extension for Just Dire Things (JDT). It adds upgrade cards, time accelerators, extended machines, automation devices, and optional cross-mod integrations.

@@ -36,12 +36,14 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
     private static final int RAIL_X = 271;
 
     private final ItemStack module = new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get());
+    private final PlayerCloneAutomationWindow automation;
     private PlayerCloneEntity preview;
 
     public PlayerCloneScreen(PlayerCloneContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = PANEL_WIDTH;
         imageHeight = PANEL_HEIGHT;
+        automation = new PlayerCloneAutomationWindow(menu, this::sendButton);
     }
 
     @Override
@@ -62,7 +64,21 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         } else {
             addAction(155, DEPLOY, "deploy", "deploy_tip", true, PlayerCloneContainer.DEPLOY_BUTTON);
         }
+        addModule(155, "clips", PlayerCloneAutomationWindow.Panel.RECORDINGS);
+        addModule(215, "actions", PlayerCloneAutomationWindow.Panel.ACTIONS);
+        automation.resize(width, height);
         updateButtons();
+    }
+
+    private void addModule(int x, String key, PlayerCloneAutomationWindow.Panel panel) {
+        addRenderableWidget(new CloneActionButton(leftPos + x, topPos + 5, null, key, key + "_tip", false,
+                () -> automation.toggle(panel, width / 2, height / 2, width, height)));
+    }
+
+    private void sendButton(int id) {
+        if (minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+        }
     }
 
     @Override
@@ -83,7 +99,8 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
     }
 
     private void addAction(int x, ResourceLocation icon, String label, String tooltip, boolean needsModule, int buttonId) {
-        addRenderableWidget(new CloneActionButton(leftPos + x, topPos + 26, icon, label, tooltip, needsModule, buttonId));
+        addRenderableWidget(new CloneActionButton(leftPos + x, topPos + 26, icon, label, tooltip, needsModule,
+                () -> sendButton(buttonId)));
     }
 
     @Override
@@ -99,7 +116,7 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         drawIndicator(graphics, 46, 24, light);
         String status = switch (state) {
             case CONTROLLING -> "state.controlling";
-            case DEPLOYED -> "state.deployed";
+            case DEPLOYED -> menu.automation() != 0 ? "action_running" : "state.deployed";
             case STORED -> "state.stored";
             case UNDEPLOYED -> "state.undeployed";
         };
@@ -112,13 +129,14 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     private Component location() {
         var view = menu.view();
-        if (view.position() == null || view.dimension() == null) {
+        var position = menu.clonePosition();
+        if (position == null || view.dimension() == null) {
             return Component.translatable(TEXT + (view.state() == State.STORED ? "inventory_retained" : "choose_location"));
         }
         var dimension = view.dimension();
         String key = dimension.getNamespace().equals("minecraft")
                 ? TEXT + "dimension." + dimension.getPath() : dimension.toLanguageKey("dimension");
-        return Component.translatableWithFallback(key, dimension.toString()).append("  ").append(view.position().toShortString());
+        return Component.translatableWithFallback(key, dimension.toString()).append("  ").append(position.toShortString());
     }
 
     private void renderBodyLabels(GuiGraphics graphics, boolean clone, int y) {
@@ -189,6 +207,9 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (automation.covers(mouseX, mouseY)) {
+            return true;
+        }
         if (scrollY != 0) {
             for (boolean clone : new boolean[]{true, false}) {
                 if (overCurios(mouseX, mouseY, clone, 178) && menu.pages(clone) > 1) {
@@ -202,6 +223,9 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (automation.click(mouseX, mouseY, button)) {
+            return true;
+        }
         if (button == 0) {
             for (boolean clone : new boolean[]{true, false}) {
                 if (overCurios(mouseX, mouseY, clone, RAIL_X) && menu.pages(clone) > 1) {
@@ -212,6 +236,25 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        return automation.drag(mouseX, mouseY, button, width, height) || (!automation.covers(mouseX, mouseY)
+                && super.mouseDragged(mouseX, mouseY, button, dx, dy));
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return automation.release(mouseX, mouseY, button) || super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && automation.close()) {
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private boolean overCurios(double x, double y, boolean clone, int startX) {
@@ -228,7 +271,12 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+        boolean overAutomation = automation.covers(mouseX, mouseY);
+        super.render(graphics, overAutomation ? -1000 : mouseX, overAutomation ? -1000 : mouseY, partialTick);
+        automation.render(graphics, font, mouseX, mouseY);
+        if (overAutomation) {
+            return;
+        }
         if (!menu.getCarried().isEmpty()) {
             return;
         }
@@ -246,7 +294,8 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         } else if (menu.view().state() != State.UNDEPLOYED
                 && (inside(mouseX, mouseY, 10, CLONE_Y - 12, 93, CLONE_Y - 1)
                 || inside(mouseX, mouseY, 10, PLAYER_Y - 12, 93, PLAYER_Y - 1))) {
-            graphics.renderTooltip(font, Component.translatable(TEXT + "transfer_tip"), mouseX, mouseY);
+            graphics.renderTooltip(font, Component.translatable(TEXT + (menu.automation() == 0 ? "transfer_tip" : "transfer_paused")),
+                    mouseX, mouseY);
         } else {
             int y = menu.view().isLive(true) ? CLONE_Y : PLAYER_Y;
             if (inside(mouseX, mouseY, 95, y - 13, 174, y - 1) && minecraft.player != null) {
@@ -292,12 +341,8 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         private final Tooltip disabledTip = Tooltip.create(Component.translatable(TEXT + "module_required"));
 
         private CloneActionButton(int x, int y, ResourceLocation icon, String label, String tooltip,
-                                  boolean needsModule, int id) {
-            super(x, y, 57, 18, Component.translatable(TEXT + label), button -> {
-                if (minecraft.gameMode != null) {
-                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
-                }
-            }, DEFAULT_NARRATION);
+                                  boolean needsModule, Runnable action) {
+            super(x, y, 57, icon == null ? 14 : 18, Component.translatable(TEXT + label), button -> action.run(), DEFAULT_NARRATION);
             this.icon = icon;
             this.needsModule = needsModule;
             enabledTip = Tooltip.create(Component.translatable(TEXT + tooltip));
@@ -316,6 +361,10 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
             graphics.fill(x, y, x + getWidth(), y + getHeight(), 0xFF555555);
             graphics.fill(x + 1, y + 1, x + getWidth() - 1, y + getHeight() - 1, fill);
             graphics.fill(x + 1, y + 1, x + getWidth() - 1, y + 2, 0xFFF0F0F0);
+            if (icon == null) {
+                graphics.drawString(font, getMessage(), x + (getWidth() - font.width(getMessage())) / 2, y + 3, 0x353535, false);
+                return;
+            }
             graphics.blit(icon, x + 1, y + 1, 0, 0, 16, 16, 16, 16);
             if (!active) {
                 graphics.fill(x + 1, y + 2, x + 17, y + 17, 0x56898989);
