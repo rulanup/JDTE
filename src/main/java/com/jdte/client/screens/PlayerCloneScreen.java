@@ -11,6 +11,7 @@ import com.jdte.setup.JDTEItems;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,10 +30,13 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
     private static final ResourceLocation HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
     private static final ResourceLocation FOOD = ResourceLocation.withDefaultNamespace("hud/food_full");
     private static final String TEXT = "jdte.screen.player_clone.";
+    static final WidgetSprites BUTTON = new WidgetSprites(ResourceLocation.withDefaultNamespace("widget/button"),
+            ResourceLocation.withDefaultNamespace("widget/button_disabled"),
+            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
     private static final int PANEL_WIDTH = 282;
     private static final int PANEL_HEIGHT = 230;
-    private static final int TEXT_COLOR = 0x383838;
-    private static final int SUBTLE_TEXT = 0x535B5C;
+    private static final int TEXT_COLOR = 0x404040;
+    private static final int SUBTLE_TEXT = 0x5E5E5E;
     private static final int RAIL_X = 271;
 
     private final ItemStack module = new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get());
@@ -179,8 +183,8 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
             }
         }
         if (menu.view().state() == State.UNDEPLOYED) {
-            graphics.fill(leftPos + 10, topPos + CLONE_Y - 1, leftPos + 172, topPos + CLONE_Y + 73, 0x58B8C0BF);
-            graphics.fill(leftPos + 180, topPos + CLONE_Y - 1, leftPos + 270, topPos + CLONE_Y + 17, 0x58B8C0BF);
+            graphics.fill(leftPos + 10, topPos + CLONE_Y - 1, leftPos + 172, topPos + CLONE_Y + 73, 0x99C6C6C6);
+            graphics.fill(leftPos + 180, topPos + CLONE_Y - 1, leftPos + 270, topPos + CLONE_Y + 17, 0x99C6C6C6);
         }
         renderRail(graphics, true, CLONE_Y);
         renderRail(graphics, false, PLAYER_Y);
@@ -198,11 +202,14 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         }
         int x = leftPos + RAIL_X;
         int top = topPos + y + CURIO_OFFSET - 1;
-        graphics.fill(x, top, x + 6, top + 36, 0xFF777F7F);
+        graphics.fill(x, top, x + 6, top + 36, 0xFF373737);
+        graphics.fill(x + 1, top + 1, x + 6, top + 36, 0xFFFFFFFF);
+        graphics.fill(x + 1, top + 1, x + 5, top + 35, 0xFF8B8B8B);
         int size = Math.max(6, 34 / pages);
         int start = top + 1 + (34 - size) * menu.page(clone) / (pages - 1);
-        graphics.fill(x + 1, start, x + 5, start + size, 0xFFC7CDCB);
-        graphics.fill(x + 1, start, x + 5, start + 1, 0xFFF3F4F1);
+        graphics.fill(x + 1, start, x + 5, start + size, 0xFF555555);
+        graphics.fill(x + 1, start, x + 4, start + size - 1, 0xFFFFFFFF);
+        graphics.fill(x + 2, start + 1, x + 4, start + size - 1, 0xFFC6C6C6);
     }
 
     @Override
@@ -324,6 +331,13 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         }
     }
 
+    private void drawShadowFitted(GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color, boolean center) {
+        String shown = font.width(text) <= maxWidth ? text.getString()
+                : font.substrByWidth(text, maxWidth - font.width("…")).getString() + "…";
+        int left = center ? x + (maxWidth - font.width(shown)) / 2 : x;
+        graphics.drawString(font, shown, left, y, color, true);
+    }
+
     private static void drawIndicator(GuiGraphics graphics, int x, int y, int color) {
         graphics.fill(x - 1, y - 1, x + 4, y + 4, 0xFF353A3B);
         graphics.fill(x, y, x + 3, y + 3, color);
@@ -357,19 +371,17 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             int x = getX();
             int y = getY();
-            int fill = active && isHoveredOrFocused() ? 0xFFE3E3E3 : 0xFFBEBEBE;
-            graphics.fill(x, y, x + getWidth(), y + getHeight(), 0xFF555555);
-            graphics.fill(x + 1, y + 1, x + getWidth() - 1, y + getHeight() - 1, fill);
-            graphics.fill(x + 1, y + 1, x + getWidth() - 1, y + 2, 0xFFF0F0F0);
+            graphics.blitSprite(BUTTON.get(active, isHoveredOrFocused()), x, y, getWidth(), getHeight());
+            int color = active ? 0xFFFFFF : 0xA0A0A0;
             if (icon == null) {
-                graphics.drawString(font, getMessage(), x + (getWidth() - font.width(getMessage())) / 2, y + 3, 0x353535, false);
+                drawShadowFitted(graphics, getMessage(), x + 3, y + (getHeight() - 8) / 2, getWidth() - 6, color, true);
                 return;
             }
             graphics.blit(icon, x + 1, y + 1, 0, 0, 16, 16, 16, 16);
             if (!active) {
-                graphics.fill(x + 1, y + 2, x + 17, y + 17, 0x56898989);
+                graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x66404040);
             }
-            drawFitted(graphics, getMessage(), x + 19, y + 5, getWidth() - 21, active ? 0x353535 : 0x757575);
+            drawShadowFitted(graphics, getMessage(), x + 19, y + 5, getWidth() - 22, color, false);
         }
     }
 }

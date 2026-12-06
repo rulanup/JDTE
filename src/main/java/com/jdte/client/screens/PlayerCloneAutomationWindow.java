@@ -19,9 +19,8 @@ import static com.jdte.common.player.PlayerCloneRecording.*;
 final class PlayerCloneAutomationWindow {
     static final String TEXT = "jdte.screen.player_clone.";
     private static final int WIDTH = 226;
-    private static final int INK = 0xFF333A39;
-    private static final int DIM = 0xFF545D5C;
-    private static final int WELL = 0xFFACB3B0;
+    private static final int INK = 0xFF404040;
+    private static final int WELL = 0xFFB5B5B5;
     private static final int CHANGE_MODE = -2;
     private static final int CHANGE_INTERVAL = -3;
     private static final int CHANGE_CONTROLS = -4;
@@ -157,13 +156,19 @@ final class PlayerCloneAutomationWindow {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 420);
         graphics.fill(3, 4, WIDTH + 3, height + 4, 0x60000000);
-        graphics.fill(0, 0, WIDTH, height, 0xFF393F3D);
-        graphics.fill(1, 1, WIDTH - 1, height - 1, 0xFFC7CCC8);
-        graphics.fill(2, 2, WIDTH - 2, 21, 0xFF344747);
-        graphics.fill(2, 2, WIDTH - 2, 3, 0xFF83938E);
-        graphics.fill(2, height - 3, WIDTH - 2, height - 1, 0xFF88938D);
-        graphics.drawString(font, text(panel == Panel.RECORDINGS ? "clips" : "actions"), 9, 8, 0xFFE4EAE5, false);
-        graphics.drawString(font, "×", WIDTH - 15, 8, 0xFFE4EAE5, false);
+        graphics.fill(1, 0, WIDTH - 1, height, 0xFF000000);
+        graphics.fill(0, 1, WIDTH, height - 1, 0xFF000000);
+        graphics.fill(1, 1, WIDTH - 1, height - 1, 0xFFC6C6C6);
+        graphics.fill(1, 1, WIDTH - 2, 3, 0xFFFFFFFF);
+        graphics.fill(1, 1, 3, height - 2, 0xFFFFFFFF);
+        graphics.fill(3, height - 3, WIDTH - 1, height - 1, 0xFF555555);
+        graphics.fill(WIDTH - 3, 3, WIDTH - 1, height - 1, 0xFF555555);
+        graphics.fill(7, 20, WIDTH - 7, 21, 0xFF8B8B8B);
+        graphics.fill(8, 21, WIDTH - 6, 22, 0xFFFFFFFF);
+        graphics.fill(9, 8, 13, 12, 0xFF2C3338);
+        graphics.fill(10, 9, 12, 11, 0xFF5CD6BE);
+        graphics.drawString(font, text(panel == Panel.RECORDINGS ? "clips" : "actions"), 17, 7, INK, false);
+        graphics.drawString(font, "×", WIDTH - 15, 7, INK, false);
         if (panel == Panel.RECORDINGS) {
             recordings(graphics, font);
         } else {
@@ -173,14 +178,15 @@ final class PlayerCloneAutomationWindow {
         int localY = mouseY - y;
         for (Control control : controls) {
             boolean hovered = control.contains(localX, localY);
-            int color = !control.enabled() ? 0xFFB5BBB7 : hovered ? 0xFFE9ECE7
-                    : control.selected() ? 0xFFA7C6B9 : 0xFFD1D6D1;
             int right = control.x() + control.width();
-            graphics.fill(control.x(), control.y(), right, control.y() + 15, 0xFF69726E);
-            graphics.fill(control.x() + 1, control.y() + 1, right - 1, control.y() + 14, color);
-            graphics.fill(control.x() + 1, control.y() + 1, right - 1, control.y() + 2, 0xFFE9EBE7);
+            graphics.blitSprite(PlayerCloneScreen.BUTTON.get(control.enabled(), hovered && control.enabled()),
+                    control.x(), control.y(), control.width(), 15);
+            if (control.selected()) {
+                graphics.fill(control.x() + 2, control.y() + 12, right - 2, control.y() + 13, 0xFF5CD6BE);
+            }
             int left = control.x() + (control.width() - font.width(control.label())) / 2;
-            graphics.drawString(font, control.label(), left, control.y() + 4, control.enabled() ? INK : DIM, false);
+            int color = !control.enabled() ? 0xFFA0A0A0 : control.selected() ? 0xFFB4FFEE : 0xFFFFFFFF;
+            graphics.drawString(font, control.label(), left, control.y() + 4, color, true);
         }
         graphics.pose().popPose();
     }
@@ -190,7 +196,9 @@ final class PlayerCloneAutomationWindow {
         for (int i = 0; i < PlayerCloneRecording.CLIPS; i++) {
             int row = 41 + i * 21;
             int ticks = menu.clipLength(i);
-            graphics.fill(8, row - 1, WIDTH - 8, row + 16, WELL);
+            graphics.fill(8, row - 1, WIDTH - 8, row + 16, 0xFF8B8B8B);
+            graphics.fill(9, row, WIDTH - 8, row + 16, 0xFFFFFFFF);
+            graphics.fill(9, row, WIDTH - 9, row + 15, WELL);
             Component clip = ticks == 0 ? text("clip_empty", i + 1) : text("clip_time", i + 1, duration(ticks));
             label(graphics, font, clip, 12, row + 4);
             button(77, row, 45, RECORD + i, ticks == 0 ? "record" : "replace", true, false);
@@ -252,16 +260,19 @@ final class PlayerCloneAutomationWindow {
     private void status(GuiGraphics graphics, Font font, int row) {
         int state = menu.automation();
         int length = menu.playbackTotal();
-        graphics.fill(8, row, 163, row + 17, 0xFF788681);
-        graphics.fill(9, row + 1, 162, row + 16, 0xFFEBEEE9);
+        graphics.fill(8, row, 163, row + 17, 0xFF373737);
+        graphics.fill(9, row + 1, 163, row + 17, 0xFFFFFFFF);
+        graphics.fill(9, row + 1, 162, row + 16, 0xFF8B8B8B);
         if (length != 0) {
-            graphics.fill(9, row + 1, 9 + 153 * menu.playbackProgress() / length, row + 16, 0xFFAACBBE);
+            int end = 9 + 153 * menu.playbackProgress() / length;
+            graphics.fill(9, row + 1, end, row + 16, 0xFF2F8F80);
+            graphics.fill(9, row + 1, end, row + 2, 0xFF5CD6BE);
         }
         Component label = state == 0 ? text(canRun() ? "idle" : "action_unavailable_short")
                 : length == 0 ? text("action_running")
                 : text(state == LOOPING_STATUS ? "loop_progress" : "play_progress",
                         duration(menu.playbackProgress()), duration(length));
-        label(graphics, font, label, 13, row + 5);
+        graphics.drawString(font, label, 13, row + 5, 0xFFFFFFFF, true);
         button(167, row + 1, 50, STOP, "stop", state != 0, false);
     }
 
