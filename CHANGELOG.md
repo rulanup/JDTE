@@ -2,7 +2,17 @@
 
 ### English
 
-#### v0.6.5.9 (Current) — 2026-12-05
+#### v0.6.6.0 (Current) — 2026-12-07
+
+- Added the Player Clone and Clone Module: deploy a clone, swap bodies with it, move items between both inventories (including Curios accessories), trigger single actions or record up to five minutes of input and replay it once or in a loop. The clone acts through a full server-side player, and half of the damage it takes is shared with its owner through the `jdte:clone_link` damage type.
+- Added the Creative Energy Cell, and machine screens now fill or drain a tank when clicked with a carried fluid container.
+- Production machines share one screen layout with ghosted locked tiers and a collect button; the large greenhouse, life synthesis vat and large mineral extractor are redrawn in Blockbench with running animations.
+- All 3x3x2 multiblocks share one hardened framework: breaking any cell drops one item with the saved data, parts resist pistons and movers, and orphaned parts clean themselves up.
+- Updated JDTE and the matching optional JDTE-AE addon to 0.6.6.0.
+
+Full details: [0.6.6.0 release notes](docs/releases/0.6.6.0.md).
+
+#### v0.6.5.9 — 2026-12-05
 
 - Fixed the Sunwell incompatibility: both mods used to `@Redirect` the same `Level#playLocalSound` invoke inside `LightningBolt#tick`, so whichever lost the redirector race threw a critical mixin injection failure at class load. The Charged Lightning Rod's sound gate now lives in a new client mixin at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect. See [diagnosis](docs/fixes/sunwell-mixin-conflict.md).
 - Updated JDTE and the matching optional JDTE-AE addon to 0.6.5.9.
@@ -488,7 +498,17 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 
 ### 中文
 
-#### v0.6.5.4（当前）
+#### v0.6.6.0（当前）— 2026-12-07
+
+- 新增玩家克隆体与克隆模块：可部署克隆体、切换身体、在两份背包（含 Curios 饰品）间互传物品、执行单个动作，或录制最长五分钟的操作并单次或循环回放。克隆体通过完整的服务端玩家执行动作，受到的伤害有一半通过 `jdte:clone_link` 伤害类型传给本体。
+- 新增创造能量单元；手持流体容器点击机器界面储罐即可注入或抽取。
+- 生产类机器改用统一界面布局（锁定档位预览加一键收取）；大型温室、生命合成缸和大型矿物提取器在 Blockbench 中重绘并加入运行动画。
+- 所有 3x3x2 多方块共用一套加固框架：破坏任意格子只掉落一个带存档数据的物品，部件不能被活塞推动，孤立部件会自动清理。
+- 主模组与配套可选 JDTE-AE 附属版本统一升级为 0.6.6.0。
+
+完整说明：[0.6.6.0 发布说明](docs/releases/0.6.6.0.md)。
+
+#### v0.6.5.4
 
 - 将 Curios API 依赖全面改为可选依赖，明确在 `neoforge.mods.toml` 中声明 `curios` 为可选依赖，彻底解决未安装 Curios 时的崩溃问题。
 - 大型流体储罐（`BigFluidTankItem`）解除对 `ICurioItem` 接口的直接依赖，改为在检测到 Curios 时动态注册饰品行为。

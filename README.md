@@ -2,9 +2,17 @@
 
 JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things) 的 NeoForge 扩展模组，为 JDT 增加升级卡、扩展机器、时间加速、范围控制和自动化设备。
 
-当前版本：`0.6.5.9`
+当前版本：`0.6.6.0`
 
 [English README](README_EN.md)
+
+## 0.6.6.0 更新
+
+- 新增玩家克隆体与克隆模块：部署克隆体后可切换身体、互传背包、执行单个动作，或录制最长五分钟的操作并循环回放；克隆体受到的伤害有一半传给本体。
+- 新增创造能量单元；手持流体容器点击机器界面储罐即可注入或抽取。
+- 生产类机器改用统一界面布局；大型温室、生命合成缸和大型矿物提取器重绘并加入运行动画，3x3x2 多方块共用一套加固框架。
+
+完整说明：[0.6.6.0 Release Notes](docs/releases/0.6.6.0.md)。
 
 ## 0.6.5.9 更新
 

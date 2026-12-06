@@ -2,7 +2,15 @@
 
 JDT Extras (`jdte`) is a NeoForge addon for [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things). It adds upgrade cards, extended machines, time acceleration, area control, and automation devices for JDT.
 
-Current version: `0.6.5.9`
+Current version: `0.6.6.0`
+
+## What's new in 0.6.6.0
+
+- Added the Player Clone and Clone Module: deploy a clone, swap bodies, move items between both inventories, trigger single actions or record up to five minutes of input and replay it in a loop. Half of the damage the clone takes is shared with you.
+- Added the Creative Energy Cell, and clicking a machine tank on its screen with a carried fluid container now fills or drains it.
+- Production machines share one screen layout; the large greenhouse, life synthesis vat and large mineral extractor are redrawn with running animations, and all 3x3x2 multiblocks share one hardened framework.
+
+See the [detailed release notes and installation guidance](docs/releases/0.6.6.0.md).
 
 ## What's new in 0.6.5.9
 
