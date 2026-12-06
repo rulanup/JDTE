@@ -159,6 +159,11 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
             graphics.drawString(font, Integer.toString(player.getFoodData().getFoodLevel()), 132, y - 11, 0x62492F, false);
             drawFitted(graphics, Component.literal("Lv " + player.experienceLevel), 148, y - 11, 24, 0x3A5C33);
         } else if (!clone || menu.view().state() != State.UNDEPLOYED) {
+            if (clone) {
+                graphics.blitSprite(HEART, 96, y - 12, 9, 9);
+                drawFitted(graphics, Component.literal(Integer.toString((int) Math.ceil(menu.cloneHealth()))),
+                        106, y - 11, 19, 0x782B2B);
+            }
             graphics.drawString(font, menu.occupiedSlots(clone) + " / 41", 127, y - 11, SUBTLE_TEXT, false);
         }
         graphics.drawString(font, Component.translatable(TEXT + "equipment"), 181, y - 11, TEXT_COLOR, false);
@@ -317,6 +322,10 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
                 graphics.renderTooltip(font, Component.translatable(TEXT + "vitals", (int) Math.ceil(player.getHealth()),
                         (int) Math.ceil(player.getMaxHealth()), player.getFoodData().getFoodLevel(), player.experienceLevel),
                         mouseX, mouseY);
+            } else if (!menu.view().isLive(true) && menu.view().state() != State.UNDEPLOYED
+                    && inside(mouseX, mouseY, 95, CLONE_Y - 13, 126, CLONE_Y - 1)) {
+                graphics.renderTooltip(font, Component.translatable(TEXT + "clone_health",
+                        menu.cloneHealth(), menu.cloneHealthLimit()), mouseX, mouseY);
             }
         }
     }

@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 
 /** The inactive body's state. The currently controlled body uses the real player's inventory. */
 public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
+    private static final float DEFAULT_CLONE_HEALTH = 10.0F;
     @Nullable
     private Body parkedBody;
     private boolean controllingClone;
@@ -27,6 +28,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private static final long[] NO_RECORDING = {};
     private int inventoryRevision;
     private int accessoriesRevision;
+    private float cloneHealth = DEFAULT_CLONE_HEALTH;
 
     @Nullable
     public Body parkedBody() {
@@ -43,6 +45,14 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     public boolean deployed() {
         return parkedBody != null && !stored;
+    }
+
+    public float cloneHealth() {
+        return cloneHealth;
+    }
+
+    public void setCloneHealth(float health) {
+        cloneHealth = Float.isFinite(health) ? Math.max(0, health) : DEFAULT_CLONE_HEALTH;
     }
 
     public long[] recording(int index) {
@@ -108,6 +118,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
                 body.accessories().copy());
         controllingClone = original.controllingClone;
         stored = original.stored;
+        cloneHealth = original.cloneHealth;
         dormantAccessories = original.dormantAccessories.copy();
         for (int i = 0; i < recordings.length; i++) {
             recordings[i] = original.recording(i).clone();
@@ -138,6 +149,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
                 tag.put("accessories", parkedBody.accessories().copy());
             }
             tag.putInt("selected_slot", parkedBody.selectedSlot());
+            tag.putFloat("clone_health", cloneHealth);
             tag.putBoolean("controlling_clone", controllingClone);
             if (stored) {
                 tag.putBoolean("stored", true);
@@ -168,6 +180,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         }
         controllingClone = parkedBody != null && tag.getBoolean("controlling_clone");
         stored = parkedBody != null && !controllingClone && tag.getBoolean("stored");
+        setCloneHealth(tag.contains("clone_health", Tag.TAG_ANY_NUMERIC) ? tag.getFloat("clone_health") : DEFAULT_CLONE_HEALTH);
         dormantAccessories = tag.getList("dormant_accessories", Tag.TAG_COMPOUND).copy();
         for (int i = 0; i < recordings.length; i++) {
             long[] clip = tag.getLongArray("recording_" + i);

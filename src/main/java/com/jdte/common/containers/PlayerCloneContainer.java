@@ -82,6 +82,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     private final DataSlot total = DataSlot.standalone();
     private final DataSlot actions = DataSlot.standalone();
     private final DataSlot selected = DataSlot.standalone();
+    private final DataSlot cloneHealth = DataSlot.standalone();
+    private final DataSlot cloneHealthLimit = DataSlot.standalone();
     private final DataSlot cloneX = DataSlot.standalone();
     private final DataSlot cloneY = DataSlot.standalone();
     private final DataSlot cloneZ = DataSlot.standalone();
@@ -122,6 +124,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         addDataSlot(total);
         addDataSlot(actions);
         addDataSlot(selected);
+        addDataSlot(cloneHealth);
+        addDataSlot(cloneHealthLimit);
         addDataSlot(cloneX);
         addDataSlot(cloneY);
         addDataSlot(cloneZ);
@@ -221,6 +225,9 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             clipLengths[i].set(data.recording(i).length);
         }
         if (data.parkedBody() != null) {
+            float limit = PlayerCloneManager.cloneMaxHealth(player);
+            cloneHealthLimit.set(encodeHealth(limit));
+            cloneHealth.set(encodeHealth(Math.min(data.cloneHealth(), limit)));
             selected.set(data.parkedBody().selectedSlot());
             if (view.state() == State.DEPLOYED) {
                 updateClonePosition(data.parkedBody().position().blockPos());
@@ -228,6 +235,18 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
                 updateClonePosition(player.blockPosition());
             }
         }
+    }
+
+    private static int encodeHealth(float health) {
+        return Math.round(health * 20);
+    }
+
+    public float cloneHealth() {
+        return cloneHealth.get() / 20.0F;
+    }
+
+    public float cloneHealthLimit() {
+        return cloneHealthLimit.get() / 20.0F;
     }
 
     public int page(boolean clone) {
@@ -280,7 +299,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
     private boolean sameInventory(PlayerCloneData data) {
         var current = data.parkedBody();
-        return parkedBody == null ? current == null : current != null && current.items() == parkedBody.items();
+        return parkedBody == null ? current == null : current != null && current.items() == parkedBody.items()
+                && data.stored() == (view.state() == State.STORED);
     }
 
     @Override

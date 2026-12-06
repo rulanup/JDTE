@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -222,6 +223,57 @@ public final class PlayerCloneGameTests {
 
     private static ItemStack projectEItem(String path) {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("projecte", path)));
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void cloneDamageSharesHalfAndRecallsWithoutLosingItems(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var profile = new GameProfile(UUID.randomUUID(), "CloneDamageTest");
+        var owner = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
+        var connection = new Connection(PacketFlow.SERVERBOUND);
+        var channel = new EmbeddedChannel(connection);
+        owner.connection = new ServerGamePacketListenerImpl(owner.server, connection, owner,
+                CommonListenerCookie.createInitial(profile, false)) {
+            @Override
+            public void send(Packet<?> packet, PacketSendListener listener) {}
+        };
+        var position = shell(helper).position();
+        owner.setPos(position.add(0, 0, 1));
+        owner.getAttribute(Attributes.MAX_HEALTH).setBaseValue(24);
+        owner.getAttribute(Attributes.ARMOR).setBaseValue(20);
+        owner.setHealth(24);
+        owner.getInventory().setItem(0, new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get()));
+        for (int i = 0; i < 60; i++) {
+            owner.tick();
+        }
+        var data = owner.getData(JDTEAttachments.PLAYER_CLONE);
+        data.place(new PlayerCloneData.Position(level.dimension(), position.x(), position.y(), position.z(), 0, 0));
+        data.setCloneHealth(PlayerCloneManager.cloneMaxHealth(owner));
+        var inventory = new Inventory(owner);
+        inventory.setItem(0, new ItemStack(Items.DIAMOND));
+        data.saveParkedInventory(inventory);
+        var shell = PlayerCloneManager.parkedShell(owner, data);
+        try {
+            helper.assertTrue(shell != null && data.cloneHealth() == 12, "Clone starts with half the owner's max health");
+            var damage = level.damageSources().generic();
+            helper.assertTrue(PlayerCloneManager.hurtClone(owner, shell, damage, 6), "Parked clone took damage");
+            helper.assertTrue(data.cloneHealth() == 6 && owner.getHealth() == 21, "Clone lost six and owner lost three");
+            var reloaded = new PlayerCloneData();
+            reloaded.deserializeNBT(level.registryAccess(), data.serializeNBT(level.registryAccess()));
+            helper.assertTrue(reloaded.cloneHealth() == 6, "Remaining clone health survived saving and loading");
+            helper.assertTrue(!PlayerCloneManager.hurtClone(owner, shell, damage, 6),
+                    "Clone's own damage cooldown rejected the repeated hit");
+            helper.assertTrue(PlayerCloneManager.hurtClone(owner, shell, damage, 30),
+                    "A larger hit defeated the clone");
+            helper.assertTrue(data.stored() && data.cloneHealth() == 0 && owner.getHealth() == 18,
+                    "Lethal overkill shared only half the remaining health and recalled the clone");
+            data.parkedBody().loadInto(inventory);
+            helper.assertTrue(inventory.getItem(0).is(Items.DIAMOND), "Recalled clone retained its inventory");
+        } finally {
+            PlayerCloneManager.store(owner);
+            channel.finishAndReleaseAll();
+        }
+        helper.succeed();
     }
 
     private static PlayerCloneEntity shell(GameTestHelper helper) {

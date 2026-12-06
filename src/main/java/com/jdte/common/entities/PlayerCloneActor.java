@@ -1,5 +1,6 @@
 package com.jdte.common.entities;
 
+import com.jdte.common.manager.PlayerCloneManager;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -12,14 +13,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,6 +33,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,6 +50,7 @@ public final class PlayerCloneActor extends FakePlayer {
     private float miningProgress;
     private int useDelay;
     private boolean ridingShell;
+    private boolean forwardingDamage;
     private final EmbeddedChannel network;
 
     public PlayerCloneActor(ServerPlayer owner, ServerLevel level) {
@@ -76,7 +84,69 @@ public final class PlayerCloneActor extends FakePlayer {
                 && level.hasChunksAt(pos.offset(-6, -1, -6), pos.offset(6, 2, 6));
     }
 
+    public void initializeHealth(float health) {
+        refreshHealthLimit();
+        setHealth(Math.min(health, PlayerCloneManager.cloneMaxHealth(owner)));
+    }
+
+    private void refreshHealthLimit() {
+        var maxHealth = getAttribute(Attributes.MAX_HEALTH);
+        double limit = Math.max(1, PlayerCloneManager.cloneMaxHealth(owner));
+        if (maxHealth.getBaseValue() != limit) {
+            maxHealth.setBaseValue(limit);
+        }
+        double cap = PlayerCloneManager.cloneMaxHealth(owner);
+        if (getHealth() > cap) {
+            setHealth((float) cap);
+        }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        if (isRemoved() || forwardingDamage || PlayerCloneManager.blocksCloneDamage(owner, source)) {
+            return true;
+        }
+        boolean immune = isInvulnerable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer()
+                || source.is(DamageTypeTags.IS_FIRE) && (fireImmune() || !rule(GameRules.RULE_FIRE_DAMAGE))
+                || source.is(DamageTypeTags.IS_FALL) && !rule(GameRules.RULE_FALL_DAMAGE)
+                || source.is(DamageTypeTags.IS_DROWNING) && !rule(GameRules.RULE_DROWNING_DAMAGE)
+                || source.is(DamageTypeTags.IS_FREEZING) && !rule(GameRules.RULE_FREEZE_DAMAGE);
+        return CommonHooks.isEntityInvulnerableTo(this, source, immune)
+                || EnchantmentHelper.isImmuneToDamage(serverLevel(), this, source);
+    }
+
+    private boolean rule(GameRules.Key<GameRules.BooleanValue> rule) {
+        return level().getGameRules().getBoolean(rule);
+    }
+
+    public boolean canBeHurtBy(Player attacker) {
+        return PlayerCloneManager.canAttackClone(owner, attacker);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!Float.isFinite(amount) || amount <= 0) {
+            return false;
+        }
+        float healthBefore = getHealth();
+        boolean hurt = super.hurt(source, amount);
+        float healthLost = healthBefore - getHealth();
+        if (healthLost > 0) {
+            forwardingDamage = true;
+            try {
+                PlayerCloneManager.shareCloneDamage(owner, source, healthLost);
+            } finally {
+                forwardingDamage = false;
+            }
+        }
+        return hurt;
+    }
+
     public void act(int input, PlayerCloneEntity shell) {
+        refreshHealthLimit();
+        if (invulnerableTime > 0) {
+            invulnerableTime--;
+        }
         ridingShell = shell.isPassenger();
         if (ridingShell) {
             setPos(shell.position());

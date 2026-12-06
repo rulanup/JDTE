@@ -1,5 +1,6 @@
 package com.jdte.common.manager;
 
+import com.jdte.JDTE;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.player.PlayerCloneData;
 import com.jdte.common.player.PlayerCloneAccessories;
@@ -9,14 +10,20 @@ import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEEntities;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -31,10 +38,47 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class PlayerCloneManager {
+    private static final ResourceKey<DamageType> CLONE_LINK_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "clone_link"));
     private static final Map<UUID, PlayerCloneEntity> SHELLS = new HashMap<>();
     private static final Set<UUID> EXCHANGING = new HashSet<>();
 
     private PlayerCloneManager() {
+    }
+
+    public static float cloneMaxHealth(ServerPlayer owner) {
+        return owner.getMaxHealth() * 0.5F;
+    }
+
+    public static boolean canAttackClone(ServerPlayer owner, Player attacker) {
+        return attacker == owner || owner.canHarmPlayer(attacker) && attacker.canHarmPlayer(owner);
+    }
+
+    public static boolean blocksCloneDamage(ServerPlayer owner, DamageSource source) {
+        return !owner.isAlive() || owner.isSpectator() || source.is(CLONE_LINK_DAMAGE)
+                || source.getEntity() instanceof Player attacker && !canAttackClone(owner, attacker)
+                || source.getDirectEntity() instanceof AbstractArrow arrow
+                && arrow.getOwner() instanceof Player shooter && !canAttackClone(owner, shooter);
+    }
+
+    public static void shareCloneDamage(ServerPlayer owner, DamageSource source, float damage) {
+        if (Float.isFinite(damage) && damage > 0 && !blocksCloneDamage(owner, source)) {
+            owner.hurt(owner.damageSources().source(CLONE_LINK_DAMAGE), damage * 0.5F);
+        }
+    }
+
+    public static boolean hurtClone(ServerPlayer owner, PlayerCloneEntity shell, DamageSource source, float amount) {
+        var data = owner.getData(JDTEAttachments.PLAYER_CLONE);
+        return data.deployed() && !data.controllingClone() && SHELLS.get(owner.getUUID()) == shell
+                && Float.isFinite(amount) && amount > 0 && !blocksCloneDamage(owner, source)
+                && PlayerCloneAutomationManager.hurtBody(owner, data, shell, source, amount);
+    }
+
+    static void recallDefeatedClone(ServerPlayer owner, PlayerCloneData data) {
+        if (data.cloneHealth() <= 0 && data.store()) {
+            discardShell(owner.getUUID());
+            owner.sendSystemMessage(Component.translatable("jdte.command.player_clone.defeated"));
+        }
     }
 
     public static int place(ServerPlayer player) {
@@ -59,6 +103,9 @@ public final class PlayerCloneManager {
                 || !level.mayInteract(player, pos.above())
                 || !hasRoom(player, level, position)) {
             return message(player, "destination_blocked", false);
+        }
+        if (data.parkedBody() == null || data.cloneHealth() <= 0) {
+            data.setCloneHealth(cloneMaxHealth(player));
         }
         data.place(position);
         refreshShell(player, data);
@@ -174,6 +221,8 @@ public final class PlayerCloneManager {
                 return message(player, "destination_unavailable", false);
             }
             PlayerCloneAccessories.exchange(player, data, incoming, outgoing);
+            // The real ServerPlayer keeps its health pool during possession. The unattended clone
+            // resumes with its own saved health when the player returns to the original body.
             player.inventoryMenu.broadcastFullState();
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();

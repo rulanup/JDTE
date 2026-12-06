@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -230,6 +231,26 @@ public final class PlayerCloneAutomationManager {
         }
     }
 
+    static boolean hurtBody(ServerPlayer player, PlayerCloneData data, PlayerCloneEntity shell, DamageSource source, float damage) {
+        var playback = BODIES.get(player.getUUID());
+        if (playback == null) {
+            if (!PlayerCloneActor.areaLoaded((ServerLevel) shell.level(), shell.blockPosition())) {
+                return false;
+            }
+            playback = createBody(player, data, shell);
+        }
+        if (playback == null || playback.shell != shell) {
+            return false;
+        }
+        boolean hurt = playback.actor.hurt(source, damage);
+        data.setCloneHealth(playback.actor.getHealth());
+        if (!playback.actor.isAlive() && !playback.ticking) {
+            releaseBody(player);
+            PlayerCloneManager.recallDefeatedClone(player, data);
+        }
+        return hurt;
+    }
+
     private static Playback createBody(ServerPlayer player, PlayerCloneData data, PlayerCloneEntity shell) {
         Playback playback = new Playback(player, data, shell);
         try {
@@ -327,6 +348,9 @@ public final class PlayerCloneAutomationManager {
             }
             if (playback.actor.isRemoved() || !playback.actor.isAlive()) {
                 releaseBody(player);
+                if (playback.actor.getHealth() <= 0) {
+                    PlayerCloneManager.recallDefeatedClone(player, playback.data);
+                }
             }
         } catch (RuntimeException exception) {
             com.mojang.logging.LogUtils.getLogger().error("Clone automation failed for {}", player.getUUID(), exception);
@@ -375,6 +399,7 @@ public final class PlayerCloneAutomationManager {
         private int time;
         private int cursor;
         private boolean acting;
+        private boolean ticking;
         private long[] clip;
         private boolean loop;
         private float yawOffset;
@@ -385,6 +410,7 @@ public final class PlayerCloneAutomationManager {
             this.shell = shell;
             var body = data.parkedBody();
             actor = new PlayerCloneActor(player, (net.minecraft.server.level.ServerLevel) shell.level());
+            actor.initializeHealth(data.cloneHealth());
             actor.moveTo(shell.getX(), shell.getY(), shell.getZ(), shell.getYRot(), shell.getXRot());
             actor.setOnGround(!actor.level().noCollision(actor, actor.getBoundingBox().move(0, -0.04, 0)));
             Inventory inventory = actor.getInventory();
@@ -484,7 +510,12 @@ public final class PlayerCloneAutomationManager {
                 input = frame.flags();
             }
             Vec3 before = actor.position();
-            actor.act(input, shell);
+            ticking = true;
+            try {
+                actor.act(input, shell);
+            } finally {
+                ticking = false;
+            }
             sync(before);
             time++;
             if (!actor.isAlive() || actor.isRemoved()) {
@@ -505,6 +536,7 @@ public final class PlayerCloneAutomationManager {
         }
 
         private void sync(Vec3 before) {
+            data.setCloneHealth(actor.getHealth());
             try {
                 if (accessories != null) {
                     accessories.save(data);

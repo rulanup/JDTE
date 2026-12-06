@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -49,7 +50,6 @@ public final class PlayerCloneEntity extends Entity {
     public PlayerCloneEntity(EntityType<? extends PlayerCloneEntity> type, Level level) {
         super(type, level);
         setNoGravity(true);
-        setInvulnerable(true);
     }
 
     public void initialize(Player owner, Function<EquipmentSlot, ItemStack> equipment) {
@@ -112,6 +112,15 @@ public final class PlayerCloneEntity extends Entity {
     @Override
     public boolean isPickable() {
         return !isRemoved();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (isRemoved() || !(level() instanceof ServerLevel level)) {
+            return false;
+        }
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(skinOwner());
+        return owner != null && PlayerCloneManager.hurtClone(owner, this, source, amount);
     }
 
     @Override
