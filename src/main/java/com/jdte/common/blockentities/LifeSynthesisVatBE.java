@@ -9,6 +9,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControl
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.common.fluids.timefluid.TimeFluid;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
+import com.jdte.common.blocks.LifeSynthesisPartBlock;
 import com.jdte.common.blocks.LifeSynthesisStructure;
 import com.jdte.common.network.data.LifeSynthesisRunningPayload;
 import com.jdte.common.recipes.LifeSynthesisRecipe;
@@ -19,6 +20,7 @@ import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.setup.JDTEBlockEntities;
+import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTEItems;
@@ -186,11 +188,11 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     private boolean cacheValid;
     // 直连输出缓存
     private Direction cachedBoundaryFacing;
-    private List<LifeSynthesisStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
-    private final List<LifeSynthesisStructure.BoundaryNeighbor> outputPreference = new ArrayList<>();
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> cachedBoundaryNeighbors = List.of();
+    private final List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> outputPreference = new ArrayList<>();
     /** 直连输出邻居失败退避截止 gameTime，防全满/不支持时每结算全量能力探测。 */
     private static final int NEIGHBOR_RETRY_TICKS = 100;
-    private final Map<LifeSynthesisStructure.BoundaryNeighbor, Long> neighborCooldown = new HashMap<>();
+    private final Map<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor, Long> neighborCooldown = new HashMap<>();
     /** 客户端舱内展示物，只在输入库存变化后重新选择。 */
     private int renderInputRevision;
     private int cachedRenderInputRevision = -1;
@@ -357,7 +359,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         Fluid lifeFluid = JDTEFluids.LIFE_FLUID_SOURCE.get();
         // 迭代副本：循环内 moveNeighborToFront 会重排 outputPreference（remove+add），
         // 直接迭代原列表会在第二个成功邻居处抛 ConcurrentModificationException
-        for (LifeSynthesisStructure.BoundaryNeighbor neighbor : List.copyOf(getOutputNeighbors())) {
+        for (com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor neighbor : List.copyOf(getOutputNeighbors())) {
             if (remaining <= 0) break;
             // 失败邻居短期退避，避免全满/不支持时每结算做全量能力探测
             Long retryUntil = neighborCooldown.get(neighbor);
@@ -452,10 +454,31 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     }
 
     /** 配方状态翻转时向追踪玩家发送轻量同步包，驱动客户端光束渲染（仅变化时发包）。 */
+    /** Flips the running overlay on the parts; called only when the running flag changes. */
+    private void updateRunningParts(boolean on) {
+        if (level == null || level.isClientSide()) return;
+        Direction facing = LifeSynthesisStructure.horizontalFacing(getBlockState());
+        for (int y = 0; y < LifeSynthesisStructure.HEIGHT; y++) {
+            for (int depth = 0; depth < LifeSynthesisStructure.DEPTH; depth++) {
+                for (int x = -1; x <= 1; x++) {
+                    if (x == 0 && depth == 0 && y == 0) continue;
+                    BlockPos pos = LifeSynthesisStructure.position(worldPosition, facing, x, depth, y);
+                    if (!level.isLoaded(pos)) continue;
+                    BlockState state = level.getBlockState(pos);
+                    if (!state.is(JDTEBlocks.LIFE_SYNTHESIS_PART.get())
+                            || state.getValue(LifeSynthesisPartBlock.RUNNING) == on) continue;
+                    level.setBlock(pos, state.setValue(LifeSynthesisPartBlock.RUNNING, on),
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
     private void syncRunningState() {
         boolean newRunning = cachedRecipe != null;
         if (running == newRunning) return;
         running = newRunning;
+        updateRunningParts(newRunning);
         if (level instanceof ServerLevel serverLevel) {
             PacketDistributor.sendToPlayersTrackingChunk(serverLevel, new ChunkPos(worldPosition),
                     new LifeSynthesisRunningPayload(worldPosition, newRunning));
@@ -492,7 +515,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     // 直连输出
     // ============================================================
 
-    private List<LifeSynthesisStructure.BoundaryNeighbor> getOutputNeighbors() {
+    private List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getOutputNeighbors() {
         Direction facing = LifeSynthesisStructure.horizontalFacing(getBlockState());
         if (cachedBoundaryFacing != facing) {
             cachedBoundaryFacing = facing;
@@ -504,7 +527,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         return outputPreference;
     }
 
-    private void moveNeighborToFront(LifeSynthesisStructure.BoundaryNeighbor neighbor) {
+    private void moveNeighborToFront(com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor neighbor) {
         if (outputPreference.size() < 2) return;
         int index = outputPreference.indexOf(neighbor);
         if (index > 0) {
@@ -514,7 +537,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     }
 
     /** 供自动 I/O 按结构边界探测外部邻居（与蒸馏直连共用同一缓存）。 */
-    public List<LifeSynthesisStructure.BoundaryNeighbor> getBoundaryNeighbors() {
+    public List<com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor> getBoundaryNeighbors() {
         return getOutputNeighbors();
     }
 

@@ -13,6 +13,9 @@ import java.util.Comparator;
 import java.util.List;
 
 public record LootFabricatorJeiRecipe(ItemStack spawnEgg, List<DisplayDrop> possibleDrops, int outputPage) {
+    /** Every drop of a mob goes on one page; the category scrolls its output grid. */
+    private static final int PAGE_SIZE = 4096;
+
     public record DisplayDrop(ItemStack stack, int minCount, int maxCount, String chanceLabel) { }
     public ResourceLocation id() {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(spawnEgg.getItem());
@@ -36,10 +39,10 @@ public record LootFabricatorJeiRecipe(ItemStack spawnEgg, List<DisplayDrop> poss
                     return new LootFabricatorJeiRecipe(egg, drops, 0);
                 })
                 .filter(recipe -> !recipe.spawnEgg().isEmpty() && !recipe.possibleDrops().isEmpty())
-                .flatMap(recipe -> java.util.stream.IntStream.range(0, (recipe.possibleDrops().size() + 15) / 16)
+                .flatMap(recipe -> java.util.stream.IntStream.range(0, (recipe.possibleDrops().size() + PAGE_SIZE - 1) / PAGE_SIZE)
                         .mapToObj(page -> new LootFabricatorJeiRecipe(recipe.spawnEgg(),
-                                List.copyOf(recipe.possibleDrops().subList(page * 16,
-                                        Math.min(recipe.possibleDrops().size(), (page + 1) * 16))), page)))
+                                List.copyOf(recipe.possibleDrops().subList(page * PAGE_SIZE,
+                                        Math.min(recipe.possibleDrops().size(), (page + 1) * PAGE_SIZE))), page)))
                 .toList());
 
         net.minecraft.world.item.crafting.RecipeManager rm = getRecipeManager();
@@ -54,9 +57,9 @@ public record LootFabricatorJeiRecipe(ItemStack spawnEgg, List<DisplayDrop> poss
                         .toList();
                 for (ItemStack inputStack : customRecipe.input().getItems()) {
                     if (!inputStack.isEmpty() && !drops.isEmpty()) {
-                        int pageCount = (drops.size() + 15) / 16;
+                        int pageCount = (drops.size() + PAGE_SIZE - 1) / PAGE_SIZE;
                         for (int page = 0; page < pageCount; page++) {
-                            List<DisplayDrop> pageDrops = List.copyOf(drops.subList(page * 16, Math.min(drops.size(), (page + 1) * 16)));
+                            List<DisplayDrop> pageDrops = List.copyOf(drops.subList(page * PAGE_SIZE, Math.min(drops.size(), (page + 1) * PAGE_SIZE)));
                             list.add(new LootFabricatorJeiRecipe(inputStack, pageDrops, page));
                         }
                     }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/life_synthesis_frame", "lamp": "jdte:block/life_synthesis_lamp"},
+  "elements": [
+    {"name": "run: vessel lamp", "from": [6.5, 2.5, 2.9], "to": [7.5, 3.5, 3], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}}
+  ]
+}

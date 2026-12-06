@@ -27,14 +27,17 @@ public class LifeSynthesisContainer extends BaseMachineContainer {
         addPlayerSlots(player.getInventory());
     }
 
+    public static final int INPUT_START_X = 41;
+    public static final int INPUT_START_Y = -2;
+    public static final int INPUT_SPACING = 18;
+
     @Override
     public void addMachineSlots() {
         LifeSynthesisVatBE vat = (LifeSynthesisVatBE) baseMachineBE;
-        var layout = GuiUpgradeLayoutConfig.getInstance();
         int columns = 3;
         for (int i = 0; i < LifeSynthesisVatBE.INPUT_SLOTS; i++) {
-            int x = layout.getGreenhouseInputStartX() + (i % columns) * layout.getGreenhouseInputSpacing();
-            int y = layout.getGreenhouseInputStartY() + (i / columns) * layout.getGreenhouseInputSpacing();
+            int x = INPUT_START_X + (i % columns) * INPUT_SPACING;
+            int y = INPUT_START_Y + (i / columns) * INPUT_SPACING;
             addSlot(new SlotItemHandler(vat.getMachineHandler(), i, x, y));
         }
     }

@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/large_greenhouse_trim", "slate": "jdte:block/large_greenhouse_slate", "soil": "jdte:block/large_greenhouse_soil", "planter": "jdte:block/large_greenhouse_planter", "water": "jdte:block/large_greenhouse_water"},
+  "elements": [
+    {"name": "floor core", "from": [0, 0, 0], "to": [16, 4, 16], "faces": {"down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "planting bed", "from": [2, 4, 2], "to": [14, 6, 14], "faces": {"north": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "east": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "south": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "west": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "up": {"uv": [2.0, 2.0, 14.0, 14.0], "texture": "#soil"}}},
+    {"name": "irrigation channel", "from": [0, 4, 0], "to": [16, 5, 2], "faces": {"up": {"uv": [0.0, 0.0, 16.0, 2.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [0, 4, 2], "to": [2, 5, 14], "faces": {"up": {"uv": [0.0, 2.0, 2.0, 14.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [0, 4, 14], "to": [16, 5, 16], "faces": {"up": {"uv": [0.0, 14.0, 16.0, 16.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [14, 4, 2], "to": [16, 5, 14], "faces": {"up": {"uv": [14.0, 2.0, 16.0, 14.0], "texture": "#water"}}}
+  ]
+}

@@ -1,41 +1,31 @@
 {
-  "parent": "jdte:block/large_greenhouse_component",
-  "textures": {
-    "io": "jdte:block/greenhouse_io_panel"
-  },
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_front": "jdte:block/large_greenhouse_glass_front", "trim": "jdte:block/large_greenhouse_trim", "particle": "jdte:block/large_greenhouse_trim", "brass": "jdte:block/large_greenhouse_brass", "slate": "jdte:block/large_greenhouse_slate", "kerb": "jdte:block/large_greenhouse_kerb", "soil": "jdte:block/large_greenhouse_soil", "planter": "jdte:block/large_greenhouse_planter", "water": "jdte:block/large_greenhouse_water"},
   "elements": [
-    { "from": [0, 0, 0], "to": [16, 4, 16], "faces": {
-      "down": { "texture": "#frame", "cullface": "down" }, "up": { "texture": "#soil" },
-      "north": { "texture": "#base_side" }, "south": { "texture": "#base_side" },
-      "west": { "texture": "#base_side" }, "east": { "texture": "#base_side" }
-    }},
-    { "from": [0, 4, 0], "to": [16, 6, 3], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" }
-    }},
-    { "from": [0, 14, 0], "to": [16, 16, 3], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [0, 6, 0], "to": [3, 14, 3], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [13, 6, 0], "to": [16, 14, 3], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [3, 6, 1], "to": [13, 14, 2], "faces": {
-      "north": { "texture": "#glass", "shade": false }, "south": { "texture": "#glass", "shade": false }
-    }},
-    { "from": [5, 8, 0], "to": [11, 14, 1], "faces": {
-      "north": { "texture": "#io", "uv": [2, 6, 14, 14] },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" },
-      "south": { "texture": "#frame" }
-    }}
+    {"name": "front plinth", "from": [0, 0, 0], "to": [16, 2, 1], "faces": {"north": {"uv": [5.3333, 15.0, 10.6667, 16.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#brass"}, "down": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [13, 2, 0], "to": [16, 3, 1], "faces": {"north": {"uv": [5.3333, 14.5, 6.3333, 15.0], "texture": "#glass_front"}, "west": {"uv": [0.0, 13.0, 1.0, 14.0], "texture": "#slate"}, "up": {"uv": [13.0, 0.0, 16.0, 1.0], "texture": "#brass"}, "down": {"uv": [13.0, 15.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [0, 2, 0], "to": [3, 3, 1], "faces": {"north": {"uv": [9.6667, 14.5, 10.6667, 15.0], "texture": "#glass_front"}, "east": {"uv": [15.0, 13.0, 16.0, 14.0], "texture": "#slate"}, "up": {"uv": [0.0, 0.0, 3.0, 1.0], "texture": "#brass"}, "down": {"uv": [0.0, 15.0, 3.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [13, 3, 0], "to": [14, 4, 1], "faces": {"north": {"uv": [6.0, 14.0, 6.3333, 14.5], "texture": "#glass_front"}, "east": {"uv": [15.0, 12.0, 16.0, 13.0], "texture": "#slate"}, "west": {"uv": [0.0, 12.0, 1.0, 13.0], "texture": "#slate"}, "up": {"uv": [13.0, 0.0, 14.0, 1.0], "texture": "#brass"}, "down": {"uv": [13.0, 15.0, 14.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [2, 3, 0], "to": [3, 4, 1], "faces": {"north": {"uv": [9.6667, 14.0, 10.0, 14.5], "texture": "#glass_front"}, "east": {"uv": [15.0, 12.0, 16.0, 13.0], "texture": "#slate"}, "west": {"uv": [0.0, 12.0, 1.0, 13.0], "texture": "#slate"}, "up": {"uv": [2.0, 0.0, 3.0, 1.0], "texture": "#brass"}, "down": {"uv": [2.0, 15.0, 3.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [13, 4, 0], "to": [16, 6, 1], "faces": {"north": {"uv": [5.3333, 13.0, 6.3333, 14.0], "texture": "#glass_front"}, "west": {"uv": [0.0, 10.0, 1.0, 12.0], "texture": "#slate"}, "up": {"uv": [13.0, 0.0, 16.0, 1.0], "texture": "#brass"}, "down": {"uv": [13.0, 15.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [0, 4, 0], "to": [3, 6, 1], "faces": {"north": {"uv": [9.6667, 13.0, 10.6667, 14.0], "texture": "#glass_front"}, "east": {"uv": [15.0, 10.0, 16.0, 12.0], "texture": "#slate"}, "up": {"uv": [0.0, 0.0, 3.0, 1.0], "texture": "#brass"}, "down": {"uv": [0.0, 15.0, 3.0, 16.0], "texture": "#slate"}}},
+    {"name": "front plinth", "from": [0, 6, 0], "to": [16, 8, 1], "faces": {"north": {"uv": [5.3333, 12.0, 10.6667, 13.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#brass"}, "down": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "front glow line", "from": [14, 3, 0], "to": [16, 4, 1], "faces": {"north": {"uv": [5.3333, 14.0, 6.0, 14.5], "texture": "#glass_front"}, "west": {"uv": [0.0, 12.0, 1.0, 13.0], "texture": "#slate"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "front glow line", "from": [0, 3, 0], "to": [2, 4, 1], "faces": {"north": {"uv": [10.0, 14.0, 10.6667, 14.5], "texture": "#glass_front"}, "east": {"uv": [15.0, 12.0, 16.0, 13.0], "texture": "#slate"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "front console screen", "from": [3, 2, 0], "to": [13, 6, 1], "faces": {"north": {"uv": [6.3333, 13.0, 9.6667, 15.0], "texture": "#glass_front"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "front kerb", "from": [0, 4, 1], "to": [16, 8, 2], "faces": {"south": {"uv": [0.0, 8.0, 16.0, 12.0], "texture": "#kerb"}, "up": {"uv": [0.0, 1.0, 16.0, 2.0], "texture": "#brass"}}},
+    {"name": "front heating pipe", "from": [0, 8, 2], "to": [16, 9, 3], "faces": {"south": {"uv": [0.0, 7.0, 16.0, 8.0], "texture": "#brass"}, "up": {"uv": [0.0, 2.0, 16.0, 3.0], "texture": "#brass"}}},
+    {"name": "front glazing bar", "from": [12, 8, 0], "to": [13, 16, 2], "faces": {"north": {"uv": [6.3333, 8.0, 6.6667, 12.0], "texture": "#glass_front"}, "east": {"uv": [14.0, 0.0, 16.0, 8.0], "texture": "#trim"}, "south": {"uv": [12.0, 0.0, 13.0, 8.0], "texture": "#trim"}, "west": {"uv": [0.0, 0.0, 2.0, 8.0], "texture": "#trim"}, "down": {"uv": [12.0, 14.0, 13.0, 16.0], "texture": "#trim"}}},
+    {"name": "front glazing bar", "from": [3, 8, 0], "to": [4, 16, 2], "faces": {"north": {"uv": [9.3333, 8.0, 9.6667, 12.0], "texture": "#glass_front"}, "east": {"uv": [14.0, 0.0, 16.0, 8.0], "texture": "#trim"}, "south": {"uv": [3.0, 0.0, 4.0, 8.0], "texture": "#trim"}, "west": {"uv": [0.0, 0.0, 2.0, 8.0], "texture": "#trim"}, "down": {"uv": [3.0, 14.0, 4.0, 16.0], "texture": "#trim"}}},
+    {"name": "front glass", "from": [13, 8, 1], "to": [16, 16, 2], "faces": {"north": {"uv": [5.3333, 8.0, 6.3333, 12.0], "texture": "#glass_front"}, "south": {"uv": [6.3333, 8.0, 5.3333, 12.0], "texture": "#glass_front"}}},
+    {"name": "front glass", "from": [4, 8, 1], "to": [12, 16, 2], "faces": {"north": {"uv": [6.6667, 8.0, 9.3333, 12.0], "texture": "#glass_front"}, "south": {"uv": [9.3333, 8.0, 6.6667, 12.0], "texture": "#glass_front"}}},
+    {"name": "front glass", "from": [0, 8, 1], "to": [3, 16, 2], "faces": {"north": {"uv": [9.6667, 8.0, 10.6667, 12.0], "texture": "#glass_front"}, "south": {"uv": [10.6667, 8.0, 9.6667, 12.0], "texture": "#glass_front"}}},
+    {"name": "floor core", "from": [0, 0, 1], "to": [16, 4, 16], "faces": {"down": {"uv": [0.0, 0.0, 16.0, 15.0], "texture": "#slate"}}},
+    {"name": "planting bed", "from": [2, 4, 2], "to": [14, 6, 14], "faces": {"north": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "east": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "south": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "west": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "up": {"uv": [2.0, 2.0, 14.0, 14.0], "texture": "#soil"}}},
+    {"name": "irrigation channel", "from": [0, 4, 14], "to": [16, 5, 16], "faces": {"up": {"uv": [0.0, 14.0, 16.0, 16.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [0, 4, 2], "to": [2, 5, 14], "faces": {"up": {"uv": [0.0, 2.0, 2.0, 14.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [14, 4, 2], "to": [16, 5, 14], "faces": {"up": {"uv": [14.0, 2.0, 16.0, 14.0], "texture": "#water"}}}
   ]
 }

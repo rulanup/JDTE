@@ -682,9 +682,14 @@ public class MineralExtractorBE extends BaseMachineBE implements PoweredMachineB
     private int processTicks() { return JDTEConfig.COMMON.mineralExtractor.processTicks.get(); }
     private long maxPendingWork() { return JDTEConfig.COMMON.mineralExtractor.maxPendingWork.get(); }
     private boolean isClientSide() { return level != null && level.isClientSide; }
+    /** Called on the server side whenever the machine state changes. */
+    protected void onStateChanged(State next) {
+    }
+
     private void setState(State next) {
         if (state == next) return;
         state = next;
+        onStateChanged(next);
         markDirtyClient();
     }
 

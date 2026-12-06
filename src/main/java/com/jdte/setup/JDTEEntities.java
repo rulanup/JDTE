@@ -1,6 +1,7 @@
 package com.jdte.setup;
 
 import com.jdte.JDTE;
+import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.entities.TimeAcceleratorEffectEntity;
 import com.jdte.common.entities.UltimateTimeWandEntity;
 import net.minecraft.core.registries.Registries;
@@ -27,4 +28,10 @@ public class JDTEEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("ultimate_time_wand"));
+    public static final DeferredHolder<EntityType<?>, EntityType<PlayerCloneEntity>> PLAYER_CLONE = ENTITIES.register(
+            "player_clone", () -> EntityType.Builder.of(PlayerCloneEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(8)
+                    .noSave()
+                    .build("player_clone"));
 }

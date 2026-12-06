@@ -42,6 +42,9 @@ public final class UpgradeSlotLayoutHelper {
 
     public static void layoutSlots(BaseMachineContainer container, int upgradeSlots) {
         int upgradeSlotIndex = 0;
+        int filterSlotIndex = 0;
+        boolean filterGrid = container instanceof com.jdte.common.containers.MineralExtractorContainer
+                && UpgradeHelper.getFilterSlotsPerUpgrade() <= 9;
         var config = GuiUpgradeLayoutConfig.getInstance();
         boolean isEightSlot = upgradeSlots > 4;
 
@@ -52,6 +55,12 @@ public final class UpgradeSlotLayoutHelper {
             if (slot instanceof DynamicFilterSlot filterSlot && !filterSlot.isActive()) {
                 slotAccessor.jdte$setX(-10000);
                 slotAccessor.jdte$setY(-10000);
+            } else if (filterGrid && slot instanceof DynamicFilterSlot) {
+                // 3x3 filter block beside the ground cross-section
+                int columns = com.jdte.client.screens.MineralExtractorScreen.FILTER_COLUMNS;
+                slotAccessor.jdte$setX(com.jdte.client.screens.MineralExtractorScreen.FILTER_X + (filterSlotIndex % columns) * 18);
+                slotAccessor.jdte$setY(com.jdte.client.screens.MineralExtractorScreen.FILTER_Y + (filterSlotIndex / columns) * 18);
+                filterSlotIndex++;
             } else if (slot instanceof UpgradeSlot) {
                 if (isEightSlot && upgradeSlotIndex >= 4) {
                     // Left panel (slots 4-7)

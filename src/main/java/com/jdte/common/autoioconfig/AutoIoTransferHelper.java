@@ -315,21 +315,21 @@ public final class AutoIoTransferHelper {
         if (machine instanceof LargeMineralExtractorBE extractor) {
             return extractor.getBoundaryNeighbors().stream()
                     .filter(neighbor -> neighbor.exposedSide() == side)
-                    .map(LargeMineralExtractorStructure.BoundaryNeighbor::pos)
+                    .map(com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor::pos)
                     .distinct()
                     .toList();
         }
         if (machine instanceof LargeGreenhouseBE greenhouse) {
             return greenhouse.getBoundaryNeighbors().stream()
                     .filter(neighbor -> neighbor.exposedSide() == side)
-                    .map(LargeGreenhouseStructure.BoundaryNeighbor::pos)
+                    .map(com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor::pos)
                     .distinct()
                     .toList();
         }
         if (machine instanceof LifeSynthesisVatBE vat) {
             return vat.getBoundaryNeighbors().stream()
                     .filter(neighbor -> neighbor.exposedSide() == side)
-                    .map(LifeSynthesisStructure.BoundaryNeighbor::pos)
+                    .map(com.jdte.common.blocks.MultiblockStructure.BoundaryNeighbor::pos)
                     .distinct()
                     .toList();
         }

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"particle": "jdte:block/large_greenhouse_trim", "glass_mist": "jdte:block/large_greenhouse_mist"},
+  "elements": [
+    {"name": "spray: mist", "from": [7.5, 0.5, 7.9], "to": [13.5, 10.5, 8.1], "faces": {"north": {"uv": [2.5, 5.5, 8.5, 15.5], "texture": "#glass_mist"}, "south": {"uv": [7.5, 5.5, 13.5, 15.5], "texture": "#glass_mist"}}},
+    {"name": "spray: mist", "from": [10.4, 0.5, 5], "to": [10.6, 10.5, 11], "faces": {"east": {"uv": [5.0, 5.5, 11.0, 15.5], "texture": "#glass_mist"}, "west": {"uv": [5.0, 5.5, 11.0, 15.5], "texture": "#glass_mist"}}}
+  ]
+}

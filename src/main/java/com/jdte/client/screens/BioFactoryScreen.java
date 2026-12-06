@@ -2,54 +2,155 @@ package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.direwolf20.justdirethings.client.screens.standardbuttons.ToggleButtonFactory;
-import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
+import com.direwolf20.justdirethings.client.screens.widgets.GrayscaleButton;
 import com.direwolf20.justdirethings.client.screens.widgets.NumberButton;
+import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
 import com.direwolf20.justdirethings.util.MiscHelpers;
 import com.direwolf20.justdirethings.util.MiscTools;
-import com.jdte.common.utils.GuiUpgradeLayoutConfig;
+import com.jdte.client.screens.util.GreenhouseSlotCountRenderer;
+import com.jdte.client.screens.util.MachineFluidBarRenderer;
+import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.blockentities.BioFactoryBE;
 import com.jdte.common.containers.BioFactoryContainer;
-import com.jdte.common.network.data.FilterPagePayload;
+import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
+import com.jdte.common.network.data.GreenhouseCollectPayload;
 import com.jdte.common.network.data.TimeAcceleratorPayload;
-import com.jdte.setup.JDTEFluids;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.jdte.common.upgrades.UpgradeSlot;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.world.item.SpawnEggItem;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.jdte.client.screens.util.GreenhouseSlotCountRenderer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
 
-public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> {
-    private static final ResourceLocation PREV = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/filter_prev.png");
-    private static final ResourceLocation NEXT = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/filter_next.png");
-    private static final int TANK_WIDTH = 18;
-    private static final int TANK_HEIGHT = 72;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Bio Factory GUI (v5 grid): feed tank block on the left, specimen + feed column, the pen with the live animal,
+ * product tank and the right-hand button column; breeding hearts under the pen show the cycle, the fixed
+ * 16x2 store sits below the bar band with locked tiers ghosted.
+ */
+public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> implements com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(LIFE_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(CULTURE_X, BAND_Y), com.jdte.client.screens.util.GuiTankLayout.bar(PRODUCT_X, BAND_Y)};
+    }
+
+    private static final int BAND_Y = -44;
+    private static final int LIFE_X = -36;
+    private static final int TIME_X = -16;
+    private static final int CULTURE_X = 4;
+    private static final int PRODUCT_X = 192;
+
+    private static final int PEN_X0 = 48;
+    private static final int PEN_Y0 = -44;
+    private static final int PEN_X1 = 188;
+    private static final int PEN_Y1 = 14;
+
+    /** Breeding hearts row = JEI recipe click area. */
+    public static final int CHEVRON_X = 78;
+    public static final int CHEVRON_Y = 18;
+    public static final int CHEVRON_W = 80;
+
+    private static final int SIDE_BTN_X = 214;
+    private static final int SPEED_X = 213;
+
     private static final Component SPECIMEN = Component.translatable("jdte.slot.bio_factory_specimen");
     private static final Component FOOD = Component.translatable("jdte.slot.bio_factory_food");
     private static final Component OUTPUT = Component.translatable("jdte.slot.bio_factory_output");
+
     private final BioFactoryContainer factoryContainer;
     private NumberButton multiplierButton;
+    private GrayscaleButton collectButton;
+    private boolean collectButtonActive;
+    private ItemStack cachedSpecimen = ItemStack.EMPTY;
+    private Entity cachedEntity;
 
     public BioFactoryScreen(BioFactoryContainer container, Inventory inventory, Component title) {
         super(container, inventory, title);
         factoryContainer = container;
+    }
+
+    @Override
+    public void setTopSection() {
+        extraWidth = 124;
+        extraHeight = 23;
+        this.topPos = MachineGuiStyle.centeredTopPos(this.height, extraHeight);
+    }
+
+    @Override
+    public void renderInventorySection(GuiGraphics graphics, int relX, int relY) {
+        super.renderInventorySection(graphics, getGuiLeft(), getGuiTop());
+    }
+
+    @Override
+    public int getEnergyBarOffset() {
+        return 6;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        collectButtonActive = factoryContainer.countOccupiedOutputSlots() > 0;
+        collectButton = new GrayscaleButton(
+                getGuiLeft() + SIDE_BTN_X, getGuiTop() + BAND_Y + 36, 16, 16,
+                MachineGuiStyle.PULL_ITEMS_ICON,
+                Component.translatable("jdte.screen.greenhouse.collect_outputs"),
+                collectButtonActive,
+                button -> {
+                    if (factoryContainer.countOccupiedOutputSlots() > 0) {
+                        PacketDistributor.sendToServer(new GreenhouseCollectPayload());
+                    }
+                });
+        addRenderableWidget(collectButton);
+    }
+
+    @Override
+    public void addRedstoneButtons() {
+        addRenderableWidget(ToggleButtonFactory.REDSTONEBUTTON(
+                getGuiLeft() + SIDE_BTN_X, getGuiTop() + BAND_Y, redstoneMode.ordinal(), button -> {
+                    redstoneMode = MiscHelpers.RedstoneMode.values()[((ToggleButton) button).getTexturePosition()];
+                    saveSettings();
+                }));
+    }
+
+    @Override
+    public void addTickSpeedButton() {
+        multiplierButton = new NumberButton(
+                getGuiLeft() + SPEED_X, getGuiTop() + BAND_Y + 20, 22, 12,
+                factoryContainer.getMultiplier(), 1, factoryContainer.getMaxMultiplier(),
+                Component.translatable("jdte.screen.bio_factory.multiplier"), button ->
+                PacketDistributor.sendToServer(new TimeAcceleratorPayload(((NumberButton) button).getValue())));
+        addRenderableWidget(multiplierButton);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (multiplierButton != null) {
+            multiplierButton.max = factoryContainer.getMaxMultiplier();
+            multiplierButton.setValue(Math.min(factoryContainer.getMultiplier(), multiplierButton.max));
+        }
+        boolean hasOutputs = factoryContainer.countOccupiedOutputSlots() > 0;
+        if (collectButton != null && hasOutputs != collectButtonActive) {
+            collectButtonActive = hasOutputs;
+            collectButton.toggleActive();
+        }
+    }
+
+    @Override
+    protected void drawMachineSlot(GuiGraphics graphics, Slot slot) {
+        if (slot instanceof UpgradeSlot) {
+            super.drawMachineSlot(graphics, slot);
+        }
     }
 
     @Override
@@ -61,166 +162,143 @@ public class BioFactoryScreen extends BaseMachineScreen<BioFactoryContainer> {
         super.renderSlotContents(graphics, stack, slot, countLabel);
     }
 
-    @Override public void setTopSection() {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        extraWidth = layout.getBioFactoryExtraWidth();
-        extraHeight = layout.getBioFactoryExtraHeight();
-    }
-
-    @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTick, mouseX, mouseY);
-        renderMachineSlots(graphics);
-        renderProgress(graphics);
+        int left = getGuiLeft();
+        int top = getGuiTop();
+        long animMs = Util.getMillis();
+
         BioFactoryBE factory = factoryContainer.getFactory();
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        renderTank(graphics, layout.getBioFactoryLifeFluidX(), factory.getLifeFluidTank().getFluid(), factoryContainer.getLifeFluid());
-        renderTank(graphics, layout.getBioFactoryTimeFluidX(), factory.getTimeFluidTank().getFluid(), factoryContainer.getTimeFluid());
-        renderTank(graphics, layout.getBioFactoryProcessFluidX(), factory.getProcessFluidTank().getFluid(), factoryContainer.getProcessFluid());
-        renderTank(graphics, layout.getBioFactoryProductFluidX(), factory.getProductFluidTank().getFluid(), factoryContainer.getProductFluid());
-        if (factoryContainer.getMaxOutputPage() > 0) {
-            int buttonSize = 12;
-            graphics.blit(PREV, getGuiLeft() + layout.getBioFactoryOutputPrevX(), getGuiTop() + layout.getBioFactoryOutputPrevY(), 0, 0, buttonSize, buttonSize, buttonSize, buttonSize);
-            graphics.blit(NEXT, getGuiLeft() + layout.getBioFactoryOutputNextX(), getGuiTop() + layout.getBioFactoryOutputNextY(), 0, 0, buttonSize, buttonSize, buttonSize, buttonSize);
-            graphics.drawString(font, (factoryContainer.getOutputPage() + 1) + "/" + (factoryContainer.getMaxOutputPage() + 1),
-                    getGuiLeft() + layout.getBioFactoryOutputPageTextX(), getGuiTop() + layout.getBioFactoryOutputPageTextY(), 0x555555, false);
+        int capacity = Math.max(1, factoryContainer.getFluidCapacity());
+        int progress = factoryContainer.getProgress();
+        boolean rapid = factoryContainer.isRapidCycling();
+        float frac = rapid ? 1.0F
+                : Math.clamp(progress / (float) Math.max(1, factoryContainer.getProcessTicks()), 0.0F, 1.0F);
+        boolean active = rapid || progress > 0;
+
+        MachineFluidBarRenderer.renderBar(graphics, factory.getLifeFluidTank().getFluid(),
+                factoryContainer.getLifeFluid(), capacity, left + LIFE_X, top + BAND_Y);
+        MachineFluidBarRenderer.renderBar(graphics, factory.getTimeFluidTank().getFluid(),
+                factoryContainer.getTimeFluid(), capacity, left + TIME_X, top + BAND_Y);
+        MachineFluidBarRenderer.renderBar(graphics, factory.getProcessFluidTank().getFluid(),
+                factoryContainer.getProcessFluid(), capacity, left + CULTURE_X, top + BAND_Y);
+        MachineFluidBarRenderer.renderBar(graphics, factory.getProductFluidTank().getFluid(),
+                factoryContainer.getProductFluid(), capacity, left + PRODUCT_X, top + BAND_Y);
+
+        // specimen + feed column
+        for (int i = 0; i < 1 + BioFactoryBE.INPUT_SLOTS; i++) {
+            Slot s = container.slots.get(i);
+            graphics.blitSprite(MachineGuiStyle.SLOT_SPRITE, left + s.x - 1, top + s.y - 1, 18, 18);
         }
-    }
-
-    private void renderMachineSlots(GuiGraphics graphics) {
-        for (int i = 0; i < 1 + BioFactoryBE.INPUT_SLOTS + BioFactoryBE.BASE_OUTPUT_SLOTS; i++) {
-            Slot slot = container.slots.get(i);
-            graphics.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"),
-                    getGuiLeft() + slot.x - 1, getGuiTop() + slot.y - 1, 18, 18);
+        ItemStack specimen = container.slots.getFirst().getItem();
+        if (specimen.isEmpty()) {
+            Slot s = container.slots.getFirst();
+            MachineGuiStyle.drawGhostItem(graphics, new ItemStack(Items.BEE_SPAWN_EGG), left + s.x, top + s.y, 0.28F);
         }
-        Slot specimen = container.slots.getFirst();
-        if (!specimen.hasItem()) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.28F);
-            graphics.renderFakeItem(new ItemStack(Items.BEE_SPAWN_EGG),
-                    getGuiLeft() + specimen.x, getGuiTop() + specimen.y);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        for (int i = 1; i <= BioFactoryBE.INPUT_SLOTS; i++) {
+            Slot s = container.slots.get(i);
+            if (!s.hasItem()) {
+                MachineGuiStyle.drawGhostItem(graphics, new ItemStack(Items.WHEAT), left + s.x, top + s.y, 0.22F);
+            }
         }
-    }
 
-    private void renderProgress(GuiGraphics graphics) {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        int x = getGuiLeft() + layout.getBioFactoryProgressArrowX();
-        int y = getGuiTop() + layout.getBioFactoryProgressArrowY();
-        int progressWidth = factoryContainer.getProgress() * 24
-                / Math.max(1, factoryContainer.getProcessTicks());
-        drawArrow(graphics, x, y, 24, 0xFF2B2B2B);
-        drawArrow(graphics, x + 1, y + 1, 22, 0xFF8A8A8A);
-        if (progressWidth > 0) {
-            drawArrow(graphics, x + 1, y + 1, Math.min(22, progressWidth), 0xFFDC143C);
+        // pen with the live animal
+        int px0 = left + PEN_X0;
+        int py0 = top + PEN_Y0;
+        int px1 = left + PEN_X1;
+        int py1 = top + PEN_Y1;
+        MachineGuiStyle.drawPasture(graphics, px0, py0, px1, py1);
+        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("hay_block_side"),
+                px0 + 10, py1 - 24, px0 + 26, py1 - 8, px0 + 10, py1 - 24, 0xFFFFFF);
+
+        if (!specimen.isEmpty()) {
+            Entity entity = resolveDisplayEntity(specimen);
+            if (entity != null) {
+                MachineGuiStyle.renderEntityInBox(graphics, px0 + 26, py0 + 2, px1 - 6, py1 - 6, entity,
+                        (animMs * 0.045F) % 360.0F);
+            } else {
+                graphics.renderFakeItem(specimen, (px0 + px1) / 2 - 8, (py0 + py1) / 2 - 8);
+            }
         }
+
+        // cycle hearts + productivity, one readout row under the pen
+        MachineGuiStyle.drawHearts(graphics, left + CHEVRON_X, top + CHEVRON_Y, 10, frac);
+        MachineGuiStyle.drawScaledTextLeft(graphics, font, active ? (int) (frac * 100) + "%" : "--",
+                px0 + 1, py1 + 6, 0.75F, MachineGuiStyle.COL_TEXT);
+        String multStr = String.format(Locale.ROOT, "x%.1f", factoryContainer.getProductivityMultiplier());
+        MachineGuiStyle.drawScaledTextRight(graphics, font, multStr, px1 - 1, py1 + 6, 0.75F, MachineGuiStyle.COL_TEXT);
+
+        // fixed 16x2 store, unlocked in blocks of 8
+        int activeSlots = factoryContainer.getActiveOutputSlots();
+        MachineGuiStyle.drawStore(graphics, font, left + BioFactoryContainer.OUTPUT_START_X,
+                top + BioFactoryContainer.OUTPUT_START_Y, BioFactoryContainer.OUTPUT_COLUMNS,
+                BioFactoryContainer.OUTPUT_ROWS, activeSlots, 8);
+        int used = factoryContainer.countOccupiedOutputSlots();
+        MachineGuiStyle.drawScaledTextCentered(graphics, font, used + "/" + activeSlots,
+                left + SIDE_BTN_X + 8, top + BAND_Y + 56, 0.5F, 0x606060);
     }
 
-    private void drawArrow(GuiGraphics graphics, int x, int y, int width, int color) {
-        int clampedWidth = Math.clamp(width, 0, 24);
-        if (clampedWidth <= 0) return;
-        int bodyWidth = Math.min(16, clampedWidth);
-        if (bodyWidth > 0) graphics.fill(x, y + 5, x + bodyWidth, y + 10, color);
-        int headWidth = clampedWidth - 16;
-        if (headWidth <= 0) return;
-        drawArrowHead(graphics, x + 16, y + 4, Math.min(headWidth, 2), 7, color);
-        if (headWidth > 2) drawArrowHead(graphics, x + 18, y + 3, Math.min(headWidth - 2, 2), 9, color);
-        if (headWidth > 4) drawArrowHead(graphics, x + 20, y + 2, Math.min(headWidth - 4, 2), 11, color);
-        if (headWidth > 6) drawArrowHead(graphics, x + 22, y + 1, Math.min(headWidth - 6, 2), 13, color);
-    }
-
-    private void drawArrowHead(GuiGraphics graphics, int x, int y, int width, int height, int color) {
-        if (width > 0) graphics.fill(x, y, x + width, y + height, color);
-    }
-
-    private void renderTank(GuiGraphics graphics, int relativeX, FluidStack stack, int amount) {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        int x = getGuiLeft() + relativeX;
-        int y = getGuiTop() + layout.getBioFactoryFluidY();
-        graphics.blit(FLUIDBAR, x, y, 0, 0, 18, 72, 36, 72);
-        int height = Math.clamp((int) ((long) amount * 70L / Math.max(1, factoryContainer.getFluidCapacity())), 0, 70);
-        if (height > 0 && !stack.isEmpty()) renderFluid(graphics, stack, x + 1, y + 71, 16, height);
-        graphics.blit(FLUIDBAR, x, y, 18, 0, 18, 72, 36, 72);
-    }
-
-    private void renderFluid(GuiGraphics graphics, FluidStack stack, int x, int bottom, int width, int height) {
-        var extension = IClientFluidTypeExtensions.of(stack.getFluid());
-        TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(extension.getStillTexture());
-        int tint = extension.getTintColor(stack);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        RenderSystem.setShaderColor((tint >> 16 & 255) / 255.0F, (tint >> 8 & 255) / 255.0F,
-                (tint & 255) / 255.0F, (tint >>> 24) / 255.0F);
-        PoseStack pose = graphics.pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(pose.last().pose(), x, bottom, 0).setUv(sprite.getU0(), sprite.getV1());
-        buffer.addVertex(pose.last().pose(), x + width, bottom, 0).setUv(sprite.getU1(), sprite.getV1());
-        buffer.addVertex(pose.last().pose(), x + width, bottom - height, 0).setUv(sprite.getU1(), sprite.getV0());
-        buffer.addVertex(pose.last().pose(), x, bottom - height, 0).setUv(sprite.getU0(), sprite.getV0());
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-    }
-
-    @Override public void addRedstoneButtons() {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        addRenderableWidget(ToggleButtonFactory.REDSTONEBUTTON(getGuiLeft() + layout.getBioFactoryRedstoneButtonX(),
-                getGuiTop() + layout.getBioFactoryRedstoneButtonY(),
-                redstoneMode.ordinal(), button -> {
-                    redstoneMode = MiscHelpers.RedstoneMode.values()[((ToggleButton) button).getTexturePosition()];
-                    saveSettings();
-                }));
-    }
-    @Override public void addTickSpeedButton() {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        multiplierButton = new NumberButton(getGuiLeft() + layout.getBioFactoryMultiplierButtonX(),
-                getGuiTop() + layout.getBioFactoryMultiplierButtonY(),
-                24, 12, factoryContainer.getMultiplier(), 1, factoryContainer.getMaxMultiplier(),
-                Component.translatable("jdte.screen.bio_factory.multiplier"), button ->
-                PacketDistributor.sendToServer(new TimeAcceleratorPayload(((NumberButton) button).getValue())));
-        addRenderableWidget(multiplierButton);
-    }
-    @Override protected void containerTick() {
-        super.containerTick();
-        if (multiplierButton != null) {
-            multiplierButton.max = factoryContainer.getMaxMultiplier();
-            multiplierButton.setValue(Math.min(factoryContainer.getMultiplier(), multiplierButton.max));
+    private Entity resolveDisplayEntity(ItemStack specimen) {
+        if (minecraft == null || minecraft.level == null) return null;
+        if (!ItemStack.isSameItemSameComponents(specimen, cachedSpecimen)) {
+            cachedSpecimen = specimen.copy();
+            cachedEntity = null;
+            try {
+                if (ModList.get().isLoaded("productivebees") && specimen.getItem() instanceof SpawnEggItem) {
+                    cachedEntity = ProductiveBeesBioFactoryIntegration.createBee(specimen, minecraft.level);
+                }
+                if (cachedEntity == null && specimen.getItem() instanceof SpawnEggItem egg) {
+                    cachedEntity = egg.getType(specimen).create(minecraft.level);
+                }
+                if (cachedEntity == null && ModList.get().isLoaded("productivebees")) {
+                    cachedEntity = ProductiveBeesBioFactoryIntegration.createBee(specimen, minecraft.level);
+                }
+            } catch (RuntimeException ignored) {
+                cachedEntity = null;
+            }
         }
+        return cachedEntity;
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && factoryContainer.getMaxOutputPage() > 0) {
-            var layout = GuiUpgradeLayoutConfig.getInstance();
-            int buttonSize = 12;
-            int page = factoryContainer.getOutputPage();
-            if (MiscTools.inBounds(getGuiLeft() + layout.getBioFactoryOutputPrevX(), getGuiTop() + layout.getBioFactoryOutputPrevY(), buttonSize, buttonSize, mouseX, mouseY)) page--;
-            else if (MiscTools.inBounds(getGuiLeft() + layout.getBioFactoryOutputNextX(), getGuiTop() + layout.getBioFactoryOutputNextY(), buttonSize, buttonSize, mouseX, mouseY)) page++;
-            else return super.mouseClicked(mouseX, mouseY, button);
-            factoryContainer.setOutputPage(page);
-            PacketDistributor.sendToServer(new FilterPagePayload(factoryContainer.getOutputPage()));
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
         if (hoveredSlot != null && !hoveredSlot.hasItem()) {
-            if (factoryContainer.isSpecimenSlot(hoveredSlot)) graphics.renderTooltip(font, SPECIMEN, mouseX, mouseY);
-            else if (factoryContainer.isFoodSlot(hoveredSlot)) graphics.renderTooltip(font, FOOD, mouseX, mouseY);
-            else if (factoryContainer.isOutputSlot(hoveredSlot)) graphics.renderTooltip(font, OUTPUT, mouseX, mouseY);
+            if (factoryContainer.isSpecimenSlot(hoveredSlot)) {
+                graphics.renderTooltip(font, SPECIMEN, mouseX, mouseY);
+                return;
+            } else if (factoryContainer.isFoodSlot(hoveredSlot)) {
+                graphics.renderTooltip(font, FOOD, mouseX, mouseY);
+                return;
+            } else if (factoryContainer.isOutputSlot(hoveredSlot)) {
+                graphics.renderTooltip(font, OUTPUT, mouseX, mouseY);
+                return;
+            }
         }
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        int fluidY = layout.getBioFactoryFluidY();
-        int[] fluidXs = {layout.getBioFactoryLifeFluidX(), layout.getBioFactoryTimeFluidX(),
-                layout.getBioFactoryProcessFluidX(), layout.getBioFactoryProductFluidX()};
+
+        int left = getGuiLeft();
+        int top = getGuiTop();
+        int[] fluidXs = {LIFE_X, TIME_X, CULTURE_X, PRODUCT_X};
         String[] keys = {"life_fluid", "time_fluid", "process_fluid", "product_fluid"};
         int[] amounts = {factoryContainer.getLifeFluid(), factoryContainer.getTimeFluid(),
                 factoryContainer.getProcessFluid(), factoryContainer.getProductFluid()};
         for (int i = 0; i < fluidXs.length; i++) {
-            if (MiscTools.inBounds(getGuiLeft() + fluidXs[i], getGuiTop() + fluidY, TANK_WIDTH, TANK_HEIGHT, mouseX, mouseY)) {
+            if (MiscTools.inBounds(left + fluidXs[i], top + BAND_Y, 18, 72, mouseX, mouseY)) {
                 graphics.renderTooltip(font, Component.translatable("jdte.screen.bio_factory." + keys[i],
                         amounts[i], factoryContainer.getFluidCapacity()), mouseX, mouseY);
                 return;
             }
+        }
+
+        int gx = left + BioFactoryContainer.OUTPUT_START_X;
+        int gy = top + BioFactoryContainer.OUTPUT_START_Y;
+        if (MachineGuiStyle.isLockedStoreSlot(gx, gy, BioFactoryContainer.OUTPUT_COLUMNS,
+                BioFactoryContainer.OUTPUT_ROWS, factoryContainer.getActiveOutputSlots(), mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("jdte.screen.bio_factory.locked_tier.title").withStyle(ChatFormatting.YELLOW),
+                    Component.translatable("jdte.screen.greenhouse.locked_row.desc").withStyle(ChatFormatting.GRAY)
+            ), mouseX, mouseY);
         }
     }
 }

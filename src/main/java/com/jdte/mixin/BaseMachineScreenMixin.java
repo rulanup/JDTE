@@ -24,6 +24,7 @@ import com.jdte.common.containers.FilterPageHolder;
 import com.jdte.common.containers.GreenhouseContainer;
 import com.jdte.common.containers.LootFabricatorContainer;
 import com.jdte.common.containers.LargeGreenhouseContainer;
+import com.jdte.common.containers.MineralExtractorContainer;
 import com.jdte.common.network.data.FilterPagePayload;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeSlot;
@@ -103,7 +104,9 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
     @Inject(method = "setTopSection", at = @At("TAIL"))
     private void jdte$expandMachinePanel(CallbackInfo ci) {
-        this.extraHeight = Math.max(this.extraHeight, 0);
+        if (!((Object) this instanceof com.jdte.client.screens.util.CompactTopSection)) {
+            this.extraHeight = Math.max(this.extraHeight, 0);
+        }
         if (baseMachineBE != null) {
             if (UpgradeHelper.hasFluidStorageUpgrade(baseMachineBE)) {
                 this.extraWidth = Math.max(this.extraWidth, 60);
@@ -138,6 +141,10 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void jdte$mouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
         if (com.jdte.client.screens.util.AdvancedUpgradeStorageScreenHelper.mouseClicked((BaseMachineScreen<?>) (Object) this, mouseX, mouseY, button)) {
+            cir.setReturnValue(true);
+            return;
+        }
+        if ((button == 0 || button == 1) && jdte$clickTankWithContainer(mouseX, mouseY)) {
             cir.setReturnValue(true);
             return;
         }
@@ -237,10 +244,48 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
         }
     }
 
+    /** Clicking a fluid tank while carrying a bucket or fluid container fills or empties it server-side. */
+    @Unique
+    private boolean jdte$clickTankWithContainer(double mouseX, double mouseY) {
+        if (container == null || baseMachineBE == null) return false;
+        net.minecraft.world.item.ItemStack carried = container.getCarried();
+        if (carried.isEmpty()
+                || carried.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) == null) {
+            return false;
+        }
+        int tank = -1;
+        if ((Object) this instanceof com.jdte.client.screens.util.GuiTankLayout layout) {
+            int[][] areas = layout.getGuiTankAreas();
+            for (int i = 0; i < areas.length; i++) {
+                if (MiscTools.inBounds(getGuiLeft() + areas[i][0], getGuiTop() + areas[i][1],
+                        areas[i][2], areas[i][3], mouseX, mouseY)) {
+                    tank = i;
+                    break;
+                }
+            }
+        } else if (!com.jdte.common.utils.MachineGuiTanks.tanks(baseMachineBE).isEmpty()) {
+            int offset = UpgradeHelper.hasFluidStorageUpgrade(baseMachineBE)
+                    ? jdte$getClickerFluidBarOffset() : ((BaseMachineScreen<?>) (Object) this).getFluidBarOffset();
+            if (MiscTools.inBounds(topSectionLeft + offset, topSectionTop + 5, 18, 72, mouseX, mouseY)) {
+                tank = 0;
+            }
+        }
+        if (tank < 0) return false;
+        PacketDistributor.sendToServer(new com.jdte.common.network.data.MachineTankClickPayload(tank));
+        jdte$playClickSound();
+        return true;
+    }
+
     @Unique
     private void jdte$updateFilterButtonPositions() {
         if (container == null || baseMachineBE == null) return;
         if (!jdte$hasFilterUpgrades()) return;
+        if (container instanceof MineralExtractorContainer) {
+            jdte$filterPrevX = getGuiLeft() + com.jdte.client.screens.MineralExtractorScreen.FILTER_X - 1;
+            jdte$filterNextX = jdte$filterPrevX + 14;
+            jdte$filterButtonsY = getGuiTop() + com.jdte.client.screens.MineralExtractorScreen.FILTER_PAGER_Y;
+            return;
+        }
         int slotsPerPage = UpgradeHelper.getFilterSlotsPerUpgrade();
         jdte$filterPrevX = getGuiLeft() + 8 - 14;
         jdte$filterNextX = getGuiLeft() + 8 + slotsPerPage * JDTE_SLOT_SIZE;
@@ -336,6 +381,15 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
     @Unique
     private void jdte$updateIoConfigButtonPosition() {
+        if (container instanceof GreenhouseContainer
+                || container instanceof LargeGreenhouseContainer
+                || container instanceof BioFactoryContainer
+                || container instanceof LootFabricatorContainer
+                || container instanceof MineralExtractorContainer) {
+            jdte$ioConfigButtonX = getGuiLeft() - 45;
+            jdte$ioConfigButtonY = getGuiTop() + 80;
+            return;
+        }
         jdte$ioConfigButtonX = getGuiLeft() + 8 - 14 - 16;
         jdte$ioConfigButtonY = getGuiTop() + 56;
     }

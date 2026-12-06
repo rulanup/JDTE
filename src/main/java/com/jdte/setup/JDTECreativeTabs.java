@@ -47,6 +47,7 @@ public class JDTECreativeTabs {
         output.accept(JDTEItems.FACTORY_PACKAGE.get());
                 output.accept(JDTEItems.MINERAL_SURVEY.get());
                 output.accept(JDTEItems.CRAFTING_PATTERN.get());
+                output.accept(JDTEItems.PLAYER_CLONE_MODULE.get());
 
                 // Time Accelerators
                 output.accept(JDTEItems.BASIC_TIME_ACCELERATOR.get());
@@ -147,6 +148,7 @@ public class JDTECreativeTabs {
 
                 // Advanced Energy Transmitter
                 output.accept(JDTEItems.ADVANCED_ENERGY_TRANSMITTER.get());
+                output.accept(JDTEItems.CREATIVE_ENERGY_CELL.get());
 
                 // Tiered Solar Panels
                 output.accept(JDTEItems.CONCENTRATED_SOLAR_PANEL.get());

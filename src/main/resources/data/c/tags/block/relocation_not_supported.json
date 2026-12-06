@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "jdte:large_greenhouse",
+    "jdte:large_greenhouse_part",
+    "jdte:life_synthesis_vat",
+    "jdte:life_synthesis_part",
+    "jdte:large_mineral_extractor",
+    "jdte:large_mineral_extractor_part"
+  ]
+}

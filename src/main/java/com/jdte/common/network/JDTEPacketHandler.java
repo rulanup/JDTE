@@ -8,6 +8,9 @@ import com.jdte.common.network.data.AutoIoConfigPayload;
 import com.jdte.common.network.data.AutoIoConfigSyncPayload;
 import com.jdte.common.network.data.BioCrusherPayload;
 import com.jdte.common.network.data.FilterPagePayload;
+import com.jdte.common.network.data.CreativeEnergyCellPayload;
+import com.jdte.common.network.data.GreenhouseCollectPayload;
+import com.jdte.common.network.data.MachineTankClickPayload;
 import com.jdte.common.network.data.GelGeneratorPayload;
 import com.jdte.common.network.data.LifeExtractorPayload;
 import com.jdte.common.network.data.PotionBrewerRecipeLockPayload;
@@ -25,6 +28,8 @@ import com.jdte.common.network.data.MineralSurveySyncPayload;
 import com.jdte.common.network.data.MineralExtractorOutputPagePayload;
 import com.jdte.common.network.data.MineralSurveyOpenPayload;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
+import com.jdte.common.network.data.OpenPlayerClonePayload;
+import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.common.network.data.EntitySuppressorPayload;
 import com.jdte.common.network.data.EntitySuppressorSyncPayload;
 import com.jdte.common.network.data.ExtendedExperienceHolderPayload;
@@ -57,6 +62,9 @@ import com.jdte.common.network.handler.LifeSynthesisRunningPacket;
 import com.jdte.common.network.handler.AutoIoConfigPacket;
 import com.jdte.common.network.handler.BioCrusherPacket;
 import com.jdte.common.network.handler.FilterPagePacket;
+import com.jdte.common.network.handler.CreativeEnergyCellPacket;
+import com.jdte.common.network.handler.GreenhouseCollectPacket;
+import com.jdte.common.network.handler.MachineTankClickPacket;
 import com.jdte.common.network.handler.GelGeneratorPacket;
 import com.jdte.common.network.handler.LifeExtractorPacket;
 import com.jdte.common.network.handler.PotionBrewerRecipeLockPacket;
@@ -79,6 +87,11 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);
+        registrar.playToServer(PlayerCloneRecordingPayload.Sample.TYPE, PlayerCloneRecordingPayload.Sample.CODEC,
+                PlayerCloneRecordingPayload.Sample::handle);
+        registrar.playToClient(PlayerCloneRecordingPayload.State.TYPE, PlayerCloneRecordingPayload.State.CODEC,
+                PlayerCloneRecordingPayload.State::handle);
         registrar.playToServer(AdvancedEnergyTransmitterPayload.TYPE, AdvancedEnergyTransmitterPayload.STREAM_CODEC,
                 AdvancedEnergyTransmitterPacket::handle);
         registrar.playToServer(AdvancedEnergyTransmitterBindingPayload.TYPE,
@@ -133,5 +146,14 @@ public class JDTEPacketHandler {
         registrar.playToServer(AdvancedUpgradeStorageActionPayload.TYPE,
                 AdvancedUpgradeStorageActionPayload.STREAM_CODEC,
                 AdvancedUpgradeStorageActionPacket::handle);
+        registrar.playToServer(GreenhouseCollectPayload.TYPE,
+                GreenhouseCollectPayload.STREAM_CODEC,
+                GreenhouseCollectPacket::handle);
+        registrar.playToServer(CreativeEnergyCellPayload.TYPE,
+                CreativeEnergyCellPayload.STREAM_CODEC,
+                CreativeEnergyCellPacket::handle);
+        registrar.playToServer(MachineTankClickPayload.TYPE,
+                MachineTankClickPayload.STREAM_CODEC,
+                MachineTankClickPacket::handle);
     }
 }

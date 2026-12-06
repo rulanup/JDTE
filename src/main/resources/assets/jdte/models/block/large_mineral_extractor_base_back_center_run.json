@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/large_mineral_extractor_alloy", "belt_run": "jdte:block/large_mineral_extractor_belt_run"},
+  "elements": [
+    {"name": "run: conveyor", "from": [5.0, 14.0, 0.0], "to": [11.0, 14.05, 14.0], "faces": {"up": {"uv": [5.0, 0.0, 11.0, 14.0], "texture": "#belt_run"}}}
+  ]
+}

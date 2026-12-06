@@ -28,3 +28,6 @@ __pycache__/
 
 # Eclipse
 .eclipse/
+
+# Blockbench sources (local only)
+blockbench/

@@ -1,195 +1,34 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "casing": "justdirethings:block/eclipsealloy_block",
-    "frame": "justdirethings:block/blazegold_block",
-    "foundation": "minecraft:block/polished_deepslate",
-    "rail": "minecraft:block/smooth_basalt",
-    "metal": "minecraft:block/iron_block",
-    "pipe": "minecraft:block/cut_copper",
-    "glass": "minecraft:block/tinted_glass",
-    "fluid_side": "jdte:block/advanced_fluid_receiver_side",
-    "fluid_top": "jdte:block/advanced_fluid_receiver_top",
-    "output": "jdte:block/advanced_item_receiver_top",
-    "particle": "minecraft:block/polished_deepslate"
-  },
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_front": "jdte:block/large_mineral_extractor_front", "particle": "jdte:block/large_mineral_extractor_alloy", "gold": "jdte:block/large_mineral_extractor_gold", "deck": "jdte:block/large_mineral_extractor_deck", "rock": "jdte:block/large_mineral_extractor_rock", "bed": "jdte:block/large_mineral_extractor_bed", "pit": "jdte:block/large_mineral_extractor_pit", "pit_wall": "jdte:block/large_mineral_extractor_pit_wall", "gems": "jdte:block/large_mineral_extractor_gems", "screen": "jdte:block/large_mineral_extractor_screen"},
   "elements": [
-    {
-      "name": "foundation",
-      "from": [
-        0,
-        2,
-        2
-      ],
-      "to": [
-        16,
-        6,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#foundation",
-          "uv": [
-            0,
-            2,
-            16,
-            16
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#foundation",
-          "uv": [
-            0,
-            2,
-            16,
-            16
-          ],
-          "shade": false
-        },
-        "north": {
-          "texture": "#foundation",
-          "uv": [
-            0,
-            10,
-            16,
-            14
-          ],
-          "shade": false
-        }
-      }
-    },
-    {
-      "name": "front_rail",
-      "from": [
-        0,
-        6,
-        2
-      ],
-      "to": [
-        16,
-        8,
-        6
-      ],
-      "faces": {
-        "down": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            2,
-            16,
-            6
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            2,
-            16,
-            6
-          ],
-          "shade": false
-        },
-        "north": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            8,
-            16,
-            10
-          ],
-          "shade": false
-        },
-        "south": {
-          "texture": "#rail",
-          "uv": [
-            0,
-            8,
-            16,
-            10
-          ],
-          "shade": false
-        }
-      }
-    },
-    {
-      "name": "controller_console",
-      "from": [
-        2,
-        8,
-        0
-      ],
-      "to": [
-        14,
-        15,
-        3
-      ],
-      "faces": {
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            2,
-            0,
-            14,
-            3
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#frame",
-          "uv": [
-            2,
-            0,
-            14,
-            3
-          ],
-          "shade": false
-        },
-        "north": {
-          "texture": "#output",
-          "uv": [
-            2,
-            1,
-            14,
-            8
-          ],
-          "shade": false
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            2,
-            1,
-            14,
-            8
-          ],
-          "shade": false
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            3,
-            8
-          ],
-          "shade": false
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            3,
-            8
-          ],
-          "shade": false
-        }
-      }
-    }
+    {"name": "front plinth", "from": [0, 0.0, 0.0], "to": [16, 2.0, 1.0], "faces": {"north": {"uv": [5.3333, 15.0, 10.6667, 16.0], "texture": "#glass_front"}, "down": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#deck"}}},
+    {"name": "front plinth", "from": [0, 2.0, 0.0], "to": [3.0, 3.0, 1.0], "faces": {"north": {"uv": [9.6667, 14.5, 10.6667, 15.0], "texture": "#glass_front"}, "east": {"uv": [15.0, 13.0, 16.0, 14.0], "texture": "#gold"}}},
+    {"name": "front plinth", "from": [13.0, 2.0, 0.0], "to": [16, 3.0, 1.0], "faces": {"north": {"uv": [5.3333, 14.5, 6.3333, 15.0], "texture": "#glass_front"}, "west": {"uv": [0.0, 13.0, 1.0, 14.0], "texture": "#gold"}}},
+    {"name": "front glow line", "from": [0, 3.0, 0.0], "to": [2.0, 4.0, 1.0], "faces": {"north": {"uv": [10.0, 14.0, 10.6667, 14.5], "texture": "#glass_front"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "front plinth", "from": [2.0, 3.0, 0.0], "to": [3.0, 4.0, 1.0], "faces": {"north": {"uv": [9.6667, 14.0, 10.0, 14.5], "texture": "#glass_front"}, "east": {"uv": [15.0, 12.0, 16.0, 13.0], "texture": "#gold"}}},
+    {"name": "front plinth", "from": [13.0, 3.0, 0.0], "to": [14.0, 4.0, 1.0], "faces": {"north": {"uv": [6.0, 14.0, 6.3333, 14.5], "texture": "#glass_front"}, "west": {"uv": [0.0, 12.0, 1.0, 13.0], "texture": "#gold"}}},
+    {"name": "front glow line", "from": [14.0, 3.0, 0.0], "to": [16, 4.0, 1.0], "faces": {"north": {"uv": [5.3333, 14.0, 6.0, 14.5], "texture": "#glass_front"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "front plinth", "from": [0, 4.0, 0.0], "to": [3.0, 6.0, 1.0], "faces": {"north": {"uv": [9.6667, 13.0, 10.6667, 14.0], "texture": "#glass_front"}, "east": {"uv": [15.0, 10.0, 16.0, 12.0], "texture": "#gold"}}},
+    {"name": "front plinth", "from": [13.0, 4.0, 0.0], "to": [16, 6.0, 1.0], "faces": {"north": {"uv": [5.3333, 13.0, 6.3333, 14.0], "texture": "#glass_front"}, "west": {"uv": [0.0, 10.0, 1.0, 12.0], "texture": "#gold"}}},
+    {"name": "front plinth", "from": [0, 6.0, 0.0], "to": [16, 8.0, 1.0], "faces": {"north": {"uv": [5.3333, 12.0, 10.6667, 13.0], "texture": "#glass_front"}, "up": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#gold"}}},
+    {"name": "console recess", "from": [3.0, 2.0, 0.75], "to": [13.0, 6.0, 1.0], "faces": {"north": {"uv": [3.0, 10.0, 13.0, 14.0], "texture": "#pit_wall"}}},
+    {"name": "console screen", "from": [3.0, 2.0, 0.5], "to": [13.0, 6.0, 0.75], "faces": {"north": {"uv": [0.0, 0.0, 10.0, 4.0], "texture": "#screen"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "console frame", "from": [3.0, 6.0, 0.0], "to": [13.0, 6.001, 0.5], "faces": {"down": {"uv": [3.0, 15.5, 13.0, 16.0], "texture": "#gold"}}},
+    {"name": "console frame", "from": [3.0, 1.999, 0.0], "to": [13.0, 2.0, 0.5], "faces": {"up": {"uv": [3.0, 0.0, 13.0, 0.5], "texture": "#gold"}}},
+    {"name": "door column", "from": [3.0, 8.0, 0.0], "to": [4.0, 16, 2.0], "faces": {"north": {"uv": [9.3333, 8.0, 9.6667, 12.0], "texture": "#glass_front"}, "east": {"uv": [14.0, 0.0, 16.0, 8.0], "texture": "#gold"}, "south": {"uv": [3.0, 0.0, 4.0, 8.0], "texture": "#gold"}, "west": {"uv": [0.0, 0.0, 2.0, 8.0], "texture": "#gold"}}},
+    {"name": "door column", "from": [12.0, 8.0, 0.0], "to": [13.0, 16, 2.0], "faces": {"north": {"uv": [6.3333, 8.0, 6.6667, 12.0], "texture": "#glass_front"}, "east": {"uv": [14.0, 0.0, 16.0, 8.0], "texture": "#gold"}, "south": {"uv": [12.0, 0.0, 13.0, 8.0], "texture": "#gold"}, "west": {"uv": [0.0, 0.0, 2.0, 8.0], "texture": "#gold"}}},
+    {"name": "front glass", "from": [0, 8.0, 0.75], "to": [16, 16, 1.25], "faces": {"north": {"uv": [5.3333, 8.0, 10.6667, 12.0], "texture": "#glass_front"}, "south": {"uv": [5.3333, 8.0, 10.6667, 12.0], "texture": "#glass_front"}}},
+    {"name": "floor", "from": [0, 0.0, 1.0], "to": [16, 2.0, 16], "faces": {"up": {"uv": [0.0, 1.0, 16.0, 16.0], "texture": "#pit"}, "down": {"uv": [0.0, 0.0, 16.0, 15.0], "texture": "#deck"}}},
+    {"name": "rock bench", "from": [0, 2.0, 2.0], "to": [16, 12.0, 11.0], "faces": {"north": {"uv": [0.0, 4.0, 16.0, 14.0], "texture": "#rock"}, "south": {"uv": [0.0, 4.0, 16.0, 14.0], "texture": "#rock"}, "up": {"uv": [5.3333, 0.6667, 10.6667, 3.6667], "texture": "#bed"}}},
+    {"name": "pit bench", "from": [0, 2.0, 11.0], "to": [2.0, 9.0, 16], "faces": {"east": {"uv": [0.0, 7.0, 5.0, 14.0], "texture": "#pit_wall"}, "up": {"uv": [5.3333, 3.6667, 6.0, 5.3333], "texture": "#bed"}}},
+    {"name": "pit bench", "from": [14.0, 2.0, 11.0], "to": [16, 9.0, 16], "faces": {"west": {"uv": [11.0, 7.0, 16.0, 14.0], "texture": "#pit_wall"}, "up": {"uv": [10.0, 3.6667, 10.6667, 5.3333], "texture": "#bed"}}},
+    {"name": "pit bench", "from": [2.0, 2.0, 11.0], "to": [14.0, 9.0, 16], "faces": {"up": {"uv": [6.0, 3.6667, 10.0, 5.3333], "texture": "#bed"}}},
+    {"name": "kerb", "from": [0, 2.0, 1.0], "to": [16, 8.0, 2.0], "faces": {"up": {"uv": [0.0, 1.0, 16.0, 2.0], "texture": "#deck"}}},
+    {"name": "walkway", "from": [4.0, 12.0, 2.0], "to": [12.0, 12.5, 11.0], "faces": {"east": {"uv": [5.0, 3.5, 14.0, 4.0], "texture": "#gold"}, "south": {"uv": [4.0, 3.5, 12.0, 4.0], "texture": "#gold"}, "west": {"uv": [2.0, 3.5, 11.0, 4.0], "texture": "#gold"}, "up": {"uv": [4.0, 2.0, 12.0, 11.0], "texture": "#deck"}}},
+    {"name": "lapis crystal", "from": [15.0, 12.0, 4.0], "to": [16, 16, 6.0], "faces": {"north": {"uv": [11.0, 2.0, 12.0, 6.0], "texture": "#gems"}, "south": {"uv": [10.0, 2.0, 11.0, 6.0], "texture": "#gems"}, "west": {"uv": [10.0, 2.0, 12.0, 6.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}},
+    {"name": "lapis crystal", "from": [14.0, 12.0, 5.0], "to": [15.0, 13.0, 6.0], "faces": {"north": {"uv": [10.0, 0.0, 11.0, 1.0], "texture": "#gems"}, "east": {"uv": [10.0, 0.0, 11.0, 1.0], "texture": "#gems"}, "south": {"uv": [10.0, 0.0, 11.0, 1.0], "texture": "#gems"}, "west": {"uv": [10.0, 0.0, 11.0, 1.0], "texture": "#gems"}, "up": {"uv": [10.0, 0.0, 11.0, 1.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}}
   ]
 }

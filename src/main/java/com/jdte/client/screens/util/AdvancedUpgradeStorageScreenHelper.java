@@ -108,7 +108,13 @@ public final class AdvancedUpgradeStorageScreenHelper {
     }
 
     private static int[] calculatePosition(BaseMachineScreen<?> screen, int upgradeSlots) {
-        int rightPanelX = screen.getGuiLeft() + 210;
+        boolean wide300 = screen instanceof com.jdte.client.screens.GreenhouseScreenBase<?>
+                || screen instanceof com.jdte.client.screens.BioFactoryScreen
+                || screen instanceof com.jdte.client.screens.LootFabricatorScreen
+                || screen instanceof com.jdte.client.screens.MineralExtractorScreen;
+        boolean wide260 = screen instanceof com.jdte.client.screens.LifeSynthesisScreen;
+        int rightOffset = wide300 ? 242 : (wide260 ? 222 : 210);
+        int rightPanelX = screen.getGuiLeft() + rightOffset;
         int rightPanelY = screen.getGuiTop() + 16;
         int targetWidth = expanded ? PANEL_WIDTH : TAB_SIZE;
 
@@ -116,7 +122,10 @@ public final class AdvancedUpgradeStorageScreenHelper {
             return new int[]{rightPanelX, rightPanelY};
         }
 
-        int leftBoundary = (upgradeSlots > 4) ? (screen.getGuiLeft() - 32) : screen.getGuiLeft();
+        int leftBoundary = wide300
+                ? (screen.getGuiLeft() - 62)
+                : (wide260 ? (screen.getGuiLeft() - 42)
+                : ((upgradeSlots > 4) ? (screen.getGuiLeft() - 32) : screen.getGuiLeft()));
         int leftPanelX = Math.max(2, leftBoundary - targetWidth - 4);
         return new int[]{leftPanelX, rightPanelY};
     }

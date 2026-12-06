@@ -117,6 +117,7 @@ public final class MachineSettingsCodecRegistry {
         register(JDTEBlockEntities.LOOT_FABRICATOR.get(), LootFabricatorBE.class);
         register(JDTEBlockEntities.ADVANCED_ENERGY_TRANSMITTER.get(), AdvancedEnergyTransmitterBE.class,
                 JdteMachineSettingsCodecs.advancedEnergyTransmitter());
+        register(JDTEBlockEntities.CREATIVE_ENERGY_CELL.get(), CreativeEnergyCellBE.class);
 
         register(JDTEBlockEntities.ADVANCED_BIO_EXTRACTOR.get(), AdvancedBioExtractorBE.class);
         register(JDTEBlockEntities.EXTENDED_BIO_EXTRACTOR.get(), ExtendedBioExtractorBE.class);

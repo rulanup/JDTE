@@ -2,57 +2,68 @@ package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.direwolf20.justdirethings.client.screens.standardbuttons.ToggleButtonFactory;
-import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
 import com.direwolf20.justdirethings.client.screens.widgets.NumberButton;
+import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
 import com.direwolf20.justdirethings.util.MiscHelpers;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.client.screens.util.CompactTopSection;
+import com.jdte.client.screens.util.MachineFluidBarRenderer;
+import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.blockentities.LifeSynthesisVatBE;
 import com.jdte.common.containers.LifeSynthesisContainer;
 import com.jdte.common.network.data.TimeAcceleratorPayload;
 import com.jdte.common.recipes.LifeSynthesisRecipe;
-import com.jdte.common.utils.GuiUpgradeLayoutConfig;
+import com.jdte.common.upgrades.UpgradeSlot;
+import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTERecipes;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContainer> {
-    /** 养分/时间罐紧贴培养基右侧；生命罐与红石按钮对齐玩家物品栏第九格（X=152）。 */
-    private static final int[] TANK_X = {64, 86, 152};
-    private static final int TANK_Y = -21;
-    private static final int PROGRESS_X = 112;
-    private static final int PROGRESS_Y = 7;
-    /** 档位文字位于进度条正上方，并与进度条左缘对齐。 */
-    private static final int STATUS_X = 112;
-    private static final int STATUS_TIER_Y = -3;
-    private static final int SPEED_X = PROGRESS_X + 2;
-    private static final int SPEED_Y = 24;
-    private static final int REDSTONE_X = 152;
-    private static final int REDSTONE_Y = 51;
+/**
+ * Life Synthesis Vat GUI (v5 grid): feed tray -> nutrient vat where the batch grows -> Life Fluid tank.
+ * The vat keeps a nutrient bath and the Life Fluid rises from the bottom as the batch matures; the running
+ * recipe tier is lit under the vat.
+ */
+public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContainer> implements CompactTopSection, com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(NUTRIENT_X, BAR_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TIME_X, BAR_Y), com.jdte.client.screens.util.GuiTankLayout.bar(LIFE_X, BAR_Y)};
+    }
+
+    private static final int BAR_Y = -3;
+    private static final int NUTRIENT_X = -4;
+    private static final int TIME_X = 16;
+    private static final int LIFE_X = 160;
+
+    public static final int CHAMBER_X = 102;
+    public static final int CHAMBER_Y = -3;
+    public static final int CHAMBER_W = 50;
+    public static final int CHAMBER_H = 52;
+
+    /** Tier lamp row = JEI recipe click area. */
+    public static final int TIER_X = CHAMBER_X;
+    public static final int TIER_Y = 52;
+    public static final int TIER_W = 51;
+    public static final int TIER_H = 17;
+    private static final int REDSTONE_X = 182;
+    private static final int SPEED_X = 181;
     private static final String[] TANK_KEYS = {"nutrient", "time", "life"};
+    private static final int[] TANK_X = {NUTRIENT_X, TIME_X, LIFE_X};
     private static final Component INPUT_TOOLTIP = Component.translatable("jdte.slot.life_synthesis_vat_input");
+
     private final LifeSynthesisContainer vatContainer;
     private NumberButton multiplierButton;
 
@@ -63,97 +74,107 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
 
     @Override
     public void setTopSection() {
-        var layout = GuiUpgradeLayoutConfig.getInstance();
-        extraWidth = layout.getLootFabricatorExtraWidth();
-        extraHeight = layout.getLootFabricatorExtraHeight();
+        extraWidth = 60;
+        extraHeight = -18;
+        this.topPos = MachineGuiStyle.centeredTopPos(this.height, extraHeight);
+    }
+
+    @Override
+    public void renderInventorySection(GuiGraphics graphics, int relX, int relY) {
+        super.renderInventorySection(graphics, getGuiLeft(), getGuiTop());
+    }
+
+    @Override
+    public int getEnergyBarOffset() {
+        return 6;
+    }
+
+    @Override
+    public int getFluidBarOffset() {
+        return 4096;
+    }
+
+    @Override
+    protected void drawMachineSlot(GuiGraphics graphics, Slot slot) {
+        if (slot instanceof UpgradeSlot) {
+            super.drawMachineSlot(graphics, slot);
+            return;
+        }
+        graphics.blitSprite(MachineGuiStyle.SLOT_SPRITE,
+                getGuiLeft() + slot.x - 1, getGuiTop() + slot.y - 1, 18, 18);
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTick, mouseX, mouseY);
-        renderEnergyBar(graphics);
-        renderMachineSlotBackgrounds(graphics);
-        renderCultureProgress(graphics);
-        renderTierBadge(graphics);
         LifeSynthesisVatBE vat = vatContainer.getVat();
-        renderTank(graphics, TANK_X[0], vat.getNutrientTank().getFluid(), vatContainer.getNutrientFluid());
-        renderTank(graphics, TANK_X[1], vat.getTimeFluidTank().getFluid(), vatContainer.getTimeFluid());
-        renderTank(graphics, TANK_X[2], vat.getLifeFluidTank().getFluid(), vatContainer.getLifeFluid());
-    }
+        int left = getGuiLeft();
+        int top = getGuiTop();
+        int progress = vatContainer.getProgress();
+        float frac = Math.clamp(progress / (float) Math.max(1, vatContainer.getProgressMax()), 0.0F, 1.0F);
+        boolean active = progress > 0;
+        long animMs = Util.getMillis();
+        int capacity = Math.max(1, vatContainer.getFluidCapacity());
 
-    /** JDT 基类使用 int 计算填充比例，扩容后的大容量会溢出并把填充高度算成 0。 */
-    private void renderEnergyBar(GuiGraphics graphics) {
-        int maxEnergy = Math.max(1, vatContainer.getVat().getMaxEnergy());
-        int fill = Math.clamp((int) ((long) vatContainer.getEnergy() * 70L / maxEnergy), 0, 70);
-        int x = topSectionLeft + getEnergyBarOffset();
-        int y = topSectionTop + 5;
-        graphics.blit(POWERBAR, x, y, 0, 0, 18, 72, 36, 72);
-        graphics.blit(POWERBAR, x + 1, y + 70 - fill, 19, 69 - fill, 17, fill + 1, 36, 72);
-    }
+        FluidStack nutrient = vat.getNutrientTank().getFluid();
+        FluidStack time = vat.getTimeFluidTank().getFluid();
+        FluidStack life = vat.getLifeFluidTank().getFluid();
+        boolean hasNutrient = vatContainer.getNutrientFluid() > 0 && !nutrient.isEmpty();
+        boolean hasTime = vatContainer.getTimeFluid() > 0 && !time.isEmpty();
 
-    private void renderMachineSlotBackgrounds(GuiGraphics graphics) {
-        for (int i = 0; i < LifeSynthesisVatBE.INPUT_SLOTS; i++) {
-            Slot slot = container.slots.get(i);
-            graphics.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"),
-                    getGuiLeft() + slot.x - 1, getGuiTop() + slot.y - 1, 18, 18);
+        MachineFluidBarRenderer.renderBar(graphics, nutrient, vatContainer.getNutrientFluid(), capacity, left + NUTRIENT_X, top + BAR_Y);
+        MachineFluidBarRenderer.renderBar(graphics, time, vatContainer.getTimeFluid(), capacity, left + TIME_X, top + BAR_Y);
+        MachineFluidBarRenderer.renderBar(graphics, life, vatContainer.getLifeFluid(), capacity, left + LIFE_X, top + BAR_Y);
+
+        int vx0 = left + CHAMBER_X;
+        int vy0 = top + CHAMBER_Y;
+        int vx1 = vx0 + CHAMBER_W;
+        int vy1 = vy0 + CHAMBER_H;
+
+        // feed -> vat -> life tank
+        MachineGuiStyle.drawTriangle(graphics, vx0 - 6, top + 20, true);
+        MachineGuiStyle.drawTriangle(graphics, vx1 + 2, top + 20, true);
+
+        MachineGuiStyle.drawRecess(graphics, vx0, vy0, vx1, vy1);
+        graphics.fill(vx0 + 1, vy0 + 1, vx1 - 1, vy1 - 1, MachineGuiStyle.COL_GLASS);
+
+        int surf = vy0 + 8;
+        int innerW = CHAMBER_W - 2;
+        int bathH = vy1 - 1 - surf;
+        if (hasNutrient && bathH > 0) {
+            MachineFluidBarRenderer.renderFluid(graphics, nutrient, vx0 + 1, vy1 - 1, innerW, bathH);
         }
-    }
+        int lifeH = active ? (int) (bathH * frac) : 0;
+        FluidStack renderLife = life.isEmpty() ? new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(), 1000) : life;
+        if (lifeH > 0) {
+            MachineFluidBarRenderer.renderFluid(graphics, renderLife, vx0 + 1, vy1 - 1, innerW, lifeH);
+            graphics.fill(vx0 + 1, vy1 - 1 - lifeH, vx1 - 1, vy1 - lifeH, MachineGuiStyle.COL_CRIMSON_HI);
+            MachineGuiStyle.drawBubbles(graphics, vx0 + 1, vy1 - 1 - lifeH, vx1 - 1, vy1 - 1, animMs, 5);
+        }
+        graphics.fill(vx0 + 1, surf, vx1 - 1, surf + 1, 0xFFA6E0D2);
+        graphics.fill(vx0 + 2, vy0 + 3, vx0 + 3, vy1 - 4, 0x66FFFFFF);
+        MachineGuiStyle.drawScaledTextRight(graphics, font, active ? (int) (frac * 100) + "%" : "--",
+                vx1 - 3, vy0 + 2, 0.5F, 0xFF6E6E6E);
 
-    private void renderCultureProgress(GuiGraphics graphics) {
-        int x = getGuiLeft() + PROGRESS_X;
-        int y = getGuiTop() + PROGRESS_Y;
-        int progressWidth = Math.clamp(vatContainer.getProgress() * 24
-                / Math.max(1, vatContainer.getProgressMax()), 0, 24);
-        graphics.fill(x, y + 5, x + 24, y + 10, 0xFF2B1A1A);
-        if (progressWidth > 0) graphics.fill(x, y + 5, x + progressWidth, y + 10, 0xFFDC143C);
-        graphics.fill(x + 24, y + 3, x + 28, y + 12, 0xFF6A2A2A);
-    }
-
-    private void renderTierBadge(GuiGraphics graphics) {
+        // tier lamps: plant / protein / enriched, the running recipe lit
         int tier = vatContainer.getTierCode();
-        // 无配方（档位 0）时不再显示“待机”文字
-        if (tier <= 0) return;
-        Component label = switch (tier) {
-            case 1 -> Component.translatable("jdte.tier.plant");
-            case 2 -> Component.translatable("jdte.tier.protein");
-            case 3 -> Component.translatable("jdte.tier.enriched");
-            default -> Component.translatable("jdte.tier.none");
-        };
-        graphics.drawString(font, label, getGuiLeft() + STATUS_X, getGuiTop() + STATUS_TIER_Y, 0x555555, false);
-    }
-
-    private void renderTank(GuiGraphics graphics, int relativeX, FluidStack stack, int amount) {
-        int x = getGuiLeft() + relativeX;
-        int y = getGuiTop() + TANK_Y;
-        graphics.blit(FLUIDBAR, x, y, 0, 0, 18, 72, 36, 72);
-        int height = Math.clamp((int) ((long) amount * 70L / Math.max(1, vatContainer.getFluidCapacity())), 0, 70);
-        if (height > 0 && !stack.isEmpty()) renderFluid(graphics, stack, x + 1, y + 71, 16, height);
-        graphics.blit(FLUIDBAR, x, y, 18, 0, 18, 72, 36, 72);
-    }
-
-    private void renderFluid(GuiGraphics graphics, FluidStack stack, int x, int bottom, int width, int height) {
-        var extension = IClientFluidTypeExtensions.of(stack.getFluid());
-        TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(extension.getStillTexture());
-        int tint = extension.getTintColor(stack);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        RenderSystem.setShaderColor((tint >> 16 & 255) / 255.0F, (tint >> 8 & 255) / 255.0F,
-                (tint & 255) / 255.0F, (tint >>> 24) / 255.0F);
-        PoseStack pose = graphics.pose();
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(pose.last().pose(), x, bottom, 0).setUv(sprite.getU0(), sprite.getV1());
-        buffer.addVertex(pose.last().pose(), x + width, bottom, 0).setUv(sprite.getU1(), sprite.getV1());
-        buffer.addVertex(pose.last().pose(), x + width, bottom - height, 0).setUv(sprite.getU1(), sprite.getV0());
-        buffer.addVertex(pose.last().pose(), x, bottom - height, 0).setUv(sprite.getU0(), sprite.getV0());
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        String[] icons = {"wheat", "beef", "golden_apple"};
+        for (int k = 0; k < 3; k++) {
+            int x = vx0 + k * 17;
+            boolean on = tier == k + 1;
+            if (on) {
+                MachineGuiStyle.drawRecess(graphics, x - 1, top + TIER_Y - 1, x + 17, top + TIER_Y + 17);
+            }
+            ItemStack icon = new ItemStack(k == 0 ? Items.WHEAT : k == 1 ? Items.BEEF : Items.GOLDEN_APPLE);
+            MachineGuiStyle.drawGhostItem(graphics, icon, x, top + TIER_Y, on ? 1.0F : 0.35F);
+        }
     }
 
     @Override
     public void addRedstoneButtons() {
         addRenderableWidget(ToggleButtonFactory.REDSTONEBUTTON(
                 getGuiLeft() + REDSTONE_X,
-                getGuiTop() + REDSTONE_Y,
+                getGuiTop() + BAR_Y,
                 redstoneMode.ordinal(), button -> {
                     redstoneMode = MiscHelpers.RedstoneMode.values()[((ToggleButton) button).getTexturePosition()];
                     saveSettings();
@@ -164,20 +185,11 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
     public void addTickSpeedButton() {
         multiplierButton = new NumberButton(
                 getGuiLeft() + SPEED_X,
-                getGuiTop() + SPEED_Y,
-                24, 12, vatContainer.getMultiplier(), 1, vatContainer.getMaxMultiplier(),
+                getGuiTop() + BAR_Y + 20,
+                22, 12, vatContainer.getMultiplier(), 1, vatContainer.getMaxMultiplier(),
                 Component.translatable("jdte.screen.life_synthesis_vat.multiplier"), button ->
                 PacketDistributor.sendToServer(new TimeAcceleratorPayload(((NumberButton) button).getValue())));
         addRenderableWidget(multiplierButton);
-    }
-
-    /**
-     * 基类流体条渲染到屏幕外：本机三个自定义罐已覆盖养分/时间/生命流体，
-     * 基类条（显示 getFluidTank 的时间流体）会与第三个罐重叠并造成 tooltip 双显。
-     */
-    @Override
-    public int getFluidBarOffset() {
-        return 4096;
     }
 
     @Override
@@ -194,19 +206,20 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
         super.renderTooltip(graphics, mouseX, mouseY);
         if (hoveredSlot != null && !hoveredSlot.hasItem() && vatContainer.isInputSlot(hoveredSlot)) {
             graphics.renderTooltip(font, INPUT_TOOLTIP, mouseX, mouseY);
+            return;
         }
-        if (MiscTools.inBounds(getGuiLeft() + PROGRESS_X, getGuiTop() + PROGRESS_Y, 28, 12, mouseX, mouseY)) {
+        int left = getGuiLeft();
+        int top = getGuiTop();
+        if (MiscTools.inBounds(left + CHAMBER_X, top + CHAMBER_Y, CHAMBER_W, CHAMBER_H, mouseX, mouseY)) {
             LifeSynthesisRecipe recipe = currentRecipe();
             if (recipe != null) {
-                // 配方 tooltip 固定显示在进度条上方、右移对齐进度条，避免遮挡槽位与罐
                 List<FormattedText> lines = new ArrayList<>(recipeTooltip(recipe));
-                graphics.renderTooltip(font, Language.getInstance().getVisualOrder(lines),
-                        getGuiLeft() + PROGRESS_X + 20, getGuiTop() + PROGRESS_Y - 8);
+                graphics.renderTooltip(font, Language.getInstance().getVisualOrder(lines), mouseX, mouseY);
                 return;
             }
         }
         for (int i = 0; i < TANK_X.length; i++) {
-            if (MiscTools.inBounds(getGuiLeft() + TANK_X[i], getGuiTop() + TANK_Y, 18, 72, mouseX, mouseY)) {
+            if (MiscTools.inBounds(left + TANK_X[i], top + BAR_Y, 18, 72, mouseX, mouseY)) {
                 graphics.renderTooltip(font, Component.translatable("jdte.screen.life_synthesis_vat." + TANK_KEYS[i],
                         tankAmount(i), vatContainer.getFluidCapacity()), mouseX, mouseY);
                 return;
@@ -214,7 +227,6 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
         }
     }
 
-    /** 按服务端同步的配方序号取当前配方（服务端与客户端共享同一份同步配方列表）。 */
     private LifeSynthesisRecipe currentRecipe() {
         int index = vatContainer.getRecipeIndex();
         if (index < 0 || minecraft == null || minecraft.level == null) return null;

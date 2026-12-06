@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "jdte:block/life_synthesis_frame", "lamp": "jdte:block/life_synthesis_lamp"},
+  "elements": [
+    {"name": "run: tank glow", "from": [0.2, 5.4, 0.2], "to": [15.8, 6.1, 0.25], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "east": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "south": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "west": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 14, "sky_light": 14}},
+    {"name": "run: tank glow", "from": [0.2, 5.4, 15.75], "to": [15.8, 6.1, 15.8], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "east": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "south": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "west": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 14, "sky_light": 14}},
+    {"name": "run: tank glow", "from": [0.2, 5.4, 0.25], "to": [0.25, 6.1, 15.75], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "east": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "south": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "west": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 14, "sky_light": 14}},
+    {"name": "run: tank glow", "from": [15.75, 5.4, 0.25], "to": [15.8, 6.1, 15.75], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "east": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "south": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}, "west": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 14, "sky_light": 14}}
+  ]
+}

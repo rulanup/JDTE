@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"frame": "jdte:block/life_synthesis_frame", "particle": "jdte:block/life_synthesis_frame", "trim": "jdte:block/life_synthesis_trim", "panel": "jdte:block/life_synthesis_panel", "deck": "jdte:block/life_synthesis_deck", "screen": "jdte:block/life_synthesis_screen", "lamp": "jdte:block/life_synthesis_lamp", "glass": "jdte:block/life_synthesis_glass"},
+  "elements": [
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 5, 16], "faces": {"north": {"uv": [0.0, 11.0, 16.0, 16.0], "texture": "#trim"}, "east": {"uv": [0.0, 11.0, 16.0, 16.0], "texture": "#trim"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "corner post", "from": [13, 5, 0], "to": [16, 16, 3], "faces": {"north": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "east": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "south": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "west": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "down": {"uv": [13.0, 13.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [0, 5, 0], "to": [1, 16, 3], "faces": {"north": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "east": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "down": {"uv": [0.0, 13.0, 1.0, 16.0], "texture": "#frame"}}},
+    {"name": "dado", "from": [1, 5, 1], "to": [13, 12, 3], "faces": {"north": {"uv": [3.0, 4.0, 15.0, 11.0], "texture": "#panel"}, "south": {"uv": [1.0, 4.0, 13.0, 11.0], "texture": "#panel"}}},
+    {"name": "sill", "from": [1, 12, 0], "to": [13, 13, 3], "faces": {"north": {"uv": [3.0, 3.0, 15.0, 4.0], "texture": "#frame"}, "east": {"uv": [13.0, 3.0, 16.0, 4.0], "texture": "#frame"}, "south": {"uv": [1.0, 3.0, 13.0, 4.0], "texture": "#frame"}, "west": {"uv": [0.0, 3.0, 3.0, 4.0], "texture": "#frame"}, "up": {"uv": [1.0, 0.0, 13.0, 3.0], "texture": "#frame"}, "down": {"uv": [1.0, 13.0, 13.0, 16.0], "texture": "#frame"}}},
+    {"name": "window", "from": [1, 13, 1.75], "to": [13, 16, 2.25], "faces": {"north": {"uv": [3.0, 0.0, 15.0, 3.0], "texture": "#glass"}, "south": {"uv": [1.0, 0.0, 13.0, 3.0], "texture": "#glass"}}},
+    {"name": "mullion", "from": [13, 5, 15], "to": [16, 16, 16], "faces": {"north": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "east": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "west": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "down": {"uv": [13.0, 0.0, 16.0, 1.0], "texture": "#frame"}}},
+    {"name": "dado", "from": [13, 5, 3], "to": [15, 12, 15], "faces": {"east": {"uv": [1.0, 4.0, 13.0, 11.0], "texture": "#panel"}, "west": {"uv": [3.0, 4.0, 15.0, 11.0], "texture": "#panel"}}},
+    {"name": "sill", "from": [13, 12, 3], "to": [16, 13, 15], "faces": {"north": {"uv": [0.0, 3.0, 3.0, 4.0], "texture": "#frame"}, "east": {"uv": [1.0, 3.0, 13.0, 4.0], "texture": "#frame"}, "south": {"uv": [13.0, 3.0, 16.0, 4.0], "texture": "#frame"}, "west": {"uv": [3.0, 3.0, 15.0, 4.0], "texture": "#frame"}, "up": {"uv": [13.0, 3.0, 16.0, 15.0], "texture": "#frame"}, "down": {"uv": [13.0, 1.0, 16.0, 13.0], "texture": "#frame"}}},
+    {"name": "window", "from": [13.75, 13, 3], "to": [14.25, 16, 15], "faces": {"east": {"uv": [1.0, 0.0, 13.0, 3.0], "texture": "#glass"}, "west": {"uv": [3.0, 0.0, 15.0, 3.0], "texture": "#glass"}}},
+    {"name": "ecg screen", "from": [3, 6.5, 0.9], "to": [11, 10.5, 1], "faces": {"north": {"uv": [4.0, 6.0, 12.0, 10.0], "texture": "#screen"}}, "neoforge_data": {"block_light": 6, "sky_light": 6}},
+    {"name": "status lamp", "from": [11.5, 7.5, 0.9], "to": [12.5, 9.5, 1], "faces": {"north": {"uv": [1.0, 1.0, 7.0, 15.0], "texture": "#lamp"}}},
+    {"name": "cabinet", "from": [4, 5, 4], "to": [12, 12, 10], "faces": {"north": {"uv": [4.0, 4.0, 12.0, 11.0], "texture": "#panel"}, "east": {"uv": [6.0, 4.0, 12.0, 11.0], "texture": "#panel"}, "south": {"uv": [4.0, 4.0, 12.0, 11.0], "texture": "#panel"}, "west": {"uv": [4.0, 4.0, 10.0, 11.0], "texture": "#panel"}, "up": {"uv": [4.0, 4.0, 12.0, 10.0], "texture": "#frame"}}},
+    {"name": "cabinet window", "from": [6, 7, 3.95], "to": [10, 10, 4], "faces": {"north": {"uv": [4.0, 5.0, 12.0, 11.0], "texture": "#screen"}}, "neoforge_data": {"block_light": 4, "sky_light": 4}}
+  ]
+}

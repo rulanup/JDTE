@@ -121,6 +121,8 @@ dependencies {
     localRuntime "curse.maven:apotheosis-313970:8182695"
     localRuntime "curse.maven:enchantment-descriptions-250419:7039849"
     localRuntime "curse.maven:hostile-neural-networks-552574:8321864"
+    localRuntime "curse.maven:squat-grow-515698:8495735"
+    localRuntime "curse.maven:projecte-226410:6611984"
 
     // AE2 ecosystem (from WCWT)
     localRuntime "org.appliedenergistics:appliedenergistics2:${ae2_version}"

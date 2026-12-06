@@ -31,7 +31,7 @@ The Large Mineral Extractor places as one 3×3×2 structure whose controller is 
 
 - It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.
 - The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.
-- Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and paged-output rules are otherwise shared.
+- Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and output-store rules are otherwise shared.
 - FE, fluid, and item capabilities are available from the controller and every structure part; auto I/O still operates only across the outer boundary.
 - Breaking the controller or any structure part dismantles the whole machine and returns one Large Mineral Extractor.
 
@@ -77,7 +77,7 @@ ServerEvents.recipes(event => {
 - Supports Capacity, Fluid, Filter, Overclock, and Creative Upgrades, plus at most one JDT Smelter Upgrade.
 - Smelting results are cached when the mineral source, filters, or upgrade state changes; settlements do not query recipes per cycle.
 - Allowlist and denylist entries match final ore blocks; remaining mineral weights are normalized again after filtering.
-- Auto I/O and pipes can supply Mineral Surveys, the two role fluids (default: JDT Experience Fluid and JDT Time Fluid), and FE, and extract products from paged outputs.
+- Auto I/O and pipes can supply Mineral Surveys, the two role fluids (default: JDT Experience Fluid and JDT Time Fluid), and FE, and extract products from the output store.
 - Modpacks can describe custom world-generation features through `data/<namespace>/jdte/mineral_sources/*.json` when automatic analysis cannot recognize them.
 
 ## Crafting

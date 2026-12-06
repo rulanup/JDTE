@@ -44,7 +44,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class GelGeneratorScreen<T extends GelGeneratorContainer> extends BaseMachineScreen<T> {
+public abstract class GelGeneratorScreen<T extends GelGeneratorContainer> extends BaseMachineScreen<T> implements com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        var config = GuiUpgradeLayoutConfig.getInstance();
+        return new int[][]{
+                com.jdte.client.screens.util.GuiTankLayout.bar(config.getGelGenInputFluidX(), config.getGelGenInputFluidY()),
+                com.jdte.client.screens.util.GuiTankLayout.bar(config.getGelGenOutputFluidX(), config.getGelGenOutputFluidY())};
+    }
+
     private static final int FLUID_INNER_HEIGHT = 70;
     private static final int HIDDEN_BASE_FLUID_BAR_OFFSET = -10000;
     private static final ResourceLocation JUMP_BOOST = ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/buttons/jumpboost.png");

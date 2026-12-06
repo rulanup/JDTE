@@ -1,6 +1,7 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.client.entityrenders.PlayerCloneRenderer;
 import com.jdte.client.entityrenders.TimeAcceleratorEffectRenderer;
 import com.jdte.client.entityrenders.UltimateTimeWandRenderer;
 import com.jdte.client.renderers.AdvancedEnergyTransmitterBER;
@@ -33,6 +34,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
@@ -92,6 +94,7 @@ public class JDTEClientSetup {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(JDTEMenus.CRAFTING_PATTERN.get(), CraftingPatternScreen::new);
+        event.register(JDTEMenus.PLAYER_CLONE.get(), PlayerCloneScreen::new);
         // Time Accelerators
         event.register(JDTEMenus.BASIC_TIME_ACCELERATOR.get(), BasicTimeAcceleratorScreen::new);
         event.register(JDTEMenus.ADVANCED_TIME_ACCELERATOR.get(), AdvancedTimeAcceleratorScreen::new);
@@ -185,6 +188,7 @@ public class JDTEClientSetup {
 
         // Advanced Energy Transmitter
         event.register(JDTEMenus.ADVANCED_ENERGY_TRANSMITTER.get(), AdvancedEnergyTransmitterScreen::new);
+        event.register(JDTEMenus.CREATIVE_ENERGY_CELL.get(), CreativeEnergyCellScreen::new);
 
         // Fluid Mixer
         event.register(JDTEMenus.ADVANCED_FLUID_MIXER.get(), AdvancedFluidMixerScreen::new);
@@ -201,11 +205,17 @@ public class JDTEClientSetup {
     }
 
     @SubscribeEvent
+    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(MineralExtractorBER.DRILL);
+    }
+
+    @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(JDTEKeyMappings.WRENCH_AREA_MODIFIER);
         event.register(JDTEKeyMappings.LARGE_POCKET_GENERATOR);
         event.register(JDTEKeyMappings.LARGE_POTION_CANISTER);
         event.register(JDTEKeyMappings.LARGE_FUEL_CANISTER);
+        event.register(JDTEKeyMappings.PLAYER_CLONE);
     }
 
     @SubscribeEvent
@@ -218,6 +228,7 @@ public class JDTEClientSetup {
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_ENTITY_ACCELERATOR.get(), TimeAcceleratorBER::new);
         event.registerEntityRenderer(JDTEEntities.TIME_ACCELERATOR_EFFECT.get(), TimeAcceleratorEffectRenderer::new);
         event.registerEntityRenderer(JDTEEntities.ULTIMATE_TIME_WAND.get(), UltimateTimeWandRenderer::new);
+        event.registerEntityRenderer(JDTEEntities.PLAYER_CLONE.get(), PlayerCloneRenderer::new);
 
         // Extended Machines
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_CLICKER.get(), com.direwolf20.justdirethings.client.blockentityrenders.ClickerT2BER::new);

@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.jdte.common.containers.CreativeEnergyCellContainer;
 public class JDTEMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, JDTE.MODID);
 
@@ -69,6 +70,8 @@ public class JDTEMenus {
             "upgrade_storage", () -> IMenuTypeExtension.create(UpgradeStorageContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<CraftingPatternContainer>> CRAFTING_PATTERN = MENUS.register(
             "crafting_pattern", () -> IMenuTypeExtension.create(CraftingPatternContainer::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<PlayerCloneContainer>> PLAYER_CLONE = MENUS.register(
+            "player_clone", () -> IMenuTypeExtension.create(PlayerCloneContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<AdvancedUpgradeStorageContainer>> ADVANCED_UPGRADE_STORAGE = MENUS.register(
             "advanced_upgrade_storage", () -> IMenuTypeExtension.create(AdvancedUpgradeStorageContainer::new));
 
@@ -171,6 +174,10 @@ public class JDTEMenus {
             "extended_bio_crusher", () -> IMenuTypeExtension.create(ExtendedBioCrusherContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<LootFabricatorContainer>> LOOT_FABRICATOR = MENUS.register(
             "loot_fabricator", () -> IMenuTypeExtension.create(LootFabricatorContainer::new));
+
+    // Creative Energy Cell
+    public static final DeferredHolder<MenuType<?>, MenuType<CreativeEnergyCellContainer>> CREATIVE_ENERGY_CELL = MENUS.register(
+            "creative_energy_cell", () -> IMenuTypeExtension.create(CreativeEnergyCellContainer::new));
 
     // Advanced Energy Transmitter
     public static final DeferredHolder<MenuType<?>, MenuType<AdvancedEnergyTransmitterContainer>> ADVANCED_ENERGY_TRANSMITTER = MENUS.register(

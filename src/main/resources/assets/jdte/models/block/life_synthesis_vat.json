@@ -1,60 +1,13 @@
 {
-  "parent": "jdte:block/life_synthesis_component",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"frame": "jdte:block/life_synthesis_frame", "particle": "jdte:block/life_synthesis_frame", "trim": "jdte:block/life_synthesis_trim", "panel": "jdte:block/life_synthesis_panel", "vent": "jdte:block/life_synthesis_vent", "deck": "jdte:block/life_synthesis_deck", "gauge": "jdte:block/life_synthesis_gauge"},
   "elements": [
-    { "from": [0, 0, 0], "to": [16, 3, 16], "faces": {
-      "down": { "texture": "#frame", "cullface": "down" }, "up": { "texture": "#frame" },
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [2, 3, 0], "to": [14, 14, 1], "faces": {
-      "north": { "texture": "#frame" },
-      "south": { "texture": "#glass", "shade": false },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [0, 3, 0], "to": [2, 16, 2], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [14, 3, 0], "to": [16, 16, 2], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [0, 3, 2], "to": [2, 16, 14], "faces": {
-      "west": { "texture": "#glass", "shade": false }, "east": { "texture": "#glass", "shade": false }
-    }},
-    { "from": [14, 3, 2], "to": [16, 16, 14], "faces": {
-      "west": { "texture": "#glass", "shade": false }, "east": { "texture": "#glass", "shade": false }
-    }},
-    { "from": [2, 3, 14], "to": [14, 16, 15], "faces": {
-      "north": { "texture": "#frame" },
-      "south": { "texture": "#glass", "shade": false }
-    }},
-    { "from": [0, 3, 14], "to": [2, 16, 16], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [14, 3, 14], "to": [16, 16, 16], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [0, 14, 2], "to": [16, 16, 14], "faces": {
-      "up": { "texture": "#glass", "shade": false }, "down": { "texture": "#glass", "shade": false },
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" }
-    }},
-    { "from": [0, 14, 0], "to": [16, 16, 2], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }},
-    { "from": [0, 14, 14], "to": [16, 16, 16], "faces": {
-      "north": { "texture": "#frame" }, "south": { "texture": "#frame" },
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "west": { "texture": "#frame" }, "east": { "texture": "#frame" }
-    }}
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 5, 16], "faces": {"north": {"uv": [0.0, 11.0, 16.0, 16.0], "texture": "#trim"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [0, 5, 0], "to": [1, 16, 3], "faces": {"north": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "east": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "down": {"uv": [0.0, 13.0, 1.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [15, 5, 0], "to": [16, 16, 3], "faces": {"north": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "south": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "west": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "down": {"uv": [15.0, 13.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "console", "from": [1, 5, 1], "to": [15, 16, 3], "faces": {"north": {"uv": [1.0, 0.0, 15.0, 11.0], "texture": "#panel"}, "south": {"uv": [1.0, 0.0, 15.0, 11.0], "texture": "#panel"}}},
+    {"name": "gauge bezel", "from": [2, 8, 0], "to": [14, 16, 1], "faces": {"north": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#gauge"}, "east": {"uv": [15.0, 0.0, 16.0, 8.0], "texture": "#frame"}, "south": {"uv": [2.0, 0.0, 14.0, 8.0], "texture": "#frame"}, "west": {"uv": [0.0, 0.0, 1.0, 8.0], "texture": "#frame"}, "down": {"uv": [2.0, 15.0, 14.0, 16.0], "texture": "#frame"}}},
+    {"name": "console vent", "from": [3, 5.5, 0.95], "to": [13, 7.5, 1], "faces": {"north": {"uv": [3.0, 8.5, 13.0, 10.5], "texture": "#vent"}}}
   ]
 }

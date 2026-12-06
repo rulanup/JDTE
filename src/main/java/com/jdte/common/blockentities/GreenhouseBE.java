@@ -11,6 +11,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControl
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.greenhouse.GreenhouseFluidSettlement;
+import com.jdte.common.greenhouse.GreenhouseSlotStatus;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.common.recipes.GreenhouseCropDefinition;
 import com.jdte.common.recipes.GreenhouseCropResolver;
@@ -31,6 +32,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -63,6 +65,8 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
     public static final int FIRST_CAPACITY_STACK_LIMIT = 2048;
     public static final int ULTIMATE_CAPACITY_STACK_LIMIT = 6_400_000;
     public static final int UPGRADE_SLOTS = 8;
+    /** First container data index of the per-slot {@link GreenhouseSlotStatus} values. */
+    public static final int SLOT_STATUS_DATA_START = 9;
     public static final int TOTAL_SLOTS = INPUT_SLOTS + OUTPUT_SLOTS;
     private static final int LEGACY_TOTAL_SLOTS = 10;
     private static final int LOOT_SAMPLES_PER_SETTLEMENT = 4;
@@ -111,6 +115,11 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
             if (slot >= 0 && slot < INPUT_SLOTS) {
                 clearCachedDefinition(slot);
                 growthWork[slot] = 0;
+                slotBlockReason[slot] = 0;
+                harvestedMask &= ~(1 << slot);
+                if (level != null && !level.isClientSide) {
+                    getDefinition(slot);
+                }
                 markDirtyClient();
             }
             if (slot >= OUTPUT_START_SLOT) {
@@ -172,7 +181,10 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
                 case 6 -> ContainerDataEncoding.high16(isClientSide() ? syncedFluidCapacity : getMaxMB());
                 case 7 -> isClientSide() ? syncedMultiplier : getMultiplier();
                 case 8 -> isClientSide() ? syncedMaxMultiplier : getMaxSelectableMultiplier();
-                default -> 0;
+                default -> index >= SLOT_STATUS_DATA_START && index < SLOT_STATUS_DATA_START + INPUT_SLOTS
+                        ? isClientSide() ? syncedSlotStatus[index - SLOT_STATUS_DATA_START]
+                        : getSlotStatus(index - SLOT_STATUS_DATA_START)
+                        : 0;
             };
         }
 
@@ -188,17 +200,26 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
                 case 6 -> syncedFluidCapacity = ContainerDataEncoding.withHigh16(syncedFluidCapacity, value);
                 case 7 -> syncedMultiplier = value;
                 case 8 -> syncedMaxMultiplier = value;
-                default -> { }
+                default -> {
+                    if (index >= SLOT_STATUS_DATA_START && index < SLOT_STATUS_DATA_START + INPUT_SLOTS) {
+                        syncedSlotStatus[index - SLOT_STATUS_DATA_START] = value;
+                    }
+                }
             }
         }
 
-        @Override public int getCount() { return 9; }
+        @Override public int getCount() { return SLOT_STATUS_DATA_START + INPUT_SLOTS; }
     };
 
     private int settlementTicker;
     private int nextInputSlot;
     private int[] essencePatternRotation = new int[0];
     private int activeMask;
+    /** Why a planted slot was not running at the last settlement (a {@link GreenhouseSlotStatus} state, 0 = none). */
+    private final int[] slotBlockReason = new int[INPUT_SLOTS];
+    private final int[] syncedSlotStatus = new int[INPUT_SLOTS];
+    /** Slots that produced a harvest at the last settlement; the screen shows them as ripe. */
+    private int harvestedMask;
     private int syncedProgress;
     private int syncedProgressMax = 1;
     private int syncedActiveOutputSlots = BASE_OUTPUT_SLOTS;
@@ -415,9 +436,9 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
                 if (definition == null) continue;
                 int budget = baseBudget + (visitedDefined++ < extraBudget ? 1 : 0);
                 settleSlot(slot, definition, elapsedTicks, Math.max(1, budget), dynamicHarvestBudget);
-                if (hasResourcesForOne(slot, definition) && hasOutputSpace(definition)) {
-                    newActiveMask |= 1 << slot;
-                }
+                int reason = blockReasonFor(slot, definition);
+                if (reason == 0) newActiveMask |= 1 << slot;
+                slotBlockReason[slot] = reason;
             }
             nextInputSlot = (nextInputSlot + 1) % INPUT_SLOTS;
             setActiveMask(newActiveMask);
@@ -432,6 +453,7 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
 
     private void settleSlot(int slot, GreenhouseCropDefinition definition, int elapsedTicks, int harvestBudget,
                             int[] dynamicHarvestBudget) {
+        harvestedMask &= ~(1 << slot);
         int parallelPlants = Math.max(1, itemHandler.getStackInSlot(slot).getCount());
         long addedWork = (long) JDTEConfig.COMMON.greenhouseBaseMultiplier.get()
                 * getMultiplier() * parallelPlants * elapsedTicks;
@@ -493,6 +515,7 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
             dynamicHarvestBudget[0] = Math.max(0, dynamicHarvestBudget[0] - paidHarvests);
         }
         growthWork[slot] = Math.min(availableWork - (long) paidHarvests * definition.growthWork(), definition.growthWork());
+        harvestedMask |= 1 << slot;
     }
 
     private GreenhouseCropDefinition[] resolveDefinitions() {
@@ -519,18 +542,32 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
         int mask = 0;
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
             GreenhouseCropDefinition definition = definitions[slot];
-            if (definition != null && hasResourcesForOne(slot, definition) && hasOutputSpace(definition)) {
+            if (definition == null) {
+                slotBlockReason[slot] = 0;
+                continue;
+            }
+            int reason = blockReasonFor(slot, definition);
+            slotBlockReason[slot] = reason;
+            if (reason == 0) {
                 mask |= 1 << slot;
             }
         }
         return mask;
     }
 
-    private boolean hasResourcesForOne(int slot, GreenhouseCropDefinition definition) {
+    private int blockReasonFor(int slot, GreenhouseCropDefinition definition) {
         boolean creative = UpgradeHelper.hasCreativeUpgrade(this);
-        return GreenhouseFluidSettlement.normalSupportedHarvests(
-                fluidTank, definition.fluid(), getEffectiveFluidPerHarvest(slot, definition), 1, creative) > 0
-                && (creative || energyStorage.getEnergyStored() >= getEffectiveEnergyPerHarvest());
+        if (GreenhouseFluidSettlement.normalSupportedHarvests(
+                fluidTank, definition.fluid(), getEffectiveFluidPerHarvest(slot, definition), 1, creative) <= 0) {
+            return GreenhouseSlotStatus.NO_FLUID;
+        }
+        if (!creative && energyStorage.getEnergyStored() < getEffectiveEnergyPerHarvest()) {
+            return GreenhouseSlotStatus.NO_ENERGY;
+        }
+        if (!hasOutputSpace(definition)) {
+            return GreenhouseSlotStatus.OUTPUT_FULL;
+        }
+        return 0;
     }
 
     private boolean hasOutputSpace(GreenhouseCropDefinition definition) {
@@ -693,6 +730,55 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
             activeMask = nextMask;
             markDirtyClient();
         }
+    }
+
+    /** Server-side status of one planting slot for the screen: state plus growth progress. */
+    private int getSlotStatus(int slot) {
+        if (itemHandler.getStackInSlot(slot).isEmpty()) return 0;
+        GreenhouseCropDefinition definition = getDefinition(slot);
+        if (definition == null) return GreenhouseSlotStatus.encode(GreenhouseSlotStatus.IDLE, 0L, 1L);
+        int state;
+        if (isMatrixManaged() || !isActiveRedstone() || !UpgradeHelper.mayRunWithUpgrades(this)) {
+            state = GreenhouseSlotStatus.IDLE;
+        } else if ((activeMask & 1 << slot) != 0) {
+            state = GreenhouseSlotStatus.GROWING;
+        } else {
+            int reason = slotBlockReason[slot] != 0 ? slotBlockReason[slot] : blockReasonFor(slot, definition);
+            state = reason != 0 ? reason : GreenhouseSlotStatus.GROWING;
+        }
+        boolean ripe = state == GreenhouseSlotStatus.GROWING && (harvestedMask & 1 << slot) != 0;
+        return GreenhouseSlotStatus.encode(state, ripe ? definition.growthWork() : growthWork[slot], definition.growthWork());
+    }
+
+    public boolean collectOutputsToPlayer(ServerPlayer player) {
+        int active = getActiveOutputSlots();
+        boolean movedAny = false;
+        for (int i = 0; i < active; i++) {
+            int slotIndex = OUTPUT_START_SLOT + i;
+            ItemStack current = itemHandler.getStackInSlot(slotIndex);
+            if (current.isEmpty()) continue;
+            int maxStack = Math.max(1, current.getMaxStackSize());
+            while (true) {
+                ItemStack sim = itemHandler.extractItem(slotIndex, maxStack, true);
+                if (sim.isEmpty()) break;
+                ItemStack probe = sim.copy();
+                player.getInventory().add(probe);
+                int accepted = sim.getCount() - probe.getCount();
+                if (accepted <= 0) break;
+                itemHandler.extractItem(slotIndex, accepted, false);
+                movedAny = true;
+            }
+        }
+        if (movedAny) {
+            setChanged();
+            markDirtyClient();
+        }
+        return movedAny;
+    }
+
+    /** Block shown for the crop of one planting slot, or null when the slot has no known crop. */
+    public ResourceLocation getDisplayBlockId(int slot) {
+        return slot >= 0 && slot < INPUT_SLOTS ? displayBlockIds[slot] : null;
     }
 
     public BlockState getDisplayCropState(int slot) {

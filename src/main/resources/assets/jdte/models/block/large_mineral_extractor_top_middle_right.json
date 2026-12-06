@@ -1,240 +1,26 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "casing": "justdirethings:block/eclipsealloy_block",
-    "frame": "justdirethings:block/blazegold_block",
-    "foundation": "minecraft:block/polished_deepslate",
-    "rail": "minecraft:block/smooth_basalt",
-    "metal": "minecraft:block/iron_block",
-    "pipe": "minecraft:block/cut_copper",
-    "glass": "minecraft:block/tinted_glass",
-    "fluid_side": "jdte:block/advanced_fluid_receiver_side",
-    "fluid_top": "jdte:block/advanced_fluid_receiver_top",
-    "output": "jdte:block/advanced_item_receiver_top",
-    "particle": "minecraft:block/polished_deepslate"
-  },
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_side": "jdte:block/large_mineral_extractor_side", "glass_roof": "jdte:block/large_mineral_extractor_roof", "alloy": "jdte:block/large_mineral_extractor_alloy", "particle": "jdte:block/large_mineral_extractor_alloy", "gold": "jdte:block/large_mineral_extractor_gold", "gems": "jdte:block/large_mineral_extractor_gems", "light": "jdte:block/large_mineral_extractor_light"},
   "elements": [
-    {
-      "name": "right_window",
-      "from": [
-        10,
-        0,
-        0
-      ],
-      "to": [
-        11,
-        2,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#glass",
-          "uv": [
-            10,
-            0,
-            11,
-            16
-          ],
-          "shade": false
-        },
-        "west": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            14,
-            16,
-            16
-          ],
-          "shade": false
-        },
-        "east": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            14,
-            16,
-            16
-          ],
-          "shade": false
-        }
-      }
-    },
-    {
-      "name": "right_window_upper",
-      "from": [
-        9,
-        1,
-        0
-      ],
-      "to": [
-        12,
-        3,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            9,
-            0,
-            12,
-            16
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            9,
-            0,
-            12,
-            16
-          ],
-          "shade": false
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            13,
-            16,
-            15
-          ],
-          "shade": false
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            13,
-            16,
-            15
-          ],
-          "shade": false
-        }
-      }
-    },
-    {
-      "name": "right_top_beam",
-      "from": [
-        8,
-        11,
-        0
-      ],
-      "to": [
-        13,
-        15,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            8,
-            0,
-            13,
-            16
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            8,
-            0,
-            13,
-            16
-          ],
-          "shade": false
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            16,
-            5
-          ],
-          "shade": false
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            16,
-            5
-          ],
-          "shade": false
-        }
-      }
-    },
-    {
-      "name": "power_head",
-      "from": [
-        0,
-        4,
-        1
-      ],
-      "to": [
-        1,
-        13,
-        15
-      ],
-      "faces": {
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            1,
-            15
-          ],
-          "shade": false
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            1,
-            1,
-            15
-          ],
-          "shade": false
-        },
-        "north": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            1,
-            12
-          ],
-          "shade": false
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0,
-            3,
-            1,
-            12
-          ],
-          "shade": false
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            1,
-            3,
-            15,
-            12
-          ],
-          "shade": false
-        }
-      }
-    }
+    {"name": "east ring beam", "from": [14.0, 12.0, 0], "to": [16.0, 16.0, 16], "faces": {"east": {"uv": [5.3333, 0.0, 10.6667, 2.0], "texture": "#glass_side"}, "west": {"uv": [0.0, 0.0, 16.0, 4.0], "texture": "#alloy"}, "up": {"uv": [15.3333, 5.3333, 16.0, 10.6667], "texture": "#glass_roof"}, "down": {"uv": [14.0, 0.0, 16.0, 16.0], "texture": "#alloy"}}},
+    {"name": "east transom", "from": [14.0, 5.0, 0], "to": [16.0, 6.0, 16], "faces": {"east": {"uv": [5.3333, 5.0, 10.6667, 5.5], "texture": "#glass_side"}, "west": {"uv": [0.0, 10.0, 16.0, 11.0], "texture": "#alloy"}, "up": {"uv": [14.0, 0.0, 16.0, 16.0], "texture": "#alloy"}, "down": {"uv": [14.0, 0.0, 16.0, 16.0], "texture": "#alloy"}}},
+    {"name": "east mullion", "from": [14.0, 6.0, 3.0], "to": [16.0, 12.0, 4.0], "faces": {"north": {"uv": [0.0, 4.0, 2.0, 10.0], "texture": "#alloy"}, "east": {"uv": [9.3333, 2.0, 9.6667, 5.0], "texture": "#glass_side"}, "south": {"uv": [14.0, 4.0, 16.0, 10.0], "texture": "#alloy"}, "west": {"uv": [3.0, 4.0, 4.0, 10.0], "texture": "#alloy"}}},
+    {"name": "east mullion", "from": [14.0, 6.0, 12.0], "to": [16.0, 12.0, 13.0], "faces": {"north": {"uv": [0.0, 4.0, 2.0, 10.0], "texture": "#alloy"}, "east": {"uv": [6.3333, 2.0, 6.6667, 5.0], "texture": "#glass_side"}, "south": {"uv": [14.0, 4.0, 16.0, 10.0], "texture": "#alloy"}, "west": {"uv": [12.0, 4.0, 13.0, 10.0], "texture": "#alloy"}}},
+    {"name": "east glass", "from": [14.75, 0, 0], "to": [15.25, 12.0, 16], "faces": {"east": {"uv": [5.3333, 2.0, 10.6667, 8.0], "texture": "#glass_side"}, "west": {"uv": [5.3333, 2.0, 10.6667, 8.0], "texture": "#glass_side"}}},
+    {"name": "roof spine", "from": [0, 14.0, 4.0], "to": [14.0, 16.0, 7.0], "faces": {"north": {"uv": [2.0, 0.0, 16.0, 2.0], "texture": "#alloy"}, "south": {"uv": [0.0, 0.0, 14.0, 2.0], "texture": "#alloy"}, "up": {"uv": [10.6667, 6.6667, 15.3333, 7.6667], "texture": "#glass_roof"}, "down": {"uv": [0.0, 9.0, 14.0, 12.0], "texture": "#alloy"}}},
+    {"name": "roof spine", "from": [0, 14.0, 9.0], "to": [14.0, 16.0, 12.0], "faces": {"north": {"uv": [2.0, 0.0, 16.0, 2.0], "texture": "#alloy"}, "south": {"uv": [0.0, 0.0, 14.0, 2.0], "texture": "#alloy"}, "up": {"uv": [10.6667, 8.3333, 15.3333, 9.3333], "texture": "#glass_roof"}, "down": {"uv": [0.0, 4.0, 14.0, 7.0], "texture": "#alloy"}}},
+    {"name": "roof spine groove", "from": [0, 14.0, 7.0], "to": [14.0, 15.5, 9.0], "faces": {"up": {"uv": [10.6667, 7.6667, 15.3333, 8.3333], "texture": "#glass_roof"}, "down": {"uv": [0.0, 7.0, 14.0, 9.0], "texture": "#alloy"}}},
+    {"name": "roof rafter", "from": [5.0, 14.0, 0], "to": [6.0, 16.0, 4.0], "faces": {"east": {"uv": [12.0, 0.0, 16.0, 2.0], "texture": "#alloy"}, "west": {"uv": [0.0, 0.0, 4.0, 2.0], "texture": "#alloy"}, "up": {"uv": [12.3333, 5.3333, 12.6667, 6.6667], "texture": "#glass_roof"}, "down": {"uv": [5.0, 12.0, 6.0, 16.0], "texture": "#alloy"}}},
+    {"name": "roof rafter", "from": [5.0, 14.0, 12.0], "to": [6.0, 16.0, 16], "faces": {"east": {"uv": [0.0, 0.0, 4.0, 2.0], "texture": "#alloy"}, "west": {"uv": [12.0, 0.0, 16.0, 2.0], "texture": "#alloy"}, "up": {"uv": [12.3333, 9.3333, 12.6667, 10.6667], "texture": "#glass_roof"}, "down": {"uv": [5.0, 0.0, 6.0, 4.0], "texture": "#alloy"}}},
+    {"name": "roof glass", "from": [0, 14.25, 0], "to": [14.0, 14.75, 4.0], "faces": {"up": {"uv": [10.6667, 5.3333, 15.3333, 6.6667], "texture": "#glass_roof"}, "down": {"uv": [10.6667, 6.6667, 15.3333, 5.3333], "texture": "#glass_roof"}}},
+    {"name": "roof glass", "from": [0, 14.25, 12.0], "to": [14.0, 14.75, 16], "faces": {"up": {"uv": [10.6667, 9.3333, 15.3333, 10.6667], "texture": "#glass_roof"}, "down": {"uv": [10.6667, 10.6667, 15.3333, 9.3333], "texture": "#glass_roof"}}},
+    {"name": "work light", "from": [4.0, 13.0, 6.0], "to": [8.0, 14.0, 10.0], "faces": {"north": {"uv": [8.0, 2.0, 12.0, 3.0], "texture": "#alloy"}, "east": {"uv": [6.0, 2.0, 10.0, 3.0], "texture": "#alloy"}, "south": {"uv": [4.0, 2.0, 8.0, 3.0], "texture": "#alloy"}, "west": {"uv": [6.0, 2.0, 10.0, 3.0], "texture": "#alloy"}, "down": {"uv": [4.0, 6.0, 8.0, 10.0], "texture": "#alloy"}}},
+    {"name": "work light lens", "from": [5.0, 12.5, 7.0], "to": [7.0, 13.0, 9.0], "faces": {"north": {"uv": [9.0, 3.0, 11.0, 3.5], "texture": "#gold"}, "east": {"uv": [7.0, 3.0, 9.0, 3.5], "texture": "#gold"}, "south": {"uv": [5.0, 3.0, 7.0, 3.5], "texture": "#gold"}, "west": {"uv": [7.0, 3.0, 9.0, 3.5], "texture": "#gold"}, "down": {"uv": [5.0, 7.0, 7.0, 9.0], "texture": "#light"}}},
+    {"name": "amethyst crystal", "from": [10.0, 0.0, 12.0], "to": [12.0, 4.0, 14.0], "faces": {"north": {"uv": [8.0, 0.0, 10.0, 4.0], "texture": "#gems"}, "east": {"uv": [8.0, 0.0, 10.0, 4.0], "texture": "#gems"}, "south": {"uv": [8.0, 0.0, 10.0, 4.0], "texture": "#gems"}, "west": {"uv": [8.0, 0.0, 10.0, 4.0], "texture": "#gems"}, "up": {"uv": [8.0, 0.0, 10.0, 2.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}},
+    {"name": "amethyst crystal", "from": [12.0, 0.0, 13.0], "to": [13.0, 3.0, 14.0], "faces": {"north": {"uv": [8.0, 0.0, 9.0, 3.0], "texture": "#gems"}, "east": {"uv": [8.0, 0.0, 9.0, 3.0], "texture": "#gems"}, "south": {"uv": [8.0, 0.0, 9.0, 3.0], "texture": "#gems"}, "west": {"uv": [8.0, 0.0, 9.0, 3.0], "texture": "#gems"}, "up": {"uv": [8.0, 0.0, 9.0, 1.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}},
+    {"name": "amethyst crystal", "from": [9.0, 0.0, 13.0], "to": [10.0, 2.0, 14.0], "faces": {"north": {"uv": [8.0, 0.0, 9.0, 2.0], "texture": "#gems"}, "east": {"uv": [8.0, 0.0, 9.0, 2.0], "texture": "#gems"}, "south": {"uv": [8.0, 0.0, 9.0, 2.0], "texture": "#gems"}, "west": {"uv": [8.0, 0.0, 9.0, 2.0], "texture": "#gems"}, "up": {"uv": [8.0, 0.0, 9.0, 1.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}},
+    {"name": "emerald crystal", "from": [6.0, 0, 4.0], "to": [8.0, 2.0, 6.0], "faces": {"north": {"uv": [2.0, 0.0, 4.0, 2.0], "texture": "#gems"}, "east": {"uv": [2.0, 0.0, 4.0, 2.0], "texture": "#gems"}, "south": {"uv": [2.0, 0.0, 4.0, 2.0], "texture": "#gems"}, "west": {"uv": [2.0, 0.0, 4.0, 2.0], "texture": "#gems"}, "up": {"uv": [2.0, 0.0, 4.0, 2.0], "texture": "#gems"}}, "neoforge_data": {"block_light": 10, "sky_light": 10}}
   ]
 }

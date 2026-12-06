@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"frame": "jdte:block/life_synthesis_frame", "particle": "jdte:block/life_synthesis_frame", "trim": "jdte:block/life_synthesis_trim", "panel": "jdte:block/life_synthesis_panel", "deck": "jdte:block/life_synthesis_deck", "glass": "jdte:block/life_synthesis_glass"},
+  "elements": [
+    {"name": "plinth", "from": [0, 0, 0], "to": [16, 5, 16], "faces": {"south": {"uv": [0.0, 11.0, 16.0, 16.0], "texture": "#trim"}, "up": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#deck"}, "down": {"uv": [0.0, 0.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [15, 5, 13], "to": [16, 16, 16], "faces": {"north": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "south": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "west": {"uv": [13.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "down": {"uv": [15.0, 0.0, 16.0, 3.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [0, 5, 13], "to": [1, 16, 16], "faces": {"north": {"uv": [15.0, 0.0, 16.0, 11.0], "texture": "#frame"}, "east": {"uv": [0.0, 0.0, 3.0, 11.0], "texture": "#frame"}, "south": {"uv": [0.0, 0.0, 1.0, 11.0], "texture": "#frame"}, "down": {"uv": [0.0, 0.0, 1.0, 3.0], "texture": "#frame"}}},
+    {"name": "dado", "from": [1, 5, 13], "to": [15, 12, 15], "faces": {"north": {"uv": [1.0, 4.0, 15.0, 11.0], "texture": "#panel"}, "south": {"uv": [1.0, 4.0, 15.0, 11.0], "texture": "#panel"}}},
+    {"name": "sill", "from": [1, 12, 13], "to": [15, 13, 16], "faces": {"north": {"uv": [1.0, 3.0, 15.0, 4.0], "texture": "#frame"}, "east": {"uv": [0.0, 3.0, 3.0, 4.0], "texture": "#frame"}, "south": {"uv": [1.0, 3.0, 15.0, 4.0], "texture": "#frame"}, "west": {"uv": [13.0, 3.0, 16.0, 4.0], "texture": "#frame"}, "up": {"uv": [1.0, 13.0, 15.0, 16.0], "texture": "#frame"}, "down": {"uv": [1.0, 0.0, 15.0, 3.0], "texture": "#frame"}}},
+    {"name": "window", "from": [1, 13, 13.75], "to": [15, 16, 14.25], "faces": {"north": {"uv": [1.0, 0.0, 15.0, 3.0], "texture": "#glass"}, "south": {"uv": [1.0, 0.0, 15.0, 3.0], "texture": "#glass"}}}
+  ]
+}

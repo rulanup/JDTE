@@ -1,9 +1,13 @@
 package com.jdte.client.jei.greenhouse;
 
-import com.mojang.logging.LogUtils;
 import com.jdte.JDTE;
+import com.jdte.client.jei.OutputScrollGrid;
+import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEBlocks;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.logging.LogUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -11,7 +15,9 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -23,32 +29,40 @@ import org.slf4j.Logger;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Greenhouse recipe page, laid out like the machine: the time fluid tank, a glass planter where the crop
+ * grows out of the soil above the seed slot, the harvest chevrons and a scrollable store of the crop drops.
+ */
 public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRecipe> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<ResourceLocation> MISSING_FLUID_WARNINGS = ConcurrentHashMap.newKeySet();
     public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "greenhouse");
     public static final RecipeType<GreenhouseJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, GreenhouseJeiRecipe.class);
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
-    private static final ResourceLocation POWER_BAR = ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/powerbar.png");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 84;
-    private static final int INPUT_X = 10;
-    private static final int INPUT_Y = 33;
-    private static final int FLUID_X = 38;
-    private static final int FLUID_Y = 6;
-    private static final int OUTPUT_X = 80;
-    private static final int OUTPUT_Y = 6;
-    private static final int ENERGY_X = 156;
+
+    private static final int WIDTH = 196;
+    private static final int HEIGHT = 100;
+    private static final int BAND_Y = 16;
+    private static final int FLUID_X = 6;
+    private static final int POT_X0 = 28;
+    private static final int POT_X1 = 72;
+    private static final int POT_Y1 = BAND_Y + 52;
+    private static final int SEED_X = (POT_X0 + POT_X1) / 2 - 9;
+    private static final int SEED_Y = BAND_Y + 54;
+    private static final int CHEVRON_X = 78;
+    private static final int OUTPUT_X = 104;
+
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
+    private final OutputScrollGrid outputs;
 
     public GreenhouseRecipeCategory(IGuiHelper helper) {
         icon = helper.createDrawableItemStack(new ItemStack(JDTEBlocks.GREENHOUSE.get()));
         fluidBackground = helper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = helper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
+        outputs = new OutputScrollGrid(helper, OUTPUT_X, BAND_Y, 4, 4);
     }
 
     @Override public RecipeType<GreenhouseJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -56,54 +70,65 @@ public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRe
     @Override public IDrawable getIcon() { return icon; }
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
+    @Override public ResourceLocation getRegistryName(GreenhouseJeiRecipe recipe) { return recipe.id(); }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, GreenhouseJeiRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.CATALYST, INPUT_X + 1, INPUT_Y + 1).addItemStack(recipe.seed());
+        builder.addSlot(RecipeIngredientRole.CATALYST, SEED_X + 1, SEED_Y + 1)
+                .setStandardSlotBackground()
+                .addItemStack(recipe.seed())
+                .addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                        Component.translatable("jei.jdte.not_consumed").withStyle(ChatFormatting.GRAY)));
         Fluid requiredFluid = BuiltInRegistries.FLUID.getOptional(recipe.fluid()).orElse(null);
         if (requiredFluid == null) {
             if (MISSING_FLUID_WARNINGS.add(recipe.id())) {
                 LOGGER.warn("Skipping missing greenhouse JEI fluid {} for recipe {}", recipe.fluid(), recipe.id());
             }
         } else {
-            builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X + 1, FLUID_Y + 1)
+            builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X + 1, BAND_Y + 1)
                     .setBackground(fluidBackground, -1, -1).setOverlay(fluidOverlay, -1, -1)
                     .setFluidRenderer(Math.max(1, recipe.timeFluid()), false, 16, 70)
-                    .addFluidStack(requiredFluid, recipe.timeFluid());
+                    .addFluidStack(requiredFluid, Math.max(1, recipe.timeFluid()));
         }
-        for (int i = 0; i < Math.min(16, recipe.outputs().size()); i++) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X + (i % 4) * 18 + 1,
-                    OUTPUT_Y + (i / 4) * 18 + 1).addItemStack(recipe.outputs().get(i));
-        }
+        outputs.addOutputs(builder, recipe.outputs(), (index, tooltip) -> { });
     }
-
-    @Override public ResourceLocation getRegistryName(GreenhouseJeiRecipe recipe) { return recipe.id(); }
 
     @Override
     public void draw(GreenhouseJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+        Font font = Minecraft.getInstance().font;
         graphics.blitSprite(BACKGROUND, 0, 0, WIDTH, HEIGHT);
-        graphics.blitSprite(SLOT, INPUT_X, INPUT_Y, 18, 18);
-        for (int i = 0; i < 16; i++) {
-            graphics.blitSprite(SLOT, OUTPUT_X + (i % 4) * 18, OUTPUT_Y + (i / 4) * 18, 18, 18);
-        }
-        drawPlantProgress(graphics, 64, 31);
-        int fill = 1 + (int) ((System.currentTimeMillis() / 35) % 70);
-        graphics.blit(POWER_BAR, ENERGY_X, FLUID_Y, 0, 0, 18, 72, 36, 72);
-        graphics.blit(POWER_BAR, ENERGY_X + 1, FLUID_Y + 70 - fill, 19, 70 - fill, 16, fill, 36, 72);
-        if (mouseX >= ENERGY_X && mouseX < ENERGY_X + 18 && mouseY >= FLUID_Y && mouseY < FLUID_Y + 72) {
-            graphics.renderTooltip(Minecraft.getInstance().font,
-                    Component.literal(recipe.energy() + " FE"), (int) mouseX, (int) mouseY);
-        }
+        var title = font.split(recipe.seed().getHoverName(), WIDTH - 12);
+        if (!title.isEmpty()) graphics.drawString(font, title.getFirst(), 6, 5, 0xFF30271D, false);
+
+        // glass planter: sky, soil, and the crop growing out of it over one cycle
+        float frac = (System.currentTimeMillis() % 3000L) / 3000.0F;
+        MachineGuiStyle.drawRecess(graphics, POT_X0, BAND_Y, POT_X1, POT_Y1);
+        graphics.fill(POT_X0 + 1, BAND_Y + 1, POT_X1 - 1, POT_Y1 - 1, 0xFFB6D6E4);
+        graphics.fill(POT_X0 + 2, BAND_Y + 3, POT_X0 + 3, POT_Y1 - 12, 0x66FFFFFF);
+        MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("dirt"), POT_X0 + 1, POT_Y1 - 9,
+                POT_X1 - 1, POT_Y1 - 1, POT_X0, POT_Y1 - 9, 0xFFFFFF);
+        ItemStack crop = recipe.outputs().isEmpty() ? recipe.seed() : recipe.outputs().getFirst();
+        float scale = 0.4F + 1.1F * frac;
+        graphics.pose().pushPose();
+        graphics.pose().translate((POT_X0 + POT_X1) / 2.0F, POT_Y1 - 9.0F, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.renderFakeItem(crop, -8, -16);
+        graphics.pose().popPose();
+
+        MachineGuiStyle.drawChevronsRight(graphics, CHEVRON_X, CHEVRON_X + 24, BAND_Y + 32, frac);
+        outputs.draw(graphics, recipe.id(), recipe.outputs(), mouseX, mouseY);
+        MachineGuiStyle.drawScaledTextLeft(graphics, font, recipe.energy() + " FE", CHEVRON_X, HEIGHT - 10,
+                0.75F, 0xFF545454);
     }
 
-    private void drawPlantProgress(GuiGraphics graphics, int x, int y) {
-        int stage = (int) ((System.currentTimeMillis() / 250) % 6);
-        graphics.fill(x, y + 10, x + 12, y + 14, 0xFF38271E);
-        graphics.fill(x + 1, y + 10, x + 11, y + 12, 0xFF6A4930);
-        if (stage >= 1) graphics.fill(x + 5, y + 7, x + 7, y + 11, 0xFF4D8A42);
-        if (stage >= 2) graphics.fill(x + 2, y + 7, x + 6, y + 9, 0xFF68A84F);
-        if (stage >= 3) graphics.fill(x + 6, y + 4, x + 8, y + 11, 0xFF4D8A42);
-        if (stage >= 4) graphics.fill(x + 7, y + 4, x + 11, y + 7, 0xFF79B957);
-        if (stage >= 5) graphics.fill(x + 3, y + 2, x + 7, y + 5, 0xFF8BC55D);
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, GreenhouseJeiRecipe recipe, IRecipeSlotsView slots,
+                           double mouseX, double mouseY) {
+        outputs.getTooltip(tooltip, recipe.id(), recipe.outputs(), mouseX, mouseY, (index, builder) -> { });
+    }
+
+    @Override
+    public boolean handleInput(GreenhouseJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
+        return outputs.handleInput(recipe.id(), recipe.outputs(), mouseX, mouseY, input);
     }
 }

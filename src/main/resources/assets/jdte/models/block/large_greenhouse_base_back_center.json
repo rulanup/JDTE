@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {"glass_side": "jdte:block/large_greenhouse_glass_side", "particle": "jdte:block/large_greenhouse_trim", "brass": "jdte:block/large_greenhouse_brass", "slate": "jdte:block/large_greenhouse_slate", "kerb": "jdte:block/large_greenhouse_kerb", "soil": "jdte:block/large_greenhouse_soil", "planter": "jdte:block/large_greenhouse_planter", "water": "jdte:block/large_greenhouse_water"},
+  "elements": [
+    {"name": "back plinth", "from": [0, 0, 15], "to": [16, 3, 16], "faces": {"south": {"uv": [5.3333, 14.5, 10.6667, 16.0], "texture": "#glass_side"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#brass"}, "down": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#slate"}}},
+    {"name": "back plinth", "from": [0, 4, 15], "to": [16, 8, 16], "faces": {"south": {"uv": [5.3333, 12.0, 10.6667, 14.0], "texture": "#glass_side"}, "up": {"uv": [0.0, 15.0, 16.0, 16.0], "texture": "#brass"}, "down": {"uv": [0.0, 0.0, 16.0, 1.0], "texture": "#slate"}}},
+    {"name": "back glow line", "from": [0, 3, 15], "to": [16, 4, 16], "faces": {"south": {"uv": [5.3333, 14.0, 10.6667, 14.5], "texture": "#glass_side"}}, "neoforge_data": {"block_light": 15, "sky_light": 15}},
+    {"name": "back kerb", "from": [0, 4, 14], "to": [16, 8, 15], "faces": {"north": {"uv": [0.0, 8.0, 16.0, 12.0], "texture": "#kerb"}, "up": {"uv": [0.0, 14.0, 16.0, 15.0], "texture": "#brass"}}},
+    {"name": "back heating pipe", "from": [0, 8, 13], "to": [16, 9, 14], "faces": {"north": {"uv": [0.0, 7.0, 16.0, 8.0], "texture": "#brass"}, "up": {"uv": [0.0, 13.0, 16.0, 14.0], "texture": "#brass"}}},
+    {"name": "back glass", "from": [0, 8, 14], "to": [16, 16, 15], "faces": {"north": {"uv": [10.6667, 8.0, 5.3333, 12.0], "texture": "#glass_side"}, "south": {"uv": [5.3333, 8.0, 10.6667, 12.0], "texture": "#glass_side"}}},
+    {"name": "floor core", "from": [0, 0, 0], "to": [16, 4, 15], "faces": {"down": {"uv": [0.0, 1.0, 16.0, 16.0], "texture": "#slate"}}},
+    {"name": "planting bed", "from": [2, 4, 2], "to": [14, 6, 14], "faces": {"north": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "east": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "south": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "west": {"uv": [2.0, 10.0, 14.0, 12.0], "texture": "#planter"}, "up": {"uv": [2.0, 2.0, 14.0, 14.0], "texture": "#soil"}}},
+    {"name": "irrigation channel", "from": [0, 4, 2], "to": [2, 5, 14], "faces": {"up": {"uv": [0.0, 2.0, 2.0, 14.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [0, 4, 0], "to": [16, 5, 2], "faces": {"up": {"uv": [0.0, 0.0, 16.0, 2.0], "texture": "#water"}}},
+    {"name": "irrigation channel", "from": [14, 4, 2], "to": [16, 5, 14], "faces": {"up": {"uv": [14.0, 2.0, 16.0, 14.0], "texture": "#water"}}}
+  ]
+}

@@ -1,58 +1,60 @@
 package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
+import com.direwolf20.justdirethings.client.screens.standardbuttons.ToggleButtonFactory;
+import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
 import com.direwolf20.justdirethings.util.MagicHelpers;
+import com.direwolf20.justdirethings.util.MiscHelpers;
 import com.direwolf20.justdirethings.util.MiscTools;
-import com.jdte.client.screens.util.MachineBarMath;
+import com.jdte.client.screens.util.CompactTopSection;
+import com.jdte.client.screens.util.MachineFluidBarRenderer;
+import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.containers.FluidMixerContainer;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Arrays;
 
 /**
- * 流体混合器 GUI 基类。
- *
- * <p>类似 Mek Chemical Infuser 的水平布局：
- * 左侧输入罐 A、中间催化剂槽 + 进度箭头、右侧输入罐 B、
- * 下方居中输出罐。</p>
+ * Fluid Mixer GUI (v5 grid), following the machine's real tank layout: A on the left, B on the right,
+ * the catalyst dropping in from above, the product draining into the wide tank below. The round vessel
+ * swirls both inputs and turns product-coloured from the centre as the batch progresses.
  */
-public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends BaseMachineScreen<T> {
-    private static final int FLUID_INNER_HEIGHT = 70;
-    /** 隐藏 BaseMachineScreen 的默认流体条（我们自行渲染三个罐）。 */
-    private static final int HIDDEN_BASE_FLUID_BAR_OFFSET = -10000;
+public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends BaseMachineScreen<T>
+        implements CompactTopSection, com.jdte.client.screens.util.GuiTankLayout {
+    @Override
+    public int[][] getGuiTankAreas() {
+        return new int[][]{com.jdte.client.screens.util.GuiTankLayout.bar(TANK_A_X, TANKS_Y), com.jdte.client.screens.util.GuiTankLayout.bar(TANK_B_X, TANKS_Y), {OUT_X0, OUT_Y0, OUT_X1 - OUT_X0, OUT_Y1 - OUT_Y0}};
+    }
 
-    public static final int TANK_A_X = 32;
-    public static final int TANK_B_X = 56;
-    public static final int CATALYST_X = 94;
-    public static final int CATALYST_Y = 14;
-    public static final int ARROW_X = 91;
-    public static final int ARROW_Y = 42;
-    public static final int ARROW_WIDTH = 24;
-    public static final int ARROW_HEIGHT = 17;
-    public static final int TANK_OUT_X = 130;
-    public static final int TANKS_Y = 5;
-    public static final int REDSTONE_X = 160;
-    public static final int REDSTONE_Y = 33;
+    public static final int TANK_A_X = 28;
+    public static final int TANK_B_X = 128;
+    public static final int TANKS_Y = -3;
 
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final ResourceLocation ARROW_TEXTURE = ResourceLocation.fromNamespaceAndPath(com.jdte.JDTE.MODID, "textures/gui/mixer_arrow.png");
+    /** Mixing flask sprite (33x33); fluid radius 14 around its centre. */
+    private static final int FLASK_X = 71;
+    private static final int FLASK_Y = 19;
+    private static final int VESSEL_R = 14;
+
+    /** Mixing flask = JEI recipe click area. */
+    public static final int ARROW_X = FLASK_X;
+    public static final int ARROW_Y = FLASK_Y;
+    public static final int ARROW_WIDTH = 33;
+    public static final int ARROW_HEIGHT = 33;
+
+    /** Product trough sprite (78x16); the glass window is x+4..x+74, y+4..y+12. */
+    private static final int OUT_X0 = 48;
+    private static final int OUT_Y0 = 53;
+    private static final int OUT_X1 = OUT_X0 + 78;
+    private static final int OUT_Y1 = OUT_Y0 + 16;
+
+    public static final int REDSTONE_X = 152;
+    public static final int REDSTONE_Y = -3;
 
     protected FluidMixerScreen(T container, Inventory inv, Component name) {
         super(container, inv, name);
@@ -60,13 +62,24 @@ public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends Ba
 
     @Override
     public void setTopSection() {
-        extraWidth = 60;
-        extraHeight = 0;
+        extraWidth = 0;
+        extraHeight = -18;
+        this.topPos = MachineGuiStyle.centeredTopPos(this.height, extraHeight);
+    }
+
+    @Override
+    public void renderInventorySection(GuiGraphics graphics, int relX, int relY) {
+        super.renderInventorySection(graphics, getGuiLeft(), getGuiTop());
+    }
+
+    @Override
+    public int getEnergyBarOffset() {
+        return 6 + extraWidth / 2;
     }
 
     @Override
     public int getFluidBarOffset() {
-        return HIDDEN_BASE_FLUID_BAR_OFFSET;
+        return -10000;
     }
 
     @Override
@@ -75,211 +88,111 @@ public abstract class FluidMixerScreen<T extends FluidMixerContainer> extends Ba
 
     @Override
     public void addRedstoneButtons() {
-        addRenderableWidget(com.direwolf20.justdirethings.client.screens.standardbuttons.ToggleButtonFactory.REDSTONEBUTTON(
-                getGuiLeft() + REDSTONE_X,
-                topSectionTop + REDSTONE_Y,
-                redstoneMode.ordinal(),
-                b -> {
-                    redstoneMode = com.direwolf20.justdirethings.util.MiscHelpers.RedstoneMode.values()[((com.direwolf20.justdirethings.client.screens.widgets.ToggleButton) b).getTexturePosition()];
+        addRenderableWidget(ToggleButtonFactory.REDSTONEBUTTON(
+                getGuiLeft() + REDSTONE_X, getGuiTop() + REDSTONE_Y, redstoneMode.ordinal(), b -> {
+                    redstoneMode = MiscHelpers.RedstoneMode.values()[((ToggleButton) b).getTexturePosition()];
                     saveSettings();
                 }));
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
-        renderSlotBackground(guiGraphics);
-        renderFlowIndicator(guiGraphics);
-        renderFluidTanks(guiGraphics);
-        renderProgressArrow(guiGraphics);
+    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+        super.renderBg(graphics, partialTicks, mouseX, mouseY);
+        FluidMixerContainer mixer = getMenu();
+        int left = getGuiLeft();
+        int top = getGuiTop();
+        int progress = mixer.getProgress();
+        float frac = Math.clamp(progress / (float) Math.max(1, mixer.getProgressMax()), 0.0F, 1.0F);
+        boolean active = progress > 0;
+        long animMs = Util.getMillis();
+        int capacity = Math.max(1, mixer.getFluidCapacity());
+
+        FluidStack fluidA = container.getFluidStack();
+        FluidStack fluidB = mixer.getInputBFluidStack();
+        FluidStack fluidOut = mixer.getOutputFluidStack();
+        boolean hasA = container.getFluidAmount() > 0 && !fluidA.isEmpty();
+        boolean hasB = mixer.getInputBFluidAmount() > 0 && !fluidB.isEmpty();
+        boolean hasOut = mixer.getOutputFluidAmount() > 0 && !fluidOut.isEmpty();
+        int[] colA = MachineGuiStyle.resolveFluidColors(fluidA);
+        int[] colB = MachineGuiStyle.resolveFluidColors(fluidB);
+        int[] colOut = hasOut ? MachineGuiStyle.resolveFluidColors(fluidOut)
+                : new int[]{MachineGuiStyle.lerpColor(colA[0], colB[0], 0.5F),
+                MachineGuiStyle.lerpColor(colA[1], colB[1], 0.5F)};
+
+        MachineFluidBarRenderer.renderBar(graphics, fluidA, container.getFluidAmount(), capacity,
+                left + TANK_A_X, top + TANKS_Y);
+        MachineFluidBarRenderer.renderBar(graphics, fluidB, mixer.getInputBFluidAmount(), capacity,
+                left + TANK_B_X, top + TANKS_Y);
+
+        int fx = left + FLASK_X;
+        int fy = top + FLASK_Y;
+        MachineGuiStyle.drawPipeH(graphics, left + TANK_A_X + 18, fx + 1, fy + 14, colA, hasA, active, animMs, true);
+        MachineGuiStyle.drawPipeH(graphics, fx + 32, left + TANK_B_X, fy + 14, colB, hasB, active, animMs, false);
+
+        // flask: both inputs swirl, the product colour spreads from the centre with progress
+        MachineGuiStyle.drawStage(graphics, fx, fy, 0, 64, 33, 33);
+        if (active || hasA && hasB) {
+            float phase = active ? (animMs % 6283L) / 1000.0F : 0.4F;
+            MachineGuiStyle.drawSwirl(graphics, fx + 16, fy + 16, VESSEL_R, colA, colB, colOut, frac, phase, false);
+        }
+        MachineGuiStyle.drawStage(graphics, fx, fy, 40, 64, 33, 33);
+        MachineGuiStyle.drawStage(graphics, left + 80, top + 15, 80, 64, 14, 4);
+
+        // product trough, filling left to right
+        int ox0 = left + OUT_X0;
+        int oy0 = top + OUT_Y0;
+        MachineGuiStyle.drawStage(graphics, ox0, oy0, 0, 104, 78, 16);
+        if (hasOut) {
+            int fillW = Math.clamp((long) 70 * mixer.getOutputFluidAmount() / capacity, 1, 70);
+            MachineFluidBarRenderer.renderFluid(graphics, fluidOut, ox0 + 4, oy0 + 12, fillW, 8);
+        }
+        for (int k = 1; k < 4; k++) {
+            int xx = ox0 + 4 + 70 * k / 4;
+            graphics.fill(xx, oy0 + 9, xx + 1, oy0 + 12, 0xFF2E3038);
+        }
+
+        if (active) {
+            MachineGuiStyle.drawScaledTextRight(graphics, font, (int) (frac * 100) + "%",
+                    left + OUT_X1, fy + 22, 0.75F, MachineGuiStyle.COL_TEXT);
+        }
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderTooltip(guiGraphics, mouseX, mouseY);
-        renderFluidTooltips(guiGraphics, mouseX, mouseY);
-        renderSlotAndArrowTooltips(guiGraphics, mouseX, mouseY);
-    }
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
+        FluidMixerContainer mixer = getMenu();
+        int maxMb = mixer.getFluidCapacity();
+        int left = getGuiLeft();
+        int top = getGuiTop();
 
-    private void renderSlotBackground(GuiGraphics guiGraphics) {
-        guiGraphics.blitSprite(SLOT_SPRITE, topSectionLeft + CATALYST_X - 1, topSectionTop + CATALYST_Y - 1, 18, 18);
-    }
-
-    private void renderFlowIndicator(GuiGraphics guiGraphics) {
-        int cx = topSectionLeft + 103;
-        int cy = topSectionTop + 34;
-        guiGraphics.fill(cx - 3, cy, cx + 4, cy + 1, 0xFF4A4A52);
-        guiGraphics.fill(cx - 2, cy + 1, cx + 3, cy + 2, 0xFF656570);
-        guiGraphics.fill(cx - 1, cy + 2, cx + 2, cy + 3, 0xFF858595);
-        guiGraphics.fill(cx, cy + 3, cx + 1, cy + 4, 0xFFA5A5BA);
-    }
-
-    private void renderFluidTanks(GuiGraphics guiGraphics) {
-        FluidMixerContainer mixerContainer = getMenu();
-        int capacity = Math.max(1, mixerContainer.getFluidCapacity());
-
-        // 输入罐 A
-        renderTank(guiGraphics,
-                topSectionLeft + TANK_A_X, topSectionTop + TANKS_Y,
-                container.getFluidStack(), container.getFluidAmount(), capacity);
-
-        // 输入罐 B
-        renderTank(guiGraphics,
-                topSectionLeft + TANK_B_X, topSectionTop + TANKS_Y,
-                mixerContainer.getInputBFluidStack(), mixerContainer.getInputBFluidAmount(), capacity);
-
-        // 输出罐
-        renderTank(guiGraphics,
-                topSectionLeft + TANK_OUT_X, topSectionTop + TANKS_Y,
-                mixerContainer.getOutputFluidStack(), mixerContainer.getOutputFluidAmount(), capacity);
-    }
-
-    private void renderTank(GuiGraphics guiGraphics, int x, int y, FluidStack fluidStack, int amount, int capacity) {
-        guiGraphics.blit(FLUIDBAR, x, y, 0, 0, 18, 72, 36, 72);
-
-        int fluidHeight = MachineBarMath.scaleClamped(amount, capacity, FLUID_INNER_HEIGHT);
-        if (fluidHeight > 0) {
-            renderFluidStack(guiGraphics, fluidStack, x + 1, y + 71, 16, fluidHeight);
-        }
-
-        guiGraphics.blit(FLUIDBAR, x, y, 18, 0, 18, 72, 36, 72);
-    }
-
-    private void renderFluidTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        FluidMixerContainer mixerContainer = getMenu();
-        int maxMb = mixerContainer.getFluidCapacity();
-
-        // 输入罐 A
-        int ax = topSectionLeft + TANK_A_X;
-        int ay = topSectionTop + TANKS_Y;
-        if (MiscTools.inBounds(ax, ay, 18, 72, mouseX, mouseY)) {
-            FluidStack fs = container.getFluidStack();
-            guiGraphics.renderTooltip(font, Language.getInstance().getVisualOrder(Arrays.asList(
-                    Component.translatable("jdte.screen.fluid_mixer.input_a").withStyle(net.minecraft.ChatFormatting.GOLD),
-                    Component.translatable("justdirethings.screen.fluid", fs.getHoverName(),
-                            MagicHelpers.withSuffix(container.getFluidAmount()),
-                            MagicHelpers.withSuffix(maxMb))
-            )), mouseX, mouseY);
+        if (MiscTools.inBounds(left + TANK_A_X, top + TANKS_Y, 18, 72, mouseX, mouseY)) {
+            tankTooltip(graphics, "input_a", ChatFormatting.GOLD, container.getFluidStack(),
+                    container.getFluidAmount(), maxMb, mouseX, mouseY);
             return;
         }
-
-        // 输入罐 B
-        int bx = topSectionLeft + TANK_B_X;
-        int by = topSectionTop + TANKS_Y;
-        if (MiscTools.inBounds(bx, by, 18, 72, mouseX, mouseY)) {
-            FluidStack fs = mixerContainer.getInputBFluidStack();
-            guiGraphics.renderTooltip(font, Language.getInstance().getVisualOrder(Arrays.asList(
-                    Component.translatable("jdte.screen.fluid_mixer.input_b").withStyle(net.minecraft.ChatFormatting.AQUA),
-                    Component.translatable("justdirethings.screen.fluid", fs.getHoverName(),
-                            MagicHelpers.withSuffix(mixerContainer.getInputBFluidAmount()),
-                            MagicHelpers.withSuffix(maxMb))
-            )), mouseX, mouseY);
+        if (MiscTools.inBounds(left + TANK_B_X, top + TANKS_Y, 18, 72, mouseX, mouseY)) {
+            tankTooltip(graphics, "input_b", ChatFormatting.AQUA, mixer.getInputBFluidStack(),
+                    mixer.getInputBFluidAmount(), maxMb, mouseX, mouseY);
             return;
         }
-
-        // 输出罐
-        int ox = topSectionLeft + TANK_OUT_X;
-        int oy = topSectionTop + TANKS_Y;
-        if (MiscTools.inBounds(ox, oy, 18, 72, mouseX, mouseY)) {
-            FluidStack fs = mixerContainer.getOutputFluidStack();
-            guiGraphics.renderTooltip(font, Language.getInstance().getVisualOrder(Arrays.asList(
-                    Component.translatable("jdte.screen.fluid_mixer.output").withStyle(net.minecraft.ChatFormatting.GREEN),
-                    Component.translatable("justdirethings.screen.fluid", fs.getHoverName(),
-                            MagicHelpers.withSuffix(mixerContainer.getOutputFluidAmount()),
-                            MagicHelpers.withSuffix(maxMb))
-            )), mouseX, mouseY);
+        if (MiscTools.inBounds(left + OUT_X0, top + OUT_Y0, OUT_X1 - OUT_X0, OUT_Y1 - OUT_Y0, mouseX, mouseY)) {
+            tankTooltip(graphics, "output", ChatFormatting.GREEN, mixer.getOutputFluidStack(),
+                    mixer.getOutputFluidAmount(), maxMb, mouseX, mouseY);
+            return;
+        }
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index == 0) {
+            graphics.renderTooltip(font, Component.translatable("jdte.slot.fluid_mixer_catalyst")
+                    .withStyle(ChatFormatting.GRAY), mouseX, mouseY);
+            return;
         }
     }
 
-    private void renderSlotAndArrowTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        // 催化剂槽提示（槽位为空时）
-        if (MiscTools.inBounds(topSectionLeft + CATALYST_X, topSectionTop + CATALYST_Y, 18, 18, mouseX, mouseY)) {
-            if (getMenu().slots.get(0).getItem().isEmpty()) {
-                guiGraphics.renderTooltip(font, Component.translatable("jdte.slot.fluid_mixer_catalyst")
-                        .withStyle(net.minecraft.ChatFormatting.GRAY), mouseX, mouseY);
-                return;
-            }
-        }
-
-        // 进度箭头提示
-        if (MiscTools.inBounds(topSectionLeft + ARROW_X, topSectionTop + ARROW_Y, ARROW_WIDTH, ARROW_HEIGHT, mouseX, mouseY)) {
-            FluidMixerContainer mixerContainer = getMenu();
-            int progressMax = mixerContainer.getProgressMax();
-            int progress = mixerContainer.getProgress();
-            int percent = (progressMax > 0) ? (progress * 100 / progressMax) : 0;
-            guiGraphics.renderTooltip(font, Component.translatable("jdte.screen.fluid_mixer.progress", percent)
-                    .withStyle(net.minecraft.ChatFormatting.AQUA), mouseX, mouseY);
-        }
-    }
-
-    private void renderProgressArrow(GuiGraphics guiGraphics) {
-        int x = topSectionLeft + ARROW_X;
-        int y = topSectionTop + ARROW_Y;
-        FluidMixerContainer mixerContainer = getMenu();
-        int progressMax = mixerContainer.getProgressMax();
-        int progress = mixerContainer.getProgress();
-        int progressWidth = (progressMax > 0 && progress > 0)
-                ? Math.clamp((progress * ARROW_WIDTH) / progressMax, 0, ARROW_WIDTH)
-                : 0;
-
-        // 底层空箭头
-        guiGraphics.blit(ARROW_TEXTURE, x, y, 0, 0, ARROW_WIDTH, ARROW_HEIGHT, 24, 34);
-
-        // 填充进度
-        if (progressWidth > 0) {
-            guiGraphics.blit(ARROW_TEXTURE, x, y, 0, 17, progressWidth, ARROW_HEIGHT, 24, 34);
-        }
-    }
-
-    private void renderFluidStack(GuiGraphics guiGraphics, FluidStack fluidStack, int startX, int startY,
-                                  int width, int height) {
-        if (fluidStack.isEmpty() || height <= 0) return;
-
-        Fluid fluid = fluidStack.getFluid();
-        ResourceLocation fluidStill = IClientFluidTypeExtensions.of(fluid).getStillTexture();
-        TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(fluidStill);
-        int fluidColor = IClientFluidTypeExtensions.of(fluid).getTintColor(fluidStack);
-
-        float red = (float) (fluidColor >> 16 & 255) / 255.0F;
-        float green = (float) (fluidColor >> 8 & 255) / 255.0F;
-        float blue = (float) (fluidColor & 255) / 255.0F;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        RenderSystem.setShaderColor(red, green, blue, 1.0f);
-
-        float uMin = sprite.getU0();
-        float uMax = sprite.getU1();
-        float vMin = sprite.getV0();
-        float vMax = sprite.getV1();
-        int textureHeight = sprite.contents().height();
-
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder vertexBuffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-
-        int currentY = startY;
-        int remaining = height;
-        while (remaining > 0) {
-            int drawHeight = Math.min(remaining, textureHeight);
-            float adjustedVMax = vMin + (vMax - vMin) * ((float) drawHeight / textureHeight);
-
-            vertexBuffer.addVertex(poseStack.last().pose(), startX, currentY, 0)
-                    .setUv(uMin, adjustedVMax);
-            vertexBuffer.addVertex(poseStack.last().pose(), startX + width, currentY, 0)
-                    .setUv(uMax, adjustedVMax);
-            vertexBuffer.addVertex(poseStack.last().pose(), startX + width, currentY - drawHeight, 0)
-                    .setUv(uMax, vMin);
-            vertexBuffer.addVertex(poseStack.last().pose(), startX, currentY - drawHeight, 0)
-                    .setUv(uMin, vMin);
-
-            currentY -= drawHeight;
-            remaining -= drawHeight;
-        }
-
-        BufferUploader.drawWithShader(vertexBuffer.buildOrThrow());
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        poseStack.popPose();
+    private void tankTooltip(GuiGraphics graphics, String key, ChatFormatting color, FluidStack fluid, int amount,
+                             int maxMb, int mouseX, int mouseY) {
+        graphics.renderTooltip(font, Language.getInstance().getVisualOrder(Arrays.asList(
+                Component.translatable("jdte.screen.fluid_mixer." + key).withStyle(color),
+                Component.translatable("justdirethings.screen.fluid", fluid.getHoverName(),
+                        MagicHelpers.withSuffix(amount), MagicHelpers.withSuffix(maxMb))
+        )), mouseX, mouseY);
     }
 }

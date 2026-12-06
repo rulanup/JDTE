@@ -37,22 +37,15 @@ public abstract class FluidMixerContainer extends BaseMachineContainer {
         return stillValid(ContainerLevelAccess.create(player.level(), pos), player, machineBlock);
     }
 
-    // BaseMachineScreen draws the widened top section at extraWidth / 2 px left and
-    // 26 px above the menu origin: topSectionLeft = guiLeft - extraWidth / 2 (30 for the
-    // mixer's extraWidth = 60) and topSectionTop = guiTop - 26. The screen draws the
-    // catalyst frame in that space, so the menu slot has to use the same origin or the
-    // visible frame is 30 px right / 26 px below the slot the player can actually click.
-    public static final int CATALYST_SLOT_X = 94 - 30;
-    public static final int CATALYST_SLOT_Y = 14 - 26;
+    /** Catalyst slot coordinates relative to guiLeft / guiTop, centered directly above the mixing vessel. */
+    public static final int CATALYST_SLOT_X = 79;
+    public static final int CATALYST_SLOT_Y = -2;
 
     @Override
     public void addMachineSlots() {
         machineHandler = baseMachineBE.getMachineHandler();
-        // 催化剂物品槽 — 位于中心上方，垂直对齐进度箭头
         addSlot(new SlotItemHandler(machineHandler, FluidMixerBE.CATALYST_SLOT, CATALYST_SLOT_X, CATALYST_SLOT_Y));
     }
-
-    // --- 客户端数据读取 ---
 
     public int getProgress() {
         return fluidMixerData == null ? 0 : fluidMixerData.get(0);
@@ -62,7 +55,6 @@ public abstract class FluidMixerContainer extends BaseMachineContainer {
         return fluidMixerData == null ? 1 : Math.max(1, fluidMixerData.get(1));
     }
 
-    // 输入罐 B
     public Fluid getInputBFluidType() {
         return fluidMixerData == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.byId(fluidMixerData.get(2));
     }
@@ -75,7 +67,6 @@ public abstract class FluidMixerContainer extends BaseMachineContainer {
         return new FluidStack(getInputBFluidType(), getInputBFluidAmount());
     }
 
-    // 输出罐
     public Fluid getOutputFluidType() {
         return fluidMixerData == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.byId(fluidMixerData.get(5));
     }

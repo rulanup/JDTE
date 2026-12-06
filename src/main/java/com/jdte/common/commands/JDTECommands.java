@@ -1,6 +1,8 @@
 package com.jdte.common.commands;
 
 import com.jdte.common.blockentities.TimeFreezerBE;
+import com.jdte.common.containers.PlayerCloneContainer;
+import com.jdte.common.manager.PlayerCloneManager;
 import com.jdte.common.manager.TimeFreezerManager;
 import com.jdte.setup.JDTEConfig;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -12,6 +14,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -22,8 +25,22 @@ import java.util.List;
 public class JDTECommands {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("jdte")
-                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("clone")
+                        .requires(source -> source.getEntity() instanceof ServerPlayer player && !player.isFakePlayer())
+                        .executes(context -> {
+                            PlayerCloneContainer.open(context.getSource().getPlayerOrException());
+                            return 1;
+                        })
+                        .then(Commands.literal("place")
+                                .executes(context -> PlayerCloneManager.place(context.getSource().getPlayerOrException())))
+                        .then(Commands.literal("enter")
+                                .executes(context -> PlayerCloneManager.enter(context.getSource().getPlayerOrException())))
+                        .then(Commands.literal("store")
+                                .executes(context -> PlayerCloneManager.store(context.getSource().getPlayerOrException())))
+                        .then(Commands.literal("return")
+                                .executes(context -> PlayerCloneManager.leave(context.getSource().getPlayerOrException()))))
                 .then(Commands.literal("timeaccelerator")
+                        .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("fluidCostMultiplier")
                                 .executes(context -> showFluidCostMultiplier(context.getSource()))
                                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0D, 1000.0D))

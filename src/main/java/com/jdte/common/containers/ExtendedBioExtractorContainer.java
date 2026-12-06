@@ -21,10 +21,10 @@ public class ExtendedBioExtractorContainer extends BioExtractorContainer {
     public void addMachineSlots() {
         if (baseMachineBE instanceof ExtendedBioExtractorBE extractor) {
             machineHandler = extractor.getMachineHandler();
-            for (int row = 0; row < 2; row++) {
-                for (int col = 0; col < 9; col++) {
-                    int slotIndex = row * 9 + col;
-                    addSlot(new SlotItemHandler(machineHandler, slotIndex, 8 + col * 18, 24 + row * 18));
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 6; col++) {
+                    int slotIndex = row * 6 + col;
+                    addSlot(new SlotItemHandler(machineHandler, slotIndex, 62 + col * 18, -4 + row * 18));
                 }
             }
         }

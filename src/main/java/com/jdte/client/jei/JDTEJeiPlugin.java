@@ -24,8 +24,6 @@ import com.jdte.client.jei.mineralextractor.MineralExtractorJeiRecipe;
 import com.jdte.client.jei.mineralextractor.MineralExtractorRecipeCategory;
 import com.jdte.client.screens.AdvancedFluidMixerScreen;
 import com.jdte.client.screens.ExtendedFluidMixerScreen;
-import com.jdte.client.screens.GreenhouseScreen;
-import com.jdte.client.screens.LargeGreenhouseScreen;
 import com.jdte.client.screens.BioFactoryScreen;
 import com.jdte.client.screens.LifeSynthesisScreen;
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
@@ -171,16 +169,14 @@ public class JDTEJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGenericGuiContainerHandler(BaseMachineScreen.class, new MachineScreenJeiGuiHandler());
         JDTEContentControl control = JDTEContentControl.current();
-        if (control.isBlockEnabled(JDTE.id("greenhouse"))) {
-            registration.addRecipeClickArea(GreenhouseScreen.class, 36, 7, 24, 18, GreenhouseRecipeCategory.RECIPE_TYPE);
-        }
-        if (control.isBlockEnabled(JDTE.id("large_greenhouse"))) {
-            registration.addRecipeClickArea(LargeGreenhouseScreen.class, 64, 7, 24, 18, GreenhouseRecipeCategory.RECIPE_TYPE);
-        }
         if (control.isBlockEnabled(JDTE.id("bio_factory"))) {
-            registration.addRecipeClickArea(BioFactoryScreen.class, 35, 6, 32, 12, BioFactoryRecipeCategory.RECIPE_TYPE);
+            registration.addRecipeClickArea(BioFactoryScreen.class,
+                    BioFactoryScreen.CHEVRON_X, BioFactoryScreen.CHEVRON_Y,
+                    BioFactoryScreen.CHEVRON_W, 9, BioFactoryRecipeCategory.RECIPE_TYPE);
         }
-        registration.addRecipeClickArea(LifeSynthesisScreen.class, 112, 7, 28, 12, LifeSynthesisRecipeCategory.RECIPE_TYPE);
+        registration.addRecipeClickArea(LifeSynthesisScreen.class,
+                LifeSynthesisScreen.TIER_X, LifeSynthesisScreen.TIER_Y,
+                LifeSynthesisScreen.TIER_W, LifeSynthesisScreen.TIER_H, LifeSynthesisRecipeCategory.RECIPE_TYPE);
         registration.addRecipeClickArea(AdvancedFluidMixerScreen.class, com.jdte.client.screens.FluidMixerScreen.ARROW_X, com.jdte.client.screens.FluidMixerScreen.ARROW_Y, com.jdte.client.screens.FluidMixerScreen.ARROW_WIDTH, com.jdte.client.screens.FluidMixerScreen.ARROW_HEIGHT, FluidMixerRecipeCategory.RECIPE_TYPE);
         registration.addRecipeClickArea(ExtendedFluidMixerScreen.class, com.jdte.client.screens.FluidMixerScreen.ARROW_X, com.jdte.client.screens.FluidMixerScreen.ARROW_Y, com.jdte.client.screens.FluidMixerScreen.ARROW_WIDTH, com.jdte.client.screens.FluidMixerScreen.ARROW_HEIGHT, FluidMixerRecipeCategory.RECIPE_TYPE);
     }

@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"frame": "jdte:block/life_synthesis_frame", "particle": "jdte:block/life_synthesis_frame", "trim": "jdte:block/life_synthesis_trim", "panel": "jdte:block/life_synthesis_panel", "roof": "jdte:block/life_synthesis_roof", "gauge": "jdte:block/life_synthesis_gauge", "lamp": "jdte:block/life_synthesis_lamp"},
+  "elements": [
+    {"name": "cornice", "from": [0, 12, 0], "to": [16, 16, 3], "faces": {"north": {"uv": [0.0, 0.0, 16.0, 4.0], "texture": "#trim"}, "south": {"uv": [0.0, 0.0, 16.0, 4.0], "texture": "#trim"}, "up": {"uv": [0.0, 0.0, 16.0, 3.0], "texture": "#trim"}, "down": {"uv": [0.0, 13.0, 16.0, 16.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [0, 0, 0], "to": [1, 12, 3], "faces": {"north": {"uv": [15.0, 4.0, 16.0, 16.0], "texture": "#frame"}, "east": {"uv": [13.0, 4.0, 16.0, 16.0], "texture": "#frame"}, "south": {"uv": [0.0, 4.0, 1.0, 16.0], "texture": "#frame"}, "up": {"uv": [0.0, 0.0, 1.0, 3.0], "texture": "#frame"}}},
+    {"name": "mullion", "from": [15, 0, 0], "to": [16, 12, 3], "faces": {"north": {"uv": [0.0, 4.0, 1.0, 16.0], "texture": "#frame"}, "south": {"uv": [15.0, 4.0, 16.0, 16.0], "texture": "#frame"}, "west": {"uv": [0.0, 4.0, 3.0, 16.0], "texture": "#frame"}, "up": {"uv": [15.0, 0.0, 16.0, 3.0], "texture": "#frame"}}},
+    {"name": "console", "from": [1, 0, 1], "to": [15, 12, 3], "faces": {"north": {"uv": [1.0, 4.0, 15.0, 16.0], "texture": "#panel"}, "south": {"uv": [1.0, 4.0, 15.0, 16.0], "texture": "#panel"}}},
+    {"name": "gauge bezel", "from": [2, 0, 0], "to": [14, 8, 1], "faces": {"north": {"uv": [2.0, 0.0, 14.0, 8.0], "texture": "#gauge"}, "east": {"uv": [15.0, 8.0, 16.0, 16.0], "texture": "#frame"}, "south": {"uv": [2.0, 8.0, 14.0, 16.0], "texture": "#frame"}, "west": {"uv": [0.0, 8.0, 1.0, 16.0], "texture": "#frame"}, "up": {"uv": [2.0, 0.0, 14.0, 1.0], "texture": "#frame"}}},
+    {"name": "console lamp", "from": [4, 9, 0.9], "to": [5, 10.5, 1], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 8, "sky_light": 8}},
+    {"name": "console lamp", "from": [7.5, 9, 0.9], "to": [8.5, 10.5, 1], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 8, "sky_light": 8}},
+    {"name": "console lamp", "from": [11, 9, 0.9], "to": [12, 10.5, 1], "faces": {"north": {"uv": [9.0, 1.0, 15.0, 15.0], "texture": "#lamp"}}, "neoforge_data": {"block_light": 8, "sky_light": 8}},
+    {"name": "roof", "from": [0, 14, 3], "to": [16, 16, 16], "faces": {"up": {"uv": [0.0, 3.0, 16.0, 16.0], "texture": "#roof"}, "down": {"uv": [0.0, 0.0, 16.0, 13.0], "texture": "#frame"}}}
+  ]
+}

@@ -1,100 +1,58 @@
 package com.jdte.common.blocks;
 
 import com.jdte.common.blockentities.LifeSynthesisVatBE;
-import com.jdte.setup.JDTEBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.BlockHitResult;
 
-public class LifeSynthesisPartBlock extends Block {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final EnumProperty<HorizontalPart> X = EnumProperty.create("x_part", HorizontalPart.class);
-    public static final EnumProperty<DepthPart> DEPTH = EnumProperty.create("depth_part", DepthPart.class);
+import java.util.Locale;
+
+public class LifeSynthesisPartBlock extends MultiblockPartBlock {
     public static final EnumProperty<LayerPart> LAYER = EnumProperty.create("layer_part", LayerPart.class);
 
+    /** Vat working: shows the bubbling culture fluid and lit pump lamps. */
+    public static final BooleanProperty RUNNING = BooleanProperty.create("running");
+
     public LifeSynthesisPartBlock() {
-        super(Properties.of().sound(SoundType.METAL).strength(3.0F).noOcclusion()
-                .isRedstoneConductor((state, level, pos) -> false));
+        super(Properties.of().sound(SoundType.METAL).strength(3.0F)
+                .lightLevel(state -> state.getValue(RUNNING) ? 7 : 0));
         registerDefaultState(defaultBlockState()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(X, HorizontalPart.CENTER)
                 .setValue(DEPTH, DepthPart.FRONT)
-                .setValue(LAYER, LayerPart.BASE));
+                .setValue(LAYER, LayerPart.BASE)
+                .setValue(RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, X, DEPTH, LAYER);
+        builder.add(FACING, X, DEPTH, LAYER, RUNNING);
     }
 
-    public BlockPos getControllerPos(BlockPos pos, BlockState state) {
-        return LifeSynthesisStructure.controllerPosition(pos, state);
+    @Override
+    public MultiblockStructure structure() {
+        return LifeSynthesisStructure.SHAPE;
+    }
+
+    @Override
+    public int layer(BlockState state) {
+        return state.getValue(LAYER).offset();
+    }
+
+    @Override
+    public BlockState withLayer(BlockState state, int layer) {
+        return state.setValue(LAYER, LayerPart.fromOffset(layer));
     }
 
     public LifeSynthesisVatBE getController(Level level, BlockPos pos, BlockState state) {
-        return level.getBlockEntity(getControllerPos(pos, state)) instanceof LifeSynthesisVatBE vat
-                ? vat : null;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hit) {
-        BlockPos controllerPos = getControllerPos(pos, state);
-        if (!(level.getBlockEntity(controllerPos) instanceof LifeSynthesisVatBE)) return InteractionResult.FAIL;
-        if (!level.isClientSide()) {
-            ((LifeSynthesisVatBlock) JDTEBlocks.LIFE_SYNTHESIS_VAT.get()).openMenu(player, controllerPos);
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hit) {
-        BlockPos controllerPos = getControllerPos(pos, state);
-        BlockState controllerState = level.getBlockState(controllerPos);
-        if (!controllerState.is(JDTEBlocks.LIFE_SYNTHESIS_VAT.get())) return ItemInteractionResult.FAIL;
-        return FluidContainerTransfer.useItemOn(
-                stack, level, pos, controllerPos, player, hand, hit);
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!isMoving && !state.is(newState.getBlock())) {
-            LifeSynthesisStructure.removeFromPart(level, pos, state, true);
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
-    }
-
-    public enum HorizontalPart implements StringRepresentable {
-        LEFT(-1), CENTER(0), RIGHT(1);
-        private final int offset;
-        HorizontalPart(int offset) { this.offset = offset; }
-        public int offset() { return offset; }
-        public static HorizontalPart fromOffset(int offset) { return values()[offset + 1]; }
-        @Override public String getSerializedName() { return name().toLowerCase(); }
-    }
-
-    public enum DepthPart implements StringRepresentable {
-        FRONT(0), MIDDLE(1), BACK(2);
-        private final int offset;
-        DepthPart(int offset) { this.offset = offset; }
-        public int offset() { return offset; }
-        public static DepthPart fromOffset(int offset) { return values()[offset]; }
-        @Override public String getSerializedName() { return name().toLowerCase(); }
+        return getControllerEntity(level, pos, state) instanceof LifeSynthesisVatBE controller ? controller : null;
     }
 
     public enum LayerPart implements StringRepresentable {
@@ -103,6 +61,6 @@ public class LifeSynthesisPartBlock extends Block {
         LayerPart(int offset) { this.offset = offset; }
         public int offset() { return offset; }
         public static LayerPart fromOffset(int offset) { return values()[offset]; }
-        @Override public String getSerializedName() { return name().toLowerCase(); }
+        @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 }
