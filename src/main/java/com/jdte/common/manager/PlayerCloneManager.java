@@ -21,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.HashMap;
@@ -254,8 +255,11 @@ public final class PlayerCloneManager {
         }
     }
 
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void onServerStopping(ServerStoppingEvent event) {
         PlayerCloneAutomationManager.clear();
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
         SHELLS.clear();
         EXCHANGING.clear();
     }

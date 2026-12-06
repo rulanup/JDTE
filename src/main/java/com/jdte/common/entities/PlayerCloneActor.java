@@ -1,27 +1,37 @@
 package com.jdte.common.entities;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.jdte.common.player.PlayerCloneRecording.*;
@@ -32,11 +42,29 @@ public final class PlayerCloneActor extends FakePlayer {
     private BlockHitResult mining;
     private float miningProgress;
     private int useDelay;
+    private boolean ridingShell;
+    private final EmbeddedChannel network;
 
     public PlayerCloneActor(ServerPlayer owner, ServerLevel level) {
         super(level, new GameProfile(UUID.nameUUIDFromBytes(("jdte:clone:" + owner.getUUID())
                 .getBytes(StandardCharsets.UTF_8)), "JDTEClone"));
         this.owner = owner;
+        // Mods can query negotiated channels from tick hooks. Give each actor an empty local channel.
+        Connection local = new Connection(PacketFlow.SERVERBOUND);
+        network = new EmbeddedChannel(local);
+        connection = new ServerGamePacketListenerImpl(server, local, this,
+                CommonListenerCookie.createInitial(getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {}
+
+            @Override
+            public void teleport(double x, double y, double z, float yaw, float pitch, Set<RelativeMovement> relative) {}
+
+            @Override
+            public boolean isAcceptingMessages() {
+                return false;
+            }
+        };
     }
 
     public boolean areaLoaded() {
@@ -46,29 +74,24 @@ public final class PlayerCloneActor extends FakePlayer {
     }
 
     public void act(int input, PlayerCloneEntity shell) {
-        ++tickCount;
-        ++attackStrengthTicker;
-        updateSwingTime();
-        gameMode.tick();
+        ridingShell = shell.isPassenger();
+        if (ridingShell) {
+            setPos(shell.position());
+        }
+        setOldPosAndRot();
+        tickCount++;
+        if (EventHooks.fireEntityTickPre(this).isCanceled()) {
+            return;
+        }
         boolean sneaking = has(input, SNEAK);
         setShiftKeyDown(sneaking);
         setSprinting(!sneaking && has(input, SPRINT));
         updatePlayerPose();
-        if (shell.isPassenger()) {
-            setPos(shell.position());
-        } else {
-            if (has(input, JUMP)) {
-                if (onGround()) {
-                    jumpFromGround();
-                } else if (isInWater()) {
-                    setDeltaMovement(getDeltaMovement().add(0, 0.04, 0));
-                }
-            }
-            double speed = sneaking ? getAttributeValue(Attributes.SNEAKING_SPEED) : 1.0;
-            setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
-            travel(new Vec3(axis(input, LEFT, RIGHT) * speed * 0.98, 0,
-                    axis(input, FORWARD, BACK) * speed * 0.98));
-        }
+        float speed = (float) (sneaking ? getAttributeValue(Attributes.SNEAKING_SPEED) : 1.0);
+        xxa = axis(input, LEFT, RIGHT) * speed;
+        zza = axis(input, FORWARD, BACK) * speed;
+        setJumping(!ridingShell && has(input, JUMP));
+        setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
 
         if (has(input, SWAP)) {
             var swap = net.neoforged.neoforge.common.CommonHooks.onLivingSwapHandItems(this);
@@ -85,17 +108,15 @@ public final class PlayerCloneActor extends FakePlayer {
         if (useDelay > 0) {
             --useDelay;
         }
-        if (isUsingItem()) {
-            if (!use) {
-                releaseUsingItem();
-            } else {
-                ItemStack held = getItemInHand(getUsedItemHand());
-                if (held.isEmpty() || !net.neoforged.neoforge.common.CommonHooks.canContinueUsing(getUseItem(), held)) {
-                    stopUsingItem();
-                } else {
-                    updateUsingItem(held);
-                }
-            }
+        if (isUsingItem() && !use) {
+            releaseUsingItem();
+        }
+        gameMode.tick();
+        // This body has no persistent XP pool. Leave XP orbs for real players.
+        takeXpDelay = Math.max(2, takeXpDelay);
+        doTick();
+        if (isRemoved() || !isAlive()) {
+            return;
         }
         boolean used = use && !isUsingItem() && (useDelay == 0 || has(input, USE_ONCE)) && use(shell);
         if (!used && !isUsingItem() && has(input, ATTACK | ATTACK_ONCE)) {
@@ -104,9 +125,20 @@ public final class PlayerCloneActor extends FakePlayer {
             stopMining();
         }
 
-        for (ItemEntity item : level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(0.5, 0.1, 0.5))) {
-            item.playerTouch(this);
+        EventHooks.fireEntityTickPost(this);
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!ridingShell) {
+            super.travel(input);
         }
+    }
+
+    @Override
+    public @Nullable Entity changeDimension(DimensionTransition transition) {
+        // Only the shell is in the world. Vanilla player transfers would register the actor too.
+        return null;
     }
 
     private boolean use(PlayerCloneEntity shell) {
@@ -210,6 +242,14 @@ public final class PlayerCloneActor extends FakePlayer {
     public void finish() {
         stopMining();
         stopUsingItem();
+    }
+
+    public void dispose() {
+        try {
+            discard();
+        } finally {
+            network.finishAndReleaseAll();
+        }
     }
 
     @Override

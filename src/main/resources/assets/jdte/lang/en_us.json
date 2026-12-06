@@ -1149,7 +1149,7 @@
   "jdte.screen.player_clone.clone_inventory": "Clone inventory",
   "jdte.screen.player_clone.player_inventory": "Your inventory",
   "jdte.screen.player_clone.transfer_tip": "Shift-click to send an item to the other inventory.",
-  "jdte.screen.player_clone.transfer_paused": "Stop clone actions to transfer items between bodies.",
+  "jdte.screen.player_clone.transfer_paused": "Stop clone actions to change its accessories.",
   "jdte.screen.player_clone.equipment": "Equipment",
   "jdte.screen.player_clone.accessories": "Accessories",
   "jdte.screen.player_clone.empty_clone": "Deploy to access inventory",

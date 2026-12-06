@@ -15,7 +15,9 @@ import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class PlayerCloneAccessories {
     private PlayerCloneAccessories() {
@@ -24,6 +26,12 @@ public final class PlayerCloneAccessories {
     @Nullable
     public static Access find(Player player) {
         return ModList.get().isLoaded("curios") ? PlayerCloneCuriosIntegration.find(player) : null;
+    }
+
+    @Nullable
+    public static AutomationInventory loadAutomation(Player actor, ListTag saved) {
+        Access access = find(actor);
+        return access == null ? null : new AutomationInventory(access, actor.registryAccess(), saved);
     }
 
     public static void exchange(Player player, PlayerCloneData data, PlayerCloneData.Body incoming,
@@ -92,6 +100,79 @@ public final class PlayerCloneAccessories {
         }
     }
 
+    public static final class AutomationInventory {
+        private final Access access;
+        private final HolderLookup.Provider registries;
+        private final ListTag pending;
+        private Map<Key, ItemStack> lastSaved = Map.of();
+        private boolean dirty = true;
+
+        private AutomationInventory(Access access, HolderLookup.Provider registries, ListTag saved) {
+            this.access = access;
+            this.registries = registries;
+            pending = saved.copy();
+            restoreAvailable();
+        }
+
+        private void restoreAvailable() {
+            // A slot-granting curio may make initially unavailable slots usable on a later tick.
+            pending.removeIf(tag -> {
+                CompoundTag entry = (CompoundTag) tag;
+                Key key = Key.read(entry);
+                if (!access.exists(key) || !access.get(key).isEmpty()) {
+                    return false;
+                }
+                ItemStack stack = key.load(entry, registries);
+                if (stack.isEmpty() || stack.getCount() > access.limit(key) || !access.mayPlace(key, stack)) {
+                    return false;
+                }
+                access.set(key, stack);
+                dirty = true;
+                return true;
+            });
+        }
+
+        public void save(PlayerCloneData data) {
+            restoreAvailable();
+            Map<Key, ItemStack> equipped = new LinkedHashMap<>();
+            for (Key key : access.equippedKeys()) {
+                ItemStack stack = access.get(key);
+                if (!stack.isEmpty()) {
+                    equipped.put(key, stack);
+                }
+            }
+            // Reading a resized slot can queue an ejected item. Return it before the backpack is saved.
+            access.flushInvalidStacks();
+            if (!dirty && equipped.size() == lastSaved.size() && equipped.entrySet().stream()
+                    .allMatch(entry -> ItemStack.matches(entry.getValue(), lastSaved.getOrDefault(entry.getKey(), ItemStack.EMPTY)))) {
+                return;
+            }
+            ListTag entries = new ListTag();
+            equipped.forEach((key, stack) -> entries.add(key.save(stack, registries)));
+            var used = new HashSet<>(equipped.keySet());
+            int extraIndex = 0;
+            for (int i = 0; i < pending.size(); i++) {
+                CompoundTag entry = pending.getCompound(i).copy();
+                if (!used.add(Key.read(entry))) {
+                    Key extra;
+                    do {
+                        extra = new Key("", extraIndex++, false);
+                    } while (!used.add(extra));
+                    extra.writeSlot(entry);
+                }
+                entries.add(entry);
+            }
+            data.saveParkedAccessories(entries);
+            equipped.replaceAll((key, stack) -> stack.copy());
+            lastSaved = equipped;
+            dirty = false;
+        }
+
+        public void release() {
+            access.release();
+        }
+    }
+
     public record Key(String type, int index, boolean cosmetic) {
         public static Key read(CompoundTag tag) {
             return new Key(tag.getString("type"), tag.getInt("index"), tag.getBoolean("cosmetic"));
@@ -147,5 +228,9 @@ public final class PlayerCloneAccessories {
         boolean mayTakeParked(Key key, ItemStack item);
 
         ResourceLocation icon(Key key);
+
+        void flushInvalidStacks();
+
+        void release();
     }
 }

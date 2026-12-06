@@ -18,6 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 import static com.jdte.common.containers.PlayerCloneContainer.CLONE_Y;
 import static com.jdte.common.containers.PlayerCloneContainer.CURIO_OFFSET;
 import static com.jdte.common.containers.PlayerCloneContainer.PLAYER_Y;
@@ -295,13 +297,18 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
                     : Component.translatableWithFallback("curios.identifier." + key.type(), key.type());
             Component label = Component.translatable(TEXT + (key.cosmetic() ? "cosmetic_slot" : "accessory_slot"),
                     type, key.index() + 1);
-            graphics.renderTooltip(font, label, mouseX, mouseY);
+            if (accessory.locked()) {
+                graphics.renderComponentTooltip(font, List.of(label, Component.translatable(TEXT + "transfer_paused")),
+                        mouseX, mouseY);
+            } else {
+                graphics.renderTooltip(font, label, mouseX, mouseY);
+            }
         } else if (inside(mouseX, mouseY, 45, 34, 151, 46) && menu.view().position() != null) {
             graphics.renderTooltip(font, location(), mouseX, mouseY);
         } else if (menu.view().state() != State.UNDEPLOYED
                 && (inside(mouseX, mouseY, 10, CLONE_Y - 12, 93, CLONE_Y - 1)
                 || inside(mouseX, mouseY, 10, PLAYER_Y - 12, 93, PLAYER_Y - 1))) {
-            graphics.renderTooltip(font, Component.translatable(TEXT + (menu.automation() == 0 ? "transfer_tip" : "transfer_paused")),
+            graphics.renderTooltip(font, Component.translatable(TEXT + "transfer_tip"),
                     mouseX, mouseY);
         } else {
             int y = menu.view().isLive(true) ? CLONE_Y : PLAYER_Y;

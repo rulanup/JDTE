@@ -3,6 +3,8 @@ package com.jdte.common.manager;
 import com.jdte.common.entities.PlayerCloneActor;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
+import com.jdte.common.player.PlayerCloneAccessories;
+import com.jdte.common.player.PlayerCloneAccessories.AutomationInventory;
 import com.jdte.common.player.PlayerCloneData;
 import com.jdte.common.player.PlayerCloneData.Position;
 import com.jdte.common.player.PlayerCloneRecording.Frame;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -52,6 +55,19 @@ public final class PlayerCloneAutomationManager {
             return 0;
         }
         return playback.clip == null ? MANUAL_STATUS : playback.loop ? LOOPING_STATUS : PLAYING_STATUS;
+    }
+
+    @Nullable
+    public static Inventory activeInventory(ServerPlayer player) {
+        Playback playback = ACTIVE.get(player.getUUID());
+        return playback == null ? null : playback.actor.getInventory();
+    }
+
+    public static void saveActiveInventory(ServerPlayer player) {
+        Playback playback = ACTIVE.get(player.getUUID());
+        if (playback != null) {
+            playback.saveInventory();
+        }
     }
 
     public static int progress(ServerPlayer player) {
@@ -169,7 +185,16 @@ public final class PlayerCloneAutomationManager {
         }
         Playback playback = new Playback(player, data, shell);
         if (!playback.actor.areaLoaded()) {
+            playback.actor.dispose();
             message(player, "action_unloaded");
+            return null;
+        }
+        try {
+            playback.loadAccessories();
+        } catch (RuntimeException exception) {
+            playback.actor.dispose();
+            com.mojang.logging.LogUtils.getLogger().error("Could not load clone accessories for {}", player.getUUID(), exception);
+            message(player, "action_failed");
             return null;
         }
         ACTIVE.put(player.getUUID(), playback);
@@ -254,7 +279,9 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static void clear() {
-        ACTIVE.clear();
+        for (ServerPlayer player : ACTIVE.values().stream().map(playback -> playback.owner).toList()) {
+            stop(player);
+        }
         RECORDERS.clear();
     }
 
@@ -282,6 +309,8 @@ public final class PlayerCloneAutomationManager {
         private final PlayerCloneEntity shell;
         private final PlayerCloneActor actor;
         private final ItemStack[] lastSaved;
+        @Nullable
+        private AutomationInventory accessories;
         private final int[] intervals = new int[ACTIONS.length];
         private final int[] due = new int[ACTIONS.length];
         private int stance;
@@ -307,6 +336,10 @@ public final class PlayerCloneAutomationManager {
             for (int i = 0; i < lastSaved.length; i++) {
                 lastSaved[i] = inventory.getItem(i).copy();
             }
+        }
+
+        private void loadAccessories() {
+            accessories = PlayerCloneAccessories.loadAutomation(actor, data.parkedBody().accessories());
         }
 
         private void schedule(int command) {
@@ -383,6 +416,9 @@ public final class PlayerCloneAutomationManager {
             actor.act(input, shell);
             sync(before);
             time++;
+            if (!actor.isAlive() || actor.isRemoved()) {
+                return false;
+            }
             if (clip != null && cursor == clip.length) {
                 if (!loop) {
                     return false;
@@ -395,6 +431,13 @@ public final class PlayerCloneAutomationManager {
         }
 
         private void sync(Vec3 before) {
+            try {
+                if (accessories != null) {
+                    accessories.save(data);
+                }
+            } finally {
+                saveInventory();
+            }
             Inventory inventory = actor.getInventory();
             if (!shell.isRemoved()) {
                 if (!shell.isPassenger()) {
@@ -408,6 +451,10 @@ public final class PlayerCloneAutomationManager {
                     (float) actor.position().subtract(before).horizontalDistance());
             shell.updateEquipment(slot -> PlayerCloneEntity.equipmentFrom(inventory, slot));
             data.moveParked(Position.of(actor), inventory.selected);
+        }
+
+        private void saveInventory() {
+            Inventory inventory = actor.getInventory();
             boolean changed = false;
             for (int i = 0; i < lastSaved.length; i++) {
                 ItemStack current = inventory.getItem(i);
@@ -423,13 +470,23 @@ public final class PlayerCloneAutomationManager {
 
         private void finish() {
             try {
-                actor.finish();
-            } finally {
-                if (shell.isPassenger()) {
-                    actor.setPos(shell.position());
+                try {
+                    actor.finish();
+                } finally {
+                    if (shell.isPassenger()) {
+                        actor.setPos(shell.position());
+                    }
+                    sync(actor.position());
                 }
-                sync(actor.position());
-                shell.updateAutomationPose(false, false, false, 0);
+            } finally {
+                try {
+                    if (accessories != null) {
+                        accessories.release();
+                    }
+                } finally {
+                    actor.dispose();
+                    shell.updateAutomationPose(false, false, false, 0);
+                }
             }
         }
     }

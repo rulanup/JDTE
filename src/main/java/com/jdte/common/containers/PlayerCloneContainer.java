@@ -76,6 +76,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     private final int playerStart;
     private int persistedInventoryChanges;
     private int inventoryRevision;
+    private int accessoriesRevision;
     private final DataSlot automation = DataSlot.standalone();
     private final DataSlot progress = DataSlot.standalone();
     private final DataSlot total = DataSlot.standalone();
@@ -104,20 +105,14 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         }
         persistedInventoryChanges = parkedInventory.getTimesChanged();
         if (owner instanceof ServerPlayer serverPlayer) {
-            inventoryRevision = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE).inventoryRevision();
+            var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
+            inventoryRevision = data.inventoryRevision();
+            accessoriesRevision = data.accessoriesRevision();
         }
         parkedAccessories = new SimpleContainer(view.parkedKeys().size());
         liveAccessories = new SimpleContainer(view.liveKeys().size());
         if (parkedBody != null) {
-            ListTag entries = parkedBody.accessories();
-            for (int i = 0; i < entries.size(); i++) {
-                var tag = entries.getCompound(i);
-                Key key = Key.read(tag);
-                int slot = view.parkedKeys().indexOf(key);
-                if (slot >= 0) {
-                    parkedAccessories.setItem(slot, key.load(tag, owner.registryAccess()));
-                }
-            }
+            loadParkedAccessories();
         }
 
         addDataSlot(clonePage);
@@ -255,11 +250,21 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     }
 
     public ItemStack cloneEquipment(EquipmentSlot equipment) {
+        Inventory inventory = view.isLive(true) ? liveInventory : displayedParkedInventory();
         if (equipment == EquipmentSlot.MAINHAND && !view.isLive(true)) {
-            return parkedInventory.getItem(selected.get());
+            return inventory.getItem(selected.get());
         }
-        return PlayerCloneEntity.equipmentFrom(
-                view.isLive(true) ? liveInventory : parkedInventory, equipment);
+        return PlayerCloneEntity.equipmentFrom(inventory, equipment);
+    }
+
+    private Inventory displayedParkedInventory() {
+        if (owner instanceof ServerPlayer player) {
+            Inventory active = PlayerCloneAutomationManager.activeInventory(player);
+            if (active != null) {
+                return active;
+            }
+        }
+        return parkedInventory;
     }
 
     private DataSlot pageSlot(boolean clone) {
@@ -281,7 +286,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         if (player.isSpectator() || !stillValid(player) || slotId >= slots.size()
-                || slotId >= 0 && (!slots.get(slotId).isActive() || slotId < playerStart && running())) {
+                || slotId >= 0 && !slots.get(slotId).isActive()) {
             return;
         }
         refreshParkedInventory();
@@ -308,7 +313,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         }
         Slot slot = slots.get(index);
-        if (running() || !slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) {
+        if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = slot.getItem();
@@ -343,7 +348,11 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     }
 
     private void persistParked() {
-        if (!(owner instanceof ServerPlayer serverPlayer) || parkedBody == null || running()) {
+        if (!(owner instanceof ServerPlayer serverPlayer) || parkedBody == null) {
+            return;
+        }
+        if (running()) {
+            PlayerCloneAutomationManager.saveActiveInventory(serverPlayer);
             return;
         }
         var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
@@ -373,12 +382,33 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     private void refreshParkedInventory() {
         if (owner instanceof ServerPlayer serverPlayer && parkedBody != null) {
             var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
-            if (sameInventory(data) && inventoryRevision != data.inventoryRevision()) {
+            if (!sameInventory(data)) {
+                return;
+            }
+            if (inventoryRevision != data.inventoryRevision()) {
                 data.parkedBody().loadInto(parkedInventory);
                 persistedInventoryChanges = parkedInventory.getTimesChanged();
                 inventoryRevision = data.inventoryRevision();
             }
+            if (accessoriesRevision != data.accessoriesRevision()) {
+                loadParkedAccessories();
+                accessoriesRevision = data.accessoriesRevision();
+            }
         }
+    }
+
+    private void loadParkedAccessories() {
+        parkedAccessories.clearContent();
+        ListTag entries = parkedBody.accessories();
+        for (int i = 0; i < entries.size(); i++) {
+            var tag = entries.getCompound(i);
+            Key key = Key.read(tag);
+            int slot = view.parkedKeys().indexOf(key);
+            if (slot >= 0) {
+                parkedAccessories.setItem(slot, key.load(tag, owner.registryAccess()));
+            }
+        }
+        dirtyAccessories.clear();
     }
 
     @Override
@@ -435,12 +465,12 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return available && (live || !running()) && (!isArmor() || stack.canEquip(EQUIPMENT[equipment], owner));
+            return available && (!isArmor() || stack.canEquip(EQUIPMENT[equipment], inventory().player));
         }
 
         @Override
         public boolean mayPickup(Player player) {
-            return available && (live || !running()) && (!isArmor() || player.isCreative()
+            return available && (!isArmor() || player.isCreative()
                     || !EnchantmentHelper.has(getItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE));
         }
 
@@ -465,6 +495,35 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         private boolean isArmor() {
             return equipment >= 0 && EQUIPMENT[equipment] != EquipmentSlot.OFFHAND;
         }
+
+        private Inventory inventory() {
+            return live ? liveInventory : displayedParkedInventory();
+        }
+
+        @Override
+        public ItemStack getItem() {
+            return inventory().getItem(getContainerSlot());
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            inventory().setItem(getContainerSlot(), stack);
+            setChanged();
+        }
+
+        @Override
+        public ItemStack remove(int amount) {
+            ItemStack removed = inventory().removeItem(getContainerSlot(), amount);
+            if (!removed.isEmpty()) {
+                setChanged();
+            }
+            return removed;
+        }
+
+        @Override
+        public void setChanged() {
+            inventory().setChanged();
+        }
     }
 
     public final class AccessorySlot extends Slot {
@@ -486,6 +545,10 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
         public Key key() {
             return key;
+        }
+
+        public boolean locked() {
+            return !live && running();
         }
 
         @Override
@@ -530,13 +593,13 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return isActive() && (live || !running()) && (!(owner instanceof ServerPlayer) || (accessories == null ? !live
+            return isActive() && !locked() && (!(owner instanceof ServerPlayer) || (accessories == null ? !live
                     : live ? accessories.mayTake(key) : key.type().isEmpty() || accessories.mayTakeParked(key, getItem())));
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return isActive() && (live || !running()) && accessories != null
+            return isActive() && !locked() && accessories != null
                     && (live ? accessories.mayPlace(key, stack) : accessories.mayPlaceParked(key, stack));
         }
 

@@ -1149,7 +1149,7 @@
   "jdte.screen.player_clone.clone_inventory": "分身物品栏",
   "jdte.screen.player_clone.player_inventory": "本体物品栏",
   "jdte.screen.player_clone.transfer_tip": "按住 Shift 并点击物品，可直接转移到另一套背包。",
-  "jdte.screen.player_clone.transfer_paused": "停止分身动作后，即可在两套物品栏之间转移物品。",
+  "jdte.screen.player_clone.transfer_paused": "停止分身动作后即可更换分身饰品。",
   "jdte.screen.player_clone.equipment": "装备",
   "jdte.screen.player_clone.accessories": "饰品",
   "jdte.screen.player_clone.empty_clone": "部署后可使用分身物品栏",

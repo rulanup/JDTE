@@ -2,6 +2,7 @@ package com.jdte.common.integrations.curios;
 
 import com.jdte.common.player.PlayerCloneAccessories.Access;
 import com.jdte.common.player.PlayerCloneAccessories.Key;
+import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -126,6 +127,32 @@ public final class PlayerCloneCuriosIntegration {
         @Override
         public ResourceLocation icon(Key key) {
             return CuriosApi.getSlot(key.type(), player.level()).map(slot -> slot.getIcon()).orElse(null);
+        }
+
+        @Override
+        public void flushInvalidStacks() {
+            handler.handleInvalidStacks();
+        }
+
+        @Override
+        public void release() {
+            // Only notify items that Curios has equipped on this temporary wearer.
+            for (var entry : handler.getCurios().entrySet()) {
+                var group = entry.getValue();
+                var stacks = group.getStacks();
+                var renders = group.getRenders();
+                for (int index = 0; index < stacks.getSlots(); index++) {
+                    var context = new SlotContext(entry.getKey(), player, index, false,
+                            renders.size() > index && renders.get(index));
+                    ItemStack previous = stacks.getPreviousStackInSlot(index);
+                    try {
+                        CuriosApi.getCurio(previous).ifPresent(curio -> curio.onUnequip(context, ItemStack.EMPTY));
+                    } catch (RuntimeException exception) {
+                        LogUtils.getLogger().error("Could not release clone curio in {}", context, exception);
+                    }
+                }
+            }
+            handler.reset();
         }
     }
 }

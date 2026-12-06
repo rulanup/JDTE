@@ -101,6 +101,7 @@ public class JDTE {
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogin);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogout);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerStopping);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerStopped);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BioCrusherDropEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TimeMultitoolMiningEvents::onBreakSpeed);

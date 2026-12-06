@@ -33,6 +33,7 @@
     "PoweredMachineDefaultMaxEnergyMixin",
     "PoweredMachineOverrideMaxEnergyMixin",
     "RecipeManagerMixin",
+    "ServerPlayerMixin",
     "SpawnerMixin",
     "SpawnerMixin$ApothSpawnerMixin",
     "SpawnerMixin$DraconicSpawnerMixin",

@@ -26,6 +26,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private final long[][] recordings = new long[PlayerCloneRecording.CLIPS][];
     private static final long[] NO_RECORDING = {};
     private int inventoryRevision;
+    private int accessoriesRevision;
 
     @Nullable
     public Body parkedBody() {
@@ -67,6 +68,18 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         if (parkedBody != null) {
             parkedBody.saveInventory(inventory);
             inventoryRevision++;
+        }
+    }
+
+    public int accessoriesRevision() {
+        return accessoriesRevision;
+    }
+
+    public void saveParkedAccessories(ListTag entries) {
+        if (parkedBody != null && !parkedBody.accessories().equals(entries)) {
+            parkedBody.accessories().clear();
+            parkedBody.accessories().addAll(entries);
+            accessoriesRevision++;
         }
     }
 
