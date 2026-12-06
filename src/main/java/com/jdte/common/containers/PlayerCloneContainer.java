@@ -259,7 +259,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
     private Inventory displayedParkedInventory() {
         if (owner instanceof ServerPlayer player) {
-            Inventory active = PlayerCloneAutomationManager.activeInventory(player);
+            Inventory active = PlayerCloneAutomationManager.runtimeInventory(player);
             if (active != null) {
                 return active;
             }
@@ -351,29 +351,36 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         if (!(owner instanceof ServerPlayer serverPlayer) || parkedBody == null) {
             return;
         }
-        if (running()) {
-            PlayerCloneAutomationManager.saveActiveInventory(serverPlayer);
-            return;
-        }
         var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
-        if (!sameInventory(data) || inventoryRevision != data.inventoryRevision()) {
+        if (!sameInventory(data)) {
             return;
         }
-        if (persistedInventoryChanges != parkedInventory.getTimesChanged()) {
+        if (!PlayerCloneAutomationManager.saveRuntimeInventory(serverPlayer)
+                && inventoryRevision == data.inventoryRevision()
+                && persistedInventoryChanges != parkedInventory.getTimesChanged()) {
             data.saveParkedInventory(parkedInventory);
             inventoryRevision = data.inventoryRevision();
             persistedInventoryChanges = parkedInventory.getTimesChanged();
             PlayerCloneManager.updateParkedEquipment(serverPlayer, parkedInventory);
         }
-        if (!dirtyAccessories.isEmpty()) {
-            ListTag entries = parkedBody.accessories();
-            entries.removeIf(entry -> entry instanceof CompoundTag compound
-                    && dirtyAccessories.contains(Key.read(compound)));
+        if (!running() && !dirtyAccessories.isEmpty()) {
+            ListTag entries = parkedBody.accessories().copy();
+            boolean runtime = false;
             for (Key key : dirtyAccessories) {
                 ItemStack stack = parkedAccessories.getItem(view.parkedKeys().indexOf(key));
-                if (!stack.isEmpty()) {
-                    entries.add(key.save(stack, owner.registryAccess()));
+                if (PlayerCloneAutomationManager.editIdleAccessory(serverPlayer, key, stack)) {
+                    runtime = true;
+                } else {
+                    entries.removeIf(entry -> entry instanceof CompoundTag compound && key.equals(Key.read(compound)));
+                    if (!stack.isEmpty()) {
+                        entries.add(key.save(stack, owner.registryAccess()));
+                    }
                 }
+            }
+            if (runtime) {
+                PlayerCloneAutomationManager.saveRuntimeAccessories(serverPlayer);
+            } else {
+                data.saveParkedAccessories(entries);
             }
             dirtyAccessories.clear();
         }

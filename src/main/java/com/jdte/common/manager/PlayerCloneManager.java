@@ -244,7 +244,7 @@ public final class PlayerCloneManager {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        PlayerCloneAutomationManager.tickActive();
+        PlayerCloneAutomationManager.tickBodies();
         if (event.getServer().getTickCount() % 20 != 0) {
             return;
         }

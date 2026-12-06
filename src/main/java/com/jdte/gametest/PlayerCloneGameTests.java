@@ -187,7 +187,7 @@ public final class PlayerCloneGameTests {
                     "Clone began a sustained action");
             menu.clicked(source, 0, ClickType.QUICK_MOVE, player);
             helper.assertTrue(player.getInventory().getItem(9).isEmpty()
-                            && ItemStack.matches(PlayerCloneAutomationManager.activeInventory(player).getItem(9), expected),
+                            && ItemStack.matches(PlayerCloneAutomationManager.runtimeInventory(player).getItem(9), expected),
                     "Shift-click put a live stack in the executing clone's backpack");
             menu.clickMenuButton(player, PlayerCloneAutomationManager.STOP);
             menu.broadcastChanges();
@@ -200,6 +200,18 @@ public final class PlayerCloneGameTests {
             data.parkedBody().loadInto(saved);
             helper.assertTrue(menu.getCarried().isEmpty() && ItemStack.matches(saved.getItem(9), expected),
                     "A regular click put the item back and persisted it");
+            if (ModList.get().isLoaded("projecte")) {
+                int offhand = menu.slots.stream().filter(slot -> slot.container != player.getInventory()
+                                && slot.getContainerSlot() == Inventory.SLOT_OFFHAND).findFirst().orElseThrow().index;
+                menu.clicked(0, 0, ClickType.PICKUP, player);
+                menu.clicked(offhand, 0, ClickType.PICKUP, player);
+                plant(helper);
+                for (int i = 0; i < 512 && cropAge(helper) == 0; i++) {
+                    PlayerCloneAutomationManager.tickBodies();
+                }
+                helper.assertTrue(PlayerCloneAutomationManager.status(player) == 0 && cropAge(helper) > 0,
+                        "A deployed, idle clone's offhand Harvest Goddess Band grew the crop");
+            }
         } finally {
             player.closeContainer();
             PlayerCloneManager.store(player);

@@ -132,6 +132,20 @@ public final class PlayerCloneAccessories {
             });
         }
 
+        public void replace(Key key, ItemStack stack) {
+            pending.removeIf(tag -> key.equals(Key.read((CompoundTag) tag)));
+            if (!stack.isEmpty() && (!access.exists(key) || stack.getCount() > access.limit(key)
+                    || !access.mayPlace(key, stack))) {
+                if (access.exists(key)) {
+                    access.set(key, ItemStack.EMPTY);
+                }
+                pending.add(key.save(stack, registries));
+            } else if (access.exists(key)) {
+                access.set(key, stack.copy());
+            }
+            dirty = true;
+        }
+
         public void save(PlayerCloneData data) {
             restoreAvailable();
             Map<Key, ItemStack> equipped = new LinkedHashMap<>();

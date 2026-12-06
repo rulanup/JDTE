@@ -1,11 +1,13 @@
 package com.jdte.common.entities;
 
 import com.jdte.common.containers.PlayerCloneContainer;
+import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.manager.PlayerCloneManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -135,7 +137,12 @@ public final class PlayerCloneEntity extends Entity {
 
     @Override
     public void tick() {
-        // The parked body is a visual marker. Skip environmental and portal processing.
+        if (tickCount % 20 == 0 && level() instanceof ServerLevel level) {
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(skinOwner());
+            if (owner != null) {
+                PlayerCloneAutomationManager.prepareIdle(owner, this);
+            }
+        }
     }
 
     @Override

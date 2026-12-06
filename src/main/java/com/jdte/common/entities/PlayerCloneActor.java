@@ -68,9 +68,12 @@ public final class PlayerCloneActor extends FakePlayer {
     }
 
     public boolean areaLoaded() {
-        BlockPos pos = blockPosition();
-        return level().isInWorldBounds(pos) && level().getWorldBorder().isWithinBounds(pos)
-                && level().hasChunksAt(pos.offset(-6, -1, -6), pos.offset(6, 2, 6));
+        return areaLoaded(serverLevel(), blockPosition());
+    }
+
+    public static boolean areaLoaded(ServerLevel level, BlockPos pos) {
+        return level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
+                && level.hasChunksAt(pos.offset(-6, -1, -6), pos.offset(6, 2, 6));
     }
 
     public void act(int input, PlayerCloneEntity shell) {
