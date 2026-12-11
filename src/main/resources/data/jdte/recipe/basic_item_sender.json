@@ -4,7 +4,7 @@
   "key": {
     "C": { "item": "minecraft:chest" },
     "R": { "item": "minecraft:redstone" },
-    "I": { "item": "minecraft:iron_ingot" }
+    "I": { "item": "jdte:rockvein_iron_ingot" }
   },
   "pattern": [
     " R ",

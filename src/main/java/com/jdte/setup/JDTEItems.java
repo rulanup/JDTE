@@ -48,6 +48,11 @@ import java.util.List;
 public class JDTEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JDTE.MODID);
 
+    public static final DeferredHolder<Item, BlockItem> ROCKMARROW_GOO = ITEMS.registerSimpleBlockItem(JDTEBlocks.ROCKMARROW_GOO);
+    public static final DeferredHolder<Item, BlockItem> RAW_ROCKVEIN_IRON_CLUSTER =
+            ITEMS.registerSimpleBlockItem(JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER);
+    public static final DeferredHolder<Item, Item> ROCKVEIN_IRON_INGOT = ITEMS.registerSimpleItem("rockvein_iron_ingot");
+
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));
     public static final DeferredHolder<Item, UpgradeCardItem> THUNDERSTORM_UPGRADE = ITEMS.register("thunderstorm_upgrade", () -> new UpgradeCardItem(UpgradeType.THUNDERSTORM));

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": { "item": "jdte:raw_rockvein_iron_cluster" },
+  "result": { "id": "jdte:rockvein_iron_ingot", "count": 9 },
+  "experience": 0.7,
+  "cookingtime": 200
+}

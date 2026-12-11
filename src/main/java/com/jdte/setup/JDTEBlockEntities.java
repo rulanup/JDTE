@@ -11,6 +11,10 @@ import com.jdte.common.blockentities.CreativeEnergyCellBE;
 public class JDTEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JDTE.MODID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RockmarrowGooBE>> ROCKMARROW_GOO =
+            BLOCK_ENTITIES.register("rockmarrow_goo",
+                    () -> BlockEntityType.Builder.of(RockmarrowGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicTimeAcceleratorBE>> BASIC_TIME_ACCELERATOR = BLOCK_ENTITIES.register(
             "basic_time_accelerator", () -> BlockEntityType.Builder.of(BasicTimeAcceleratorBE::new, JDTEBlocks.BASIC_TIME_ACCELERATOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedTimeAcceleratorBE>> ADVANCED_TIME_ACCELERATOR = BLOCK_ENTITIES.register(

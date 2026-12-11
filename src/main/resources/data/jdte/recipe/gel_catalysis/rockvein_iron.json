@@ -1,0 +1,6 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:ferricore_block",
+  "output": "jdte:raw_rockvein_iron_cluster",
+  "ticks": 400
+}

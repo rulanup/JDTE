@@ -1,0 +1,116 @@
+package com.jdte.common.blockentities;
+
+import com.jdte.common.recipes.GelCatalysisRecipe;
+import com.jdte.setup.JDTEBlockEntities;
+import com.jdte.setup.JDTERecipes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+public final class RockmarrowGooBE extends BlockEntity {
+    private static final int WORK_INTERVAL = 20;
+    private final Map<Direction, Job> jobs = new EnumMap<>(Direction.class);
+
+    public RockmarrowGooBE(BlockPos pos, BlockState state) {
+        super(JDTEBlockEntities.ROCKMARROW_GOO.get(), pos, state);
+    }
+
+    public void tick(ServerLevel level) {
+        if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), WORK_INTERVAL) != 0) {
+            return;
+        }
+        List<RecipeHolder<GelCatalysisRecipe>> recipes =
+                level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
+        for (Direction side : Direction.values()) {
+            BlockPos target = worldPosition.relative(side);
+            if (!level.hasChunkAt(target)) {
+                continue;
+            }
+            BlockState input = level.getBlockState(target);
+            RecipeHolder<GelCatalysisRecipe> match = input.hasBlockEntity() ? null : findRecipe(recipes, input);
+            if (match == null) {
+                if (jobs.remove(side) != null) setChanged();
+                continue;
+            }
+            GelCatalysisRecipe recipe = match.value();
+            ResourceLocation inputId = BuiltInRegistries.BLOCK.getKey(input.getBlock());
+            ResourceLocation outputId = BuiltInRegistries.BLOCK.getKey(recipe.output());
+            Job previous = jobs.get(side);
+            int progress = previous != null && previous.matches(match.id(), inputId, outputId, recipe.ticks())
+                    ? (int) Math.min(recipe.ticks(), previous.progress() + (long) WORK_INTERVAL) : 0;
+            if (progress == recipe.ticks() && level.setBlockAndUpdate(target, recipe.output().defaultBlockState())) {
+                jobs.remove(side);
+                level.playSound(null, target, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.85F);
+            } else {
+                jobs.put(side, new Job(match.id(), inputId, outputId, recipe.ticks(), progress));
+            }
+            setChanged();
+        }
+    }
+
+    private static RecipeHolder<GelCatalysisRecipe> findRecipe(List<RecipeHolder<GelCatalysisRecipe>> recipes,
+                                                              BlockState input) {
+        for (RecipeHolder<GelCatalysisRecipe> holder : recipes) {
+            GelCatalysisRecipe recipe = holder.value();
+            if (input.is(recipe.input()) && !input.is(recipe.output())) {
+                return holder;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CompoundTag conversions = new CompoundTag();
+        for (var entry : jobs.entrySet()) {
+            Job job = entry.getValue();
+            CompoundTag data = new CompoundTag();
+            data.putString("recipe", job.recipe().toString());
+            data.putString("input", job.input().toString());
+            data.putString("output", job.output().toString());
+            data.putInt("ticks", job.ticks());
+            data.putInt("progress", job.progress());
+            conversions.put(entry.getKey().getSerializedName(), data);
+        }
+        tag.put("conversions", conversions);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        jobs.clear();
+        CompoundTag conversions = tag.getCompound("conversions");
+        for (Direction side : Direction.values()) {
+            CompoundTag data = conversions.getCompound(side.getSerializedName());
+            ResourceLocation recipe = ResourceLocation.tryParse(data.getString("recipe"));
+            ResourceLocation input = ResourceLocation.tryParse(data.getString("input"));
+            ResourceLocation output = ResourceLocation.tryParse(data.getString("output"));
+            int ticks = data.getInt("ticks");
+            if (recipe != null && input != null && output != null && ticks > 0) {
+                jobs.put(side, new Job(recipe, input, output, ticks, Math.clamp(data.getInt("progress"), 0, ticks)));
+            }
+        }
+    }
+
+    private record Job(ResourceLocation recipe, ResourceLocation input, ResourceLocation output,
+                       int ticks, int progress) {
+        private boolean matches(ResourceLocation recipe, ResourceLocation input, ResourceLocation output, int ticks) {
+            return this.recipe.equals(recipe) && this.input.equals(input) && this.output.equals(output)
+                    && this.ticks == ticks;
+        }
+    }
+}

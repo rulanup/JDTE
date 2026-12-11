@@ -19,6 +19,10 @@ public class JDTECreativeTabs {
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .icon(() -> new ItemStack(JDTEItems.CAPACITY_UPGRADE.get()))
             .displayItems((parameters, output) -> {
+                output.accept(JDTEItems.ROCKMARROW_GOO.get());
+                output.accept(JDTEItems.RAW_ROCKVEIN_IRON_CLUSTER.get());
+                output.accept(JDTEItems.ROCKVEIN_IRON_INGOT.get());
+
                 // Upgrade cards
                 JDTEItems.upgrades().forEach(item -> output.accept(item.get()));
                 output.accept(JDTEItems.LOOTING_UPGRADE.get());

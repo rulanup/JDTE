@@ -16,6 +16,12 @@ public class JDTEBlocks {
     public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<DecorativeFumoBlock>> DECORATIVE_FUMO_CODEC =
             BLOCK_TYPES.register("decorative_fumo", () -> DecorativeFumoBlock.CODEC);
 
+    public static final DeferredHolder<Block, RockmarrowGooBlock> ROCKMARROW_GOO =
+            BLOCKS.register("rockmarrow_goo", RockmarrowGooBlock::new);
+    public static final DeferredHolder<Block, Block> RAW_ROCKVEIN_IRON_CLUSTER =
+            BLOCKS.register("raw_rockvein_iron_cluster",
+                    () -> new Block(Block.Properties.of().strength(4.0F, 6.0F).requiresCorrectToolForDrops()));
+
     public static final DeferredHolder<Block, BasicTimeAcceleratorBlock> BASIC_TIME_ACCELERATOR = BLOCKS.register("basic_time_accelerator", BasicTimeAcceleratorBlock::new);
     public static final DeferredHolder<Block, AdvancedTimeAcceleratorBlock> ADVANCED_TIME_ACCELERATOR = BLOCKS.register("advanced_time_accelerator", AdvancedTimeAcceleratorBlock::new);
     public static final DeferredHolder<Block, ExtendedTimeAcceleratorBlock> EXTENDED_TIME_ACCELERATOR = BLOCKS.register("extended_time_accelerator", ExtendedTimeAcceleratorBlock::new);

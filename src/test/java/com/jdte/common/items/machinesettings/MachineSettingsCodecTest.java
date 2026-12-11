@@ -791,6 +791,7 @@ class MachineSettingsCodecTest {
 
         // Solar panels are plain BlockEntities, not BaseMachineBE, so they have no copier settings.
         expected.remove(typeId(JDTEBlockEntities.SOLAR_PANEL.get()));
+        expected.remove(typeId(JDTEBlockEntities.ROCKMARROW_GOO.get()));
 
         assertEquals(expected, MachineSettingsCodecRegistry.registeredTypeIds());
     }

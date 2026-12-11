@@ -1,5 +1,9 @@
 {
   "itemGroup.jdte": "JDT Extras",
+  "block.jdte.rockmarrow_goo": "Rockmarrow Goo",
+  "block.jdte.raw_rockvein_iron_cluster": "Raw Rockvein Iron Cluster",
+  "item.jdte.rockvein_iron_ingot": "Rockvein Iron Ingot",
+  "jdte.tooltip.rockmarrow_goo": "Catalyzes adjacent Ferricore Blocks into Raw Rockvein Iron Clusters.",
   "item.jdte.capacity_upgrade": "Capacity Upgrade",
   "item.jdte.overclock_upgrade": "Overclock Upgrade",
   "item.jdte.underclock_upgrade": "Underclock Upgrade",

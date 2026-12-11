@@ -1,5 +1,9 @@
 {
   "itemGroup.jdte": "JDT 附属",
+  "block.jdte.rockmarrow_goo": "岩髓凝胶",
+  "block.jdte.raw_rockvein_iron_cluster": "粗岩纹铁矿簇",
+  "item.jdte.rockvein_iron_ingot": "岩纹铁锭",
+  "jdte.tooltip.rockmarrow_goo": "将相邻的核源铁块催化成粗岩纹铁矿簇。",
   "item.jdte.capacity_upgrade": "容量升级",
   "item.jdte.overclock_upgrade": "超频升级",
   "item.jdte.underclock_upgrade": "降频升级",
