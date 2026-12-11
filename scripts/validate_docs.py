@@ -55,6 +55,7 @@ GUIDE_ALIASES = {
     "raw_starprism_cluster": "rockmarrow-goo",
     "dusktide_goo": "rockmarrow-goo",
     "raw_tide_etched_alloy_cluster": "rockmarrow-goo",
+    "bio_pod": "bio-mother-rock",
 }
 
 # Internal structure blocks are registered for world state, not as standalone machines.

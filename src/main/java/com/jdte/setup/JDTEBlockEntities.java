@@ -20,6 +20,9 @@ public class JDTEBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGrowthBE>> MINERAL_GROWTH =
             BLOCK_ENTITIES.register("mineral_growth", () -> BlockEntityType.Builder.of(MineralGrowthBE::new,
                     JDTEBlocks.MINERAL_MOTHER_ROCK.get(), JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMotherRockBE>> BIO_MOTHER_ROCK =
+            BLOCK_ENTITIES.register("bio_mother_rock",
+                    () -> BlockEntityType.Builder.of(BioMotherRockBE::new, JDTEBlocks.BIO_MOTHER_ROCK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicTimeAcceleratorBE>> BASIC_TIME_ACCELERATOR = BLOCK_ENTITIES.register(
             "basic_time_accelerator", () -> BlockEntityType.Builder.of(BasicTimeAcceleratorBE::new, JDTEBlocks.BASIC_TIME_ACCELERATOR.get()).build(null));

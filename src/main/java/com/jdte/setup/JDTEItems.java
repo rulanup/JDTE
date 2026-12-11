@@ -4,6 +4,7 @@ import com.jdte.JDTE;
 import com.jdte.common.items.AdvancedMachineSettingsCopierItem;
 import com.jdte.common.items.BossEssenceItem;
 import com.jdte.common.items.CraftingPatternItem;
+import com.jdte.common.items.CreatureSampleItem;
 import com.jdte.common.items.EssenceConversionUpgradeItem;
 import com.jdte.common.items.ChargedLightningRodItem;
 import com.jdte.common.items.BigFluidTankItem;
@@ -74,6 +75,10 @@ public class JDTEItems {
             ITEMS.register("tide_etched_alloy_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> MINERAL_MOTHER_ROCK =
             blockItem("mineral_mother_rock", JDTEBlocks.MINERAL_MOTHER_ROCK);
+    public static final DeferredHolder<Item, BlockItem> BIO_MOTHER_ROCK =
+            blockItem("bio_mother_rock", JDTEBlocks.BIO_MOTHER_ROCK);
+    public static final DeferredHolder<Item, CreatureSampleItem> CREATURE_SAMPLER =
+            ITEMS.register("creature_sampler", () -> new CreatureSampleItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));

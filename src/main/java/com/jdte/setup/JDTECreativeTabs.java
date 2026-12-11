@@ -35,6 +35,8 @@ public class JDTECreativeTabs {
                 ItemStack ironMotherRock = new ItemStack(JDTEItems.MINERAL_MOTHER_ROCK.get());
                 ironMotherRock.set(JDTEDataComponents.MINERAL_SOURCE.get(), ResourceLocation.withDefaultNamespace("iron_ore"));
                 output.accept(ironMotherRock);
+                output.accept(JDTEItems.BIO_MOTHER_ROCK.get());
+                output.accept(JDTEItems.CREATURE_SAMPLER.get());
 
                 // Upgrade cards
                 JDTEItems.upgrades().forEach(item -> output.accept(item.get()));

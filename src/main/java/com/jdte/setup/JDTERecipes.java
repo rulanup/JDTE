@@ -5,6 +5,7 @@ import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.common.recipes.InfusionRecipe;
 import com.jdte.common.recipes.GreenhouseRecipe;
 import com.jdte.common.recipes.BioFactoryRecipe;
+import com.jdte.common.recipes.BioGrowthRecipe;
 import com.jdte.common.recipes.LifeSynthesisRecipe;
 import com.jdte.common.recipes.LargePortableContainerRecipe;
 import com.jdte.common.recipes.MineralExtractorResourcesRecipe;
@@ -24,6 +25,10 @@ public class JDTERecipes {
             RECIPE_TYPES.register("gel_catalysis", () -> RecipeType.simple(JDTE.id("gel_catalysis")));
     public static final Supplier<GelCatalysisRecipe.Serializer> GEL_CATALYSIS_SERIALIZER =
             RECIPE_SERIALIZERS.register("gel_catalysis", GelCatalysisRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BioGrowthRecipe>> BIO_GROWTH =
+            RECIPE_TYPES.register("bio_growth", () -> RecipeType.simple(JDTE.id("bio_growth")));
+    public static final Supplier<BioGrowthRecipe.Serializer> BIO_GROWTH_SERIALIZER =
+            RECIPE_SERIALIZERS.register("bio_growth", BioGrowthRecipe.Serializer::new);
 
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<InfusionRecipe>> INFUSION_RECIPE_TYPE = RECIPE_TYPES.register(

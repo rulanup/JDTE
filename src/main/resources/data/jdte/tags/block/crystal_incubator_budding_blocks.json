@@ -5,6 +5,7 @@
     {
       "id": "minecraft:budding_amethyst",
       "required": false
-    }
+    },
+    "jdte:bio_mother_rock"
   ]
 }

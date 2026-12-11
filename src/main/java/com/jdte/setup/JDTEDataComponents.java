@@ -3,6 +3,7 @@ package com.jdte.setup;
 import com.jdte.JDTE;
 import com.jdte.common.minerals.MineralSurveyData;
 import com.jdte.common.items.CraftingPatternData;
+import com.jdte.common.items.EntitySample;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,9 @@ public final class JDTEDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MINERAL_SOURCE =
             DATA_COMPONENTS.register("mineral_source", () -> DataComponentType.<ResourceLocation>builder()
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EntitySample>> ENTITY_SAMPLE =
+            DATA_COMPONENTS.register("entity_sample", () -> DataComponentType.<EntitySample>builder()
+                    .persistent(EntitySample.CODEC).networkSynchronized(EntitySample.STREAM_CODEC).build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CraftingPatternData>> CRAFTING_PATTERN =
             DATA_COMPONENTS.register("crafting_pattern", () -> DataComponentType.<CraftingPatternData>builder()

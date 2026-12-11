@@ -1,0 +1,160 @@
+{
+  "variants": {
+    "age=0,facing=down,fibrous=false": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=0,facing=east,fibrous=false": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=0,facing=north,fibrous=false": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=0,facing=south,fibrous=false": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=0,facing=up,fibrous=false": {
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=0,facing=west,fibrous=false": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_shell_0"
+    },
+    "age=1,facing=down,fibrous=false": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=1,facing=east,fibrous=false": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=1,facing=north,fibrous=false": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=1,facing=south,fibrous=false": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=1,facing=up,fibrous=false": {
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=1,facing=west,fibrous=false": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_shell_1"
+    },
+    "age=2,facing=down,fibrous=false": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=2,facing=east,fibrous=false": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=2,facing=north,fibrous=false": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=2,facing=south,fibrous=false": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=2,facing=up,fibrous=false": {
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=2,facing=west,fibrous=false": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_shell_2"
+    },
+    "age=0,facing=down,fibrous=true": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=0,facing=east,fibrous=true": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=0,facing=north,fibrous=true": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=0,facing=south,fibrous=true": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=0,facing=up,fibrous=true": {
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=0,facing=west,fibrous=true": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_fiber_0"
+    },
+    "age=1,facing=down,fibrous=true": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=1,facing=east,fibrous=true": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=1,facing=north,fibrous=true": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=1,facing=south,fibrous=true": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=1,facing=up,fibrous=true": {
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=1,facing=west,fibrous=true": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_fiber_1"
+    },
+    "age=2,facing=down,fibrous=true": {
+      "x": 180,
+      "model": "jdte:block/bio_pod_fiber_2"
+    },
+    "age=2,facing=east,fibrous=true": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/bio_pod_fiber_2"
+    },
+    "age=2,facing=north,fibrous=true": {
+      "x": 90,
+      "model": "jdte:block/bio_pod_fiber_2"
+    },
+    "age=2,facing=south,fibrous=true": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/bio_pod_fiber_2"
+    },
+    "age=2,facing=up,fibrous=true": {
+      "model": "jdte:block/bio_pod_fiber_2"
+    },
+    "age=2,facing=west,fibrous=true": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/bio_pod_fiber_2"
+    }
+  }
+}

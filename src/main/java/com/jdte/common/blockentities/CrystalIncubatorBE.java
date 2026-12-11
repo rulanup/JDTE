@@ -1,5 +1,6 @@
 package com.jdte.common.blockentities;
 
+import com.jdte.common.blocks.BioPodBlock;
 import com.jdte.common.blocks.MineralCrystalClusterBlock;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 
@@ -414,7 +415,7 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
     private boolean harvestCrystal(ServerLevel serverLevel, BlockPos pos, BlockState state) {
         ItemStack tool = createFortuneTool(serverLevel);
         List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos), getFakePlayer(serverLevel), tool);
-        if (drops.isEmpty() && state.getBlock() instanceof MineralCrystalClusterBlock) {
+        if (drops.isEmpty() && (state.getBlock() instanceof MineralCrystalClusterBlock || state.getBlock() instanceof BioPodBlock)) {
             return false;
         }
         ItemStackHandler simulated = new ItemStackHandler(OUTPUT_SLOTS);

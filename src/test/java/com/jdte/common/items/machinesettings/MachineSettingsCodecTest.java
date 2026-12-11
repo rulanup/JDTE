@@ -793,6 +793,7 @@ class MachineSettingsCodecTest {
         expected.remove(typeId(JDTEBlockEntities.SOLAR_PANEL.get()));
         expected.remove(typeId(JDTEBlockEntities.MINERAL_GOO.get()));
         expected.remove(typeId(JDTEBlockEntities.MINERAL_GROWTH.get()));
+        expected.remove(typeId(JDTEBlockEntities.BIO_MOTHER_ROCK.get()));
 
         assertEquals(expected, MachineSettingsCodecRegistry.registeredTypeIds());
     }

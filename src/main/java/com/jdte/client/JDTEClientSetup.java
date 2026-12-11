@@ -9,6 +9,7 @@ import com.jdte.client.renderers.AdvancedItemCollectorBER;
 import com.jdte.client.renderers.ExtendedExperienceHolderBER;
 import com.jdte.client.renderers.MineralExtractorBER;
 import com.jdte.client.renderers.MineralGrowthColors;
+import com.jdte.client.renderers.BioGrowthColors;
 import com.jdte.client.renderers.TimeAcceleratorBER;
 import com.jdte.client.screens.*;
 import com.jdte.common.integrations.BotanyPotsGreenhouseIntegration;
@@ -47,11 +48,13 @@ public class JDTEClientSetup {
     @SubscribeEvent
     public static void registerMineralBlockColors(RegisterColorHandlersEvent.Block event) {
         MineralGrowthColors.registerBlocks(event);
+        BioGrowthColors.registerBlocks(event);
     }
 
     @SubscribeEvent
     public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
         MineralGrowthColors.registerItems(event);
+        BioGrowthColors.registerItems(event);
     }
 
     @SubscribeEvent

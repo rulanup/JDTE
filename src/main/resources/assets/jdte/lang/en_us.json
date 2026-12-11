@@ -1,4 +1,10 @@
 {
+  "block.jdte.bio_mother_rock": "Bio Mother Rock",
+  "block.jdte.bio_pod": "Bio Pod",
+  "item.jdte.creature_sampler": "Creature Sampler",
+  "jdte.tooltip.creature_sampler.empty": "Sample a creature or hold its spawn egg in the other hand.",
+  "jdte.tooltip.creature_sampler.filled": "Sample: %s",
+  "jdte.message.bio_mother_rock.unsupported": "This mother rock cannot grow products for %s.",
   "itemGroup.jdte": "JDT Extras",
   "block.jdte.rockmarrow_goo": "Rockmarrow Goo",
   "block.jdte.raw_rockvein_iron_cluster": "Raw Rockvein Iron Cluster",

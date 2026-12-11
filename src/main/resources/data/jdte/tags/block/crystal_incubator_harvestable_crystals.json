@@ -9,7 +9,8 @@
     {
       "id": "data_energistics:data_crystal_cluster",
       "required": false
-    }
+    },
+    "jdte:bio_pod"
   ],
   "remove": [
     {

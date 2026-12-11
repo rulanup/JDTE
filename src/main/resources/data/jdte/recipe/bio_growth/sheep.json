@@ -1,0 +1,6 @@
+{
+  "type": "jdte:bio_growth",
+  "species": "minecraft:sheep",
+  "dyed_wool": true,
+  "growth_ticks": 260
+}

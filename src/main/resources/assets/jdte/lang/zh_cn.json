@@ -1,4 +1,10 @@
 {
+  "block.jdte.bio_mother_rock": "生物母岩",
+  "block.jdte.bio_pod": "生物荚囊",
+  "item.jdte.creature_sampler": "生物取样器",
+  "jdte.tooltip.creature_sampler.empty": "右键生物取样，也可将刷怪蛋放在另一只手上取样。",
+  "jdte.tooltip.creature_sampler.filled": "样本：%s",
+  "jdte.message.bio_mother_rock.unsupported": "生物母岩暂时无法培育%s的产物。",
   "itemGroup.jdte": "JDT 附属",
   "block.jdte.rockmarrow_goo": "岩髓凝胶",
   "block.jdte.raw_rockvein_iron_cluster": "粗岩纹铁矿簇",
