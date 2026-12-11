@@ -19,7 +19,12 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier) implements Recipe<SingleRecipeInput> {
+import java.util.Optional;
+
+public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier, int growthTicks,
+                                 Optional<ItemStack> harvest) implements Recipe<SingleRecipeInput> {
+    public static final int DEFAULT_GROWTH_TICKS = 200;
+
     public boolean acceptsTier(int gooTier) {
         return gooTier == tier || gooTier > tier && output instanceof MineralMotherRockBlock;
     }
@@ -64,13 +69,18 @@ public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier)
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(GelCatalysisRecipe::input),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("output").forGetter(GelCatalysisRecipe::output),
                 Codec.intRange(1, Integer.MAX_VALUE).fieldOf("ticks").forGetter(GelCatalysisRecipe::ticks),
-                Codec.intRange(1, 4).optionalFieldOf("tier", 1).forGetter(GelCatalysisRecipe::tier)
+                Codec.intRange(1, 4).optionalFieldOf("tier", 1).forGetter(GelCatalysisRecipe::tier),
+                Codec.intRange(20, 72_000).optionalFieldOf("growth_ticks", DEFAULT_GROWTH_TICKS)
+                        .forGetter(GelCatalysisRecipe::growthTicks),
+                ItemStack.STRICT_CODEC.optionalFieldOf("harvest").forGetter(GelCatalysisRecipe::harvest)
         ).apply(instance, GelCatalysisRecipe::new));
         private static final StreamCodec<RegistryFriendlyByteBuf, GelCatalysisRecipe> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.registry(Registries.BLOCK), GelCatalysisRecipe::input,
                 ByteBufCodecs.registry(Registries.BLOCK), GelCatalysisRecipe::output,
                 ByteBufCodecs.VAR_INT, GelCatalysisRecipe::ticks,
                 ByteBufCodecs.VAR_INT, GelCatalysisRecipe::tier,
+                ByteBufCodecs.VAR_INT, GelCatalysisRecipe::growthTicks,
+                ByteBufCodecs.optional(ItemStack.STREAM_CODEC), GelCatalysisRecipe::harvest,
                 GelCatalysisRecipe::new
         );
 

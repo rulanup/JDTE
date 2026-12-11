@@ -48,3 +48,5 @@ item_ids:
 <RecipeFor id="jdte:embercalyx_goo" />
 <RecipeFor id="jdte:starpendant_goo" />
 <RecipeFor id="jdte:dusktide_goo" />
+
+晦潮凝胶还能识别通用矿石标签与部分模组世界生成中登记的矿石，例如 Mekanism 的锇矿。这些母岩会继续长出原矿对应的晶簇，并保留原矿要求的镐等级。数据包可用 `jdte:gel_catalysis` 配方指定矿石、最低档位 `tier`、生长间隔 `growth_ticks` 及可选的固定收获 `harvest`，也可用 `jdte:excluded_mineral_samples` 方块标签取消自动识别。

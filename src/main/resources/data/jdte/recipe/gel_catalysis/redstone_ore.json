@@ -3,5 +3,6 @@
   "input": "minecraft:redstone_ore",
   "output": "jdte:mineral_mother_rock",
   "tier": 2,
-  "ticks": 320
+  "ticks": 320,
+  "growth_ticks": 280
 }

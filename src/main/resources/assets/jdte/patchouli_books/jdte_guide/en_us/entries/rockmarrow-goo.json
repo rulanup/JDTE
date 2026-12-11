@@ -40,6 +40,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:dusktide_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Dusktide Goo also recognizes common ore tags and ores in supported modded world-generation features, including Mekanism's osmium ore. The clusters retain the source ore's tool requirements. A data pack can declare a source with a $(thing)jdte:gel_catalysis$() recipe, including its minimum $(thing)tier$(), $(thing)growth_ticks$() and optional fixed $(thing)harvest$(). The $(thing)jdte:excluded_mineral_samples$() block tag disables automatic detection for selected blocks."
     }
   ],
   "extra_recipe_mappings": {

@@ -1,5 +1,7 @@
 package com.jdte.common.blockentities;
 
+import com.jdte.common.minerals.MineralCatalysisHelper;
+import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEDataComponents;
 import net.minecraft.core.BlockPos;
@@ -34,6 +36,12 @@ public final class MineralGrowthBE extends BlockEntity {
         return source == null ? null : BuiltInRegistries.BLOCK.getOptional(source)
                 .filter(block -> !block.defaultBlockState().isAir() && !block.defaultBlockState().hasBlockEntity())
                 .orElse(null);
+    }
+
+    @Nullable
+    public GelCatalysisRecipe growthRule(ServerLevel level) {
+        Block block = sourceBlock();
+        return block == null ? null : MineralCatalysisHelper.growthRule(level, block);
     }
 
     public void setSource(ResourceLocation source) {

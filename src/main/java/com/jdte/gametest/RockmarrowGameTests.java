@@ -6,9 +6,11 @@ import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.common.blockentities.MineralGooBE;
 import com.jdte.common.blocks.MineralGooBlock;
 import com.jdte.common.blocks.MineralCrystalClusterBlock;
+import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTERecipes;
 import com.jdte.setup.JDTETags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -118,6 +120,43 @@ public final class RockmarrowGameTests {
                 JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get(), new ItemStack(JDTEItems.TIDE_ETCHED_ALLOY_INGOT.get()),
                 JDTEItems.STARPRISM_INGOT.get().getDefaultInstance(), "ultimate_capacity_upgrade",
                 Blocks.ANCIENT_DEBRIS);
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 2700)
+    public static void dusktideCultivatesModdedOsmium(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var osmium = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse("mekanism:osmium_ore"));
+        if (osmium.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        Block ore = osmium.orElseThrow();
+        var recipes = level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
+        helper.assertTrue(MineralCatalysisHelper.find(level, recipes, ore.defaultBlockState(), 3) == null,
+                "Starpendant Goo should leave undeclared modded ore to Dusktide Goo");
+        helper.assertTrue(MineralCatalysisHelper.find(level, recipes, Blocks.GRAVEL.defaultBlockState(), 4) == null,
+                "Vanilla gravel features should not be treated as ores");
+        helper.setBlock(GOO, JDTEBlocks.DUSKTIDE_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
+        helper.setBlock(SAMPLE, ore);
+        for (Direction side : Direction.values()) {
+            if (side != Direction.WEST && side != Direction.UP) {
+                helper.setBlock(SAMPLE.relative(side), Blocks.STONE);
+            }
+        }
+        BlockPos crystalPos = SAMPLE.above();
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), SAMPLE);
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
+            var growth = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
+            var state = growth.getBlockState();
+            helper.assertTrue(growth.sourceBlock() == ore && state.getValue(MineralCrystalClusterBlock.AGE) == 2,
+                    "A mature modded crystal should keep its ore source");
+            var pickaxe = Items.DIAMOND_PICKAXE.getDefaultInstance();
+            pickaxe.enchant(level.registryAccess().holderOrThrow(Enchantments.SILK_TOUCH), 1);
+            var drops = Block.getDrops(state, level, growth.getBlockPos(), growth, null, pickaxe);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ore.asItem()),
+                    "Silk Touch should recover the actual Mekanism ore");
+        });
     }
 
     private static void verifyTier(GameTestHelper helper, MineralGooBlock goo, String jdtBlock, Block cluster,

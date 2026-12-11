@@ -58,6 +58,11 @@ public final class MineralFeatureAnalyzer {
 
     public static List<MineralEntry> analyze(Holder<Biome> biome, int maxEntries,
                                             HolderLookup.Provider registries) {
+        return analyze(biome, maxEntries, registries, null);
+    }
+
+    static List<MineralEntry> analyze(Holder<Biome> biome, int maxEntries, HolderLookup.Provider registries,
+                                      Set<ResourceLocation> detectedOres) {
         Map<ResourceLocation, MutableEntry> minerals = new LinkedHashMap<>();
         List<HolderSet<PlacedFeature>> steps = biome.value().getGenerationSettings().features();
         Set<PlacedFeature> visited = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -65,7 +70,7 @@ public final class MineralFeatureAnalyzer {
             for (Holder<PlacedFeature> featureHolder : step) {
                 PlacedFeature feature = featureHolder.value();
                 if (feature != null && visited.add(feature)) {
-                    analyzePlaced(feature, minerals, registries);
+                    analyzePlaced(feature, minerals, registries, detectedOres);
                 }
             }
         }
@@ -78,12 +83,15 @@ public final class MineralFeatureAnalyzer {
     }
 
     private static void analyzePlaced(PlacedFeature placed, Map<ResourceLocation, MutableEntry> minerals,
-                                      HolderLookup.Provider registries) {
+                                      HolderLookup.Provider registries, Set<ResourceLocation> detectedOres) {
         if (placed == null) return;
         ConfiguredFeature<?, ?> configured = placed.feature().value();
         ExtractedOreConfig oreConfig = extractOreConfig(configured, registries,
                 Collections.newSetFromMap(new IdentityHashMap<>()));
         if (oreConfig == null || oreConfig.targets().isEmpty()) return;
+        if (detectedOres != null) {
+            detectedOres.addAll(oreConfig.targets());
+        }
         PlacementEstimate placement = estimatePlacement(placed.placement(), registries);
         if (placement.disabled() || placement.attempts() <= 0L) return;
 

@@ -48,3 +48,5 @@ Smelt each fixed cluster into nine ingots. Mine the three higher-tier clusters w
 <RecipeFor id="jdte:embercalyx_goo" />
 <RecipeFor id="jdte:starpendant_goo" />
 <RecipeFor id="jdte:dusktide_goo" />
+
+Dusktide Goo also recognizes common ore tags and ores in supported modded world-generation features, including Mekanism's osmium ore. The clusters retain the source ore's tool requirements. A data pack can declare a source with a `jdte:gel_catalysis` recipe, including its minimum `tier`, `growth_ticks` and optional fixed `harvest`. The `jdte:excluded_mineral_samples` block tag disables automatic detection for selected blocks.

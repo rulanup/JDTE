@@ -3,5 +3,6 @@
   "input": "minecraft:ancient_debris",
   "output": "jdte:mineral_mother_rock",
   "tier": 4,
-  "ticks": 520
+  "ticks": 520,
+  "growth_ticks": 900
 }

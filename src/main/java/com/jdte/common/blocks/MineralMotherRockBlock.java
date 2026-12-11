@@ -1,6 +1,7 @@
 package com.jdte.common.blocks;
 
 import com.jdte.common.blockentities.MineralGrowthBE;
+import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Objects;
 
 public final class MineralMotherRockBlock extends Block implements EntityBlock {
-    private static final int GROWTH_INTERVAL = 200;
+    private static final int GROWTH_INTERVAL = GelCatalysisRecipe.DEFAULT_GROWTH_TICKS;
     private static final Direction[] FACES = Direction.values();
 
     public MineralMotherRockBlock() {
@@ -55,22 +56,28 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        grow(level, pos, random);
-        level.scheduleTick(pos, this, GROWTH_INTERVAL);
+        int interval = GROWTH_INTERVAL;
+        if (level.getBlockEntity(pos) instanceof MineralGrowthBE mother) {
+            GelCatalysisRecipe rule = mother.growthRule(level);
+            if (rule != null) {
+                grow(level, pos, random, mother);
+                interval = rule.growthTicks();
+            }
+        }
+        level.scheduleTick(pos, this, interval);
     }
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        grow(level, pos, random);
+        if (level.getBlockEntity(pos) instanceof MineralGrowthBE mother) {
+            GelCatalysisRecipe rule = mother.growthRule(level);
+            if (rule != null && (rule.growthTicks() <= GROWTH_INTERVAL || random.nextInt(rule.growthTicks()) < GROWTH_INTERVAL)) {
+                grow(level, pos, random, mother);
+            }
+        }
     }
 
-    private static void grow(ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!(level.getBlockEntity(pos) instanceof MineralGrowthBE mother)) {
-            return;
-        }
-        if (mother.sourceBlock() == null) {
-            return;
-        }
+    private static void grow(ServerLevel level, BlockPos pos, RandomSource random, MineralGrowthBE mother) {
         var cluster = JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get();
         int firstFace = random.nextInt(FACES.length);
         for (int i = 0; i < FACES.length; i++) {

@@ -4,6 +4,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.direwolf20.justdirethings.setup.Config;
 import com.jdte.common.blocks.MineralGooBlock;
+import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTERecipes;
@@ -65,7 +66,7 @@ public final class MineralGooBE extends GooBlockBE_Base {
                 continue;
             }
             BlockState input = level.getBlockState(target);
-            RecipeHolder<GelCatalysisRecipe> match = input.hasBlockEntity() ? null : findRecipe(recipes, input, getTier());
+            RecipeHolder<GelCatalysisRecipe> match = MineralCatalysisHelper.find(level, recipes, input, getTier());
             if (match == null) {
                 changed |= jobs.remove(side) != null;
                 continue;
@@ -114,17 +115,6 @@ public final class MineralGooBE extends GooBlockBE_Base {
             growth.setSource(inputId);
         }
         return true;
-    }
-
-    private static RecipeHolder<GelCatalysisRecipe> findRecipe(List<RecipeHolder<GelCatalysisRecipe>> recipes,
-                                                              BlockState input, int tier) {
-        for (RecipeHolder<GelCatalysisRecipe> holder : recipes) {
-            GelCatalysisRecipe recipe = holder.value();
-            if (input.is(recipe.input()) && !input.is(recipe.output()) && recipe.acceptsTier(tier)) {
-                return holder;
-            }
-        }
-        return null;
     }
 
     @Override
