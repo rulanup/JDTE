@@ -1,0 +1,31 @@
+{
+  "name": "Rockmarrow Goo",
+  "icon": "jdte:rockmarrow_goo",
+  "category": "jdte:greenhouses_resources",
+  "sortnum": 1820,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:rockmarrow_goo",
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place Rockmarrow Goo next to a Ferricore Block. After about 20 seconds, the block becomes a Raw Rockvein Iron Cluster. Mine it with a stone pickaxe or better, then smelt it in a furnace or blast furnace for nine Rockvein Iron Ingots. The Basic Item Sender uses Rockvein Iron.$(br2)$(bold)Growing a Mineral Mother Rock$()$(br2)Place regular or deepslate coal, copper, or iron ore beside the goo to turn it into a Mineral Mother Rock. Leave a face open to air for a crystal to grow there. Coal, copper, and iron grow differently shaped clusters."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Mature clusters use the original ore's drops, including Fortune and Silk Touch. Harvested clusters grow back, and a Mother Rock keeps its sample when mined and placed again. A $(l:jdte:crystal-incubator)Crystal Incubator$(/l) can accelerate growth and harvest mature clusters.$(br2)$(bold)Recipe$()"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:rockmarrow_goo"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:rockmarrow_goo": 0,
+    "jdte:raw_rockvein_iron_cluster": 0,
+    "jdte:rockvein_iron_ingot": 0,
+    "jdte:mineral_mother_rock": 0
+  }
+}

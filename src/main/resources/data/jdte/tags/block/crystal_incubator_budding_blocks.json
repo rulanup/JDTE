@@ -1,5 +1,6 @@
 {
   "values": [
+    "jdte:mineral_mother_rock",
     "#c:budding_blocks",
     {
       "id": "minecraft:budding_amethyst",

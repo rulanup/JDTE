@@ -1,5 +1,6 @@
 {
   "values": [
+    "jdte:mineral_crystal_cluster",
     "#c:clusters",
     {
       "id": "minecraft:amethyst_cluster",

@@ -394,6 +394,9 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
             BlockEntity mother = serverLevel.getBlockEntity(motherPos);
             for (Direction direction : Direction.values()) {
                 BlockPos crystalPos = motherPos.relative(direction);
+                if (!serverLevel.hasChunkAt(crystalPos)) {
+                    continue;
+                }
                 BlockState crystalState = serverLevel.getBlockState(crystalPos);
                 if (isDynaMatureCrystal(mother, crystalState)
                         || (crystalState.is(JDTETags.CRYSTAL_INCUBATOR_HARVESTABLE_CRYSTALS)

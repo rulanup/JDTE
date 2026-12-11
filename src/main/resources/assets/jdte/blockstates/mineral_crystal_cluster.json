@@ -1,0 +1,238 @@
+{
+  "variants": {
+    "age=0,facing=down,growth_shape=plate": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=0,facing=east,growth_shape=plate": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=0,facing=north,growth_shape=plate": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=0,facing=south,growth_shape=plate": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=0,facing=up,growth_shape=plate": {
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=0,facing=west,growth_shape=plate": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_plate_0"
+    },
+    "age=1,facing=down,growth_shape=plate": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=1,facing=east,growth_shape=plate": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=1,facing=north,growth_shape=plate": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=1,facing=south,growth_shape=plate": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=1,facing=up,growth_shape=plate": {
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=1,facing=west,growth_shape=plate": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_plate_1"
+    },
+    "age=2,facing=down,growth_shape=plate": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=2,facing=east,growth_shape=plate": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=2,facing=north,growth_shape=plate": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=2,facing=south,growth_shape=plate": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=2,facing=up,growth_shape=plate": {
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=2,facing=west,growth_shape=plate": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_plate_2"
+    },
+    "age=0,facing=down,growth_shape=branch": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=0,facing=east,growth_shape=branch": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=0,facing=north,growth_shape=branch": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=0,facing=south,growth_shape=branch": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=0,facing=up,growth_shape=branch": {
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=0,facing=west,growth_shape=branch": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_branch_0"
+    },
+    "age=1,facing=down,growth_shape=branch": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=1,facing=east,growth_shape=branch": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=1,facing=north,growth_shape=branch": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=1,facing=south,growth_shape=branch": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=1,facing=up,growth_shape=branch": {
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=1,facing=west,growth_shape=branch": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_branch_1"
+    },
+    "age=2,facing=down,growth_shape=branch": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=2,facing=east,growth_shape=branch": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=2,facing=north,growth_shape=branch": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=2,facing=south,growth_shape=branch": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=2,facing=up,growth_shape=branch": {
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=2,facing=west,growth_shape=branch": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_branch_2"
+    },
+    "age=0,facing=down,growth_shape=nodule": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=0,facing=east,growth_shape=nodule": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=0,facing=north,growth_shape=nodule": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=0,facing=south,growth_shape=nodule": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=0,facing=up,growth_shape=nodule": {
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=0,facing=west,growth_shape=nodule": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_nodule_0"
+    },
+    "age=1,facing=down,growth_shape=nodule": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=1,facing=east,growth_shape=nodule": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=1,facing=north,growth_shape=nodule": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=1,facing=south,growth_shape=nodule": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=1,facing=up,growth_shape=nodule": {
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=1,facing=west,growth_shape=nodule": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_nodule_1"
+    },
+    "age=2,facing=down,growth_shape=nodule": {
+      "x": 180,
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    },
+    "age=2,facing=east,growth_shape=nodule": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    },
+    "age=2,facing=north,growth_shape=nodule": {
+      "x": 90,
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    },
+    "age=2,facing=south,growth_shape=nodule": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    },
+    "age=2,facing=up,growth_shape=nodule": {
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    },
+    "age=2,facing=west,growth_shape=nodule": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/mineral_crystal_nodule_2"
+    }
+  }
+}

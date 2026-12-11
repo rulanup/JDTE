@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "jdte:raw_rockvein_iron_cluster",
+    "jdte:mineral_mother_rock",
+    "jdte:mineral_crystal_cluster",
     "jdte:basic_time_accelerator",
     "jdte:advanced_time_accelerator",
     "jdte:advanced_entity_accelerator",

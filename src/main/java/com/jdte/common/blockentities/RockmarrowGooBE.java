@@ -52,6 +52,9 @@ public final class RockmarrowGooBE extends BlockEntity {
             int progress = previous != null && previous.matches(match.id(), inputId, outputId, recipe.ticks())
                     ? (int) Math.min(recipe.ticks(), previous.progress() + (long) WORK_INTERVAL) : 0;
             if (progress == recipe.ticks() && level.setBlockAndUpdate(target, recipe.output().defaultBlockState())) {
+                if (level.getBlockEntity(target) instanceof MineralGrowthBE growth) {
+                    growth.setSource(inputId);
+                }
                 jobs.remove(side);
                 level.playSound(null, target, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.85F);
             } else {

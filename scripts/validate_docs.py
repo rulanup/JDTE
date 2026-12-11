@@ -46,6 +46,9 @@ GUIDE_ALIASES = {
     "extended_experience_holder": "extended-machines",
     "extended_energy_transmitter": "extended-machines",
     "large_mineral_extractor": "mineral-extractor",
+    "raw_rockvein_iron_cluster": "rockmarrow-goo",
+    "mineral_mother_rock": "rockmarrow-goo",
+    "mineral_crystal_cluster": "rockmarrow-goo",
 }
 
 # Internal structure blocks are registered for world state, not as standalone machines.

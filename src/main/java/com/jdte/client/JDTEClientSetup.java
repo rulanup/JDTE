@@ -8,6 +8,7 @@ import com.jdte.client.renderers.AdvancedEnergyTransmitterBER;
 import com.jdte.client.renderers.AdvancedItemCollectorBER;
 import com.jdte.client.renderers.ExtendedExperienceHolderBER;
 import com.jdte.client.renderers.MineralExtractorBER;
+import com.jdte.client.renderers.MineralGrowthColors;
 import com.jdte.client.renderers.TimeAcceleratorBER;
 import com.jdte.client.screens.*;
 import com.jdte.common.integrations.BotanyPotsGreenhouseIntegration;
@@ -37,11 +38,22 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class JDTEClientSetup {
+    @SubscribeEvent
+    public static void registerMineralBlockColors(RegisterColorHandlersEvent.Block event) {
+        MineralGrowthColors.registerBlocks(event);
+    }
+
+    @SubscribeEvent
+    public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
+        MineralGrowthColors.registerItems(event);
+    }
+
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         // Guarded so the optional Botany Pots integration class never loads without the mod, and

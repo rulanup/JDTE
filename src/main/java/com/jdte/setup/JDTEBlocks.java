@@ -21,6 +21,10 @@ public class JDTEBlocks {
     public static final DeferredHolder<Block, Block> RAW_ROCKVEIN_IRON_CLUSTER =
             BLOCKS.register("raw_rockvein_iron_cluster",
                     () -> new Block(Block.Properties.of().strength(4.0F, 6.0F).requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block, MineralMotherRockBlock> MINERAL_MOTHER_ROCK =
+            BLOCKS.register("mineral_mother_rock", MineralMotherRockBlock::new);
+    public static final DeferredHolder<Block, MineralCrystalClusterBlock> MINERAL_CRYSTAL_CLUSTER =
+            BLOCKS.register("mineral_crystal_cluster", MineralCrystalClusterBlock::new);
 
     public static final DeferredHolder<Block, BasicTimeAcceleratorBlock> BASIC_TIME_ACCELERATOR = BLOCKS.register("basic_time_accelerator", BasicTimeAcceleratorBlock::new);
     public static final DeferredHolder<Block, AdvancedTimeAcceleratorBlock> ADVANCED_TIME_ACCELERATOR = BLOCKS.register("advanced_time_accelerator", AdvancedTimeAcceleratorBlock::new);

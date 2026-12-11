@@ -100,7 +100,7 @@ CATEGORIES = (
         40,
         (
             "crystal-incubator", "greenhouse", "large-greenhouse",
-            "mineral-extractor",
+            "mineral-extractor", "rockmarrow-goo",
         ),
         {"zh_cn": "温室与资源", "en_us": "Greenhouses & Resources"},
         {

@@ -1,20 +1,36 @@
 package com.jdte.gametest;
 
 import com.jdte.JDTE;
+import com.jdte.common.blockentities.MineralGrowthBE;
+import com.jdte.common.blockentities.RockmarrowGooBE;
+import com.jdte.common.blocks.MineralCrystalClusterBlock;
 import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTETags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 @GameTestHolder(JDTE.MODID)
 @PrefixGameTestTemplate(false)
@@ -46,5 +62,125 @@ public final class RockmarrowGameTests {
             helper.assertTrue(sender.getIngredients().stream().anyMatch(ingredient -> ingredient.test(result)),
                     "The basic item sender should use rockvein iron");
         });
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 1000)
+    public static void motherRockGrowsOreAndPreservesItsSample(GameTestHelper helper) {
+        BlockPos crystalPos = SAMPLE.above();
+        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        helper.setBlock(SAMPLE, Blocks.DEEPSLATE_IRON_ORE);
+        for (Direction side : Direction.values()) {
+            if (side != Direction.WEST && side != Direction.UP) {
+                helper.setBlock(SAMPLE.relative(side), Blocks.STONE);
+            }
+        }
+        var level = helper.getLevel();
+        BlockPos motherWorldPos = helper.absolutePos(SAMPLE);
+        BlockPos crystalWorldPos = helper.absolutePos(crystalPos);
+        ResourceLocation expectedSource = BuiltInRegistries.BLOCK.getKey(Blocks.DEEPSLATE_IRON_ORE);
+        helper.startSequence().thenWaitUntil(() -> {
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), SAMPLE);
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
+            var state = level.getBlockState(crystalWorldPos);
+            helper.assertTrue(state.getValue(MineralCrystalClusterBlock.AGE) == MineralCrystalClusterBlock.MATURE_AGE,
+                    "The exposed face should grow a mature crystal");
+        }).thenExecute(() -> {
+            var mother = (MineralGrowthBE) helper.getBlockEntity(SAMPLE);
+            var crystal = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
+            var motherState = mother.getBlockState();
+            var crystalState = crystal.getBlockState();
+            helper.assertTrue(motherState.is(JDTETags.CRYSTAL_INCUBATOR_BUDDING_BLOCKS)
+                            && crystalState.is(JDTETags.CRYSTAL_INCUBATOR_HARVESTABLE_CRYSTALS),
+                    "The incubator should recognize both mineral growth blocks");
+            helper.assertTrue(expectedSource.equals(mother.source()) && expectedSource.equals(crystal.source()),
+                    "The mother and its crystal should record the original deepslate ore");
+
+            var stonePickaxe = new ItemStack(Items.STONE_PICKAXE);
+            var oreDrops = Block.getDrops(crystalState, level, crystalWorldPos, crystal, null, stonePickaxe);
+            helper.assertTrue(oreDrops.size() == 1 && oreDrops.getFirst().is(Items.RAW_IRON),
+                    "A mature iron crystal should drop raw iron");
+            var silkPickaxe = new ItemStack(Items.IRON_PICKAXE);
+            silkPickaxe.enchant(level.registryAccess().holderOrThrow(Enchantments.SILK_TOUCH), 1);
+            var silkDrops = Block.getDrops(crystalState, level, crystalWorldPos, crystal, null, silkPickaxe);
+            helper.assertTrue(silkDrops.size() == 1 && silkDrops.getFirst().is(Items.DEEPSLATE_IRON_ORE),
+                    "Silk Touch should preserve the source ore variant");
+
+            var motherTag = mother.saveWithFullMetadata(level.registryAccess());
+            var restored = (MineralGrowthBE) BlockEntity.loadStatic(motherWorldPos, motherState, motherTag, level.registryAccess());
+            helper.assertTrue(restored != null && expectedSource.equals(restored.source()),
+                    "The mother rock should restore the sample from its saved data");
+            var motherDrops = Block.getDrops(motherState, level, motherWorldPos, mother, null, stonePickaxe);
+            helper.assertTrue(motherDrops.size() == 1
+                            && expectedSource.equals(motherDrops.getFirst().get(JDTEDataComponents.MINERAL_SOURCE.get())),
+                    "Mining the mother rock should preserve its sample on the item");
+
+            helper.setBlock(crystalPos, Blocks.AIR);
+            motherState.randomTick(level, motherWorldPos, level.random);
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
+            var bud = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
+            var budDrops = Block.getDrops(bud.getBlockState(), level, crystalWorldPos, bud, null, stonePickaxe);
+            helper.assertTrue(budDrops.isEmpty(), "A new bud should not produce ore");
+
+            helper.setBlock(SAMPLE, Blocks.AIR);
+            ItemStack motherStack = motherDrops.getFirst();
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, motherStack);
+            BlockPos support = motherWorldPos.below();
+            var hit = new BlockHitResult(Vec3.atCenterOf(support).add(0, 0.5, 0),
+                    Direction.UP, support, false);
+            motherStack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), SAMPLE);
+            var replacedMother = (MineralGrowthBE) helper.getBlockEntity(SAMPLE);
+            helper.assertTrue(expectedSource.equals(replacedMother.source()),
+                    "Placing the harvested mother rock should restore its sample");
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 140)
+    public static void removingCatalysisRecipeCancelsInFlightConversion(GameTestHelper helper) {
+        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        helper.setBlock(SAMPLE, Blocks.IRON_ORE);
+        var level = helper.getLevel();
+        var goo = (RockmarrowGooBE) helper.getBlockEntity(GOO);
+        helper.startSequence().thenWaitUntil(() -> {
+            var work = goo.saveWithoutMetadata(level.registryAccess()).getCompound("conversions");
+            helper.assertTrue(work.contains("east") && Math.floorMod(level.getGameTime() + goo.getBlockPos().asLong(), 20) == 0,
+                    "The iron conversion should be active at a gel tick");
+        }).thenExecute(() -> {
+            var recipes = level.getRecipeManager();
+            var previous = List.copyOf(recipes.getRecipes());
+            try {
+                ResourceLocation removedRecipe = JDTE.id("gel_catalysis/iron_ore");
+                recipes.replaceRecipes(previous.stream()
+                        .filter(holder -> !holder.id().equals(removedRecipe))
+                        .toList());
+                goo.tick(level);
+                var work = goo.saveWithoutMetadata(level.registryAccess()).getCompound("conversions");
+                helper.assertTrue(!work.contains("east"), "A removed recipe must clear active progress");
+                helper.assertBlockPresent(Blocks.IRON_ORE, SAMPLE);
+            } finally {
+                recipes.replaceRecipes(previous);
+            }
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void missingMineralSourcePersistsAndStaysInactive(GameTestHelper helper) {
+        helper.setBlock(GOO, JDTEBlocks.MINERAL_MOTHER_ROCK.get());
+        var level = helper.getLevel();
+        var worldPos = helper.absolutePos(GOO);
+        var mother = (MineralGrowthBE) helper.getBlockEntity(GOO);
+        var missing = ResourceLocation.parse("missing_ore_mod:old_ore");
+        mother.setSource(missing);
+        var state = mother.getBlockState();
+        state.randomTick(level, worldPos, level.random);
+        for (Direction side : Direction.values()) {
+            helper.assertBlockNotPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), GOO.relative(side));
+        }
+        var tag = mother.saveWithFullMetadata(level.registryAccess());
+        var restored = (MineralGrowthBE) BlockEntity.loadStatic(worldPos, state, tag, level.registryAccess());
+        helper.assertTrue(restored != null && missing.equals(restored.source()) && restored.sourceBlock() == null,
+                "An unavailable ore should retain its registry ID across saving and loading");
+        helper.succeed();
     }
 }

@@ -4,6 +4,7 @@ import com.jdte.JDTE;
 import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,9 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.ROCKMARROW_GOO.get());
                 output.accept(JDTEItems.RAW_ROCKVEIN_IRON_CLUSTER.get());
                 output.accept(JDTEItems.ROCKVEIN_IRON_INGOT.get());
+                ItemStack ironMotherRock = new ItemStack(JDTEItems.MINERAL_MOTHER_ROCK.get());
+                ironMotherRock.set(JDTEDataComponents.MINERAL_SOURCE.get(), ResourceLocation.withDefaultNamespace("iron_ore"));
+                output.accept(ironMotherRock);
 
                 // Upgrade cards
                 JDTEItems.upgrades().forEach(item -> output.accept(item.get()));
