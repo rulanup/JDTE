@@ -1,0 +1,67 @@
+package com.jdte.client.jei.gelcatalysis;
+
+import com.jdte.client.MineralSurveyClientCache;
+import com.jdte.common.content.JDTEContentControl;
+import com.jdte.common.minerals.MineralCatalysisHelper;
+import com.jdte.common.recipes.GelCatalysisRecipe;
+import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEDataComponents;
+import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTERecipes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe recipe) {
+    public static List<GelCatalysisJeiRecipe> getRecipes() {
+        var client = Minecraft.getInstance();
+        if (client == null || client.level == null) {
+            return List.of();
+        }
+        var recipes = new ArrayList<>(client.level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get()));
+        var declared = recipes.stream().map(holder -> holder.value().input()).collect(Collectors.toUnmodifiableSet());
+        for (var id : MineralSurveyClientCache.universalOres()) {
+            BuiltInRegistries.BLOCK.getOptional(id).filter(block -> !declared.contains(block))
+                    .ifPresent(block -> recipes.add(MineralCatalysisHelper.universalRecipe(block)));
+        }
+        var control = JDTEContentControl.current();
+        return recipes.stream().filter(holder -> control.isRecipeEnabled(holder.id()))
+                .map(holder -> new GelCatalysisJeiRecipe(holder.id(), holder.value()))
+                .filter(recipe -> !recipe.goos().isEmpty()).toList();
+    }
+
+    public static List<ItemStack> allGoos() {
+        return List.of(new ItemStack(JDTEItems.ROCKMARROW_GOO.get()), new ItemStack(JDTEItems.EMBERCALYX_GOO.get()),
+                new ItemStack(JDTEItems.STARPENDANT_GOO.get()), new ItemStack(JDTEItems.DUSKTIDE_GOO.get()));
+    }
+
+    public List<ItemStack> goos() {
+        List<ItemStack> goos = allGoos();
+        List<ItemStack> eligible = new ArrayList<>();
+        for (int tier = 1; tier <= goos.size(); tier++) {
+            ItemStack goo = goos.get(tier - 1);
+            if (recipe().acceptsTier(tier) && JDTEContentControl.current()
+                    .isBlockEnabled(BuiltInRegistries.ITEM.getKey(goo.getItem()))) {
+                eligible.add(goo);
+            }
+        }
+        return eligible;
+    }
+
+    public ItemStack output() {
+        ItemStack result = new ItemStack(recipe().output());
+        if (makesMotherRock()) {
+            result.set(JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(recipe().input()));
+        }
+        return result;
+    }
+
+    public boolean makesMotherRock() {
+        return recipe().output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get();
+    }
+}

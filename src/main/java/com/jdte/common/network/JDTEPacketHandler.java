@@ -24,6 +24,7 @@ import com.jdte.common.network.data.WrenchAreaAdjustResultPayload;
 import com.jdte.common.network.data.WrenchAreaSelectionPayload;
 import com.jdte.common.network.data.SpawnEggRecipeSyncPayload;
 import com.jdte.common.network.data.LootFabricatorLootSyncPayload;
+import com.jdte.common.network.data.MineralCatalysisSyncPayload;
 import com.jdte.common.network.data.MineralSurveySyncPayload;
 import com.jdte.common.network.data.MineralExtractorOutputPagePayload;
 import com.jdte.common.network.data.MineralSurveyOpenPayload;
@@ -123,6 +124,8 @@ public class JDTEPacketHandler {
         registrar.playToClient(SpawnEggRecipeSyncPayload.TYPE, SpawnEggRecipeSyncPayload.STREAM_CODEC, SpawnEggRecipeSyncPacket::handle);
         registrar.playToClient(LootFabricatorLootSyncPayload.TYPE, LootFabricatorLootSyncPayload.STREAM_CODEC, LootFabricatorLootSyncPacket::handle);
         registrar.playToClient(MineralSurveySyncPayload.TYPE, MineralSurveySyncPayload.STREAM_CODEC, MineralSurveySyncPacket::handle);
+        registrar.playToClient(MineralCatalysisSyncPayload.TYPE, MineralCatalysisSyncPayload.STREAM_CODEC,
+                MineralSurveySyncPacket::handleCatalysis);
         registrar.playToServer(MineralExtractorOutputPagePayload.TYPE,
                 MineralExtractorOutputPagePayload.STREAM_CODEC, MineralExtractorOutputPagePacket::handle);
         registrar.playToClient(MineralSurveyOpenPayload.TYPE, MineralSurveyOpenPayload.STREAM_CODEC,

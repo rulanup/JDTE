@@ -56,6 +56,10 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("jei")) {
+            NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent recipesEvent) ->
+                    com.jdte.client.jei.JDTEJeiPlugin.refreshGelCatalysisRecipes());
+        }
         // Guarded so the optional Botany Pots integration class never loads without the mod, and
         // registered here so the client-only event class never loads on the dedicated server.
         if (ModList.get().isLoaded("botanypots")) {

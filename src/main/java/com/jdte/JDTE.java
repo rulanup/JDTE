@@ -50,6 +50,8 @@ import com.jdte.common.recipes.GreenhouseCropResolver;
 import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.network.data.SpawnEggRecipeSyncPayload;
 import com.jdte.common.network.data.LootFabricatorLootSyncPayload;
+import com.jdte.common.minerals.MineralCatalysisHelper;
+import com.jdte.common.network.data.MineralCatalysisSyncPayload;
 import com.jdte.common.network.data.MineralSurveySyncPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -192,14 +194,18 @@ public class JDTE {
                 mineralExtractorEnabled
                         ? MineralSurveyIndex.surveys(event.getPlayerList().getServer())
                         : java.util.List.of());
+        MineralCatalysisSyncPayload catalysisPayload = new MineralCatalysisSyncPayload(
+                MineralCatalysisHelper.universalSamples(event.getPlayerList().getServer().overworld()));
         if (event.getPlayer() != null) {
             PacketDistributor.sendToPlayer(event.getPlayer(), payload);
             PacketDistributor.sendToPlayer(event.getPlayer(), lootPayload);
             PacketDistributor.sendToPlayer(event.getPlayer(), mineralPayload);
+            PacketDistributor.sendToPlayer(event.getPlayer(), catalysisPayload);
         } else {
             PacketDistributor.sendToAllPlayers(payload);
             PacketDistributor.sendToAllPlayers(lootPayload);
             PacketDistributor.sendToAllPlayers(mineralPayload);
+            PacketDistributor.sendToAllPlayers(catalysisPayload);
         }
     }
 

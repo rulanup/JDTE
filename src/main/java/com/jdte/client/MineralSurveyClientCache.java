@@ -4,11 +4,14 @@ import com.jdte.client.jei.JDTEJeiPlugin;
 import com.jdte.common.minerals.MineralSurveyData;
 import com.jdte.common.minerals.MineralSurveyIndex;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
 
 import java.util.List;
 
 public final class MineralSurveyClientCache {
     private static List<MineralSurveyData> surveys = List.of();
+    private static List<ResourceLocation> universalOres = List.of();
     private static boolean synced;
 
     private MineralSurveyClientCache() { }
@@ -18,7 +21,20 @@ public final class MineralSurveyClientCache {
         if (synced && surveys.equals(updated)) return;
         surveys = updated;
         synced = true;
-        JDTEJeiPlugin.refreshMineralExtractorRecipes();
+        if (ModList.get().isLoaded("jei")) {
+            JDTEJeiPlugin.refreshMineralExtractorRecipes();
+        }
+    }
+
+    public static void setUniversalOres(List<ResourceLocation> ores) {
+        universalOres = List.copyOf(ores);
+        if (ModList.get().isLoaded("jei")) {
+            JDTEJeiPlugin.refreshGelCatalysisRecipes();
+        }
+    }
+
+    public static List<ResourceLocation> universalOres() {
+        return universalOres;
     }
 
     public static List<MineralSurveyData> get() {
@@ -46,6 +62,7 @@ public final class MineralSurveyClientCache {
 
     public static void reset() {
         surveys = List.of();
+        universalOres = List.of();
         synced = false;
     }
 }

@@ -17,7 +17,9 @@ import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public final class MineralCatalysisHelper {
     public static final int UNIVERSAL_TIER = 4;
@@ -64,6 +66,18 @@ public final class MineralCatalysisHelper {
         return new RecipeHolder<>(JDTE.id("gel_catalysis/auto/" + id.getNamespace() + "/" + id.getPath()),
                 new GelCatalysisRecipe(source, JDTEBlocks.MINERAL_MOTHER_ROCK.get(), UNIVERSAL_CATALYSIS_TICKS,
                         UNIVERSAL_TIER, UNIVERSAL_GROWTH_TICKS, Optional.empty()));
+    }
+
+    public static List<ResourceLocation> universalSamples(ServerLevel level) {
+        var declared = level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get()).stream()
+                .map(holder -> holder.value().input()).collect(Collectors.toUnmodifiableSet());
+        var candidates = new HashSet<>(MineralSurveyIndex.detectedOres(level.getServer()));
+        BuiltInRegistries.BLOCK.getTag(Tags.Blocks.ORES).ifPresent(tag -> tag.forEach(holder ->
+                candidates.add(BuiltInRegistries.BLOCK.getKey(holder.value()))));
+        return candidates.stream().filter(id -> BuiltInRegistries.BLOCK.getOptional(id)
+                        .filter(block -> !declared.contains(block) && !block.defaultBlockState().hasBlockEntity()
+                                && isDetectedOre(level, block.defaultBlockState())).isPresent())
+                .sorted().toList();
     }
 
     private static boolean isDetectedOre(ServerLevel level, BlockState input) {

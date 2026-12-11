@@ -15,6 +15,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MineralSurveySyncPayloadTest {
     @Test
+    void catalysisSyncSendsModdedSamplesAndEmptyReloads() {
+        for (var expected : List.of(
+                new MineralCatalysisSyncPayload(List.of(ResourceLocation.parse("mekanism:osmium_ore"))),
+                new MineralCatalysisSyncPayload(List.of()))) {
+            RegistryFriendlyByteBuf buffer = buffer();
+            try {
+                MineralCatalysisSyncPayload.STREAM_CODEC.encode(buffer, expected);
+                assertEquals(expected, MineralCatalysisSyncPayload.STREAM_CODEC.decode(buffer));
+                assertEquals(0, buffer.readableBytes());
+            } finally {
+                buffer.release();
+            }
+        }
+    }
+
+    @Test
     void syncPayloadUsesJdteIdentityAndRoundTrips() {
         assertEquals("jdte", MineralSurveySyncPayload.TYPE.id().getNamespace());
         assertEquals("mineral_survey_sync", MineralSurveySyncPayload.TYPE.id().getPath());
