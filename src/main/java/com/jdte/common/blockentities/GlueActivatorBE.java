@@ -3,12 +3,15 @@ package com.jdte.common.blockentities;
 import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.FilterableBE;
+import com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base;
 import com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControlledBE;
+import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandler;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
+import com.jdte.common.blocks.RockmarrowGooBlock;
 import com.jdte.common.upgrades.UpgradeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -71,15 +74,12 @@ public abstract class GlueActivatorBE extends BaseMachineBE implements Filterabl
             for (int y = (int) area.minY; y <= (int) area.maxY; y++) {
                 for (int z = (int) area.minZ; z <= (int) area.maxZ; z++) {
                     mutablePos.set(x, y, z);
+                    if (!serverLevel.hasChunkAt(mutablePos)) continue;
                     BlockState blockState = serverLevel.getBlockState(mutablePos);
-                    BlockEntity blockEntity = serverLevel.getBlockEntity(mutablePos);
-
-                    if (blockEntity instanceof com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base) {
-                        if (!blockState.getValue(com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base.ALIVE)) {
-                            if (tryReviveGoo(serverLevel, mutablePos.immutable(), blockState)) {
-                                return; // One activation per tick
-                            }
-                        }
+                    if (blockState.hasProperty(GooBlock_Base.ALIVE) && !blockState.getValue(GooBlock_Base.ALIVE)
+                            && serverLevel.getBlockEntity(mutablePos) instanceof GooBlockBE_Base
+                            && tryReviveGoo(serverLevel, mutablePos.immutable(), blockState)) {
+                        return;
                     }
                 }
             }
@@ -90,11 +90,9 @@ public abstract class GlueActivatorBE extends BaseMachineBE implements Filterabl
         ItemStack reviveItem = itemHandler.getStackInSlot(REVIVE_SLOT);
         if (reviveItem.isEmpty()) return false;
 
-        // Check if the item is a valid revival item for this goo tier
-        if (!isValidRevivalItem(reviveItem)) return false;
-
-        // Revive the goo
-        serverLevel.setBlock(pos, state.setValue(com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base.ALIVE, true), 3);
+        boolean validFood = state.getBlock() instanceof RockmarrowGooBlock goo
+                ? goo.validRevivalItem(reviveItem) : isValidRevivalItem(reviveItem);
+        if (!validFood || !serverLevel.setBlockAndUpdate(pos, state.setValue(GooBlock_Base.ALIVE, true))) return false;
 
         // Consume item
         if (!UpgradeHelper.hasCreativeUpgrade(this)) {

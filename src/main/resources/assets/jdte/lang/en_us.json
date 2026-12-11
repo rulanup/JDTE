@@ -3,7 +3,7 @@
   "block.jdte.rockmarrow_goo": "Rockmarrow Goo",
   "block.jdte.raw_rockvein_iron_cluster": "Raw Rockvein Iron Cluster",
   "item.jdte.rockvein_iron_ingot": "Rockvein Iron Ingot",
-  "jdte.tooltip.rockmarrow_goo": "Catalyzes Ferricore Blocks into Rockvein Iron Clusters and coal, copper, or iron ore into Mother Rocks.",
+  "jdte.tooltip.rockmarrow_goo": "Feed sugar or rotten flesh to catalyze adjacent Ferricore Blocks and coal, copper, or iron ores.",
   "block.jdte.mineral_mother_rock": "Mineral Mother Rock",
   "block.jdte.mineral_crystal_cluster": "Mineral Crystal Cluster",
   "jdte.tooltip.mineral_source": "Mineral sample: %s",

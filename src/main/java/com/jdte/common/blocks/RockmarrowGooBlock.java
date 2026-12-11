@@ -1,5 +1,6 @@
 package com.jdte.common.blocks;
 
+import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.common.blockentities.RockmarrowGooBE;
 import com.jdte.setup.JDTEBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -9,9 +10,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -20,9 +18,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class RockmarrowGooBlock extends Block implements EntityBlock {
-    public RockmarrowGooBlock() {
-        super(Properties.of().strength(1.5F).sound(SoundType.FUNGUS));
+public final class RockmarrowGooBlock extends GooBlock_Base {
+    @Override
+    public boolean validRevivalItem(ItemStack stack) {
+        return super.validRevivalItem(stack);
     }
 
     @Override

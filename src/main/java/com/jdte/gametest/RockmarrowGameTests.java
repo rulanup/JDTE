@@ -1,5 +1,6 @@
 package com.jdte.gametest;
 
+import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.common.blockentities.RockmarrowGooBE;
@@ -41,9 +42,40 @@ public final class RockmarrowGameTests {
     private RockmarrowGameTests() {
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 120)
+    public static void dormantGooRequiresFoodAndSpreadsOnSixFaces(GameTestHelper helper) {
+        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        helper.setBlock(SAMPLE, Blocks.COAL_ORE);
+        helper.setBlock(GOO.west(), Blocks.IRON_ORE);
+        var goo = (RockmarrowGooBE) helper.getBlockEntity(GOO);
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(GOO);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        var food = new ItemStack(Items.SUGAR, 2);
+        var wrongFood = new ItemStack(Items.BLAZE_POWDER);
+        helper.startSequence().thenIdle(40).thenExecute(() -> {
+            var state = level.getBlockState(pos);
+            helper.assertTrue(!state.getValue(GooBlock_Base.ALIVE) && goo.getRemainingTimeFor(Direction.EAST) == -1,
+                    "A dormant goo should leave adjacent ore alone");
+            state.useItemOn(wrongFood, level, player, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(wrongFood.getCount() == 1 && !level.getBlockState(pos).getValue(GooBlock_Base.ALIVE),
+                    "Food from a different tier should leave the goo dormant");
+            state.useItemOn(food, level, player, InteractionHand.MAIN_HAND, hit);
+            level.getBlockState(pos).useItemOn(food, level, player, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(food.getCount() == 1 && level.getBlockState(pos).getValue(GooBlock_Base.ALIVE),
+                    "One valid food should revive the goo and a second feeding should leave it unchanged");
+        }).thenWaitUntil(() -> {
+            var data = goo.getUpdateTag(level.registryAccess()).getCompound("conversions");
+            helper.assertTrue(data.contains("east") && data.contains("west")
+                            && goo.getRemainingTimeFor(Direction.EAST) < goo.getCraftingDuration(Direction.EAST),
+                    "Both faces should sync conversion progress for JDT's spread renderer");
+        }).thenSucceed();
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 480)
     public static void rockmarrowCatalyzesFerricoreIntoSmeltableRockveinIron(GameTestHelper helper) {
-        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        placeActiveGoo(helper);
         helper.setBlock(SAMPLE, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("justdirethings:ferricore_block")));
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER.get(), SAMPLE);
@@ -67,7 +99,7 @@ public final class RockmarrowGameTests {
     @GameTest(template = "solar_empty", timeoutTicks = 1000)
     public static void motherRockGrowsOreAndPreservesItsSample(GameTestHelper helper) {
         BlockPos crystalPos = SAMPLE.above();
-        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        placeActiveGoo(helper);
         helper.setBlock(SAMPLE, Blocks.DEEPSLATE_IRON_ORE);
         for (Direction side : Direction.values()) {
             if (side != Direction.WEST && side != Direction.UP) {
@@ -138,7 +170,7 @@ public final class RockmarrowGameTests {
 
     @GameTest(template = "solar_empty", timeoutTicks = 140)
     public static void removingCatalysisRecipeCancelsInFlightConversion(GameTestHelper helper) {
-        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
+        placeActiveGoo(helper);
         helper.setBlock(SAMPLE, Blocks.IRON_ORE);
         var level = helper.getLevel();
         var goo = (RockmarrowGooBE) helper.getBlockEntity(GOO);
@@ -182,5 +214,9 @@ public final class RockmarrowGameTests {
         helper.assertTrue(restored != null && missing.equals(restored.source()) && restored.sourceBlock() == null,
                 "An unavailable ore should retain its registry ID across saving and loading");
         helper.succeed();
+    }
+
+    private static void placeActiveGoo(GameTestHelper helper) {
+        helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
     }
 }

@@ -14,6 +14,8 @@ item_ids:
 
 <BlockImage id="jdte:rockmarrow_goo" scale="2" />
 
+Placed goo starts dormant. Right-click it with sugar or rotten flesh, or supply food automatically with a Glue Activator. The goo spreads over neighboring materials as it catalyzes them. JDT's settings determine whether it goes dormant after each completed conversion.
+
 Place Rockmarrow Goo next to a Ferricore Block. After about 20 seconds, the block becomes a Raw Rockvein Iron Cluster. Mine it with a stone pickaxe or better, then smelt it in a furnace or blast furnace for nine Rockvein Iron Ingots. The Basic Item Sender uses Rockvein Iron.
 
 ## Growing a Mineral Mother Rock

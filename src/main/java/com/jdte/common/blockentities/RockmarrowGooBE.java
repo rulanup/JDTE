@@ -1,5 +1,8 @@
 package com.jdte.common.blockentities;
 
+import com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base;
+import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
+import com.direwolf20.justdirethings.setup.Config;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTERecipes;
@@ -13,14 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public final class RockmarrowGooBE extends BlockEntity {
+public final class RockmarrowGooBE extends GooBlockBE_Base {
     private static final int WORK_INTERVAL = 20;
     private final Map<Direction, Job> jobs = new EnumMap<>(Direction.class);
 
@@ -28,10 +30,31 @@ public final class RockmarrowGooBE extends BlockEntity {
         super(JDTEBlockEntities.ROCKMARROW_GOO.get(), pos, state);
     }
 
+    @Override
+    public int getTier() {
+        return 1;
+    }
+
+    @Override
+    public int getCraftingDuration(Direction side) {
+        Job job = jobs.get(side);
+        return job == null ? -1 : job.ticks();
+    }
+
+    @Override
+    public int getRemainingTimeFor(Direction side) {
+        Job job = jobs.get(side);
+        return job == null ? -1 : Math.max(1, job.ticks() - job.progress());
+    }
+
     public void tick(ServerLevel level) {
         if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), WORK_INTERVAL) != 0) {
             return;
         }
+        if (jobs.isEmpty() && !getBlockState().getValue(GooBlock_Base.ALIVE)) {
+            return;
+        }
+        boolean changed = false;
         List<RecipeHolder<GelCatalysisRecipe>> recipes =
                 level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
         for (Direction side : Direction.values()) {
@@ -42,14 +65,19 @@ public final class RockmarrowGooBE extends BlockEntity {
             BlockState input = level.getBlockState(target);
             RecipeHolder<GelCatalysisRecipe> match = input.hasBlockEntity() ? null : findRecipe(recipes, input);
             if (match == null) {
-                if (jobs.remove(side) != null) setChanged();
+                changed |= jobs.remove(side) != null;
                 continue;
             }
             GelCatalysisRecipe recipe = match.value();
             ResourceLocation inputId = BuiltInRegistries.BLOCK.getKey(input.getBlock());
             ResourceLocation outputId = BuiltInRegistries.BLOCK.getKey(recipe.output());
             Job previous = jobs.get(side);
-            int progress = previous != null && previous.matches(match.id(), inputId, outputId, recipe.ticks())
+            boolean continuing = previous != null && previous.matches(match.id(), inputId, outputId, recipe.ticks());
+            if (!continuing && !getBlockState().getValue(GooBlock_Base.ALIVE)) {
+                changed |= jobs.remove(side) != null;
+                continue;
+            }
+            int progress = continuing
                     ? (int) Math.min(recipe.ticks(), previous.progress() + (long) WORK_INTERVAL) : 0;
             if (progress == recipe.ticks() && level.setBlockAndUpdate(target, recipe.output().defaultBlockState())) {
                 if (level.getBlockEntity(target) instanceof MineralGrowthBE growth) {
@@ -57,10 +85,20 @@ public final class RockmarrowGooBE extends BlockEntity {
                 }
                 jobs.remove(side);
                 level.playSound(null, target, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.85F);
+                if (getBlockState().getValue(GooBlock_Base.ALIVE) && Config.GOO_CAN_DIE.get()
+                        && level.random.nextFloat() < Config.GOO_DEATH_CHANCE.get()) {
+                    level.setBlockAndUpdate(worldPosition, getBlockState().setValue(GooBlock_Base.ALIVE, false));
+                    level.playSound(null, worldPosition, SoundEvents.VEX_DEATH, SoundSource.BLOCKS, 1.0F, 0.25F);
+                }
+                changed = true;
             } else {
-                jobs.put(side, new Job(match.id(), inputId, outputId, recipe.ticks(), progress));
+                Job next = new Job(match.id(), inputId, outputId, recipe.ticks(), progress);
+                jobs.put(side, next);
+                changed |= !next.equals(previous);
             }
-            setChanged();
+        }
+        if (changed) {
+            markDirtyClient();
         }
     }
 
@@ -76,7 +114,7 @@ public final class RockmarrowGooBE extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         CompoundTag conversions = new CompoundTag();
         for (var entry : jobs.entrySet()) {
@@ -93,7 +131,7 @@ public final class RockmarrowGooBE extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         jobs.clear();
         CompoundTag conversions = tag.getCompound("conversions");
