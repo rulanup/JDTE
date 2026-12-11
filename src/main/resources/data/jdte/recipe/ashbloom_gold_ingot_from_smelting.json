@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "jdte:raw_ashbloom_gold_cluster"
+  },
+  "result": {
+    "id": "jdte:ashbloom_gold_ingot",
+    "count": 9
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

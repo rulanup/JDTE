@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "minecraft:deepslate_redstone_ore",
+  "output": "jdte:mineral_mother_rock",
+  "tier": 2,
+  "ticks": 320
+}

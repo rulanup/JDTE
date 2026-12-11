@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:blazegold_block",
+  "output": "jdte:raw_ashbloom_gold_cluster",
+  "tier": 2,
+  "ticks": 520
+}

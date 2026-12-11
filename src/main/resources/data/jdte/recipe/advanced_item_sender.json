@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": { "item": "jdte:basic_item_sender" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:diamond" },
-    "R": { "item": "minecraft:redstone" }
+    "B": {
+      "item": "jdte:basic_item_sender"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     "GRG",

@@ -232,7 +232,7 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(JDTEBlockEntities.ROCKMARROW_GOO.get(),
+        event.registerBlockEntityRenderer(JDTEBlockEntities.MINERAL_GOO.get(),
                 com.direwolf20.justdirethings.client.blockentityrenders.baseber.GooBlockRender_Base::new);
         // Time Accelerators
         event.registerBlockEntityRenderer(JDTEBlockEntities.BASIC_TIME_ACCELERATOR.get(), TimeAcceleratorBER::new);

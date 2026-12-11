@@ -11,7 +11,7 @@ import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
-import com.jdte.common.blocks.RockmarrowGooBlock;
+import com.jdte.common.blocks.MineralGooBlock;
 import com.jdte.common.upgrades.UpgradeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -90,7 +90,7 @@ public abstract class GlueActivatorBE extends BaseMachineBE implements Filterabl
         ItemStack reviveItem = itemHandler.getStackInSlot(REVIVE_SLOT);
         if (reviveItem.isEmpty()) return false;
 
-        boolean validFood = state.getBlock() instanceof RockmarrowGooBlock goo
+        boolean validFood = state.getBlock() instanceof MineralGooBlock goo
                 ? goo.validRevivalItem(reviveItem) : isValidRevivalItem(reviveItem);
         if (!validFood || !serverLevel.setBlockAndUpdate(pos, state.setValue(GooBlock_Base.ALIVE, true))) return false;
 

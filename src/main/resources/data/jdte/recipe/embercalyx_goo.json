@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "J": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "G": {
+      "item": "justdirethings:gooblock_tier2"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    " S ",
+    "IJI",
+    " G "
+  ],
+  "result": {
+    "id": "jdte:embercalyx_goo"
+  }
+}

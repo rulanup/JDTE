@@ -49,6 +49,12 @@ GUIDE_ALIASES = {
     "raw_rockvein_iron_cluster": "rockmarrow-goo",
     "mineral_mother_rock": "rockmarrow-goo",
     "mineral_crystal_cluster": "rockmarrow-goo",
+    "embercalyx_goo": "rockmarrow-goo",
+    "raw_ashbloom_gold_cluster": "rockmarrow-goo",
+    "starpendant_goo": "rockmarrow-goo",
+    "raw_starprism_cluster": "rockmarrow-goo",
+    "dusktide_goo": "rockmarrow-goo",
+    "raw_tide_etched_alloy_cluster": "rockmarrow-goo",
 }
 
 # Internal structure blocks are registered for world state, not as standalone machines.

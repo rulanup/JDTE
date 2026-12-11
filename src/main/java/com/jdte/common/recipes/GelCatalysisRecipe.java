@@ -1,6 +1,7 @@
 package com.jdte.common.recipes;
 
 import com.jdte.setup.JDTERecipes;
+import com.jdte.common.blocks.MineralMotherRockBlock;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -18,7 +19,11 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-public record GelCatalysisRecipe(Block input, Block output, int ticks) implements Recipe<SingleRecipeInput> {
+public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier) implements Recipe<SingleRecipeInput> {
+    public boolean acceptsTier(int gooTier) {
+        return gooTier == tier || gooTier > tier && output instanceof MineralMotherRockBlock;
+    }
+
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
         return input.item().is(this.input.asItem());
@@ -58,12 +63,14 @@ public record GelCatalysisRecipe(Block input, Block output, int ticks) implement
         private static final MapCodec<GelCatalysisRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(GelCatalysisRecipe::input),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("output").forGetter(GelCatalysisRecipe::output),
-                Codec.intRange(1, Integer.MAX_VALUE).fieldOf("ticks").forGetter(GelCatalysisRecipe::ticks)
+                Codec.intRange(1, Integer.MAX_VALUE).fieldOf("ticks").forGetter(GelCatalysisRecipe::ticks),
+                Codec.intRange(1, 4).optionalFieldOf("tier", 1).forGetter(GelCatalysisRecipe::tier)
         ).apply(instance, GelCatalysisRecipe::new));
         private static final StreamCodec<RegistryFriendlyByteBuf, GelCatalysisRecipe> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.registry(Registries.BLOCK), GelCatalysisRecipe::input,
                 ByteBufCodecs.registry(Registries.BLOCK), GelCatalysisRecipe::output,
                 ByteBufCodecs.VAR_INT, GelCatalysisRecipe::ticks,
+                ByteBufCodecs.VAR_INT, GelCatalysisRecipe::tier,
                 GelCatalysisRecipe::new
         );
 

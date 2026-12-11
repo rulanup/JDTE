@@ -20,12 +20,41 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:rockmarrow_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Higher Tiers$()$(br2)$(li)$(bold)Embercalyx Goo$() feeds on nether wart or blaze powder. It turns Blazegold Blocks into Raw Ashbloom Gold Clusters and accepts gold, redstone, lapis, and nether quartz ores. Ashbloom Gold Ingots go into the Advanced Item Sender.$(li)$(bold)Starpendant Goo$() feeds on chorus fruit or ender pearls. It turns Celestigem Blocks into Raw Starprism Clusters and accepts diamond and emerald ores. Starprism Ingots go into the Extended Item Sender.$(li)$(bold)Dusktide Goo$() feeds on sculk or sculk catalysts. It turns Eclipse Alloy Blocks into Raw Tide-Etched Alloy Clusters and accepts ancient debris. Tide-Etched Alloy Ingots go into the Ultimate Capacity Upgrade."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Smelt each fixed cluster into nine ingots. Mine the three higher-tier clusters with an iron pickaxe or better. Higher tiers can process lower-tier ores. Each JDT storage block requires its matching tier of goo."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:embercalyx_goo"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:starpendant_goo"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:dusktide_goo"
     }
   ],
   "extra_recipe_mappings": {
     "jdte:rockmarrow_goo": 0,
     "jdte:raw_rockvein_iron_cluster": 0,
     "jdte:rockvein_iron_ingot": 0,
+    "jdte:embercalyx_goo": 0,
+    "jdte:raw_ashbloom_gold_cluster": 0,
+    "jdte:ashbloom_gold_ingot": 0,
+    "jdte:starpendant_goo": 0,
+    "jdte:raw_starprism_cluster": 0,
+    "jdte:starprism_ingot": 0,
+    "jdte:dusktide_goo": 0,
+    "jdte:raw_tide_etched_alloy_cluster": 0,
+    "jdte:tide_etched_alloy_ingot": 0,
     "jdte:mineral_mother_rock": 0
   }
 }

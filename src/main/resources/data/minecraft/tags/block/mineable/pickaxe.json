@@ -21,6 +21,9 @@
     "jdte:stellar_fusion_solar_panel",
     "jdte:dimensional_collapse_solar_panel",
     "jdte:creative_solar_panel",
-    "jdte:creative_energy_cell"
+    "jdte:creative_energy_cell",
+    "jdte:raw_ashbloom_gold_cluster",
+    "jdte:raw_starprism_cluster",
+    "jdte:raw_tide_etched_alloy_cluster"
   ]
 }

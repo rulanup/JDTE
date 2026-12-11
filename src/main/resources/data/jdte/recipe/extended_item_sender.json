@@ -2,13 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": { "item": "jdte:advanced_item_sender" },
-    "E": { "item": "jdte:extended_upgrade" }
+    "A": {
+      "item": "jdte:advanced_item_sender"
+    },
+    "E": {
+      "item": "jdte:extended_upgrade"
+    },
+    "S": {
+      "item": "jdte:starprism_ingot"
+    }
   },
   "pattern": [
     " E ",
-    " A ",
-    "   "
+    "SAS"
   ],
   "result": {
     "count": 1,

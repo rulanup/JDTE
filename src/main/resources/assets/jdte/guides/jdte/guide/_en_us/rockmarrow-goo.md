@@ -7,6 +7,15 @@ item_ids:
   - jdte:rockmarrow_goo
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
+  - jdte:embercalyx_goo
+  - jdte:raw_ashbloom_gold_cluster
+  - jdte:ashbloom_gold_ingot
+  - jdte:starpendant_goo
+  - jdte:raw_starprism_cluster
+  - jdte:starprism_ingot
+  - jdte:dusktide_goo
+  - jdte:raw_tide_etched_alloy_cluster
+  - jdte:tide_etched_alloy_ingot
   - jdte:mineral_mother_rock
 ---
 
@@ -27,3 +36,15 @@ Mature clusters use the original ore's drops, including Fortune and Silk Touch. 
 ## Recipe
 
 <RecipeFor id="jdte:rockmarrow_goo" />
+
+## Higher Tiers
+
+- **Embercalyx Goo** feeds on nether wart or blaze powder. It turns Blazegold Blocks into Raw Ashbloom Gold Clusters and accepts gold, redstone, lapis, and nether quartz ores. Ashbloom Gold Ingots go into the Advanced Item Sender.
+- **Starpendant Goo** feeds on chorus fruit or ender pearls. It turns Celestigem Blocks into Raw Starprism Clusters and accepts diamond and emerald ores. Starprism Ingots go into the Extended Item Sender.
+- **Dusktide Goo** feeds on sculk or sculk catalysts. It turns Eclipse Alloy Blocks into Raw Tide-Etched Alloy Clusters and accepts ancient debris. Tide-Etched Alloy Ingots go into the Ultimate Capacity Upgrade.
+
+Smelt each fixed cluster into nine ingots. Mine the three higher-tier clusters with an iron pickaxe or better. Higher tiers can process lower-tier ores. Each JDT storage block requires its matching tier of goo.
+
+<RecipeFor id="jdte:embercalyx_goo" />
+<RecipeFor id="jdte:starpendant_goo" />
+<RecipeFor id="jdte:dusktide_goo" />

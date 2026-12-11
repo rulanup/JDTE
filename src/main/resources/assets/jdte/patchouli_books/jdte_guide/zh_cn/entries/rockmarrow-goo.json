@@ -16,12 +16,37 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:rockmarrow_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)更高档凝胶$()$(br2)$(li)$(bold)烬萼凝胶$()吃下界疣或烈焰粉，用烈焰金块生产粗烬花金矿簇。也能催化金矿、红石矿、青金石矿和下界石英矿。烬花金锭用于高级物品发送器。$(li)$(bold)垂星凝胶$()吃紫颂果或末影珍珠，用苍穹晶块生产粗星棱矿簇。也能催化钻石矿和绿宝石矿。星棱锭用于扩展物品发送器。$(li)$(bold)晦潮凝胶$()吃幽匿块或幽匿催发体，用蚀空合金块生产粗回刻合金矿簇。也能催化远古残骸。回刻合金锭用于终极容量升级。$(br2)每档固定矿簇烧炼可得 9 个锭，用铁镐或更好的镐采收后三档矿簇。高档凝胶也能处理低档矿石。每种 JDT 材料块由对应档位的凝胶催化。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:embercalyx_goo"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:starpendant_goo"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:dusktide_goo"
     }
   ],
   "extra_recipe_mappings": {
     "jdte:rockmarrow_goo": 0,
     "jdte:raw_rockvein_iron_cluster": 0,
     "jdte:rockvein_iron_ingot": 0,
+    "jdte:embercalyx_goo": 0,
+    "jdte:raw_ashbloom_gold_cluster": 0,
+    "jdte:ashbloom_gold_ingot": 0,
+    "jdte:starpendant_goo": 0,
+    "jdte:raw_starprism_cluster": 0,
+    "jdte:starprism_ingot": 0,
+    "jdte:dusktide_goo": 0,
+    "jdte:raw_tide_etched_alloy_cluster": 0,
+    "jdte:tide_etched_alloy_ingot": 0,
     "jdte:mineral_mother_rock": 0
   }
 }

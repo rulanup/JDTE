@@ -7,6 +7,15 @@ item_ids:
   - jdte:rockmarrow_goo
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
+  - jdte:embercalyx_goo
+  - jdte:raw_ashbloom_gold_cluster
+  - jdte:ashbloom_gold_ingot
+  - jdte:starpendant_goo
+  - jdte:raw_starprism_cluster
+  - jdte:starprism_ingot
+  - jdte:dusktide_goo
+  - jdte:raw_tide_etched_alloy_cluster
+  - jdte:tide_etched_alloy_ingot
   - jdte:mineral_mother_rock
 ---
 
@@ -27,3 +36,15 @@ item_ids:
 ## 合成
 
 <RecipeFor id="jdte:rockmarrow_goo" />
+
+## 更高档凝胶
+
+- **烬萼凝胶**吃下界疣或烈焰粉，用烈焰金块生产粗烬花金矿簇。也能催化金矿、红石矿、青金石矿和下界石英矿。烬花金锭用于高级物品发送器。
+- **垂星凝胶**吃紫颂果或末影珍珠，用苍穹晶块生产粗星棱矿簇。也能催化钻石矿和绿宝石矿。星棱锭用于扩展物品发送器。
+- **晦潮凝胶**吃幽匿块或幽匿催发体，用蚀空合金块生产粗回刻合金矿簇。也能催化远古残骸。回刻合金锭用于终极容量升级。
+
+每档固定矿簇烧炼可得 9 个锭，用铁镐或更好的镐采收后三档矿簇。高档凝胶也能处理低档矿石。每种 JDT 材料块由对应档位的凝胶催化。
+
+<RecipeFor id="jdte:embercalyx_goo" />
+<RecipeFor id="jdte:starpendant_goo" />
+<RecipeFor id="jdte:dusktide_goo" />

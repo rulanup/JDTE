@@ -1,5 +1,6 @@
 package com.jdte.setup;
 
+import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseRawOre;
 import com.jdte.JDTE;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
@@ -16,11 +17,28 @@ public class JDTEBlocks {
     public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<DecorativeFumoBlock>> DECORATIVE_FUMO_CODEC =
             BLOCK_TYPES.register("decorative_fumo", () -> DecorativeFumoBlock.CODEC);
 
-    public static final DeferredHolder<Block, RockmarrowGooBlock> ROCKMARROW_GOO =
-            BLOCKS.register("rockmarrow_goo", RockmarrowGooBlock::new);
+    public static final DeferredHolder<Block, MineralGooBlock> ROCKMARROW_GOO =
+            BLOCKS.register("rockmarrow_goo", () -> new MineralGooBlock(1));
+    public static final DeferredHolder<Block, MineralGooBlock> EMBERCALYX_GOO =
+            BLOCKS.register("embercalyx_goo", () -> new MineralGooBlock(2));
+    public static final DeferredHolder<Block, MineralGooBlock> STARPENDANT_GOO =
+            BLOCKS.register("starpendant_goo", () -> new MineralGooBlock(3));
+    public static final DeferredHolder<Block, MineralGooBlock> DUSKTIDE_GOO =
+            BLOCKS.register("dusktide_goo", () -> new MineralGooBlock(4));
     public static final DeferredHolder<Block, Block> RAW_ROCKVEIN_IRON_CLUSTER =
             BLOCKS.register("raw_rockvein_iron_cluster",
                     () -> new Block(Block.Properties.of().strength(4.0F, 6.0F).requiresCorrectToolForDrops()));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_ASHBLOOM_GOLD_CLUSTER =
+            BLOCKS.register("raw_ashbloom_gold_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_STARPRISM_CLUSTER =
+            BLOCKS.register("raw_starprism_cluster", () -> new BaseRawOre(mineralClusterProperties(5.0F)));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_TIDE_ETCHED_ALLOY_CLUSTER =
+            BLOCKS.register("raw_tide_etched_alloy_cluster", () -> new BaseRawOre(mineralClusterProperties(6.0F)));
+
+    private static Block.Properties mineralClusterProperties(float hardness) {
+        return Block.Properties.of().strength(hardness, 6.0F).requiresCorrectToolForDrops().noOcclusion();
+    }
+
     public static final DeferredHolder<Block, MineralMotherRockBlock> MINERAL_MOTHER_ROCK =
             BLOCKS.register("mineral_mother_rock", MineralMotherRockBlock::new);
     public static final DeferredHolder<Block, MineralCrystalClusterBlock> MINERAL_CRYSTAL_CLUSTER =

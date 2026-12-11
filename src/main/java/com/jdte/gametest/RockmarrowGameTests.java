@@ -3,7 +3,8 @@ package com.jdte.gametest;
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.MineralGrowthBE;
-import com.jdte.common.blockentities.RockmarrowGooBE;
+import com.jdte.common.blockentities.MineralGooBE;
+import com.jdte.common.blocks.MineralGooBlock;
 import com.jdte.common.blocks.MineralCrystalClusterBlock;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
@@ -47,7 +48,7 @@ public final class RockmarrowGameTests {
         helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
         helper.setBlock(SAMPLE, Blocks.COAL_ORE);
         helper.setBlock(GOO.west(), Blocks.IRON_ORE);
-        var goo = (RockmarrowGooBE) helper.getBlockEntity(GOO);
+        var goo = (MineralGooBE) helper.getBlockEntity(GOO);
         var level = helper.getLevel();
         var pos = helper.absolutePos(GOO);
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -93,6 +94,58 @@ public final class RockmarrowGameTests {
             var sender = level.getRecipeManager().byKey(JDTE.id("basic_item_sender")).orElseThrow().value();
             helper.assertTrue(sender.getIngredients().stream().anyMatch(ingredient -> ingredient.test(result)),
                     "The basic item sender should use rockvein iron");
+        });
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 600)
+    public static void embercalyxProducesAshbloomGold(GameTestHelper helper) {
+        verifyTier(helper, JDTEBlocks.EMBERCALYX_GOO.get(), "blazegold_block",
+                JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER.get(), new ItemStack(JDTEItems.ASHBLOOM_GOLD_INGOT.get()),
+                JDTEItems.ROCKVEIN_IRON_INGOT.get().getDefaultInstance(), "advanced_item_sender", Blocks.GOLD_ORE);
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 700)
+    public static void starpendantProducesStarprismAndCultivatesDiamond(GameTestHelper helper) {
+        verifyTier(helper, JDTEBlocks.STARPENDANT_GOO.get(), "celestigem_block",
+                JDTEBlocks.RAW_STARPRISM_CLUSTER.get(), new ItemStack(JDTEItems.STARPRISM_INGOT.get()),
+                JDTEItems.ASHBLOOM_GOLD_INGOT.get().getDefaultInstance(), "extended_item_sender",
+                Blocks.DEEPSLATE_DIAMOND_ORE);
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 800)
+    public static void dusktideProducesTideEtchedAlloy(GameTestHelper helper) {
+        verifyTier(helper, JDTEBlocks.DUSKTIDE_GOO.get(), "eclipsealloy_block",
+                JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get(), new ItemStack(JDTEItems.TIDE_ETCHED_ALLOY_INGOT.get()),
+                JDTEItems.STARPRISM_INGOT.get().getDefaultInstance(), "ultimate_capacity_upgrade",
+                Blocks.ANCIENT_DEBRIS);
+    }
+
+    private static void verifyTier(GameTestHelper helper, MineralGooBlock goo, String jdtBlock, Block cluster,
+                                   ItemStack ingot, ItemStack previousIngot, String machine, Block ore) {
+        var level = helper.getLevel();
+        BlockPos orePos = GOO.west();
+        helper.setBlock(GOO, goo.defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
+        helper.setBlock(SAMPLE, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("justdirethings", jdtBlock)));
+        helper.setBlock(orePos, ore);
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(cluster, SAMPLE);
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), orePos);
+            var mother = (MineralGrowthBE) helper.getBlockEntity(orePos);
+            helper.assertTrue(mother.sourceBlock() == ore, "Ore conversion should retain the original ore");
+            var pos = helper.absolutePos(SAMPLE);
+            var drops = Block.getDrops(level.getBlockState(pos), level, pos, null, null, Items.IRON_PICKAXE.getDefaultInstance());
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(cluster.asItem()), "Mine the fixed cluster");
+            var recipe = level.getRecipeManager().getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(drops.getFirst()), level)
+                    .orElseThrow().value();
+            var result = recipe.getResultItem(level.registryAccess());
+            helper.assertTrue(result.is(ingot.getItem()) && result.getCount() == 9, "A fixed cluster should smelt into nine ingots");
+            var gooId = BuiltInRegistries.BLOCK.getKey(goo);
+            var gooRecipe = level.getRecipeManager().byKey(gooId).orElseThrow().value();
+            helper.assertTrue(gooRecipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(previousIngot)),
+                    "This tier should use ingots produced by the previous tier");
+            var machineRecipe = level.getRecipeManager().byKey(JDTE.id(machine)).orElseThrow().value();
+            helper.assertTrue(machineRecipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(ingot)),
+                    "This tier's ingots should be used in the matching machine or upgrade");
         });
     }
 
@@ -181,7 +234,7 @@ public final class RockmarrowGameTests {
         placeActiveGoo(helper);
         helper.setBlock(SAMPLE, Blocks.IRON_ORE);
         var level = helper.getLevel();
-        var goo = (RockmarrowGooBE) helper.getBlockEntity(GOO);
+        var goo = (MineralGooBE) helper.getBlockEntity(GOO);
         helper.startSequence().thenWaitUntil(() -> {
             var work = goo.saveWithoutMetadata(level.registryAccess()).getCompound("conversions");
             helper.assertTrue(work.contains("east") && Math.floorMod(level.getGameTime() + goo.getBlockPos().asLong(), 20) == 0,

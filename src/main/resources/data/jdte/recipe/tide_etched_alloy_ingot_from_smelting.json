@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "jdte:raw_tide_etched_alloy_cluster"
+  },
+  "result": {
+    "id": "jdte:tide_etched_alloy_ingot",
+    "count": 9
+  },
+  "experience": 2.0,
+  "cookingtime": 200
+}

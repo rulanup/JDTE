@@ -1,11 +1,14 @@
 package com.jdte.common.blocks;
 
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
-import com.jdte.common.blockentities.RockmarrowGooBE;
+import com.direwolf20.justdirethings.datagen.JustDireItemTags;
+import com.jdte.common.blockentities.MineralGooBE;
 import com.jdte.setup.JDTEBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -18,28 +21,41 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class RockmarrowGooBlock extends GooBlock_Base {
+public final class MineralGooBlock extends GooBlock_Base {
+    private static final List<TagKey<Item>> FOOD_TAGS = List.of(
+            JustDireItemTags.GOO_REVIVE_TIER_1, JustDireItemTags.GOO_REVIVE_TIER_2,
+            JustDireItemTags.GOO_REVIVE_TIER_3, JustDireItemTags.GOO_REVIVE_TIER_4);
+    private final int tier;
+
+    public MineralGooBlock(int tier) {
+        this.tier = tier;
+    }
+
+    public int tier() {
+        return tier;
+    }
+
     @Override
     public boolean validRevivalItem(ItemStack stack) {
-        return super.validRevivalItem(stack);
+        return stack.is(FOOD_TAGS.get(tier - 1));
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new RockmarrowGooBE(pos, state);
+        return new MineralGooBE(pos, state);
     }
 
     @Override
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != JDTEBlockEntities.ROCKMARROW_GOO.get()) {
+        if (level.isClientSide || type != JDTEBlockEntities.MINERAL_GOO.get()) {
             return null;
         }
-        return (world, pos, blockState, blockEntity) -> ((RockmarrowGooBE) blockEntity).tick((ServerLevel) world);
+        return (world, pos, blockState, blockEntity) -> ((MineralGooBE) blockEntity).tick((ServerLevel) world);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("jdte.tooltip.rockmarrow_goo"));
+        tooltip.add(Component.translatable("jdte.tooltip." + BuiltInRegistries.BLOCK.getKey(this).getPath()));
     }
 }

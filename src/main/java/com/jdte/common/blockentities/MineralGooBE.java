@@ -3,6 +3,7 @@ package com.jdte.common.blockentities;
 import com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base;
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.direwolf20.justdirethings.setup.Config;
+import com.jdte.common.blocks.MineralGooBlock;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTERecipes;
@@ -17,22 +18,23 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public final class RockmarrowGooBE extends GooBlockBE_Base {
+public final class MineralGooBE extends GooBlockBE_Base {
     private static final int WORK_INTERVAL = 20;
     private final Map<Direction, Job> jobs = new EnumMap<>(Direction.class);
 
-    public RockmarrowGooBE(BlockPos pos, BlockState state) {
-        super(JDTEBlockEntities.ROCKMARROW_GOO.get(), pos, state);
+    public MineralGooBE(BlockPos pos, BlockState state) {
+        super(JDTEBlockEntities.MINERAL_GOO.get(), pos, state);
     }
 
     @Override
     public int getTier() {
-        return 1;
+        return ((MineralGooBlock) getBlockState().getBlock()).tier();
     }
 
     @Override
@@ -63,7 +65,7 @@ public final class RockmarrowGooBE extends GooBlockBE_Base {
                 continue;
             }
             BlockState input = level.getBlockState(target);
-            RecipeHolder<GelCatalysisRecipe> match = input.hasBlockEntity() ? null : findRecipe(recipes, input);
+            RecipeHolder<GelCatalysisRecipe> match = input.hasBlockEntity() ? null : findRecipe(recipes, input, getTier());
             if (match == null) {
                 changed |= jobs.remove(side) != null;
                 continue;
@@ -79,10 +81,7 @@ public final class RockmarrowGooBE extends GooBlockBE_Base {
             }
             int progress = continuing
                     ? (int) Math.min(recipe.ticks(), previous.progress() + (long) WORK_INTERVAL) : 0;
-            if (progress == recipe.ticks() && level.setBlockAndUpdate(target, recipe.output().defaultBlockState())) {
-                if (level.getBlockEntity(target) instanceof MineralGrowthBE growth) {
-                    growth.setSource(inputId);
-                }
+            if (progress == recipe.ticks() && convert(level, target, side, recipe, inputId)) {
                 jobs.remove(side);
                 level.playSound(null, target, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.85F);
                 if (getBlockState().getValue(GooBlock_Base.ALIVE) && Config.GOO_CAN_DIE.get()
@@ -102,11 +101,26 @@ public final class RockmarrowGooBE extends GooBlockBE_Base {
         }
     }
 
+    private static boolean convert(ServerLevel level, BlockPos target, Direction side,
+                                   GelCatalysisRecipe recipe, ResourceLocation inputId) {
+        BlockState output = recipe.output().defaultBlockState();
+        if (output.hasProperty(BlockStateProperties.FACING)) {
+            output = output.setValue(BlockStateProperties.FACING, side);
+        }
+        if (!level.setBlockAndUpdate(target, output)) {
+            return false;
+        }
+        if (level.getBlockEntity(target) instanceof MineralGrowthBE growth) {
+            growth.setSource(inputId);
+        }
+        return true;
+    }
+
     private static RecipeHolder<GelCatalysisRecipe> findRecipe(List<RecipeHolder<GelCatalysisRecipe>> recipes,
-                                                              BlockState input) {
+                                                              BlockState input, int tier) {
         for (RecipeHolder<GelCatalysisRecipe> holder : recipes) {
             GelCatalysisRecipe recipe = holder.value();
-            if (input.is(recipe.input()) && !input.is(recipe.output())) {
+            if (input.is(recipe.input()) && !input.is(recipe.output()) && recipe.acceptsTier(tier)) {
                 return holder;
             }
         }

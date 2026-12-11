@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:eclipsealloy_block",
+  "output": "jdte:raw_tide_etched_alloy_cluster",
+  "tier": 4,
+  "ticks": 720
+}

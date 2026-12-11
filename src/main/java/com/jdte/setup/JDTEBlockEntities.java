@@ -11,9 +11,12 @@ import com.jdte.common.blockentities.CreativeEnergyCellBE;
 public class JDTEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JDTE.MODID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RockmarrowGooBE>> ROCKMARROW_GOO =
+    // Keep the original block entity registry ID for existing Rockmarrow Goo.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGooBE>> MINERAL_GOO =
             BLOCK_ENTITIES.register("rockmarrow_goo",
-                    () -> BlockEntityType.Builder.of(RockmarrowGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get()).build(null));
+                    () -> BlockEntityType.Builder.of(MineralGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get(),
+                            JDTEBlocks.EMBERCALYX_GOO.get(), JDTEBlocks.STARPENDANT_GOO.get(),
+                            JDTEBlocks.DUSKTIDE_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGrowthBE>> MINERAL_GROWTH =
             BLOCK_ENTITIES.register("mineral_growth", () -> BlockEntityType.Builder.of(MineralGrowthBE::new,
                     JDTEBlocks.MINERAL_MOTHER_ROCK.get(), JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get()).build(null));

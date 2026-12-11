@@ -1,0 +1,6 @@
+{
+  "parent": "jdte:block/mineral_crystal_stage_2",
+  "textures": {
+    "crystal": "jdte:block/raw_ashbloom_gold_cluster"
+  }
+}
