@@ -37,6 +37,11 @@ public class JDTECreativeTabs {
                 output.accept(ironMotherRock);
                 output.accept(JDTEItems.BIO_MOTHER_ROCK.get());
                 output.accept(JDTEItems.CREATURE_SAMPLER.get());
+                output.accept(JDTEItems.PATTERN_GOO.get());
+                output.accept(JDTEItems.BLOCK_SAMPLER.get());
+                ItemStack obsidianStairs = new ItemStack(JDTEItems.SAMPLED_STAIRS.get());
+                obsidianStairs.set(JDTEDataComponents.BUILDING_SAMPLE.get(), ResourceLocation.withDefaultNamespace("obsidian"));
+                output.accept(obsidianStairs);
 
                 // Upgrade cards
                 JDTEItems.upgrades().forEach(item -> output.accept(item.get()));

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "SGS",
+    " C "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:polished_andesite"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "G": {
+      "item": "jdte:embercalyx_goo"
+    },
+    "C": {
+      "item": "jdte:starprism_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:pattern_goo"
+  }
+}

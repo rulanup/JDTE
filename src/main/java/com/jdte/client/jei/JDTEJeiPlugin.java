@@ -133,6 +133,10 @@ public class JDTEJeiPlugin implements IModPlugin {
                 Component.translatable("jei.jdte.ender_dragon_essence.info"));
         registration.addIngredientInfo(JDTEItems.ELDER_GUARDIAN_ESSENCE.get(),
                 Component.translatable("jei.jdte.elder_guardian_essence.info"));
+        registration.addIngredientInfo(JDTEItems.PATTERN_GOO.get(),
+                Component.translatable("jei.jdte.pattern_goo.info"));
+        registration.addIngredientInfo(JDTEItems.SAMPLED_STAIRS.get(),
+                Component.translatable("jei.jdte.pattern_goo.info"));
     }
 
     @Override

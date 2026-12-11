@@ -25,6 +25,9 @@ public final class JDTEDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EntitySample>> ENTITY_SAMPLE =
             DATA_COMPONENTS.register("entity_sample", () -> DataComponentType.<EntitySample>builder()
                     .persistent(EntitySample.CODEC).networkSynchronized(EntitySample.STREAM_CODEC).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> BUILDING_SAMPLE =
+            DATA_COMPONENTS.register("building_sample", () -> DataComponentType.<ResourceLocation>builder()
+                    .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CraftingPatternData>> CRAFTING_PATTERN =
             DATA_COMPONENTS.register("crafting_pattern", () -> DataComponentType.<CraftingPatternData>builder()

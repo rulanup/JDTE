@@ -25,6 +25,7 @@
     "jdte:raw_ashbloom_gold_cluster",
     "jdte:raw_starprism_cluster",
     "jdte:raw_tide_etched_alloy_cluster",
-    "jdte:bio_mother_rock"
+    "jdte:bio_mother_rock",
+    "jdte:sampled_stairs"
   ]
 }

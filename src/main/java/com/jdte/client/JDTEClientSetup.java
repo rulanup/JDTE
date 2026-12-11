@@ -10,6 +10,7 @@ import com.jdte.client.renderers.ExtendedExperienceHolderBER;
 import com.jdte.client.renderers.MineralExtractorBER;
 import com.jdte.client.renderers.MineralGrowthColors;
 import com.jdte.client.renderers.BioGrowthColors;
+import com.jdte.client.renderers.SampledStairsModel;
 import com.jdte.client.renderers.TimeAcceleratorBER;
 import com.jdte.client.screens.*;
 import com.jdte.common.integrations.BotanyPotsGreenhouseIntegration;
@@ -37,6 +38,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -49,12 +51,19 @@ public class JDTEClientSetup {
     public static void registerMineralBlockColors(RegisterColorHandlersEvent.Block event) {
         MineralGrowthColors.registerBlocks(event);
         BioGrowthColors.registerBlocks(event);
+        SampledStairsModel.registerBlockColor(event);
     }
 
     @SubscribeEvent
     public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
         MineralGrowthColors.registerItems(event);
         BioGrowthColors.registerItems(event);
+        SampledStairsModel.registerItemColor(event);
+    }
+
+    @SubscribeEvent
+    public static void installSampledStairsModel(ModelEvent.ModifyBakingResult event) {
+        SampledStairsModel.install(event);
     }
 
     @SubscribeEvent
@@ -240,6 +249,8 @@ public class JDTEClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(JDTEBlockEntities.MINERAL_GOO.get(),
+                com.direwolf20.justdirethings.client.blockentityrenders.baseber.GooBlockRender_Base::new);
+        event.registerBlockEntityRenderer(JDTEBlockEntities.PATTERN_GOO.get(),
                 com.direwolf20.justdirethings.client.blockentityrenders.baseber.GooBlockRender_Base::new);
         // Time Accelerators
         event.registerBlockEntityRenderer(JDTEBlockEntities.BASIC_TIME_ACCELERATOR.get(), TimeAcceleratorBER::new);

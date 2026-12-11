@@ -5,6 +5,7 @@ import com.jdte.common.items.AdvancedMachineSettingsCopierItem;
 import com.jdte.common.items.BossEssenceItem;
 import com.jdte.common.items.CraftingPatternItem;
 import com.jdte.common.items.CreatureSampleItem;
+import com.jdte.common.items.BlockSampleItem;
 import com.jdte.common.items.EssenceConversionUpgradeItem;
 import com.jdte.common.items.ChargedLightningRodItem;
 import com.jdte.common.items.BigFluidTankItem;
@@ -79,6 +80,12 @@ public class JDTEItems {
             blockItem("bio_mother_rock", JDTEBlocks.BIO_MOTHER_ROCK);
     public static final DeferredHolder<Item, CreatureSampleItem> CREATURE_SAMPLER =
             ITEMS.register("creature_sampler", () -> new CreatureSampleItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, BlockItem> PATTERN_GOO =
+            blockItem("pattern_goo", JDTEBlocks.PATTERN_GOO);
+    public static final DeferredHolder<Item, BlockItem> SAMPLED_STAIRS =
+            blockItem("sampled_stairs", JDTEBlocks.SAMPLED_STAIRS);
+    public static final DeferredHolder<Item, BlockSampleItem> BLOCK_SAMPLER =
+            ITEMS.register("block_sampler", () -> new BlockSampleItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));

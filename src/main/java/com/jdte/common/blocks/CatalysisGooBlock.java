@@ -2,7 +2,7 @@ package com.jdte.common.blocks;
 
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.direwolf20.justdirethings.datagen.JustDireItemTags;
-import com.jdte.common.blockentities.MineralGooBE;
+import com.jdte.common.blockentities.CatalysisGooBE;
 import com.jdte.setup.JDTEBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,13 +21,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class MineralGooBlock extends GooBlock_Base {
+public class CatalysisGooBlock extends GooBlock_Base {
     private static final List<TagKey<Item>> FOOD_TAGS = List.of(
             JustDireItemTags.GOO_REVIVE_TIER_1, JustDireItemTags.GOO_REVIVE_TIER_2,
             JustDireItemTags.GOO_REVIVE_TIER_3, JustDireItemTags.GOO_REVIVE_TIER_4);
     private final int tier;
 
-    public MineralGooBlock(int tier) {
+    public CatalysisGooBlock(int tier) {
         this.tier = tier;
     }
 
@@ -42,16 +42,20 @@ public final class MineralGooBlock extends GooBlock_Base {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MineralGooBE(pos, state);
+        return new CatalysisGooBE(pos, state);
     }
 
     @Override
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != JDTEBlockEntities.MINERAL_GOO.get()) {
+        if (level.isClientSide || type != catalysisBlockEntityType()) {
             return null;
         }
-        return (world, pos, blockState, blockEntity) -> ((MineralGooBE) blockEntity).tick((ServerLevel) world);
+        return (world, pos, blockState, blockEntity) -> ((CatalysisGooBE) blockEntity).tick((ServerLevel) world);
+    }
+
+    protected BlockEntityType<? extends CatalysisGooBE> catalysisBlockEntityType() {
+        return JDTEBlockEntities.MINERAL_GOO.get();
     }
 
     @Override

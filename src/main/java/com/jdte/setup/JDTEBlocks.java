@@ -17,14 +17,14 @@ public class JDTEBlocks {
     public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<DecorativeFumoBlock>> DECORATIVE_FUMO_CODEC =
             BLOCK_TYPES.register("decorative_fumo", () -> DecorativeFumoBlock.CODEC);
 
-    public static final DeferredHolder<Block, MineralGooBlock> ROCKMARROW_GOO =
-            BLOCKS.register("rockmarrow_goo", () -> new MineralGooBlock(1));
-    public static final DeferredHolder<Block, MineralGooBlock> EMBERCALYX_GOO =
-            BLOCKS.register("embercalyx_goo", () -> new MineralGooBlock(2));
-    public static final DeferredHolder<Block, MineralGooBlock> STARPENDANT_GOO =
-            BLOCKS.register("starpendant_goo", () -> new MineralGooBlock(3));
-    public static final DeferredHolder<Block, MineralGooBlock> DUSKTIDE_GOO =
-            BLOCKS.register("dusktide_goo", () -> new MineralGooBlock(4));
+    public static final DeferredHolder<Block, CatalysisGooBlock> ROCKMARROW_GOO =
+            BLOCKS.register("rockmarrow_goo", () -> new CatalysisGooBlock(1));
+    public static final DeferredHolder<Block, CatalysisGooBlock> EMBERCALYX_GOO =
+            BLOCKS.register("embercalyx_goo", () -> new CatalysisGooBlock(2));
+    public static final DeferredHolder<Block, CatalysisGooBlock> STARPENDANT_GOO =
+            BLOCKS.register("starpendant_goo", () -> new CatalysisGooBlock(3));
+    public static final DeferredHolder<Block, CatalysisGooBlock> DUSKTIDE_GOO =
+            BLOCKS.register("dusktide_goo", () -> new CatalysisGooBlock(4));
     public static final DeferredHolder<Block, Block> RAW_ROCKVEIN_IRON_CLUSTER =
             BLOCKS.register("raw_rockvein_iron_cluster",
                     () -> new Block(Block.Properties.of().strength(4.0F, 6.0F).requiresCorrectToolForDrops()));
@@ -47,6 +47,10 @@ public class JDTEBlocks {
             BLOCKS.register("bio_mother_rock", BioMotherRockBlock::new);
     public static final DeferredHolder<Block, BioPodBlock> BIO_POD =
             BLOCKS.register("bio_pod", BioPodBlock::new);
+    public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =
+            BLOCKS.register("pattern_goo", PatternGooBlock::new);
+    public static final DeferredHolder<Block, SampledStairsBlock> SAMPLED_STAIRS =
+            BLOCKS.register("sampled_stairs", SampledStairsBlock::new);
 
     public static final DeferredHolder<Block, BasicTimeAcceleratorBlock> BASIC_TIME_ACCELERATOR = BLOCKS.register("basic_time_accelerator", BasicTimeAcceleratorBlock::new);
     public static final DeferredHolder<Block, AdvancedTimeAcceleratorBlock> ADVANCED_TIME_ACCELERATOR = BLOCKS.register("advanced_time_accelerator", AdvancedTimeAcceleratorBlock::new);

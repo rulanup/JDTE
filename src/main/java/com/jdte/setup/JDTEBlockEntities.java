@@ -12,9 +12,9 @@ public class JDTEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JDTE.MODID);
 
     // Keep the original block entity registry ID for existing Rockmarrow Goo.
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGooBE>> MINERAL_GOO =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CatalysisGooBE>> MINERAL_GOO =
             BLOCK_ENTITIES.register("rockmarrow_goo",
-                    () -> BlockEntityType.Builder.of(MineralGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get(),
+                    () -> BlockEntityType.Builder.of(CatalysisGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get(),
                             JDTEBlocks.EMBERCALYX_GOO.get(), JDTEBlocks.STARPENDANT_GOO.get(),
                             JDTEBlocks.DUSKTIDE_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGrowthBE>> MINERAL_GROWTH =
@@ -23,6 +23,12 @@ public class JDTEBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMotherRockBE>> BIO_MOTHER_ROCK =
             BLOCK_ENTITIES.register("bio_mother_rock",
                     () -> BlockEntityType.Builder.of(BioMotherRockBE::new, JDTEBlocks.BIO_MOTHER_ROCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =
+            BLOCK_ENTITIES.register("pattern_goo",
+                    () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SampledStairsBE>> SAMPLED_STAIRS =
+            BLOCK_ENTITIES.register("sampled_stairs",
+                    () -> BlockEntityType.Builder.of(SampledStairsBE::new, JDTEBlocks.SAMPLED_STAIRS.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicTimeAcceleratorBE>> BASIC_TIME_ACCELERATOR = BLOCK_ENTITIES.register(
             "basic_time_accelerator", () -> BlockEntityType.Builder.of(BasicTimeAcceleratorBE::new, JDTEBlocks.BASIC_TIME_ACCELERATOR.get()).build(null));

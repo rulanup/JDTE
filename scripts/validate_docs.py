@@ -56,6 +56,7 @@ GUIDE_ALIASES = {
     "dusktide_goo": "rockmarrow-goo",
     "raw_tide_etched_alloy_cluster": "rockmarrow-goo",
     "bio_pod": "bio-mother-rock",
+    "sampled_stairs": "pattern-goo",
 }
 
 # Internal structure blocks are registered for world state, not as standalone machines.

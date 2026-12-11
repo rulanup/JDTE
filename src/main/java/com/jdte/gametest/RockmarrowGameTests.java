@@ -3,8 +3,8 @@ package com.jdte.gametest;
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.MineralGrowthBE;
-import com.jdte.common.blockentities.MineralGooBE;
-import com.jdte.common.blocks.MineralGooBlock;
+import com.jdte.common.blockentities.CatalysisGooBE;
+import com.jdte.common.blocks.CatalysisGooBlock;
 import com.jdte.common.blocks.MineralCrystalClusterBlock;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.setup.JDTEBlocks;
@@ -50,7 +50,7 @@ public final class RockmarrowGameTests {
         helper.setBlock(GOO, JDTEBlocks.ROCKMARROW_GOO.get());
         helper.setBlock(SAMPLE, Blocks.COAL_ORE);
         helper.setBlock(GOO.west(), Blocks.IRON_ORE);
-        var goo = (MineralGooBE) helper.getBlockEntity(GOO);
+        var goo = (CatalysisGooBE) helper.getBlockEntity(GOO);
         var level = helper.getLevel();
         var pos = helper.absolutePos(GOO);
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -159,7 +159,7 @@ public final class RockmarrowGameTests {
         });
     }
 
-    private static void verifyTier(GameTestHelper helper, MineralGooBlock goo, String jdtBlock, Block cluster,
+    private static void verifyTier(GameTestHelper helper, CatalysisGooBlock goo, String jdtBlock, Block cluster,
                                    ItemStack ingot, ItemStack previousIngot, String machine, Block ore) {
         var level = helper.getLevel();
         BlockPos orePos = GOO.west();
@@ -273,7 +273,7 @@ public final class RockmarrowGameTests {
         placeActiveGoo(helper);
         helper.setBlock(SAMPLE, Blocks.IRON_ORE);
         var level = helper.getLevel();
-        var goo = (MineralGooBE) helper.getBlockEntity(GOO);
+        var goo = (CatalysisGooBE) helper.getBlockEntity(GOO);
         helper.startSequence().thenWaitUntil(() -> {
             var work = goo.saveWithoutMetadata(level.registryAccess()).getCompound("conversions");
             helper.assertTrue(work.contains("east") && Math.floorMod(level.getGameTime() + goo.getBlockPos().asLong(), 20) == 0,

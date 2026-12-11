@@ -3,7 +3,7 @@ package com.jdte.common.blockentities;
 import com.direwolf20.justdirethings.common.blockentities.basebe.GooBlockBE_Base;
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.direwolf20.justdirethings.setup.Config;
-import com.jdte.common.blocks.MineralGooBlock;
+import com.jdte.common.blocks.CatalysisGooBlock;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -25,17 +26,21 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public final class MineralGooBE extends GooBlockBE_Base {
+public class CatalysisGooBE extends GooBlockBE_Base {
     private static final int WORK_INTERVAL = 20;
     private final Map<Direction, Job> jobs = new EnumMap<>(Direction.class);
 
-    public MineralGooBE(BlockPos pos, BlockState state) {
-        super(JDTEBlockEntities.MINERAL_GOO.get(), pos, state);
+    public CatalysisGooBE(BlockPos pos, BlockState state) {
+        this(JDTEBlockEntities.MINERAL_GOO.get(), pos, state);
+    }
+
+    protected CatalysisGooBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override
     public int getTier() {
-        return ((MineralGooBlock) getBlockState().getBlock()).tier();
+        return ((CatalysisGooBlock) getBlockState().getBlock()).tier();
     }
 
     @Override
@@ -66,7 +71,7 @@ public final class MineralGooBE extends GooBlockBE_Base {
                 continue;
             }
             BlockState input = level.getBlockState(target);
-            RecipeHolder<GelCatalysisRecipe> match = MineralCatalysisHelper.find(level, recipes, input, getTier());
+            RecipeHolder<GelCatalysisRecipe> match = findRecipe(level, recipes, input);
             if (match == null) {
                 changed |= jobs.remove(side) != null;
                 continue;
@@ -82,7 +87,7 @@ public final class MineralGooBE extends GooBlockBE_Base {
             }
             int progress = continuing
                     ? (int) Math.min(recipe.ticks(), previous.progress() + (long) WORK_INTERVAL) : 0;
-            if (progress == recipe.ticks() && convert(level, target, side, recipe, inputId)) {
+            if (progress == recipe.ticks() && convert(level, target, side, input, recipe, inputId)) {
                 jobs.remove(side);
                 level.playSound(null, target, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.85F);
                 if (getBlockState().getValue(GooBlock_Base.ALIVE) && Config.GOO_CAN_DIE.get()
@@ -102,8 +107,19 @@ public final class MineralGooBE extends GooBlockBE_Base {
         }
     }
 
-    private static boolean convert(ServerLevel level, BlockPos target, Direction side,
-                                   GelCatalysisRecipe recipe, ResourceLocation inputId) {
+    protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
+                                                          List<RecipeHolder<GelCatalysisRecipe>> recipes,
+                                                          BlockState input) {
+        return MineralCatalysisHelper.find(level, recipes, input, getTier());
+    }
+
+    protected void clearJobs() {
+        jobs.clear();
+        markDirtyClient();
+    }
+
+    protected boolean convert(ServerLevel level, BlockPos target, Direction side, BlockState input,
+                              GelCatalysisRecipe recipe, ResourceLocation inputId) {
         BlockState output = recipe.output().defaultBlockState();
         if (output.hasProperty(BlockStateProperties.FACING)) {
             output = output.setValue(BlockStateProperties.FACING, side);
