@@ -2,39 +2,55 @@ package com.jdte.common.blocks;
 
 import com.jdte.common.blockentities.MineralGrowthBE;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
 public final class MineralCrystalClusterBlock extends AmethystClusterBlock implements EntityBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_2;
-    public static final EnumProperty<GrowthShape> GROWTH_SHAPE = EnumProperty.create("growth_shape", GrowthShape.class);
     public static final int MATURE_AGE = 2;
+    private static final VoxelShape[][] SHAPES = {shapes(5, 11, 5), shapes(3, 13, 9), shapes(2, 14, 14)};
 
     public MineralCrystalClusterBlock() {
         super(7.0F, 3.0F, Properties.of().strength(1.5F).sound(SoundType.AMETHYST_CLUSTER)
                 .noOcclusion().requiresCorrectToolForDrops());
-        registerDefaultState(defaultBlockState().setValue(AGE, 0).setValue(GROWTH_SHAPE, GrowthShape.PLATE));
+        registerDefaultState(defaultBlockState().setValue(AGE, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(AGE, GROWTH_SHAPE);
+        builder.add(AGE);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPES[state.getValue(AGE)][state.getValue(FACING).ordinal()];
+    }
+
+    private static VoxelShape[] shapes(int min, int max, int height) {
+        return new VoxelShape[]{
+                box(min, 16 - height, min, max, 16, max),
+                box(min, 0, min, max, height, max),
+                box(min, min, 16 - height, max, max, 16),
+                box(min, min, 0, max, max, height),
+                box(16 - height, min, min, 16, max, max),
+                box(0, min, min, height, max, max)
+        };
     }
 
     @Override
@@ -50,32 +66,5 @@ public final class MineralCrystalClusterBlock extends AmethystClusterBlock imple
         }
         Block source = crystal.sourceBlock();
         return source == null ? List.of() : source.defaultBlockState().getDrops(builder);
-    }
-
-    public static GrowthShape shapeFor(Block source) {
-        if (source == Blocks.COPPER_ORE || source == Blocks.DEEPSLATE_COPPER_ORE) {
-            return GrowthShape.BRANCH;
-        }
-        if (source == Blocks.COAL_ORE || source == Blocks.DEEPSLATE_COAL_ORE) {
-            return GrowthShape.NODULE;
-        }
-        return GrowthShape.PLATE;
-    }
-
-    public enum GrowthShape implements StringRepresentable {
-        PLATE("plate"),
-        BRANCH("branch"),
-        NODULE("nodule");
-
-        private final String name;
-
-        GrowthShape(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String getSerializedName() {
-            return name;
-        }
     }
 }

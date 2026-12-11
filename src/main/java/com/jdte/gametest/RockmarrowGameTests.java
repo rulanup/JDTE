@@ -152,6 +152,14 @@ public final class RockmarrowGameTests {
             var bud = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
             var budDrops = Block.getDrops(bud.getBlockState(), level, crystalWorldPos, bud, null, stonePickaxe);
             helper.assertTrue(budDrops.isEmpty(), "A new bud should not produce ore");
+            var budState = bud.getBlockState();
+            motherState.randomTick(level, motherWorldPos, level.random);
+            var growing = level.getBlockState(crystalWorldPos);
+            helper.assertTrue(growing.getValue(MineralCrystalClusterBlock.AGE) == 1
+                            && growing.getValue(MineralCrystalClusterBlock.FACING) == Direction.UP
+                            && growing.getShape(level, crystalWorldPos).bounds().maxY
+                            > budState.getShape(level, crystalWorldPos).bounds().maxY,
+                    "The middle stage should keep its attachment face and grow a larger mineral cluster");
 
             helper.setBlock(SAMPLE, Blocks.AIR);
             ItemStack motherStack = motherDrops.getFirst();

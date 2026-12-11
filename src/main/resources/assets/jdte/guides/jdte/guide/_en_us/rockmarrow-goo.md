@@ -20,7 +20,7 @@ Place Rockmarrow Goo next to a Ferricore Block. After about 20 seconds, the bloc
 
 ## Growing a Mineral Mother Rock
 
-Place regular or deepslate coal, copper, or iron ore beside the goo to turn it into a Mineral Mother Rock. Leave a face open to air for a crystal to grow there. Coal, copper, and iron grow differently shaped clusters.
+Place regular or deepslate coal, copper, or iron ore beside the goo to turn it into a Mineral Mother Rock. Leave a face open to air for a crystal to grow there. Coal, copper, and iron have distinct colors, and mature clusters have the shape of JDT raw ore clusters.
 
 Mature clusters use the original ore's drops, including Fortune and Silk Touch. Harvested clusters grow back, and a Mother Rock keeps its sample when mined and placed again. A [Crystal Incubator](crystal-incubator.md) can accelerate growth and harvest mature clusters.
 

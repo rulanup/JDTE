@@ -1,6 +1,0 @@
-{
-  "parent": "jdte:block/mineral_crystal_cross",
-  "textures": {
-    "cross": "jdte:block/mineral_crystal_branch_1"
-  }
-}

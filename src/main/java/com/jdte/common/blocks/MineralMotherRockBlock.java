@@ -68,8 +68,7 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof MineralGrowthBE mother)) {
             return;
         }
-        Block source = mother.sourceBlock();
-        if (source == null) {
+        if (mother.sourceBlock() == null) {
             return;
         }
         var cluster = JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get();
@@ -83,8 +82,7 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
             BlockState neighbor = level.getBlockState(target);
             if (neighbor.isAir()) {
                 boolean placed = level.setBlockAndUpdate(target, cluster.defaultBlockState()
-                        .setValue(MineralCrystalClusterBlock.FACING, face)
-                        .setValue(MineralCrystalClusterBlock.GROWTH_SHAPE, MineralCrystalClusterBlock.shapeFor(source)));
+                        .setValue(MineralCrystalClusterBlock.FACING, face));
                 if (placed && level.getBlockEntity(target) instanceof MineralGrowthBE bud) {
                     bud.setSource(mother.source());
                     return;
