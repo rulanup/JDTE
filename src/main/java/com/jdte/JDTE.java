@@ -102,6 +102,8 @@ public class JDTE {
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onClone);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onRespawn);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogin);
+        NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onTracking);
+        NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onDimensionChange);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogout);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerStopping);

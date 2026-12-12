@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import com.jdte.setup.JDTEAttachments;
+import com.jdte.common.items.EntitySample;
+import net.minecraft.nbt.NbtOps;
 
 /** The inactive body's state. The currently controlled body uses the real player's inventory. */
 public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
@@ -30,6 +32,10 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private int selected;
     private CompoundTag recovery;
     private int coreTier;
+    private EntitySample appearance;
+
+    @Nullable public EntitySample appearance() { return appearance; }
+    public void setAppearance(@Nullable EntitySample sample) { appearance = sample; }
     private GlobalPos station;
     private int outage;
     public final Work work = new Work();
@@ -200,6 +206,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     public void copyFrom(PlayerCloneData original) {
         coreTier = original.coreTier;
+        appearance = original.appearance;
         work.load(original.work.save());
         station = original.station;
         outage = original.outage;
@@ -244,6 +251,9 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("clone_id", id);
         tag.putInt("core_tier", coreTier);
+        if (appearance != null) {
+            EntitySample.CODEC.encodeStart(NbtOps.INSTANCE, appearance).result().ifPresent(value -> tag.put("appearance", value));
+        }
         tag.putInt("outage", outage);
         if (work.command != 0) tag.put("work", work.save());
         if (station != null) {
@@ -300,6 +310,8 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     private void readBody(CompoundTag tag) {
         setCoreTier(tag.getInt("core_tier"));
+        appearance = tag.contains("appearance") ? EntitySample.CODEC.parse(NbtOps.INSTANCE,
+                tag.getCompound("appearance")).result().orElse(null) : null;
         work.load(tag.getCompound("work"));
         setOutage(tag.getInt("outage"));
         var dimension = ResourceLocation.tryParse(tag.getString("station_level"));

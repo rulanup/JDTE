@@ -1,4 +1,8 @@
 {
+  "jdte.screen.player_clone.apply_form": "应用生物外观",
+  "jdte.screen.player_clone.clear_form": "恢复玩家外观",
+  "jdte.clone.form": "生物外观 · %s",
+  "jdte.clone.sample_rock": "手持克隆模块右键生物母岩读取外观",
   "item.jdte.life_support_module": "克隆维生模块",
   "item.jdte.recovery_module": "克隆回收模块",
   "item.jdte.harvest_module": "克隆采集模块",

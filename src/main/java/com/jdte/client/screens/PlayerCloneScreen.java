@@ -65,6 +65,7 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
             var player = minecraft.player;
             preview = new PlayerCloneEntity(JDTEEntities.PLAYER_CLONE.get(), player.level());
             preview.initialize(player, menu::cloneEquipment);
+            preview.setAppearance(menu.view().appearance());
         }
         if (state == State.CONTROLLING) {
             addAction(155, SWITCH, "return", "return_tip", false, PlayerCloneContainer.SWITCH_BUTTON);

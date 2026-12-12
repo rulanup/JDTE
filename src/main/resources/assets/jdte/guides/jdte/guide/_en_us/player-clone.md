@@ -17,6 +17,8 @@ item_ids:
 
 # Player Clones
 
+Use the clone module on a biological mother rock to sample its appearance. Select a clone and choose Apply form or Restore skin in Recordings. Other players see the form during possession. Returning to your original body restores your skin. Interactions and collision use the player body.
+
 Use the arrows at the top of the terminal to select a clone. Hover over its number to check deployment and work status. Each clone keeps its own equipment, inventory, accessories and four recordings. Stop affects the selected clone. While in control, select another deployed clone to switch bodies.
 
 ## Growth and life support

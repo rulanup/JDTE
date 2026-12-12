@@ -2,6 +2,11 @@ package com.jdte.common.manager;
 
 import com.jdte.JDTE;
 import com.jdte.common.entities.PlayerCloneEntity;
+import com.jdte.common.items.EntitySample;
+import com.jdte.common.network.data.CloneAppearancePayload;
+import com.jdte.setup.JDTEDataComponents;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.Optional;
 import com.jdte.common.player.PlayerCloneData;
 import com.jdte.common.player.PlayerCloneAccessories;
 import com.jdte.common.player.PlayerCloneData.Body;
@@ -113,6 +118,50 @@ public final class PlayerCloneManager {
             return false;
         }
         return true;
+    }
+
+    public static boolean changeAppearance(ServerPlayer owner, boolean clear) {
+        if (owner.isFakePlayer() || owner.isSpectator() || !hasModule(owner)) return false;
+        EntitySample sample = null;
+        if (!clear) {
+            var inventory = owner.getInventory();
+            for (int i = -1; i < inventory.getContainerSize() && sample == null; i++) {
+                var stack = i == -1 ? owner.getMainHandItem() : inventory.getItem(i);
+                if (stack.is(JDTEItems.PLAYER_CLONE_MODULE.get())) sample = stack.get(JDTEDataComponents.ENTITY_SAMPLE.get());
+            }
+            if (sample == null) {
+                owner.displayClientMessage(Component.translatable("jdte.clone.sample_rock"), true);
+                return false;
+            }
+        }
+        var data = PlayerCloneData.current(owner);
+        data.setAppearance(sample);
+        var shell = SHELLS.get(data.key(owner));
+        if (data.controllingClone()) syncAppearance(owner);
+        else if (shell != null) shell.setAppearance(sample);
+        owner.displayClientMessage(sample == null ? Component.translatable("jdte.screen.player_clone.clear_form")
+                : Component.translatable("jdte.clone.form", sample.description()), true);
+        return true;
+    }
+
+    private static CloneAppearancePayload appearance(ServerPlayer player) {
+        var data = PlayerCloneData.current(player);
+        return new CloneAppearancePayload(player.getUUID(), Optional.ofNullable(data.controllingClone() ? data.appearance() : null));
+    }
+
+    private static void syncAppearance(ServerPlayer player) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, appearance(player));
+    }
+
+    public static void onTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer
+                && target.hasData(JDTEAttachments.PLAYER_CLONE)) {
+            PacketDistributor.sendToPlayer(viewer, appearance(target));
+        }
+    }
+
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.hasData(JDTEAttachments.PLAYER_CLONE)) syncAppearance(player);
     }
 
     public static int place(ServerPlayer player) {
@@ -267,6 +316,7 @@ public final class PlayerCloneManager {
             player.resetFallDistance();
             discardShell(data.key(player));
             refreshShell(player, data);
+            syncAppearance(player);
             return message(player, data.controllingClone() ? "entered" : "returned", true);
         } finally {
             EXCHANGING.remove(player.getUUID());
@@ -311,6 +361,7 @@ public final class PlayerCloneManager {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             returnToBody(player);
+            if (player.hasData(JDTEAttachments.PLAYER_CLONE)) syncAppearance(player);
         }
     }
 
@@ -376,6 +427,7 @@ public final class PlayerCloneManager {
         body.loadInto(equipment);
         PlayerCloneEntity shell = new PlayerCloneEntity(JDTEEntities.PLAYER_CLONE.get(), level);
         shell.bind(data.id());
+        if (!data.controllingClone()) shell.setAppearance(data.appearance());
         shell.initialize(player, slot -> PlayerCloneEntity.equipmentFrom(equipment, slot));
         shell.moveTo(pos.x(), pos.y(), pos.z(), pos.yaw(), pos.pitch());
         if (level.addFreshEntity(shell)) {

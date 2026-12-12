@@ -302,6 +302,11 @@ public final class PlayerCloneGameTests {
             var first = PlayerCloneManager.parkedShell(owner, data);
             var other = PlayerCloneManager.parkedShell(owner, second);
             helper.assertTrue(first != null && other != null && first != other, "Independent shells");
+            var blue = new com.jdte.common.items.EntitySample(ResourceLocation.withDefaultNamespace("sheep"),
+                    java.util.Optional.of(net.minecraft.world.item.DyeColor.BLUE));
+            var fox = new com.jdte.common.items.EntitySample(ResourceLocation.withDefaultNamespace("fox"), java.util.Optional.empty());
+            owner.getMainHandItem().set(com.jdte.setup.JDTEDataComponents.ENTITY_SAMPLE.get(), blue);
+            helper.assertTrue(PlayerCloneManager.changeAppearance(owner, false) && blue.equals(first.appearance()), "Blue sheep shell");
             helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "First worker");
             var one = PlayerCloneAutomationManager.runtimeInventory(owner);
             one.setItem(2, new ItemStack(Items.DIAMOND));
@@ -323,6 +328,8 @@ public final class PlayerCloneGameTests {
             PlayerCloneAutomationManager.tickBodies();
             helper.assertTrue(data.work.cursor == 0 && (first.animation() & 1) != 0, "Resume final frame and loop");
             helper.assertTrue(PlayerCloneManager.select(owner, 1), "Select second");
+            owner.getMainHandItem().set(com.jdte.setup.JDTEDataComponents.ENTITY_SAMPLE.get(), fox);
+            helper.assertTrue(PlayerCloneManager.changeAppearance(owner, false) && fox.equals(other.appearance()), "Fox shell");
             station.interact(owner, owner.getMainHandItem());
             helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "Second worker");
             var two = PlayerCloneAutomationManager.runtimeInventory(owner);
@@ -345,6 +352,7 @@ public final class PlayerCloneGameTests {
             PlayerCloneManager.store(owner);
             var restored = new PlayerCloneData();
             restored.deserializeNBT(level.registryAccess(), data.serializeNBT(level.registryAccess()));
+            helper.assertTrue(blue.equals(restored.appearance()) && fox.equals(restored.at(1).appearance()), "Independent saved forms");
             var inventory = new Inventory(owner);
             restored.at(1).parkedBody().loadInto(inventory);
             helper.assertTrue(inventory.getItem(2).is(Items.GOLD_INGOT) && restored.at(1).id().equals(second.id()), "Second inventory");

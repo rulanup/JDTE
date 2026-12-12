@@ -31,6 +31,7 @@ import com.jdte.common.network.data.MineralSurveyOpenPayload;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
 import com.jdte.common.network.data.OpenPlayerClonePayload;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
+import com.jdte.common.network.data.CloneAppearancePayload;
 import com.jdte.common.network.data.EntitySuppressorPayload;
 import com.jdte.common.network.data.EntitySuppressorSyncPayload;
 import com.jdte.common.network.data.ExtendedExperienceHolderPayload;
@@ -97,6 +98,8 @@ public class JDTEPacketHandler {
         registrar.playToClient(com.jdte.common.network.data.TerrainBloomPayload.TYPE, com.jdte.common.network.data.TerrainBloomPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.TerrainBloomEffects.show(payload)));
         registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);
+        registrar.playToClient(CloneAppearancePayload.TYPE, CloneAppearancePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.jdte.client.entityrenders.CloneAppearanceEvents.update(payload)));
         registrar.playToServer(PlayerCloneRecordingPayload.Sample.TYPE, PlayerCloneRecordingPayload.Sample.CODEC,
                 PlayerCloneRecordingPayload.Sample::handle);
         registrar.playToClient(PlayerCloneRecordingPayload.State.TYPE, PlayerCloneRecordingPayload.State.CODEC,

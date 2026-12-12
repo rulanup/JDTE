@@ -1,6 +1,8 @@
 package com.jdte.common.items;
 
 import com.jdte.common.containers.PlayerCloneContainer;
+import com.jdte.common.blockentities.BioMotherRockBE;
+import com.jdte.setup.JDTEDataComponents;
 import com.jdte.common.manager.PlayerCloneManager;
 import com.jdte.common.player.PlayerCloneData.Position;
 import net.minecraft.ChatFormatting;
@@ -28,6 +30,14 @@ public final class PlayerCloneModuleItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
+        if (player != null && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BioMotherRockBE rock
+                && rock.sample() != null) {
+            if (player instanceof ServerPlayer owner && !owner.isFakePlayer()) {
+                context.getItemInHand().set(JDTEDataComponents.ENTITY_SAMPLE.get(), rock.sample());
+                owner.displayClientMessage(Component.translatable("jdte.clone.form", rock.sample().description()), true);
+            }
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
         if (player == null || !player.isShiftKeyDown() || context.getClickedFace() != Direction.UP) {
             return InteractionResult.PASS;
         }
@@ -55,5 +65,8 @@ public final class PlayerCloneModuleItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.open").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.place").withStyle(ChatFormatting.GRAY));
+        var sample = stack.get(JDTEDataComponents.ENTITY_SAMPLE.get());
+        tooltip.add(sample == null ? Component.translatable("jdte.clone.sample_rock")
+                : Component.translatable("jdte.clone.form", sample.description()));
     }
 }

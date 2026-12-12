@@ -1,4 +1,8 @@
 {
+  "jdte.screen.player_clone.apply_form": "Apply form",
+  "jdte.screen.player_clone.clear_form": "Restore skin",
+  "jdte.clone.form": "Appearance · %s",
+  "jdte.clone.sample_rock": "Use the clone module on a biological mother rock to sample its form",
   "item.jdte.life_support_module": "Clone Life Support Module",
   "item.jdte.recovery_module": "Clone Recovery Module",
   "item.jdte.harvest_module": "Clone Harvest Module",

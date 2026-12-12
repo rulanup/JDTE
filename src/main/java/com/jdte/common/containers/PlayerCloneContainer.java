@@ -1,6 +1,7 @@
 package com.jdte.common.containers;
 
 import com.jdte.common.manager.PlayerCloneManager;
+import com.jdte.common.items.EntitySample;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.player.PlayerCloneAccessories;
@@ -62,6 +63,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
     public static final int PREVIOUS = 7;
     public static final int NEXT = 8;
+    public static final int APPLY_FORM = 9;
+    public static final int CLEAR_FORM = 10;
     private final DataSlot count = DataSlot.standalone();
     private final DataSlot target = DataSlot.standalone();
     private final DataSlot working = DataSlot.standalone();
@@ -495,6 +498,12 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             resetQuickCraft();
             return PlayerCloneAutomationManager.command(serverPlayer, button);
         }
+        if (button == APPLY_FORM || button == CLEAR_FORM) {
+            if (!PlayerCloneManager.changeAppearance(serverPlayer, button == CLEAR_FORM)) return false;
+            serverPlayer.closeContainer();
+            open(serverPlayer);
+            return true;
+        }
         int result = switch (button) {
             case DEPLOY_BUTTON -> PlayerCloneManager.place(serverPlayer);
             case SWITCH_BUTTON -> view.state() == State.CONTROLLING
@@ -677,7 +686,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     }
 
     public record View(State state, @Nullable ResourceLocation dimension, @Nullable BlockPos position,
-                       int parkedSelected, boolean curiosInstalled, List<Key> parkedKeys, List<Key> liveKeys) {
+                       int parkedSelected, boolean curiosInstalled, List<Key> parkedKeys, List<Key> liveKeys,
+                       @Nullable EntitySample appearance) {
         public boolean isLive(boolean clone) {
             return clone == (state == State.CONTROLLING);
         }
@@ -707,7 +717,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             };
             return new View(state, position == null ? null : position.dimension().location(),
                     position == null ? null : position.blockPos(), parked == null ? 0 : parked.selectedSlot(),
-                    access != null, List.copyOf(saved), equipped);
+                    access != null, List.copyOf(saved), equipped, data.appearance());
         }
 
         private static View read(RegistryFriendlyByteBuf buffer) {
@@ -718,7 +728,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             int selected = buffer.readVarInt();
             boolean curios = buffer.readBoolean();
             return new View(state, dimension, pos, selected, curios,
-                    buffer.readList(Key::read), buffer.readList(Key::read));
+                    buffer.readList(Key::read), buffer.readList(Key::read),
+                    buffer.readBoolean() ? EntitySample.STREAM_CODEC.decode(buffer) : null);
         }
 
         private void write(RegistryFriendlyByteBuf buffer) {
@@ -732,6 +743,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             buffer.writeBoolean(curiosInstalled);
             buffer.writeCollection(parkedKeys, (target, key) -> key.write(target));
             buffer.writeCollection(liveKeys, (target, key) -> key.write(target));
+            buffer.writeBoolean(appearance != null);
+            if (appearance != null) EntitySample.STREAM_CODEC.encode(buffer, appearance);
         }
     }
 }
