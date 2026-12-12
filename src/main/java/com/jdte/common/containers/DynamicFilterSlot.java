@@ -3,6 +3,7 @@ package com.jdte.common.containers;
 import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandler;
 import com.direwolf20.justdirethings.common.containers.slots.FilterBasicSlot;
+import com.jdte.common.upgrades.FilterSlotLayout;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeSlot;
 import com.jdte.common.upgrades.UpgradeType;
@@ -54,7 +55,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
     }
 
     private int jdte$getHandlerIndex() {
-        return jdte$getPage() * UpgradeHelper.getFilterSlotsPerUpgrade() + col;
+        return jdte$getPage() * FilterSlotLayout.PAGE_SIZE + col;
     }
 
     @Override
@@ -72,12 +73,12 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public @NotNull ItemStack getItem() {
-        return getItemHandler().getStackInSlot(getSlotIndex());
+        return getSlotIndex() < getItemHandler().getSlots() ? getItemHandler().getStackInSlot(getSlotIndex()) : ItemStack.EMPTY;
     }
 
     @Override
     public void set(@NotNull ItemStack stack) {
-        if (isActive() || stack.isEmpty()) {
+        if (getSlotIndex() < getItemHandler().getSlots() && (isActive() || stack.isEmpty())) {
             ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(getSlotIndex(), stack);
             setChanged();
         }
@@ -85,7 +86,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public void initialize(@NotNull ItemStack stack) {
-        if (!(getItemHandler() instanceof IItemHandlerModifiable modifiable)) return;
+        if (getSlotIndex() >= getItemHandler().getSlots() || !(getItemHandler() instanceof IItemHandlerModifiable modifiable)) return;
         modifiable.setStackInSlot(getSlotIndex(), stack);
         setChanged();
     }
@@ -102,7 +103,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public @NotNull ItemStack remove(int amount) {
-        return getItemHandler().extractItem(getSlotIndex(), amount, false);
+        return isActive() ? getItemHandler().extractItem(getSlotIndex(), amount, false) : ItemStack.EMPTY;
     }
 
     @Override

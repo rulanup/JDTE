@@ -43,8 +43,7 @@ public final class UpgradeSlotLayoutHelper {
     public static void layoutSlots(BaseMachineContainer container, int upgradeSlots) {
         int upgradeSlotIndex = 0;
         int filterSlotIndex = 0;
-        boolean filterGrid = container instanceof com.jdte.common.containers.MineralExtractorContainer
-                && UpgradeHelper.getFilterSlotsPerUpgrade() <= 9;
+        boolean filterGrid = container instanceof com.jdte.common.containers.MineralExtractorContainer;
         var config = GuiUpgradeLayoutConfig.getInstance();
         boolean isEightSlot = upgradeSlots > 4;
 

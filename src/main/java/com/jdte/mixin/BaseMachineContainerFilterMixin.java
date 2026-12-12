@@ -7,8 +7,7 @@ import com.jdte.common.containers.DynamicFilterSlot;
 import com.jdte.common.containers.FilterPageHolder;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.utils.UpgradeSlotStorage;
-import net.minecraft.core.NonNullList;
-import net.minecraft.world.item.ItemStack;
+import com.jdte.common.upgrades.FilterSlotLayout;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,7 +31,9 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
 
     @Override
     public void jdte$setFilterPage(int page) {
-        this.jdte$filterPage = page;
+        int active = baseMachineBE == null || filterHandler == null ? 0 :
+                UpgradeHelper.getActiveFilterSlots(baseMachineBE, UpgradeHelper.getBaseFilterSlots(filterHandler));
+        this.jdte$filterPage = Math.clamp(page, 0, Math.max(0, (active - 1) / FilterSlotLayout.PAGE_SIZE));
     }
 
     @Inject(method = "addFilterSlots()V", at = @At("HEAD"), cancellable = true)
@@ -43,10 +44,10 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
 
         int originalSlots = UpgradeHelper.getBaseFilterSlots(filterHandler);
         int totalSlots = UpgradeHelper.getMaxFilterSlots(originalSlots);
-        int slotsPerPage = UpgradeHelper.getFilterSlotsPerUpgrade();
+        int slotsPerPage = FilterSlotLayout.PAGE_SIZE;
 
         UpgradeSlotStorage.setBaseFilterSlots((BaseMachineContainer) (Object) this, originalSlots);
-        jdte$expandFilterHandler(totalSlots);
+        ((FilterSlotLayout) filterHandler).jdte$resizeFilterSlots(totalSlots);
         UpgradeHelper.trimInactiveFilterSlots(baseMachineBE);
         FILTER_SLOTS = slotsPerPage;
 
@@ -61,18 +62,5 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
                     new DynamicFilterSlot(filterHandler, i, x, y, (BaseMachineContainer) (Object) this, baseFilterSlots));
             x += dx;
         }
-    }
-
-    @Unique
-    private void jdte$expandFilterHandler(int newSize) {
-        FilterBasicHandlerAccessor accessor = (FilterBasicHandlerAccessor) filterHandler;
-        NonNullList<ItemStack> oldStacks = accessor.jdte$getStacks();
-        NonNullList<ItemStack> newStacks = NonNullList.withSize(newSize, ItemStack.EMPTY);
-
-        for (int i = 0; i < Math.min(oldStacks.size(), newSize); i++) {
-            newStacks.set(i, oldStacks.get(i));
-        }
-
-        accessor.jdte$setStacks(newStacks);
     }
 }

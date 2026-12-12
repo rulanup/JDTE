@@ -271,14 +271,7 @@ public class UpgradeHelper {
     }
 
     public static int getBaseFilterSlots(FilterBasicHandler handler) {
-        int slots = handler.getSlots();
-        int filterSlotsPerUpgrade = getFilterSlotsPerUpgrade();
-        if (slots <= filterSlotsPerUpgrade) {
-            return slots;
-        }
-
-        int remainder = slots % filterSlotsPerUpgrade;
-        return remainder == 0 ? filterSlotsPerUpgrade : remainder;
+        return ((FilterSlotLayout) handler).jdte$baseFilterSlots();
     }
 
     public static boolean hasBaseFilterSlots(BaseMachineBE machine) {
