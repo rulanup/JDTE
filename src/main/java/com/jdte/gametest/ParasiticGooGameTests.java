@@ -73,6 +73,32 @@ public final class ParasiticGooGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void flowingAndSolidParasitesShareTicks(GameTestHelper helper) {
+        fuel(helper, HOST);
+        fuel(helper, HOST.east());
+        fuel(helper, HOST.south(3));
+        coat(helper, HOST);
+        var kind = com.jdte.common.fluid.GooFluid.PARASITIC;
+        var bucket = kind.bucket.get().getDefaultInstance();
+        bucket.set(com.jdte.setup.JDTEDataComponents.GOO_TIME.get(), 18);
+        var pos = HOST.east().above();
+        for (var face : Direction.Plane.HORIZONTAL) {
+            if (face != Direction.WEST) helper.setBlock(pos.relative(face), Blocks.STONE);
+        }
+        kind.bucket.get().emptyContents(null, helper.getLevel(), helper.absolutePos(pos), null, bucket);
+        helper.runAfterDelay(12, () -> {
+            int extra = burn(helper, HOST.south(3)) - burn(helper, HOST.east());
+            helper.assertTrue(extra >= 9 && extra <= 13, "Fluid did not accelerate the second furnace");
+        });
+        helper.runAfterDelay(45, () -> {
+            helper.assertBlockPresent(Blocks.AIR, pos);
+            int extra = burn(helper, HOST.south(3)) - burn(helper, HOST);
+            helper.assertTrue(extra >= 42 && extra <= 46, "Parasitic overlap stacked");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void overlappingCoatingsAddOnlyOneTick(GameTestHelper helper) {
         var level = helper.getLevel();
         fuel(helper, HOST);

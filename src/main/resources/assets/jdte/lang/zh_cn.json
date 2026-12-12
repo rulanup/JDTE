@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.parasitic_goo_fluid_type": "寄生凝胶流体",
+  "block.jdte.parasitic_goo_fluid_block": "寄生凝胶流体",
+  "item.jdte.parasitic_goo_fluid_bucket": "寄生凝胶流体桶",
   "jdte.goo.life_reserve": "储存生命流体 %s mB，可用生命流体桶或管道向源头补充",
   "fluid_type.jdte.life_goo_fluid_type": "生命凝胶流体",
   "block.jdte.life_goo_fluid_block": "生命凝胶流体",

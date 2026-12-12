@@ -4,6 +4,7 @@ navigation:
   icon: "jdte:advanced_fluid_mixer"
   position: 15.5
 item_ids:
+  - jdte:parasitic_goo_fluid_bucket
   - jdte:life_goo_fluid_bucket
   - jdte:terrain_goo_fluid_bucket
   - jdte:pattern_goo_fluid_bucket
@@ -120,3 +121,7 @@ Raises the parallel limit to 2,147,483,647 batches.
 ## Goo fluids
 
 Mix one goo block with 1,000 mB of Polymorphic Fluid to produce 1,000 mB of its goo fluid. Both the source and flowing liquid catalyze adjacent blocks, including newly placed inputs. The source expires after 12,000 game ticks and its streams recede. Picking it up in a bucket preserves the remaining time.
+
+Use a Block Sampler on a Pattern Goo Fluid source or mix sampled goo. Sneak to sample a biome with Terrain Goo before mixing. Each chunk the stream enters gradually takes on that biome.
+
+Feed a Life Goo Fluid source with Life Fluid via pipe or bucket. Touching mobs consume the shared reserve based on base health and attack damage. Parasitic streams accelerate adjacent machines and spread to connected machines of the same family. Overlapping colonies grant one extra tick per machine.

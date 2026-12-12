@@ -34,6 +34,7 @@ public final class GooFlowManager {
     private final TreeMap<Long, LongOpenHashSet> expiry = new TreeMap<>();
     private final Long2ObjectOpenHashMap<ResourceLocation> painted = new Long2ObjectOpenHashMap<>();
     private final Map<LevelChunk, Map<Long, ResourceLocation>> paintBatch = new IdentityHashMap<>();
+    private final ParasiticFlowManager parasites = new ParasiticFlowManager();
     private final TerrainFlowManager terrain = new TerrainFlowManager();
     private final GooContactHandler contacts = new GooContactHandler();
 
@@ -237,9 +238,12 @@ public final class GooFlowManager {
             }
             for (var face : FACES) {
                 var target = pos.relative(face);
-                if (level.hasChunkAt(target)) contacts.apply(level, target, face, block.kind);
+                if (!level.hasChunkAt(target)) continue;
+                if (block.kind == GooFluid.PARASITIC) parasites.touch(level, pos, target, origin, source);
+                else contacts.apply(level, target, face, block.kind);
             }
         }
+        parasites.tick(level);
         terrain.tick(level);
         if (!paintBatch.isEmpty()) {
             paintBatch.forEach(CamouflageData::paintBatch);

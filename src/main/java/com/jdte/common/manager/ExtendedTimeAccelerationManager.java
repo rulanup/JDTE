@@ -1,6 +1,5 @@
 package com.jdte.common.manager;
 import com.jdte.common.blockentities.UltimateTimeWandTargetRuntime;
-import com.jdte.common.blockentities.ParasiticGooBE;
 import com.jdte.common.blockentities.TimeAcceleratorMachine;
 import com.jdte.common.blockentities.TimeAcceleratorExecutionPolicy;
 import com.jdte.common.blockentities.TimeAccelerationTargetProxy;
@@ -70,7 +69,7 @@ public final class ExtendedTimeAccelerationManager {
                 && isBlockEntityTarget(level, be);
     }
 
-    public static void submitGoo(ServerLevel level, ParasiticGooBE goo, Collection<BlockPos> hosts) {
+    public static void submitGoo(ServerLevel level, GooContributor goo, Collection<BlockPos> hosts) {
         if (JDTEContentControl.current().isBlockEnabled(goo.getBlockState().getBlock())) {
             LEVELS.computeIfAbsent(level, ignored -> new LevelState()).submittedGoos.put(goo, hosts);
         }
@@ -821,7 +820,7 @@ public final class ExtendedTimeAccelerationManager {
     }
 
     static final class LevelState {
-        private final Map<ParasiticGooBE, Collection<BlockPos>> submittedGoos = new LinkedHashMap<>();
+        private final Map<GooContributor, Collection<BlockPos>> submittedGoos = new LinkedHashMap<>();
         private final Set<TimeAcceleratorBE> submitted = Collections.newSetFromMap(new IdentityHashMap<>());
         private final Map<UltimateTimeWandEntity, WandSubmission> submittedWands = new IdentityHashMap<>();
         private final Set<TargetKey> wandAe2Targets = new LinkedHashSet<>();
@@ -1013,7 +1012,7 @@ public final class ExtendedTimeAccelerationManager {
 
         private void prepareGooWork(ServerLevel level) {
             if (submittedGoos.isEmpty()) return;
-            Map<TargetKey, ParasiticGooBE> owners = new LinkedHashMap<>();
+            Map<TargetKey, GooContributor> owners = new LinkedHashMap<>();
             for (var entry : submittedGoos.entrySet()) {
                 var source = entry.getKey();
                 if (!source.isActive()) continue;
@@ -1025,7 +1024,7 @@ public final class ExtendedTimeAccelerationManager {
             }
             // Reassign pending work when overlapping colonies change owners under a saturated budget.
             workQueue.retainContributors((target, source) ->
-                    !(source instanceof ParasiticGooBE) || owners.get(target) == source);
+                    !(source instanceof GooContributor) || owners.get(target) == source);
             owners.forEach((target, source) -> {
                 if (workQueue.pendingTicks(target, source) == 0) workQueue.enqueue(target, source, 1, 0, 1);
             });
@@ -1187,7 +1186,7 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean isContributorFilterValid(TargetKey target, Object source) {
-            if (source instanceof ParasiticGooBE goo) {
+            if (source instanceof GooContributor goo) {
                 return goo.isActive() && goo.hasHost(target.targetLevel(), target.pos());
             }
             return ExtendedTimeAccelerationManager.isContributorFilterValid(

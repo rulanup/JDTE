@@ -4,6 +4,7 @@ navigation:
   icon: "jdte:advanced_fluid_mixer"
   position: 15.5
 item_ids:
+  - jdte:parasitic_goo_fluid_bucket
   - jdte:life_goo_fluid_bucket
   - jdte:terrain_goo_fluid_bucket
   - jdte:pattern_goo_fluid_bucket
@@ -120,3 +121,7 @@ item_ids:
 ## 凝胶流体
 
 将 1 个凝胶和 1000 mB 多态流体混合，得到 1000 mB 对应凝胶流体。倒出后，源头与支流会催化接触的方块，流水旁新放的方块也能加工。源头在 12000 游戏刻后蒸发，支流逐渐退去。用桶回收可保存剩余时间。
+
+用方块取样器右键纹铸流体源，或混合已保存样本的凝胶。地貌凝胶先潜行取样再混合，流体进入的区块会逐步改变群系。
+
+向生命凝胶流体源接入生命流体管道或手持生命流体桶右键补充。生物碰到支流时按基础生命和攻击力扣费。寄生流体能加速相邻机器并向同类机器蔓延，重叠时只额外运行一次。

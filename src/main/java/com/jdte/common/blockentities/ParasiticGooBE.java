@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public final class ParasiticGooBE extends BlockEntity implements TimeAcceleratorMachine {
+public final class ParasiticGooBE extends BlockEntity implements TimeAcceleratorMachine, com.jdte.common.manager.GooContributor {
     public static final int RADIUS = 4;
     private static final int MAX_HOSTS = 32;
     private Map<BlockPos, BlockEntity> hosts = Map.of();
@@ -74,13 +74,14 @@ public final class ParasiticGooBE extends BlockEntity implements TimeAccelerator
                 anchorType = id;
                 setChanged();
             }
-            spread(server, center, host);
+            hosts = spread(server, center, host, hosts);
             nextSpread = server.getGameTime() + 20;
         }
         if (!hosts.isEmpty()) ExtendedTimeAccelerationManager.submitGoo(server, this, hosts.keySet());
     }
 
-    private void spread(ServerLevel server, BlockPos center, BlockState source) {
+    public static Map<BlockPos, BlockEntity> spread(ServerLevel server, BlockPos center, BlockState source,
+                                                     Map<BlockPos, BlockEntity> hosts) {
         List<TagKey<Block>> families = source.getTags()
                 .filter(tag -> tag.location().getNamespace().equals(JDTE.MODID)
                         && tag.location().getPath().startsWith("parasite_families/")).toList();
@@ -111,7 +112,7 @@ public final class ParasiticGooBE extends BlockEntity implements TimeAccelerator
                 }
             }
         }
-        hosts = found;
+        return found;
     }
 
     @Override

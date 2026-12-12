@@ -36,7 +36,8 @@ public enum GooFluid {
     DUSKTIDE(4, false, 0xff6745a9),
     PATTERN(0, false, 0xffe7bc69),
     TERRAIN(0, false, 0xff91c755),
-    LIFE(0, false, 0xfff34a7b);
+    LIFE(0, false, 0xfff34a7b),
+    PARASITIC(0, false, 0xffbc77c7);
 
     public static final int DURATION = 12000;
     public final int tier;

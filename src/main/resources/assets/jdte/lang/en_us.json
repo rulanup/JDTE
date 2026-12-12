@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.parasitic_goo_fluid_type": "Parasitic Goo Fluid",
+  "block.jdte.parasitic_goo_fluid_block": "Parasitic Goo Fluid",
+  "item.jdte.parasitic_goo_fluid_bucket": "Parasitic Goo Fluid Bucket",
   "jdte.goo.life_reserve": "Life Fluid reserve: %s mB. Refill the source with a Life Fluid bucket or pipe.",
   "fluid_type.jdte.life_goo_fluid_type": "Life Goo Fluid",
   "block.jdte.life_goo_fluid_block": "Life Goo Fluid",
