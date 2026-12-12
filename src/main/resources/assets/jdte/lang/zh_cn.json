@@ -1,4 +1,5 @@
 {
+  "jdte.terrain_goo.progress": "%s · 区块感染 %s%%",
   "item.jdte.raw_tide_etched_alloy": "粗回刻合金",
   "item.jdte.raw_starprism": "粗星棱",
   "item.jdte.raw_ashbloom_gold": "粗烬花金",
@@ -12,7 +13,7 @@
   "jdte.habitat.reef": "暖水海洋 · 骨粉育珊瑚",
   "jdte.habitat.mycelium": "蘑菇岛 · 抑制自然刷怪",
   "jdte.terrain_goo.status": "%s（9 × 5 × 9）",
-  "jdte.terrain_goo.sample": "在雪地、暖水海洋或蘑菇岛潜行使用以取样",
+  "jdte.terrain_goo.sample": "在目标群系潜行使用以取样，放置后永久转换该区块。",
   "jdte.terrain_goo.unsuitable": "此处没有可采集的地貌样本",
   "block.jdte.pattern_goo": "纹铸凝胶",
   "block.jdte.sampled_stairs": "纹铸楼梯",

@@ -15,7 +15,6 @@ import com.jdte.common.commands.JDTECommands;
 import com.jdte.setup.config.TimeAcceleratorIntegratedServerDefaults;
 import com.jdte.common.manager.AdvancedItemCollectorManager;
 import com.jdte.common.manager.EntitySuppressorManager;
-import com.jdte.common.manager.TerrainGooManager;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 import com.jdte.common.manager.MachineOutputManager;
 import com.jdte.common.manager.PlayerCloneManager;
@@ -145,8 +144,6 @@ public class JDTE {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EntitySuppressorManager::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EntitySuppressorManager::onMobSpawnPosition);
         NeoForge.EVENT_BUS.addListener(EntitySuppressorManager::onLevelUnload);
-        NeoForge.EVENT_BUS.addListener(TerrainGooManager::onLevelUnload);
-        NeoForge.EVENT_BUS.addListener(TerrainGooManager::onSpawn);
         NeoForge.EVENT_BUS.addListener(RangeBlockerManager::onEntityTickPre);
         NeoForge.EVENT_BUS.addListener(RangeBlockerManager::onEntityTickPost);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RangeBlockerManager::onEntityJoin);

@@ -1,10 +1,8 @@
 package com.jdte.common.blocks;
 
 import com.jdte.common.blockentities.TerrainGooBE;
-import com.jdte.common.region.GooBoundaryHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,8 +25,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public final class TerrainGooBlock extends Block implements EntityBlock {
     public static final EnumProperty<Habitat> HABITAT = EnumProperty.create("habitat", Habitat.class);
-    public static final int RADIUS = 4;
-    public static final int HEIGHT_RADIUS = 2;
 
     public TerrainGooBlock() {
         super(Properties.of().strength(1.2F).sound(SoundType.SLIME_BLOCK));
@@ -63,23 +58,7 @@ public final class TerrainGooBlock extends Block implements EntityBlock {
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos,
                         RandomSource random) {
-        if (state.getValue(HABITAT) != Habitat.FROST) return;
-        var biome = level.registryAccess().registryOrThrow(Registries.BIOME)
-                .getHolderOrThrow(Biomes.SNOWY_PLAINS).value();
-        int width = 2 * RADIUS + 1;
-        int x = Math.floorMod(level.getGameTime() / 20 + pos.asLong(), width) - RADIUS;
-        for (int y = -HEIGHT_RADIUS; y <= HEIGHT_RADIUS; y++) {
-            for (int z = -RADIUS; z <= RADIUS; z++) {
-                BlockPos water = pos.offset(x, y, z);
-                if (level.hasChunksAt(water.offset(-1, 0, -1), water.offset(1, 0, 1))
-                        && level.getBlockState(water).is(Blocks.WATER)
-                        && level.getFluidState(water).isSource() && level.canSeeSky(water.above())
-                        && biome.shouldFreeze(level, water)) {
-                    level.setBlockAndUpdate(water, Blocks.ICE.defaultBlockState());
-                }
-            }
-        }
-        level.scheduleTick(pos, this, 20);
+        if (level.getBlockEntity(pos) instanceof TerrainGooBE goo) goo.infect(level);
     }
 
     @Override
@@ -90,8 +69,7 @@ public final class TerrainGooBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer observer) {
-            player.displayClientMessage(Component.translatable("jdte.terrain_goo.status", state.getValue(HABITAT).label()), true);
-            GooBoundaryHelper.show(observer, pos, RADIUS, HEIGHT_RADIUS);
+            if (level.getBlockEntity(pos) instanceof TerrainGooBE goo) goo.describe(observer);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

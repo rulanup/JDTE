@@ -1,4 +1,5 @@
 {
+  "jdte.terrain_goo.progress": "%s · chunk conversion %s%%",
   "item.jdte.raw_tide_etched_alloy": "Raw Tide-Etched Alloy",
   "item.jdte.raw_starprism": "Raw Starprism",
   "item.jdte.raw_ashbloom_gold": "Raw Ashbloom Gold",
@@ -12,7 +13,7 @@
   "jdte.habitat.reef": "Reef · underwater bonemeal",
   "jdte.habitat.mycelium": "Mycelium · suppress natural monsters",
   "jdte.terrain_goo.status": "%s (9 × 5 × 9)",
-  "jdte.terrain_goo.sample": "Sneak-use in snow, a warm ocean or mushroom fields to sample",
+  "jdte.terrain_goo.sample": "Sneak-use in the desired biome, then place to permanently convert its chunk.",
   "jdte.terrain_goo.unsuitable": "No suitable habitat at this position",
   "block.jdte.pattern_goo": "Pattern Goo",
   "block.jdte.sampled_stairs": "Patterned Stairs",

@@ -9,8 +9,8 @@ item_ids:
 
 # Terrain Goo
 
-Sneak-use the goo in a snowy biome, warm ocean or mushroom fields. Place it at home and use an empty hand to see its rule and 9 × 5 × 9 boundary. Breaking it preserves the sample.
+Sneak-use in any registered biome, then place the goo at the destination. It processes eight columns every eight ticks. After about thirteen seconds the entire 16×16 chunk, from bottom to top, records the sampled biome. Mining the carrier interrupts pending conversion. Completed changes persist. Weather, tint and natural spawning use the actual biome.
 
-Frost freezes exposed, dimly lit edge water sources. Bonemeal the submerged floor of a reef pool to grow vanilla corals. Mycelium prevents natural monster spawns inside the field. Spawners still work.
+Particles follow the advancing surface. Each column has a one-in-four chance to replace suitable natural ground with a sampled local material. Packs may add custom terrain to `jdte:terrain_materials`.
 
 <RecipeFor id="jdte:terrain_goo" />

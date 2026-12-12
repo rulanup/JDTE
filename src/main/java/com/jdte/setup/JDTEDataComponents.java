@@ -1,19 +1,19 @@
 package com.jdte.setup;
 
 import com.jdte.JDTE;
-import com.jdte.common.minerals.MineralSurveyData;
 import com.jdte.common.items.CraftingPatternData;
 import com.jdte.common.items.EntitySample;
+import com.jdte.common.minerals.MineralSurveyData;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class JDTEDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
@@ -25,6 +25,13 @@ public final class JDTEDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EntitySample>> ENTITY_SAMPLE =
             DATA_COMPONENTS.register("entity_sample", () -> DataComponentType.<EntitySample>builder()
                     .persistent(EntitySample.CODEC).networkSynchronized(EntitySample.STREAM_CODEC).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ResourceLocation>>> SURFACE_PALETTE =
+            DATA_COMPONENTS.register("surface_palette", () -> DataComponentType.<List<ResourceLocation>>builder()
+                    .persistent(ResourceLocation.CODEC.listOf(0, 12))
+                    .networkSynchronized(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list(12))).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> BIOME_SAMPLE =
+            DATA_COMPONENTS.register("biome_sample", () -> DataComponentType.<ResourceLocation>builder()
+                    .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> BUILDING_SAMPLE =
             DATA_COMPONENTS.register("building_sample", () -> DataComponentType.<ResourceLocation>builder()
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
@@ -98,11 +105,11 @@ public final class JDTEDataComponents {
                             .build());
 
     /** 升级存储器存储内容组件。 */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.ItemContainerContents>> UPGRADE_STORAGE_CONTENTS =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> UPGRADE_STORAGE_CONTENTS =
             DATA_COMPONENTS.register("upgrade_storage_contents",
-                    () -> DataComponentType.<net.minecraft.world.item.component.ItemContainerContents>builder()
-                            .persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
-                            .networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC)
+                    () -> DataComponentType.<ItemContainerContents>builder()
+                            .persistent(ItemContainerContents.CODEC)
+                            .networkSynchronized(ItemContainerContents.STREAM_CODEC)
                             .cacheEncoding()
                             .build());
 

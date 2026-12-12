@@ -14,6 +14,14 @@
               "properties": [
                 "habitat"
               ]
+            },
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "jdte:biome_sample",
+                "jdte:surface_palette"
+              ]
             }
           ]
         }
