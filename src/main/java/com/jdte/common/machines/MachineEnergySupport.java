@@ -5,7 +5,6 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.PoweredMachineB
 import com.direwolf20.justdirethings.common.blockentities.basebe.PoweredMachineContainerData;
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.upgrades.UpgradeType;
 import net.minecraft.nbt.CompoundTag;
 
 public class MachineEnergySupport {
@@ -28,10 +27,7 @@ public class MachineEnergySupport {
     }
 
     public int standardCost() {
-        if (UpgradeHelper.hasCreativeUpgrade(machine)) return 0;
-        if (UpgradeHelper.hasUltimateOverclock(machine)) return (int) Math.min(Integer.MAX_VALUE, (long) baseCost * 50L);
-        if (UpgradeHelper.countUpgrades(machine, UpgradeType.OVERCLOCK) > 0) return baseCost * 3;
-        return baseCost;
+        return UpgradeHelper.adjustEnergyCost(machine, baseCost);
     }
 
     public void save(CompoundTag tag) {

@@ -813,15 +813,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     @Override
     public int getStandardEnergyCost() {
-        int baseCost = STANDARD_ENERGY_COST;
-        if (UpgradeHelper.hasCreativeUpgrade(this)) return 0;
-        int adjustedCost = baseCost;
-        if (UpgradeHelper.countUpgrades(this, UpgradeType.OVERCLOCK) > 0) {
-            adjustedCost = baseCost * 3;
-        } else if (UpgradeHelper.countUpgrades(this, UpgradeType.UNDERCLOCK) > 0) {
-            adjustedCost = Math.max(1, baseCost / 5);
-        }
-
+        int adjustedCost = UpgradeHelper.adjustEnergyCost(this, STANDARD_ENERGY_COST);
         int fortuneLevel = UpgradeHelper.countUpgrades(this, UpgradeType.FORTUNE);
         long scaledCost = (long) adjustedCost * (100L + (long) fortuneLevel * FORTUNE_ENERGY_PERCENT_PER_LEVEL);
         return (int) Math.min(Integer.MAX_VALUE, (scaledCost + 99L) / 100L);
