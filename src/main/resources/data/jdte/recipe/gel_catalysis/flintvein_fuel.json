@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:unrefined_flintvein_fuel_block",
+  "output": "jdte:flintvein_fuel_block",
+  "tier": 1,
+  "ticks": 400
+}

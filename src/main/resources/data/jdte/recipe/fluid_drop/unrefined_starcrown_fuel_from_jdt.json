@@ -1,0 +1,17 @@
+{
+  "type": "justdirethings:fluiddrop",
+  "catalyst": "jdte:starcrown_coal",
+  "id": "jdte:fluid_drop/unrefined_starcrown_fuel_from_jdt",
+  "input": {
+    "Name": "justdirethings:refined_t3_fluid_block",
+    "Properties": {
+      "level": "0"
+    }
+  },
+  "output": {
+    "Name": "jdte:unrefined_starcrown_fuel_block",
+    "Properties": {
+      "level": "0"
+    }
+  }
+}

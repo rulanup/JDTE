@@ -187,6 +187,7 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.WARM_LIGHT_TORCH.get());
                 output.accept(JDTEFluids.LIFE_FLUID_BUCKET.get());
                 for (var goo : com.jdte.common.fluid.GooFluid.values()) output.accept(goo.bucket.get());
+                for (var fuel : JDTEFluids.FUELS) output.accept(fuel.bucket.get());
 
                 // Bio Extractor
                 output.accept(JDTEItems.ADVANCED_BIO_EXTRACTOR.get());

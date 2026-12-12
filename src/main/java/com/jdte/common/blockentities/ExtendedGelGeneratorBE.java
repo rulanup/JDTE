@@ -5,13 +5,15 @@ import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEDataComponents;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUpgradeMachine {
     public ExtendedGelGeneratorBE(BlockPos pos, BlockState state) {
@@ -25,10 +27,18 @@ public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUp
     }
 
     @Override
-    protected net.neoforged.neoforge.fluids.FluidStack findFluidConversionResult(int tier) {
-        var stack = itemHandler.getStackInSlot(GEL_SLOT);
-        return stack.getItem() instanceof BlockItem item && item.getBlock() instanceof CatalysisGooBlock
-                ? net.neoforged.neoforge.fluids.FluidStack.EMPTY : super.findFluidConversionResult(tier);
+    protected FluidStack findFluidConversionResult(int tier) {
+        var gel = itemHandler.getStackInSlot(GEL_SLOT);
+        if (!(gel.getItem() instanceof BlockItem item && item.getBlock() instanceof CatalysisGooBlock)) {
+            return super.findFluidConversionResult(tier);
+        }
+        if (!(level instanceof ServerLevel server) || gel.is(JDTEBlocks.MORPH_GOO.get().asItem())
+                || fluidTank.getFluidAmount() < JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get()) {
+            return FluidStack.EMPTY;
+        }
+        var source = fluidTank.getFluid().getFluid().defaultFluidState().createLegacyBlock();
+        var recipe = MineralCatalysisHelper.find(server, source, tier);
+        return recipe == null ? FluidStack.EMPTY : getOutputFluid(recipe.value().output().defaultBlockState());
     }
 
     @Override

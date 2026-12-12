@@ -66,13 +66,24 @@ public record GelGeneratorJeiRecipe(
             addTagRecipe(recipes, recipe.value());
         }
 
+        recipes.addAll(extendedRecipes(recipeManager));
+        return recipes;
+    }
+
+    public static List<GelGeneratorJeiRecipe> extendedRecipes(RecipeManager recipeManager) {
+        List<GelGeneratorJeiRecipe> recipes = new ArrayList<>();
         // Show declared production paths; the universal ore list already belongs to JDT's spread pages.
         var goos = com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe.allGoos();
         for (var holder : recipeManager.getAllRecipesFor(com.jdte.setup.JDTERecipes.GEL_CATALYSIS.get())) {
             var r = holder.value();
             var input = new ItemStack(r.input());
             var output = GelGeneratorBE.getOutputItemForState(r.output().defaultBlockState());
-            if (output.isEmpty() || input.isEmpty()) continue;
+            var inputFluid = getFluid(r.input().defaultBlockState());
+            var outputFluid = getFluid(r.output().defaultBlockState());
+            boolean liquid = inputFluid != Fluids.EMPTY && outputFluid != Fluids.EMPTY;
+            if (liquid && r.tier() == GelCatalysisRecipe.MORPH) continue;
+            if (!liquid && (output.isEmpty() || input.isEmpty())) continue;
+            int amount = liquid ? JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get() : 0;
             if (r.output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {
                 output.set(com.jdte.setup.JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(r.input()));
             }
@@ -80,7 +91,7 @@ public record GelGeneratorJeiRecipe(
                 if (!r.acceptsTier(tier)) continue;
                 int foodTier = tier == GelCatalysisRecipe.MORPH ? 4 : tier;
                 recipes.add(new GelGeneratorJeiRecipe(goos.get(tier), getFoodStacksForTier(foodTier), input,
-                        output, Fluids.EMPTY, Fluids.EMPTY, 0, JDTEConfig.COMMON.gelGeneratorEnergyCost.get()));
+                        output, inputFluid, outputFluid, amount, JDTEConfig.COMMON.gelGeneratorEnergyCost.get()));
             }
         }
         return recipes;

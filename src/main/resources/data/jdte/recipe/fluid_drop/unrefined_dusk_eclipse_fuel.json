@@ -1,0 +1,17 @@
+{
+  "type": "justdirethings:fluiddrop",
+  "catalyst": "jdte:dusk_eclipse_ember",
+  "id": "jdte:fluid_drop/unrefined_dusk_eclipse_fuel",
+  "input": {
+    "Name": "jdte:starcrown_fuel_block",
+    "Properties": {
+      "level": "0"
+    }
+  },
+  "output": {
+    "Name": "jdte:unrefined_dusk_eclipse_fuel_block",
+    "Properties": {
+      "level": "0"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:unrefined_dusk_eclipse_fuel_block",
+  "output": "jdte:dusk_eclipse_fuel_block",
+  "tier": 4,
+  "ticks": 720
+}

@@ -1,0 +1,19 @@
+{
+  "type": "jdte:fluid_mixer",
+  "fluid_input_a": {
+    "id": "jdte:scarlet_fuel_source",
+    "amount": 1000
+  },
+  "item_input": {
+    "ingredient": {
+      "item": "jdte:starcrown_coal"
+    },
+    "count": 1
+  },
+  "output": {
+    "id": "jdte:unrefined_starcrown_fuel_source",
+    "amount": 1000
+  },
+  "process_ticks": 100,
+  "energy": 5000
+}

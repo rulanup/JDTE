@@ -1,0 +1,17 @@
+{
+  "type": "justdirethings:fluiddrop",
+  "catalyst": "jdte:scarlet_ember",
+  "id": "jdte:fluid_drop/unrefined_scarlet_fuel",
+  "input": {
+    "Name": "jdte:flintvein_fuel_block",
+    "Properties": {
+      "level": "0"
+    }
+  },
+  "output": {
+    "Name": "jdte:unrefined_scarlet_fuel_block",
+    "Properties": {
+      "level": "0"
+    }
+  }
+}

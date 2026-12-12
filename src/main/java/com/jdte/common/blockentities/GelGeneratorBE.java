@@ -654,7 +654,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         return inputState.getBlock() instanceof LiquidBlock && inputState.getFluidState().is(inputStack.getFluid());
     }
 
-    private FluidStack getOutputFluid(BlockState outputState) {
+    protected FluidStack getOutputFluid(BlockState outputState) {
         if (!(outputState.getBlock() instanceof LiquidBlock liquidBlock)) {
             return FluidStack.EMPTY;
         }
