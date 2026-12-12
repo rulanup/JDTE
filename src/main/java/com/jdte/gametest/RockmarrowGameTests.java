@@ -131,10 +131,9 @@ public final class RockmarrowGameTests {
             return;
         }
         Block ore = osmium.orElseThrow();
-        var recipes = level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
-        helper.assertTrue(MineralCatalysisHelper.find(level, recipes, ore.defaultBlockState(), 3) == null,
+        helper.assertTrue(MineralCatalysisHelper.find(level, ore.defaultBlockState(), 3) == null,
                 "Starpendant Goo should leave undeclared modded ore to Dusktide Goo");
-        helper.assertTrue(MineralCatalysisHelper.find(level, recipes, Blocks.GRAVEL.defaultBlockState(), 4) == null,
+        helper.assertTrue(MineralCatalysisHelper.find(level, Blocks.GRAVEL.defaultBlockState(), 4) == null,
                 "Vanilla gravel features should not be treated as ores");
         helper.setBlock(GOO, JDTEBlocks.DUSKTIDE_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
         helper.setBlock(SAMPLE, ore);
@@ -156,6 +155,30 @@ public final class RockmarrowGameTests {
             var drops = Block.getDrops(state, level, growth.getBlockPos(), growth, null, pickaxe);
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ore.asItem()),
                     "Silk Touch should recover the actual Mekanism ore");
+        });
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 720)
+    public static void higherGooRaisesLowerGooAndRunsInExtendedGenerator(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.setBlock(GOO, JDTEBlocks.EMBERCALYX_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
+        helper.setBlock(SAMPLE, JDTEBlocks.ROCKMARROW_GOO.get());
+        var machinePos = GOO.above();
+        helper.setBlock(machinePos, JDTEBlocks.EXTENDED_GEL_GENERATOR.get());
+        var machine = (com.jdte.common.blockentities.ExtendedGelGeneratorBE) helper.getBlockEntity(machinePos);
+        var slots = machine.getMachineHandler();
+        helper.assertTrue(slots.insertItem(0, JDTEItems.EMBERCALYX_GOO.get().getDefaultInstance(), false).isEmpty(), "Extended gel slot accepts mineral goo");
+        slots.setStackInSlot(1, new ItemStack(Items.NETHER_WART, 64));
+        slots.setStackInSlot(2, new ItemStack(Blocks.GOLD_ORE));
+        machine.getEnergyStorage().receiveEnergy(100000, false);
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(JDTEBlocks.EMBERCALYX_GOO.get(), SAMPLE);
+            for (int i = machine.outputStart(); i < slots.getSlots(); i++) {
+                var stack = slots.getStackInSlot(i);
+                if (stack.is(JDTEBlocks.MINERAL_MOTHER_ROCK.get().asItem())
+                        && ResourceLocation.withDefaultNamespace("gold_ore").equals(stack.get(JDTEDataComponents.MINERAL_SOURCE.get()))) return;
+            }
+            helper.fail("The extended generator should produce an imprinted gold mother rock");
         });
     }
 

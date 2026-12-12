@@ -7,7 +7,6 @@ import com.jdte.common.blocks.CatalysisGooBlock;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
-import com.jdte.setup.JDTERecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -23,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 public class CatalysisGooBE extends GooBlockBE_Base {
@@ -63,15 +61,13 @@ public class CatalysisGooBE extends GooBlockBE_Base {
             return;
         }
         boolean changed = false;
-        List<RecipeHolder<GelCatalysisRecipe>> recipes =
-                level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
         for (Direction side : Direction.values()) {
             BlockPos target = worldPosition.relative(side);
             if (!level.hasChunkAt(target)) {
                 continue;
             }
             BlockState input = level.getBlockState(target);
-            RecipeHolder<GelCatalysisRecipe> match = findRecipe(level, recipes, input);
+            RecipeHolder<GelCatalysisRecipe> match = findRecipe(level, input);
             if (match == null) {
                 changed |= jobs.remove(side) != null;
                 continue;
@@ -108,9 +104,8 @@ public class CatalysisGooBE extends GooBlockBE_Base {
     }
 
     protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
-                                                          List<RecipeHolder<GelCatalysisRecipe>> recipes,
                                                           BlockState input) {
-        return MineralCatalysisHelper.find(level, recipes, input, getTier());
+        return MineralCatalysisHelper.find(level, input, getTier());
     }
 
     protected void clearJobs() {

@@ -25,6 +25,7 @@ public final class MineralSurveyIndex {
     }
 
     public static synchronized void rebuild(MinecraftServer server) {
+        MineralCatalysisHelper.invalidate();
         Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
         try {
             var modifierRegistry = server.registryAccess().registry(NeoForgeRegistries.Keys.BIOME_MODIFIERS);
@@ -121,6 +122,7 @@ public final class MineralSurveyIndex {
     }
 
     public static synchronized void clear(MinecraftServer server) {
+        MineralCatalysisHelper.invalidate();
         SERVERS.remove(server);
     }
 

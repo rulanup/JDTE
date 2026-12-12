@@ -65,6 +65,22 @@ public record GelGeneratorJeiRecipe(
             addTagRecipe(recipes, recipe.value());
         }
 
+        // Show declared production paths; the universal ore list already belongs to JDT's spread pages.
+        var goos = com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe.allGoos();
+        for (var holder : recipeManager.getAllRecipesFor(com.jdte.setup.JDTERecipes.GEL_CATALYSIS.get())) {
+            var r = holder.value();
+            var input = new ItemStack(r.input());
+            var output = GelGeneratorBE.getOutputItemForState(r.output().defaultBlockState());
+            if (output.isEmpty() || input.isEmpty()) continue;
+            if (r.output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {
+                output.set(com.jdte.setup.JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(r.input()));
+            }
+            for (int tier = 1; tier <= goos.size(); tier++) {
+                if (!r.acceptsTier(tier)) continue;
+                recipes.add(new GelGeneratorJeiRecipe(goos.get(tier - 1), getFoodStacksForTier(tier), input,
+                        output, Fluids.EMPTY, Fluids.EMPTY, 0, JDTEConfig.COMMON.gelGeneratorEnergyCost.get()));
+            }
+        }
         return recipes;
     }
 

@@ -19,6 +19,8 @@ import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
+import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEItems;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.common.machines.MachineInventoryLayout;
 import com.jdte.common.upgrades.UpgradeType;
@@ -186,7 +188,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
             public boolean isItemValid(int slot, ItemStack stack) {
                 try {
                     if (slot == GEL_SLOT) {
-                        return isValidGel(stack);
+                        return machineGelTier(stack) > 0;
                     }
                     if (slot == FOOD_SLOT) {
                         return isValidGelFood(stack, itemHandler.getStackInSlot(GEL_SLOT));
@@ -301,7 +303,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         int gelTier;
         JustDynaThingsGooIntegration.GooType dynaGooType;
         try {
-            gelTier = getGelTier(gelStack);
+            gelTier = machineGelTier(gelStack);
             dynaGooType = getDynaGooType(gelStack);
         } catch (Throwable e) {
             LOGGER.warn("[JDTE] GelGenerator JustDynaThings check failed: {}", e.toString());
@@ -360,7 +362,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         int gelTier;
         JustDynaThingsGooIntegration.GooType dynaGooType;
         try {
-            gelTier = getGelTier(gelStack);
+            gelTier = machineGelTier(gelStack);
             dynaGooType = getDynaGooType(gelStack);
         } catch (Throwable e) {
             return false;
@@ -547,7 +549,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         itemHandler.setStackInSlot(slot, outputStack);
     }
 
-    private ItemConversion findItemConversion(ItemStack inputStack, int gelTier) {
+    protected ItemConversion findItemConversion(ItemStack inputStack, int gelTier) {
         if (level == null || inputStack.isEmpty() || !(inputStack.getItem() instanceof BlockItem blockItem)) {
             return ItemConversion.EMPTY;
         }
@@ -589,6 +591,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     }
 
     public static ItemStack getOutputItemForState(BlockState outputState) {
+        if (outputState.is(JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_ROCKVEIN_IRON.get());
+        if (outputState.is(JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_ASHBLOOM_GOLD.get());
+        if (outputState.is(JDTEBlocks.RAW_STARPRISM_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_STARPRISM.get());
+        if (outputState.is(JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_TIDE_ETCHED_ALLOY.get());
         if (outputState.is(Registration.RawFerricoreOre.get())) return new ItemStack(Registration.RawFerricore.get());
         if (outputState.is(Registration.RawBlazegoldOre.get())) return new ItemStack(Registration.RawBlazegold.get());
         if (outputState.is(Registration.RawCelestigemOre.get())) return new ItemStack(Registration.Celestigem.get());
@@ -625,7 +631,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         return true;
     }
 
-    private FluidStack findFluidConversionResult(int gelTier) {
+    protected FluidStack findFluidConversionResult(int gelTier) {
         if (level == null || fluidTank.getFluidAmount() < JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get()) {
             return FluidStack.EMPTY;
         }
@@ -667,7 +673,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         if (level == null) {
             return true;
         }
-        int gelTier = getGelTier(itemHandler.getStackInSlot(GEL_SLOT));
+        int gelTier = machineGelTier(itemHandler.getStackInSlot(GEL_SLOT));
         return gelTier > 0 ? !findItemConversion(stack, gelTier).isEmpty() : hasConversionForAnyTier(stack);
     }
 
@@ -694,6 +700,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     public static boolean isOutputSlot(int slot) {
         return slot >= OUTPUT_START_SLOT && slot < OUTPUT_START_SLOT + OUTPUT_SLOTS;
+    }
+
+    protected int machineGelTier(ItemStack stack) {
+        return getGelTier(stack);
     }
 
     public static boolean isValidGel(ItemStack stack) {
@@ -746,6 +756,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         try {
             if (getDynaGooType(gelStack) != JustDynaThingsGooIntegration.GooType.NONE) {
                 return false;
+            }
+            if (gelStack.getItem() instanceof BlockItem blockItem
+                    && blockItem.getBlock() instanceof com.jdte.common.blocks.CatalysisGooBlock goo) {
+                return goo.validRevivalItem(foodStack);
             }
             int tier = getGelTier(gelStack);
             if (tier <= 0) {
@@ -845,8 +859,8 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         return (int) Math.min(Integer.MAX_VALUE, (scaledCost + 99L) / 100L);
     }
 
-    private record ItemConversion(ItemStack output, boolean fortuneAffected) {
-        private static final ItemConversion EMPTY = new ItemConversion(ItemStack.EMPTY, false);
+    protected record ItemConversion(ItemStack output, boolean fortuneAffected) {
+        protected static final ItemConversion EMPTY = new ItemConversion(ItemStack.EMPTY, false);
 
         private boolean isEmpty() {
             return output.isEmpty();

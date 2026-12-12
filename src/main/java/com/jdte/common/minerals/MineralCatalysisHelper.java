@@ -30,13 +30,34 @@ public final class MineralCatalysisHelper {
     private MineralCatalysisHelper() {
     }
 
+    private static java.util.Collection<?> generation;
+    private static java.util.Map<Block, List<RecipeHolder<GelCatalysisRecipe>>> byInput = java.util.Map.of();
+    private static List<ResourceLocation> samples;
+
+    // RecipeManager replaces its immutable by-name map on reload. Build only on first use.
+    private static void prepare(ServerLevel level) {
+        var manager = level.getRecipeManager();
+        var current = manager.getRecipes();
+        if (generation == current) return;
+        byInput = manager.getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get()).stream()
+                .collect(Collectors.groupingBy(r -> r.value().input()));
+        generation = current;
+        samples = null;
+    }
+
+    public static void invalidate() {
+        generation = null;
+        byInput = java.util.Map.of();
+        samples = null;
+    }
+
     @Nullable
-    public static RecipeHolder<GelCatalysisRecipe> find(ServerLevel level,
-                                                        List<RecipeHolder<GelCatalysisRecipe>> recipes,
-                                                        BlockState input, int tier) {
-        if (input.hasBlockEntity() || input.isAir()) {
+    public static RecipeHolder<GelCatalysisRecipe> find(ServerLevel level, BlockState input, int tier) {
+        if (input.isAir() || input.hasBlockEntity() && input.getBlock().getClass() != com.jdte.common.blocks.CatalysisGooBlock.class) {
             return null;
         }
+        prepare(level);
+        var recipes = byInput.getOrDefault(input.getBlock(), List.of());
         boolean declared = false;
         for (var holder : recipes) {
             var recipe = holder.value();
@@ -47,15 +68,14 @@ public final class MineralCatalysisHelper {
                 }
             }
         }
-        return !declared && tier == UNIVERSAL_TIER && isDetectedOre(level, input)
+        return !input.hasBlockEntity() && !declared && tier == UNIVERSAL_TIER && isDetectedOre(level, input)
                 ? universalRecipe(input.getBlock())
                 : null;
     }
 
     @Nullable
     public static GelCatalysisRecipe growthRule(ServerLevel level, Block source) {
-        var recipes = level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get());
-        var holder = find(level, recipes, source.defaultBlockState(), UNIVERSAL_TIER);
+        var holder = find(level, source.defaultBlockState(), UNIVERSAL_TIER);
         return holder != null && holder.value().output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get()
                 ? holder.value()
                 : null;
@@ -69,15 +89,17 @@ public final class MineralCatalysisHelper {
     }
 
     public static List<ResourceLocation> universalSamples(ServerLevel level) {
-        var declared = level.getRecipeManager().getAllRecipesFor(JDTERecipes.GEL_CATALYSIS.get()).stream()
-                .map(holder -> holder.value().input()).collect(Collectors.toUnmodifiableSet());
+        prepare(level);
+        if (samples != null) return samples;
+        var declared = byInput.keySet();
         var candidates = new HashSet<>(MineralSurveyIndex.detectedOres(level.getServer()));
         BuiltInRegistries.BLOCK.getTag(Tags.Blocks.ORES).ifPresent(tag -> tag.forEach(holder ->
                 candidates.add(BuiltInRegistries.BLOCK.getKey(holder.value()))));
-        return candidates.stream().filter(id -> BuiltInRegistries.BLOCK.getOptional(id)
+        samples = candidates.stream().filter(id -> BuiltInRegistries.BLOCK.getOptional(id)
                         .filter(block -> !declared.contains(block) && !block.defaultBlockState().hasBlockEntity()
                                 && isDetectedOre(level, block.defaultBlockState())).isPresent())
                 .sorted().toList();
+        return samples;
     }
 
     private static boolean isDetectedOre(ServerLevel level, BlockState input) {

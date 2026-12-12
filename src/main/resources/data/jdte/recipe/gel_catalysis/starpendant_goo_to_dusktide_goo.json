@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:starpendant_goo",
+  "output": "jdte:dusktide_goo",
+  "tier": 4,
+  "ticks": 800
+}

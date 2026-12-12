@@ -50,7 +50,6 @@ public final class PatternGooBE extends CatalysisGooBE {
 
     @Override
     protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
-                                                          List<RecipeHolder<GelCatalysisRecipe>> recipes,
                                                           BlockState input) {
         return sample != null && BuiltInRegistries.BLOCK.containsKey(sample) && input.is(Blocks.STONE_STAIRS)
                 ? STAIRS.get() : null;
