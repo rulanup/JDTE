@@ -76,7 +76,9 @@ dependencies {
     localRuntime "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
 
     // Recipe viewers
-    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    // The distribution jar contains JEI's common, GUI and library classes.
+    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_runtime_version}") { transitive = false }
+    localRuntime "net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1"
     // localRuntime "dev.emi:emi-neoforge:${emi_version}"
 
     // HUD / overlay
@@ -141,7 +143,7 @@ dependencies {
     localRuntime "curse.maven:ae2-lightning-tech-1527395:8422767"
     localRuntime "curse.maven:data-energistics-1565514:8429524"
     localRuntime "curse.maven:neo-eco-ae-extension-1460639:8463264"
-    localRuntime "com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:2.2.8:all"
+    localRuntime "com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:2.2.48:all"
 
     // ========================================
     // Client-only runtime mods
