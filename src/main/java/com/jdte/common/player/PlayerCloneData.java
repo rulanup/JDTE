@@ -32,6 +32,46 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private int coreTier;
     private GlobalPos station;
     private int outage;
+    public final Work work = new Work();
+
+    public static final class Work {
+        public int command;
+        public int cursor;
+        public int delay;
+        public float yaw;
+        public int stance;
+        public final int[] intervals = new int[6];
+
+        public void clear() {
+            command = cursor = delay = stance = 0;
+            yaw = 0;
+            java.util.Arrays.fill(intervals, 0);
+        }
+
+        private CompoundTag save() {
+            var tag = new CompoundTag();
+            tag.putInt("command", command);
+            tag.putInt("cursor", cursor);
+            tag.putInt("delay", delay);
+            tag.putFloat("yaw", yaw);
+            tag.putInt("stance", stance);
+            tag.putIntArray("intervals", intervals.clone());
+            return tag;
+        }
+
+        private void load(CompoundTag tag) {
+            clear();
+            command = tag.getInt("command");
+            cursor = Math.max(0, tag.getInt("cursor"));
+            delay = Mth.clamp(tag.getInt("delay"), 0, 1200);
+            yaw = tag.getFloat("yaw");
+            stance = tag.getInt("stance") & 63;
+            int[] saved = tag.getIntArray("intervals");
+            for (int i = 0; i < Math.min(saved.length, intervals.length); i++) {
+                intervals[i] = Mth.clamp(saved[i], 0, 200);
+            }
+        }
+    }
 
     public int coreTier() { return coreTier; }
     public void setCoreTier(int tier) { coreTier = Mth.clamp(tier, 0, 2); }
@@ -149,6 +189,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
             return false;
         }
         stored = true;
+        work.clear();
         return true;
     }
 
@@ -159,6 +200,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     public void copyFrom(PlayerCloneData original) {
         coreTier = original.coreTier;
+        work.load(original.work.save());
         station = original.station;
         outage = original.outage;
         id = original.id;
@@ -203,6 +245,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         tag.putUUID("clone_id", id);
         tag.putInt("core_tier", coreTier);
         tag.putInt("outage", outage);
+        if (work.command != 0) tag.put("work", work.save());
         if (station != null) {
             tag.putString("station_level", station.dimension().location().toString());
             tag.putLong("station_pos", station.pos().asLong());
@@ -257,6 +300,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     private void readBody(CompoundTag tag) {
         setCoreTier(tag.getInt("core_tier"));
+        work.load(tag.getCompound("work"));
         setOutage(tag.getInt("outage"));
         var dimension = ResourceLocation.tryParse(tag.getString("station_level"));
         station = dimension != null && tag.contains("station_pos", Tag.TAG_LONG)

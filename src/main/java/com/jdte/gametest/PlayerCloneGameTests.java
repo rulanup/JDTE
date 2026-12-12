@@ -280,6 +280,23 @@ public final class PlayerCloneGameTests {
             helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "First worker");
             var one = PlayerCloneAutomationManager.runtimeInventory(owner);
             one.setItem(2, new ItemStack(Items.DIAMOND));
+            var chip = new ItemStack(JDTEItems.MEMORY_CHIP.get());
+            owner.getInventory().setItem(1, chip);
+            owner.getInventory().selected = 1;
+            data.setRecording(0, new long[]{0});
+            data.setRecording(3, new long[]{PlayerCloneRecording.SNEAK});
+            chip.use(level, owner, net.minecraft.world.InteractionHand.MAIN_HAND);
+            owner.getInventory().selected = 0;
+            one.setItem(4, owner.getInventory().removeItemNoUpdate(1));
+            helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.CHIP), "Play memory chip");
+            PlayerCloneAutomationManager.tickBodies();
+            PlayerCloneAutomationManager.stopAll(owner);
+            var snapshot = new PlayerCloneData();
+            snapshot.deserializeNBT(level.registryAccess(), data.serializeNBT(level.registryAccess()));
+            helper.assertTrue(snapshot.work.cursor == 1 && snapshot.work.command == PlayerCloneAutomationManager.CHIP, "Save work cursor");
+            PlayerCloneAutomationManager.prepareIdle(owner, first);
+            PlayerCloneAutomationManager.tickBodies();
+            helper.assertTrue(data.work.cursor == 0 && (first.animation() & 1) != 0, "Resume final frame and loop");
             helper.assertTrue(PlayerCloneManager.select(owner, 1), "Select second");
             station.interact(owner, owner.getMainHandItem());
             helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "Second worker");
@@ -287,6 +304,10 @@ public final class PlayerCloneGameTests {
             helper.assertTrue(!two.player.getUUID().equals(one.player.getUUID()), "Independent profiles");
             two.setItem(2, new ItemStack(Items.GOLD_INGOT));
             two.setItem(3, new ItemStack(JDTEFluids.LIFE_FLUID_BUCKET.get()));
+            level.setBlockAndUpdate(pos.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            PlayerCloneAutomationManager.tickBodies();
+            helper.assertTrue(station.energy.getEnergyStored() == 200, "Redstone pauses work and billing");
+            level.removeBlock(pos.above(), false);
             PlayerCloneAutomationManager.tickBodies();
             helper.assertTrue(PlayerCloneAutomationManager.status(owner, data) != 0 && PlayerCloneAutomationManager.status(owner, second) != 0, "Concurrent workers");
             helper.assertTrue(station.energy.getEnergyStored() == 0 && station.tank.getFluidAmount() == 995

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "ECE",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "E": {
+      "item": "minecraft:lapis_lazuli"
+    }
+  },
+  "result": {
+    "id": "jdte:memory_chip"
+  }
+}

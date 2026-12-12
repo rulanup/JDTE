@@ -1,4 +1,10 @@
 {
+  "item.jdte.memory_chip": "Memory Chip",
+  "jdte.clone.empty": "No recordings on selected clone",
+  "jdte.clone.chip": "%s frames · %s s loop delay",
+  "jdte.clone.write": "Use to copy recordings. Sneak-use to set the delay",
+  "jdte.command.player_clone.missing_chip": "Put a recorded memory chip in the clone's inventory",
+  "jdte.screen.player_clone.chip": "Loop chip",
   "block.jdte.clone_chamber": "Clone Chamber",
   "block.jdte.clone_life_support": "Clone Life Support Station",
   "item.jdte.consciousness_core": "Consciousness Core",

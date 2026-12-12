@@ -81,7 +81,7 @@ final class PlayerCloneAutomationWindow {
     }
 
     private int height() {
-        return panel == Panel.RECORDINGS ? 156 : 179;
+        return panel == Panel.RECORDINGS ? 177 : 179;
     }
 
     boolean covers(double mouseX, double mouseY) {
@@ -206,7 +206,8 @@ final class PlayerCloneAutomationWindow {
             button(156, row, 30, LOOP + i, "loop", ticks > 0 && canRun(), false);
             button(188, row, 29, DELETE + i, confirm == DELETE + i ? "confirm" : "delete", ticks > 0, false);
         }
-        status(graphics, font, 130);
+        button(9, 128, 100, CHIP, "chip", canRun(), false);
+        status(graphics, font, 151);
     }
 
     private void actions(GuiGraphics graphics, Font font) {

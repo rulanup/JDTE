@@ -1,4 +1,10 @@
 {
+  "item.jdte.memory_chip": "记忆芯片",
+  "jdte.clone.empty": "当前克隆体还没有录制",
+  "jdte.clone.chip": "%s 帧 · 循环间隔 %s 秒",
+  "jdte.clone.write": "右键写入当前克隆体的录制，潜行右键切换间隔",
+  "jdte.command.player_clone.missing_chip": "请将已写入的记忆芯片放入克隆体背包",
+  "jdte.screen.player_clone.chip": "循环记忆芯片",
   "block.jdte.clone_chamber": "克隆培育舱",
   "block.jdte.clone_life_support": "克隆维生站",
   "item.jdte.consciousness_core": "意识核心",

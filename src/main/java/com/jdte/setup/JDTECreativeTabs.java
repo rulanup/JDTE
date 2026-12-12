@@ -75,6 +75,7 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.MINERAL_SURVEY.get());
                 output.accept(JDTEItems.CRAFTING_PATTERN.get());
                 output.accept(JDTEItems.PLAYER_CLONE_MODULE.get());
+                output.accept(JDTEItems.MEMORY_CHIP.get());
                 output.accept(JDTEItems.CLONE_CHAMBER.get());
                 output.accept(JDTEItems.CLONE_LIFE_SUPPORT.get());
                 output.accept(JDTEItems.CONSCIOUSNESS_CORE.get());

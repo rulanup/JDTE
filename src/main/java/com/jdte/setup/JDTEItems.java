@@ -26,6 +26,7 @@ import com.jdte.common.items.LootingUpgradeItem;
 import com.jdte.common.items.MineralSurveyItem;
 import com.jdte.common.items.PlayerCloneModuleItem;
 import com.jdte.common.items.ConsciousnessCoreItem;
+import com.jdte.common.items.MemoryChipItem;
 import com.jdte.common.items.RepairTalismanItem;
 import com.jdte.common.items.SharpnessUpgradeItem;
 import com.jdte.common.items.TimeMultitoolItem;
@@ -156,6 +157,7 @@ public class JDTEItems {
             "consciousness_core", () -> new ConsciousnessCoreItem(1));
     public static final DeferredHolder<Item, ConsciousnessCoreItem> ADVANCED_CONSCIOUSNESS_CORE = ITEMS.register(
             "advanced_consciousness_core", () -> new ConsciousnessCoreItem(2));
+    public static final DeferredHolder<Item, MemoryChipItem> MEMORY_CHIP = ITEMS.register("memory_chip", MemoryChipItem::new);
     public static final DeferredHolder<Item, PlayerCloneModuleItem> PLAYER_CLONE_MODULE = ITEMS.register(
             "player_clone_module", PlayerCloneModuleItem::new);
 

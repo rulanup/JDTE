@@ -2,6 +2,7 @@ package com.jdte.common.manager;
 
 import com.jdte.common.entities.PlayerCloneActor;
 import com.jdte.common.blockentities.CloneStationBE;
+import com.jdte.common.items.MemoryChipItem;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
@@ -41,6 +42,7 @@ public final class PlayerCloneAutomationManager {
     public static final int LOOK = 52;
     public static final int MOUNT = 62;
     public static final int DROP_INVENTORY = 65;
+    public static final int CHIP = 68;
     public static final int MOTION = 100;
     public static final int MANUAL_STATUS = 1;
     public static final int PLAYING_STATUS = 2;
@@ -130,6 +132,7 @@ public final class PlayerCloneAutomationManager {
     public static boolean command(ServerPlayer player, int button) {
         if (button == STOP) {
             finishRecording(player);
+            PlayerCloneData.current(player).work.clear();
             Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
             if (playback != null) {
                 playback.idle();
@@ -157,19 +160,18 @@ public final class PlayerCloneAutomationManager {
             message(player, "action_unavailable");
             return false;
         }
-        if (button >= PLAY && button < DELETE) {
-            boolean loop = button >= LOOP;
-            long[] clip = data.recording(button - (loop ? LOOP : PLAY));
-            if (clip.length == 0) {
-                return false;
-            }
+        if (button == CHIP || button >= PLAY && button < DELETE) {
             Playback playback = create(player, data);
             if (playback == null) {
                 return false;
             }
-            playback.clip = clip;
-            playback.loop = loop;
-            playback.yawOffset = playback.actor.getYRot();
+            data.work.command = button;
+            data.work.yaw = playback.actor.getYRot();
+            if (!playback.resume()) {
+                playback.idle();
+                message(player, "missing_chip");
+                return false;
+            }
             return true;
         }
         boolean scheduledAction = button >= MOTION && button < MOTION + ACTIONS.length * (2 + INTERVALS.length);
@@ -205,6 +207,9 @@ public final class PlayerCloneAutomationManager {
         } else {
             playback.drop(button - DROP_INVENTORY);
         }
+        data.work.command = STANCE;
+        data.work.stance = playback.stance;
+        System.arraycopy(playback.intervals, 0, data.work.intervals, 0, ACTIONS.length);
         return true;
     }
 
@@ -263,6 +268,7 @@ public final class PlayerCloneAutomationManager {
         Playback playback = new Playback(player, data, shell);
         try {
             playback.loadAccessories();
+            if (data.work.command != 0 && !playback.resume()) playback.idle();
         } catch (RuntimeException exception) {
             playback.actor.dispose();
             com.mojang.logging.LogUtils.getLogger().error("Could not load clone accessories for {}", player.getUUID(), exception);
@@ -311,6 +317,7 @@ public final class PlayerCloneAutomationManager {
 
     public static void stop(ServerPlayer player) {
         finishRecording(player);
+        PlayerCloneData.current(player).work.clear();
         releaseBody(player, PlayerCloneData.current(player));
     }
 
@@ -441,7 +448,36 @@ public final class PlayerCloneAutomationManager {
             accessories = PlayerCloneAccessories.loadAutomation(actor, data.parkedBody().accessories());
         }
 
+        private int loopDelay;
+
+        private boolean resume() {
+            int command = data.work.command;
+            acting = true;
+            if (command == STANCE) {
+                stance = data.work.stance;
+                System.arraycopy(data.work.intervals, 0, intervals, 0, intervals.length);
+                return true;
+            }
+            if (command == CHIP) {
+                var program = MemoryChipItem.read(actor.getInventory());
+                if (program == null) return false;
+                clip = program.frames();
+                loopDelay = program.delay();
+                loop = true;
+            } else if (command >= PLAY && command < DELETE) {
+                loop = command >= LOOP;
+                clip = data.recording(command - (loop ? LOOP : PLAY));
+            } else {
+                return false;
+            }
+            yawOffset = data.work.yaw;
+            cursor = data.work.cursor;
+            return cursor < clip.length;
+        }
+
         private void idle() {
+            data.work.clear();
+            loopDelay = 0;
             if (acting) {
                 actor.finish();
                 acting = false;
@@ -531,6 +567,10 @@ public final class PlayerCloneAutomationManager {
         }
 
         private boolean tick() {
+            if (data.work.delay > 0) {
+                data.work.delay--;
+                return true;
+            }
             int input;
             if (clip == null) {
                 input = stance | pulses;
@@ -570,7 +610,9 @@ public final class PlayerCloneAutomationManager {
                 }
                 actor.finish();
                 cursor = 0;
+                data.work.delay = loopDelay;
             }
+            data.work.cursor = cursor;
             return clip != null || stance != 0 || java.util.Arrays.stream(intervals).anyMatch(interval -> interval > 0)
                     || actor.getDeltaMovement().lengthSqr() > 0.03;
         }
