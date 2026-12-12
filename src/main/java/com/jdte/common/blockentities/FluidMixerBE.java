@@ -281,7 +281,8 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
     public void tickServer() {
         super.tickServer();
         UpgradeHelper.syncCapacities(this);
-        if (isActiveRedstone() && canRun()) {
+        // Only throttle idle recipe searches. processTicks already counts active game ticks.
+        if (isActiveRedstone() && (cachedRecipe != null || canRun())) {
             processMixing();
         }
     }
@@ -377,7 +378,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
     public void flushAcceleratedTicks() {
         int ticks = accumulatedAcceleratedTicks;
         accumulatedAcceleratedTicks = 0;
-        if (ticks <= 0 || !isActiveRedstone() || !canRun()) {
+        if (ticks <= 0 || !isActiveRedstone() || (cachedRecipe == null && !canRun())) {
             return;
         }
         processAcceleratedMixing(ticks);
