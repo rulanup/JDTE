@@ -11,6 +11,7 @@ import com.jdte.common.blockentities.TimeAcceleratorBE;
 import com.direwolf20.justdirethings.util.MiscTools;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackend;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackends;
+import com.jdte.common.acceleration.MotherRockAccelerationHelper;
 import com.jdte.common.entities.TimeAcceleratorEffectEntity;
 import com.jdte.common.entities.UltimateTimeWandEntity;
 import com.jdte.common.content.JDTEContentControl;
@@ -343,7 +344,10 @@ public final class ExtendedTimeAccelerationManager {
         }
         BlockEntity blockEntity = chunk.getBlockEntity(pos);
         BlockState state = chunk.getBlockState(pos);
-        if (blockEntity != null) {
+        // Mother rocks are already discovered in the chunk's entity map. Keep the volume
+        // scan restricted to blocks without entities so each position is queued only once.
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             if (blockEntity.isRemoved() || blockEntity instanceof TimeAcceleratorMachine) {
                 return Optional.empty();
             }
@@ -352,7 +356,7 @@ public final class ExtendedTimeAccelerationManager {
                     isBlockEntityTarget(level, blockEntity));
             return kind == null ? Optional.empty() : Optional.of(new TargetKey(level, pos, kind));
         }
-        if (!state.hasBlockEntity() && state.isRandomlyTicking()
+        if ((motherRock || !state.hasBlockEntity()) && state.isRandomlyTicking()
                 && MiscTools.isValidTickAccelBlock(level, state, null)) {
             return Optional.of(new TargetKey(level, pos, TargetKind.RANDOM_TICK));
         }

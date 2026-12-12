@@ -2,6 +2,7 @@ package com.jdte.common.blockentities;
 
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.common.acceleration.MotherRockAccelerationHelper;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
 import com.jdte.setup.JDTEConfig;
@@ -38,7 +39,8 @@ public final class UltimateTimeWandTargetRuntime {
 
     private static boolean hasOrdinaryTarget(ServerLevel level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             if (blockEntity.isRemoved() || blockEntity instanceof TimeAcceleratorMachine) {
                 return false;
             }
@@ -49,7 +51,7 @@ public final class UltimateTimeWandTargetRuntime {
             return ticker != null && MiscTools.isValidTickAccelBlock(level, state, blockEntity);
         }
         BlockState state = level.getBlockState(pos);
-        return !state.hasBlockEntity() && state.isRandomlyTicking()
+        return (motherRock || !state.hasBlockEntity()) && state.isRandomlyTicking()
                 && MiscTools.isValidTickAccelBlock(level, state, null);
     }
 
@@ -108,10 +110,11 @@ public final class UltimateTimeWandTargetRuntime {
         ServerLevel level = target.level();
         BlockPos pos = target.pos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             return executeBlockEntity(level, pos, blockEntity, requestedTicks);
         }
-        return executeRandomTicks(level, pos, requestedTicks);
+        return executeRandomTicks(level, pos, requestedTicks, motherRock);
     }
 
     @SuppressWarnings("unchecked")
@@ -161,9 +164,9 @@ public final class UltimateTimeWandTargetRuntime {
         return new Result(executed, true, false, null);
     }
 
-    private static Result executeRandomTicks(ServerLevel level, BlockPos pos, int requestedTicks) {
+    private static Result executeRandomTicks(ServerLevel level, BlockPos pos, int requestedTicks, boolean motherRock) {
         BlockState state = level.getBlockState(pos);
-        if (state.hasBlockEntity() || !state.isRandomlyTicking()
+        if ((!motherRock && state.hasBlockEntity()) || !state.isRandomlyTicking()
                 || !MiscTools.isValidTickAccelBlock(level, state, null)) {
             return Result.invalid();
         }

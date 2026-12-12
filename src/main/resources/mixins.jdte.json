@@ -29,6 +29,7 @@
     "LevelTicksAccessor",
     "LightningBoltEffectsMixin",
     "MekanismMagneticAttractionMixin",
+    "MotherRockAccelerationMixin",
     "ParadoxEnergyCostMixin",
     "PoweredMachineDefaultMaxEnergyMixin",
     "PoweredMachineOverrideMaxEnergyMixin",
