@@ -19,6 +19,7 @@ import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEConfig;
+import com.jdte.common.machines.MachineInventoryLayout;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.integrations.JustDynaThingsGooIntegration;
 import com.jdte.mixin.FluidTankAccessor;
@@ -72,6 +73,8 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     public final ContainerData gelGeneratorData;
     public FilterData filterData = new FilterData();
     public RedstoneControlData redstoneControlData = new RedstoneControlData();
+    private int inputSlots;
+    private int outputSlots;
     protected final ItemStackHandler itemHandler;
     protected final IItemHandler automationItemHandler;
     protected final IFluidHandler fluidHandler;
@@ -81,7 +84,9 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     protected GelGeneratorBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        MACHINE_SLOTS = TOTAL_SLOTS;
+        inputSlots = JDTEConfig.COMMON.gelGeneratorInputSlots.get();
+        outputSlots = JDTEConfig.COMMON.gelGeneratorOutputSlots.get();
+        MACHINE_SLOTS = outputStart() + outputSlots;
         energyStorage = new MachineEnergyStorage(getMaxEnergy());
         poweredMachineData = new PoweredMachineContainerData(this);
         fluidTank = new JDTEFluidTank(getMaxMB(), f -> true);
@@ -171,7 +176,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
                 return outputFluidTank.drain(maxDrain, action);
             }
         };
-        itemHandler = new ItemStackHandler(TOTAL_SLOTS) {
+        itemHandler = new ItemStackHandler(MACHINE_SLOTS) {
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
@@ -186,10 +191,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
                     if (slot == FOOD_SLOT) {
                         return isValidGelFood(stack, itemHandler.getStackInSlot(GEL_SLOT));
                     }
-                    if (isOutputSlot(slot)) {
+                    if (isOutputIndex(slot)) {
                         return false;
                     }
-                    if (isInputSlot(slot)) {
+                    if (isInputIndex(slot)) {
                         return isValidInputItem(stack);
                     }
                     return false;
@@ -217,7 +222,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return isOutputSlot(slot) ? itemHandler.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                return isOutputIndex(slot) ? itemHandler.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
 
             @Override
@@ -435,10 +440,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     }
 
     private boolean hasConvertibleInput(int gelTier) {
-        for (int i = 0; i < INPUT_SLOTS; i++) {
+        for (int i = 0; i < inputSlots; i++) {
             int inputSlot = INPUT_START_SLOT + i;
             ItemConversion conversion = findItemConversion(itemHandler.getStackInSlot(inputSlot), gelTier);
-            if (!conversion.isEmpty() && canOutputToSlot(OUTPUT_START_SLOT + i, conversion.output())) {
+            if (!conversion.isEmpty() && findOutputSlot(i, conversion.output()) >= 0) {
                 return true;
             }
         }
@@ -447,7 +452,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     private int convertInputs(int gelTier) {
         int conversions = 0;
-        for (int i = 0; i < INPUT_SLOTS; i++) {
+        for (int i = 0; i < inputSlots; i++) {
             if (convertInput(INPUT_START_SLOT + i, gelTier)) {
                 conversions++;
             }
@@ -458,7 +463,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     private void balanceInputSlots() {
         ItemStack template = ItemStack.EMPTY;
         int total = 0;
-        for (int i = 0; i < INPUT_SLOTS; i++) {
+        for (int i = 0; i < inputSlots; i++) {
             ItemStack stack = itemHandler.getStackInSlot(INPUT_START_SLOT + i);
             if (stack.isEmpty()) {
                 continue;
@@ -475,10 +480,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
             return;
         }
 
-        int base = total / INPUT_SLOTS;
-        int remainder = total % INPUT_SLOTS;
+        int base = total / inputSlots;
+        int remainder = total % inputSlots;
         boolean changed = false;
-        for (int i = 0; i < INPUT_SLOTS; i++) {
+        for (int i = 0; i < inputSlots; i++) {
             int targetCount = base + (i < remainder ? 1 : 0);
             int slot = INPUT_START_SLOT + i;
             ItemStack current = itemHandler.getStackInSlot(slot);
@@ -507,13 +512,24 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
         ItemStack result = applyFortune(conversion);
 
-        int outputSlot = OUTPUT_START_SLOT + (inputSlot - INPUT_START_SLOT);
-        if (!canOutputToSlot(outputSlot, result)) return false;
+        int outputSlot = findOutputSlot(inputSlot - INPUT_START_SLOT, result);
+        if (outputSlot < 0) return false;
 
         inputStack.shrink(1);
         itemHandler.setStackInSlot(inputSlot, inputStack);
         insertOutput(outputSlot, result);
         return true;
+    }
+
+    private int findOutputSlot(int input, ItemStack result) {
+        int preferred = input % outputSlots;
+        // The original four paired lanes retain their individual backpressure.
+        int candidates = inputSlots == outputSlots ? 1 : outputSlots;
+        for (int i = 0; i < candidates; i++) {
+            int slot = outputStart() + (preferred + i) % outputSlots;
+            if (canOutputToSlot(slot, result)) return slot;
+        }
+        return -1;
     }
 
     private boolean canOutputToSlot(int slot, ItemStack result) {
@@ -654,6 +670,23 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         }
         int gelTier = getGelTier(itemHandler.getStackInSlot(GEL_SLOT));
         return gelTier > 0 ? !findItemConversion(stack, gelTier).isEmpty() : hasConversionForAnyTier(stack);
+    }
+
+    public int inputSlots() { return inputSlots; }
+    public int outputSlots() { return outputSlots; }
+    public int outputStart() { return INPUT_START_SLOT + inputSlots; }
+
+    public boolean isInputIndex(int slot) { return slot >= INPUT_START_SLOT && slot < outputStart(); }
+    public boolean isOutputIndex(int slot) { return slot >= outputStart() && slot < MACHINE_SLOTS; }
+
+    public void setClientLayout(int inputs, int totalSlots) {
+        int outputs = totalSlots - INPUT_START_SLOT - inputs;
+        if (inputs < 1 || inputs > 27 || outputs < 1 || outputs > 27) return;
+        if (inputs == inputSlots && outputs == outputSlots) return;
+        inputSlots = inputs;
+        outputSlots = outputs;
+        MACHINE_SLOTS = totalSlots;
+        itemHandler.setSize(totalSlots);
     }
 
     public static boolean isInputSlot(int slot) {
@@ -874,7 +907,9 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     @Override
     public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
-        tag.put("inventory", itemHandler.serializeNBT(provider));
+        var inventory = itemHandler.serializeNBT(provider);
+        inventory.putInt("InputSlots", inputSlots);
+        tag.put("inventory", inventory);
         tag.put("fluidTank", fluidTank.serializeNBT(provider));
         tag.put("outputFluidTank", outputFluidTank.serializeNBT(provider));
         tag.putInt("energy", energyStorage.getEnergyStored());
@@ -913,21 +948,26 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         ItemStackHandler loaded = new ItemStackHandler(TOTAL_SLOTS);
         loaded.deserializeNBT(provider, inventoryTag);
 
-        for (int i = 0; i < TOTAL_SLOTS; i++) {
-            itemHandler.setStackInSlot(i, ItemStack.EMPTY);
+        boolean legacy = !inventoryTag.contains("InputSlots") && loaded.getSlots() == OLD_TOTAL_SLOTS;
+        int inputStart = legacy ? 0 : INPUT_START_SLOT;
+        int oldInputs = inventoryTag.contains("InputSlots") ? inventoryTag.getInt("InputSlots") : INPUT_SLOTS;
+        oldInputs = Math.clamp(oldInputs, 1, Math.max(1, loaded.getSlots() - inputStart - 1));
+        int oldOutputStart = legacy ? OLD_OUTPUT_SLOT : inputStart + oldInputs;
+        int oldOutputs = Math.max(0, loaded.getSlots() - oldOutputStart);
+        boolean client = level != null && level.isClientSide();
+        inputSlots = client ? oldInputs : MachineInventoryLayout.retainedSlots(loaded, inputStart, oldInputs,
+                JDTEConfig.COMMON.gelGeneratorInputSlots.get());
+        outputSlots = client ? Math.max(1, oldOutputs) : MachineInventoryLayout.retainedSlots(loaded, oldOutputStart, oldOutputs,
+                JDTEConfig.COMMON.gelGeneratorOutputSlots.get());
+        MACHINE_SLOTS = outputStart() + outputSlots;
+        itemHandler.setSize(MACHINE_SLOTS);
+        if (!legacy) itemHandler.setStackInSlot(GEL_SLOT, loaded.getStackInSlot(GEL_SLOT));
+        itemHandler.setStackInSlot(FOOD_SLOT, loaded.getStackInSlot(legacy ? OLD_FOOD_SLOT : FOOD_SLOT));
+        for (int i = 0; i < Math.min(oldInputs, inputSlots); i++) {
+            itemHandler.setStackInSlot(INPUT_START_SLOT + i, loaded.getStackInSlot(inputStart + i));
         }
-
-        if (loaded.getSlots() == OLD_TOTAL_SLOTS) {
-            itemHandler.setStackInSlot(FOOD_SLOT, loaded.getStackInSlot(OLD_FOOD_SLOT));
-            itemHandler.setStackInSlot(OUTPUT_START_SLOT, loaded.getStackInSlot(OLD_OUTPUT_SLOT));
-            for (int i = 0; i < INPUT_SLOTS; i++) {
-                itemHandler.setStackInSlot(INPUT_START_SLOT + i, loaded.getStackInSlot(i));
-            }
-            return;
-        }
-
-        for (int i = 0; i < Math.min(TOTAL_SLOTS, loaded.getSlots()); i++) {
-            itemHandler.setStackInSlot(i, loaded.getStackInSlot(i));
+        for (int i = 0; i < Math.min(oldOutputs, outputSlots); i++) {
+            itemHandler.setStackInSlot(outputStart() + i, loaded.getStackInSlot(oldOutputStart + i));
         }
     }
 }

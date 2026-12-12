@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class BasicItemReceiverContainer extends ItemReceiverContainerBase {
     public BasicItemReceiverContainer(int windowId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(windowId, playerInventory, extraData.readBlockPos());
+        this(windowId, playerInventory, readOpeningData(extraData, playerInventory));
     }
 
     public BasicItemReceiverContainer(int windowId, Inventory playerInventory, BlockPos blockPos) {

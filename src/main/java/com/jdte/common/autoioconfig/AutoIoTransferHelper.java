@@ -345,14 +345,8 @@ public final class AutoIoTransferHelper {
         IFluidHandler fluidOutput = null;
 
         if (machine instanceof GelGeneratorBE generator) {
-            itemInputs = boundedSlots(handler,
-                    GelGeneratorBE.GEL_SLOT,
-                    GelGeneratorBE.FOOD_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT + 1,
-                    GelGeneratorBE.INPUT_START_SLOT + 2,
-                    GelGeneratorBE.INPUT_START_SLOT + 3);
-            itemOutputs = boundedSlots(handler, range(GelGeneratorBE.OUTPUT_START_SLOT, GelGeneratorBE.OUTPUT_SLOTS));
+            itemInputs = boundedSlots(handler, range(0, generator.outputStart()));
+            itemOutputs = boundedSlots(handler, range(generator.outputStart(), generator.outputSlots()));
             fluidInput = generator.getFluidTank();
             fluidOutput = generator.getOutputFluidTank();
         } else if (machine instanceof FluidMixerBE mixer) {

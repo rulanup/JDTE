@@ -4,6 +4,7 @@ import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.common.blockentities.AdvancedItemReceiverBE;
 import com.jdte.common.containers.AdvancedItemReceiverContainer;
 import net.minecraft.core.BlockPos;
+import com.jdte.common.containers.PagedMachineContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -31,9 +32,7 @@ public class AdvancedItemReceiverBlock extends BaseMachineBlock {
     @Override
     public void openMenu(Player player, BlockPos blockPos) {
         player.openMenu(new SimpleMenuProvider(
-                (windowId, playerInventory, playerEntity) -> new AdvancedItemReceiverContainer(windowId, playerInventory, blockPos), Component.translatable("block.jdte.advanced_item_receiver")), (buf -> {
-            buf.writeBlockPos(blockPos);
-        }));
+                (windowId, playerInventory, playerEntity) -> new AdvancedItemReceiverContainer(windowId, playerInventory, blockPos), Component.translatable("block.jdte.advanced_item_receiver")), buf -> PagedMachineContainer.writeOpeningData(buf, player, blockPos));
     }
 
     @Override

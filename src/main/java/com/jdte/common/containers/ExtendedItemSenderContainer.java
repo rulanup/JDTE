@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ExtendedItemSenderContainer extends ItemSenderContainerBase {
     public ExtendedItemSenderContainer(int windowId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(windowId, playerInventory, extraData.readBlockPos());
+        this(windowId, playerInventory, readOpeningData(extraData, playerInventory));
     }
 
     public ExtendedItemSenderContainer(int windowId, Inventory playerInventory, BlockPos blockPos) {
