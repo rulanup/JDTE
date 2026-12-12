@@ -27,6 +27,10 @@ Right-click air in your original body with a core to sample yourself. Fill the c
 
 Select a clone and use the clone module on a station to link it. Pipe in energy and Life Fluid. Right-click empty-handed to check levels. A station can supply several clones. The first clone runs independently until linked. Each deployed worker uses 200 FE and 5 mB per second by default. Fluid containers in its inventory can refill the station. Supply failure pauses work and triggers recall after 60 seconds. Redstone pauses work and consumption. Link before deployment.
 
+## Playback while in control
+
+Enter a clone and select Play, Loop or Loop chip in Recordings. Playback uses your current heading, hotbar and reach. You can also set basic movement and timed actions in Actions. Closing the screen starts or resumes playback. Opening a screen pauses it. Use Shift plus the terminal key (default J) or the Stop button to stop. Switching bodies, death, dimension changes and disconnects end playback.
+
 ## Memory chips
 
 Select the source clone. Use the chip to copy its four recordings in order. Rename it at an anvil. Sneak-use to select a loop delay of 0, 1, 5, 10, 30 or 60 seconds. Put the chip in the destination inventory and choose Loop chip in Recordings. The first recorded chip takes priority.

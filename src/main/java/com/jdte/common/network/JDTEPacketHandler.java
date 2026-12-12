@@ -106,6 +106,8 @@ public class JDTEPacketHandler {
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.entityrenders.CloneAppearanceEvents.update(payload)));
         registrar.playToServer(PlayerCloneRecordingPayload.Sample.TYPE, PlayerCloneRecordingPayload.Sample.CODEC,
                 PlayerCloneRecordingPayload.Sample::handle);
+        registrar.playToClient(PlayerCloneRecordingPayload.Playback.TYPE, PlayerCloneRecordingPayload.Playback.CODEC,
+                PlayerCloneRecordingPayload.Playback::handle);
         registrar.playToClient(PlayerCloneRecordingPayload.State.TYPE, PlayerCloneRecordingPayload.State.CODEC,
                 PlayerCloneRecordingPayload.State::handle);
         registrar.playToServer(AdvancedEnergyTransmitterPayload.TYPE, AdvancedEnergyTransmitterPayload.STREAM_CODEC,

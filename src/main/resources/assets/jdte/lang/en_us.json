@@ -1,4 +1,6 @@
 {
+  "jdte.screen.player_clone.controlled_hint": "Playing as the clone. Menus pause playback.",
+  "jdte.screen.player_clone.playback_hud": "Clone playback · Shift + %s to stop",
   "block.jdte.tide_gate": "Tide Gate",
   "block.jdte.tide_gate.tooltip": "Always passable. Power to let water through.",
   "block.jdte.morph_goo": "Morph Goo",

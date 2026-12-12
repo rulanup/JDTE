@@ -1,4 +1,6 @@
 {
+  "jdte.screen.player_clone.controlled_hint": "接管中 · 播放时使用当前身体，打开面板暂停。",
+  "jdte.screen.player_clone.playback_hud": "克隆体动作运行中 · Shift + %s 停止",
   "block.jdte.tide_gate": "潮幕水闸",
   "block.jdte.tide_gate.tooltip": "始终可穿行，通电放水，断电隔水。",
   "block.jdte.morph_goo": "形态凝胶",

@@ -1,5 +1,6 @@
 package com.jdte.client.screens;
 
+import com.jdte.client.ControlledClonePlayback;
 import com.jdte.common.containers.PlayerCloneContainer;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.player.PlayerCloneRecording;
@@ -192,7 +193,7 @@ final class PlayerCloneAutomationWindow {
     }
 
     private void recordings(GuiGraphics graphics, Font font) {
-        label(graphics, font, text("clip_hint"), 9, 27);
+        label(graphics, font, text(controlled() ? "controlled_hint" : "clip_hint"), 9, 27);
         for (int i = 0; i < PlayerCloneRecording.CLIPS; i++) {
             int row = 41 + i * 21;
             int ticks = menu.clipLength(i);
@@ -207,7 +208,7 @@ final class PlayerCloneAutomationWindow {
             button(188, row, 29, DELETE + i, confirm == DELETE + i ? "confirm" : "delete", ticks > 0, false);
         }
         button(9, 128, 100, CHIP, "chip", canRun(), false);
-        button(113, 128, 104, LABOR, "labor", canRun(), false);
+        button(113, 128, 104, LABOR, "labor", !controlled() && canRun(), false);
         button(9, 149, 100, PlayerCloneContainer.APPLY_FORM, "apply_form", menu.hasModule(), false);
         button(113, 149, 104, PlayerCloneContainer.CLEAR_FORM, "clear_form", menu.hasModule(), false);
         status(graphics, font, 172);
@@ -215,7 +216,7 @@ final class PlayerCloneAutomationWindow {
 
     private void actions(GuiGraphics graphics, Font font) {
         boolean available = canRun();
-        button(152, 27, 65, CHANGE_CONTROLS, extra ? "basic_controls" : "extra_controls", true, false);
+        button(152, 27, 65, CHANGE_CONTROLS, extra ? "basic_controls" : "extra_controls", !controlled(), false);
         if (extra) {
             extraActions(graphics, font, available);
         } else {
@@ -231,14 +232,14 @@ final class PlayerCloneAutomationWindow {
             int[] flags = {USE, ATTACK, JUMP, DROP, DROP_STACK, SWAP};
             for (int i = 0; i < actions.length; i++) {
                 button(9 + i % 3 * 70, 50 + i / 3 * 20, 67, actionButton(i, mode == 2 ? 2 + interval : mode), actions[i],
-                        available, (menu.actionFlags() & flags[i]) != 0);
+                        available, (actionFlags() & flags[i]) != 0);
             }
             label(graphics, font, text("move"), 9, 95);
             String[] movement = {"forward", "back", "left", "right", "sneak", "sprint"};
             int[] direction = {FORWARD, BACK, LEFT, RIGHT, SNEAK, SPRINT};
             for (int i = 0; i < movement.length; i++) {
                 button(9 + i % 3 * 70, 108 + i / 3 * 19, 67, STANCE + i, movement[i], available,
-                        (menu.actionFlags() & direction[i]) != 0);
+                        (actionFlags() & direction[i]) != 0);
             }
         }
         status(graphics, font, 153);
@@ -262,26 +263,35 @@ final class PlayerCloneAutomationWindow {
     }
 
     private void status(GuiGraphics graphics, Font font, int row) {
-        int state = menu.automation();
-        int length = menu.playbackTotal();
+        int state = controlled() ? ControlledClonePlayback.status() : menu.automation();
+        int length = controlled() ? ControlledClonePlayback.total() : menu.playbackTotal();
+        int progress = controlled() ? ControlledClonePlayback.progress() : menu.playbackProgress();
         graphics.fill(8, row, 163, row + 17, 0xFF373737);
         graphics.fill(9, row + 1, 163, row + 17, 0xFFFFFFFF);
         graphics.fill(9, row + 1, 162, row + 16, 0xFF8B8B8B);
         if (length != 0) {
-            int end = 9 + 153 * menu.playbackProgress() / length;
+            int end = 9 + 153 * progress / length;
             graphics.fill(9, row + 1, end, row + 16, 0xFF2F8F80);
             graphics.fill(9, row + 1, end, row + 2, 0xFF5CD6BE);
         }
         Component label = state == 0 ? text(canRun() ? "idle" : "action_unavailable_short")
                 : length == 0 ? text("action_running")
                 : text(state == LOOPING_STATUS ? "loop_progress" : "play_progress",
-                        duration(menu.playbackProgress()), duration(length));
+                        duration(progress), duration(length));
         graphics.drawString(font, label, 13, row + 5, 0xFFFFFFFF, true);
         button(167, row + 1, 50, STOP, "stop", state != 0, false);
     }
 
+    private int actionFlags() {
+        return controlled() ? ControlledClonePlayback.held() : menu.actionFlags();
+    }
+
+    private boolean controlled() {
+        return menu.view().state() == PlayerCloneContainer.State.CONTROLLING;
+    }
+
     private boolean canRun() {
-        return menu.view().state() == PlayerCloneContainer.State.DEPLOYED && menu.hasModule();
+        return controlled() || menu.view().state() == PlayerCloneContainer.State.DEPLOYED && menu.hasModule();
     }
 
     private void button(int x, int y, int width, int id, String label, boolean enabled, boolean selected) {

@@ -1,6 +1,7 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.client.screens.PlayerCloneScreen;
 import com.jdte.common.network.data.OpenPlayerClonePayload;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.common.player.PlayerCloneRecording.Frame;
@@ -26,8 +27,22 @@ public final class PlayerCloneClientEvents {
     private PlayerCloneClientEvents() {
     }
 
+    public static void play(PlayerCloneRecordingPayload.Playback playback) {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.screen instanceof PlayerCloneScreen screen && screen.accepts(playback)) {
+            mc.player.closeContainer();
+            ControlledClonePlayback.start(playback);
+        }
+    }
+
+    @SubscribeEvent
+    public static void preparePlayback(ClientTickEvent.Pre event) {
+        ControlledClonePlayback.beforeTick(Minecraft.getInstance());
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        ControlledClonePlayback.afterTick();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             recordingChanged(0);
@@ -41,11 +56,16 @@ public final class PlayerCloneClientEvents {
             // A burst of input only needs one menu request.
         }
         if (minecraft.player != null && minecraft.screen == null) {
+            if (ControlledClonePlayback.status() != 0 && Screen.hasShiftDown()) {
+                ControlledClonePlayback.stop();
+                return;
+            }
             PacketDistributor.sendToServer(OpenPlayerClonePayload.INSTANCE);
         }
     }
 
     public static void recordingChanged(int session) {
+        ControlledClonePlayback.stop();
         recording = session;
         pulses = 0;
     }
@@ -103,7 +123,12 @@ public final class PlayerCloneClientEvents {
 
     @SubscribeEvent
     public static void renderRecording(RenderGuiEvent.Post event) {
-        if (recording != 0 && Minecraft.getInstance().screen == null) {
+        if (ControlledClonePlayback.status() != 0 && Minecraft.getInstance().screen == null) {
+            var graphics = event.getGuiGraphics();
+            graphics.drawCenteredString(Minecraft.getInstance().font,
+                    Component.translatable("jdte.screen.player_clone.playback_hud", JDTEKeyMappings.PLAYER_CLONE.getTranslatedKeyMessage()),
+                    graphics.guiWidth() / 2, graphics.guiHeight() - 65, 0xFF79DDBE);
+        } else if (recording != 0 && Minecraft.getInstance().screen == null) {
             var graphics = event.getGuiGraphics();
             graphics.drawCenteredString(Minecraft.getInstance().font,
                     Component.translatable("jdte.screen.player_clone.record_hud", JDTEKeyMappings.PLAYER_CLONE.getTranslatedKeyMessage()),

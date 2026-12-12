@@ -57,6 +57,7 @@
     "BaseMachineScreenAccessor",
     "BaseMachineScreenMixin",
     "BlockEntityRenderDispatcherMixin",
+    "PlaybackKeyAccessor",
     "SlotAccessor",
     "GeneratorT1ScreenFuelTooltipMixin",
     "EntityRenderDispatcherMixin",

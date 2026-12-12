@@ -1,6 +1,9 @@
 package com.jdte.client.screens;
 
 import com.jdte.JDTE;
+import com.jdte.client.ControlledClonePlayback;
+import com.jdte.common.manager.PlayerCloneAutomationManager;
+import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.containers.PlayerCloneContainer;
 import com.jdte.common.containers.PlayerCloneContainer.AccessorySlot;
@@ -44,6 +47,7 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
     private final ItemStack module = new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get());
     private final PlayerCloneAutomationWindow automation;
     private PlayerCloneEntity preview;
+    private int pendingPlayback = -1;
 
     public PlayerCloneScreen(PlayerCloneContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -86,7 +90,22 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
                 () -> automation.toggle(panel, width / 2, height / 2, width, height)));
     }
 
+    public boolean accepts(PlayerCloneRecordingPayload.Playback playback) {
+        return menu.view().state() == State.CONTROLLING && playback.menuId() == menu.containerId
+                && PlayerCloneAutomationManager.isRecordingPlayback(pendingPlayback)
+                && playback.button() == pendingPlayback && playback.frames().length > 0;
+    }
+
     private void sendButton(int id) {
+        if (menu.view().state() == State.CONTROLLING) {
+            pendingPlayback = PlayerCloneAutomationManager.isRecordingPlayback(id) ? id : -1;
+            if (id == PlayerCloneAutomationManager.STOP) ControlledClonePlayback.stop();
+            if (PlayerCloneAutomationManager.isActionButton(id)
+                    || id >= PlayerCloneAutomationManager.STANCE && id < PlayerCloneAutomationManager.HOTBAR) {
+                ControlledClonePlayback.toggle(id);
+                return;
+            }
+        }
         if (minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
         }

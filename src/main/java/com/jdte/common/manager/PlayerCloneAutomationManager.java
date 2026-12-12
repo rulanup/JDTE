@@ -1,5 +1,6 @@
 package com.jdte.common.manager;
 
+import com.jdte.common.containers.PlayerCloneContainer;
 import com.jdte.common.entities.PlayerCloneActor;
 import com.jdte.common.blockentities.CloneStationBE;
 import com.jdte.common.items.MemoryChipItem;
@@ -118,13 +119,66 @@ public final class PlayerCloneAutomationManager {
         if (playback == null || !playback.acting || playback.clip != null) {
             return 0;
         }
-        int bits = playback.stance;
-        for (int i = 0; i < ACTIONS.length; i++) {
-            if (playback.intervals[i] > 0) {
-                bits |= ACTIONS[i];
+        return playback.actions.held();
+    }
+
+    public static boolean isRecordingPlayback(int button) {
+        return button == CHIP || button >= PLAY && button < DELETE;
+    }
+
+    public static boolean isActionButton(int button) {
+        return button >= MOTION && button < MOTION + ACTIONS.length * (2 + INTERVALS.length);
+    }
+
+    public static final class ActionSchedule {
+        private final int[] intervals = new int[ACTIONS.length];
+        private final int[] due = new int[ACTIONS.length];
+        private int stance;
+        private int pulses;
+
+        public int held() {
+            int bits = stance;
+            for (int i = 0; i < ACTIONS.length; i++) {
+                if (intervals[i] > 0) bits |= ACTIONS[i];
+            }
+            return bits;
+        }
+
+        public void toggle(int button, int time) {
+            if (button >= STANCE && button < HOTBAR) {
+                int index = button - STANCE;
+                stance ^= STANCES[index];
+                if ((stance & STANCES[index]) != 0) stance &= ~STANCES[index ^ 1];
+            } else if (isActionButton(button)) {
+                int modes = 2 + INTERVALS.length;
+                int index = (button - MOTION) / modes;
+                int mode = (button - MOTION) % modes;
+                if (mode == 0) {
+                    pulses |= pulse(ACTIONS[index]);
+                } else {
+                    int interval = mode == 1 ? 1 : INTERVALS[mode - 2];
+                    intervals[index] = intervals[index] == interval ? 0 : interval;
+                    due[index] = time;
+                }
             }
         }
-        return bits;
+
+        private static int pulse(int flag) {
+            return flag == ATTACK ? ATTACK_ONCE : flag == USE ? USE_ONCE : flag;
+        }
+
+        public int next(int time) {
+            int input = stance | pulses;
+            pulses = 0;
+            for (int i = 0; i < intervals.length; i++) {
+                int interval = intervals[i];
+                if (interval > 0 && time >= due[i]) {
+                    due[i] = time + interval;
+                    input |= interval == 1 ? ACTIONS[i] : pulse(ACTIONS[i]);
+                }
+            }
+            return input;
+        }
     }
 
     public static int actionButton(int action, int mode) {
@@ -158,11 +212,23 @@ public final class PlayerCloneAutomationManager {
             data.setRecording(button - DELETE, new long[0]);
             return true;
         }
+        if (data.controllingClone() && data.deployed() && isRecordingPlayback(button)
+                && player.containerMenu instanceof PlayerCloneContainer menu
+                && menu.view().state() == PlayerCloneContainer.State.CONTROLLING) {
+            var program = program(player.getInventory(), data, button);
+            if (program == null) {
+                message(player, "missing_chip");
+                return false;
+            }
+            PacketDistributor.sendToPlayer(player, new PlayerCloneRecordingPayload.Playback(menu.containerId,
+                    button, program.delay(), program.frames()));
+            return true;
+        }
         if (!data.deployed() || data.controllingClone() || !PlayerCloneManager.hasModule(player)) {
             message(player, "action_unavailable");
             return false;
         }
-        if (button == LABOR || button == CHIP || button >= PLAY && button < DELETE) {
+        if (button == LABOR || isRecordingPlayback(button)) {
             Playback playback = create(player, data);
             if (playback == null) {
                 return false;
@@ -176,7 +242,7 @@ public final class PlayerCloneAutomationManager {
             }
             return true;
         }
-        boolean scheduledAction = button >= MOTION && button < MOTION + ACTIONS.length * (2 + INTERVALS.length);
+        boolean scheduledAction = isActionButton(button);
         if (!scheduledAction && (button < STANCE || button >= DROP_INVENTORY + 3)) {
             return false;
         }
@@ -187,15 +253,8 @@ public final class PlayerCloneAutomationManager {
         if (playback == null) {
             return false;
         }
-        if (scheduledAction) {
-            playback.schedule(button - MOTION);
-        } else if (button < HOTBAR) {
-            int flag = STANCES[button - STANCE];
-            playback.stance ^= flag;
-            if ((playback.stance & flag) != 0) {
-                int opposite = STANCES[(button - STANCE) ^ 1];
-                playback.stance &= ~opposite;
-            }
+        if (scheduledAction || button < HOTBAR) {
+            playback.actions.toggle(button, playback.time);
         } else if (button < LOOK) {
             playback.actor.getInventory().selected = button - HOTBAR;
         } else if (button < MOUNT) {
@@ -210,9 +269,17 @@ public final class PlayerCloneAutomationManager {
             playback.drop(button - DROP_INVENTORY);
         }
         data.work.command = STANCE;
-        data.work.stance = playback.stance;
-        System.arraycopy(playback.intervals, 0, data.work.intervals, 0, ACTIONS.length);
+        data.work.stance = playback.actions.stance;
+        System.arraycopy(playback.actions.intervals, 0, data.work.intervals, 0, ACTIONS.length);
         return true;
+    }
+
+    @Nullable
+    private static MemoryChipItem.Program program(Inventory inventory, PlayerCloneData data, int command) {
+        if (command == CHIP) return MemoryChipItem.read(inventory);
+        if (command < PLAY || command >= DELETE) return null;
+        long[] frames = data.recording(command - (command >= LOOP ? LOOP : PLAY));
+        return frames.length == 0 ? null : new MemoryChipItem.Program(frames, 0);
     }
 
     private static Playback create(ServerPlayer player, PlayerCloneData data) {
@@ -418,10 +485,7 @@ public final class PlayerCloneAutomationManager {
         private CloneLaborManager labor;
         @Nullable
         private AutomationInventory accessories;
-        private final int[] intervals = new int[ACTIONS.length];
-        private final int[] due = new int[ACTIONS.length];
-        private int stance;
-        private int pulses;
+        private ActionSchedule actions = new ActionSchedule();
         private int time;
         private int cursor;
         private boolean acting;
@@ -458,22 +522,15 @@ public final class PlayerCloneAutomationManager {
             acting = true;
             if (command == LABOR) return !CloneLaborHelper.modules(actor, data.coreTier()).empty();
             if (command == STANCE) {
-                stance = data.work.stance;
-                System.arraycopy(data.work.intervals, 0, intervals, 0, intervals.length);
+                actions.stance = data.work.stance;
+                System.arraycopy(data.work.intervals, 0, actions.intervals, 0, ACTIONS.length);
                 return true;
             }
-            if (command == CHIP) {
-                var program = MemoryChipItem.read(actor.getInventory());
-                if (program == null) return false;
-                clip = program.frames();
-                loopDelay = program.delay();
-                loop = true;
-            } else if (command >= PLAY && command < DELETE) {
-                loop = command >= LOOP;
-                clip = data.recording(command - (loop ? LOOP : PLAY));
-            } else {
-                return false;
-            }
+            var program = program(actor.getInventory(), data, command);
+            if (program == null) return false;
+            clip = program.frames();
+            loopDelay = program.delay();
+            loop = command == CHIP || command >= LOOP;
             yawOffset = data.work.yaw;
             cursor = data.work.cursor;
             return cursor < clip.length;
@@ -486,31 +543,12 @@ public final class PlayerCloneAutomationManager {
             if (acting) {
                 actor.finish();
                 acting = false;
-                stance = 0;
-                pulses = 0;
-                java.util.Arrays.fill(intervals, 0);
+                actions = new ActionSchedule();
                 cursor = 0;
                 clip = null;
                 loop = false;
                 shell.updateAutomationPose(false, false, false, 0);
             }
-        }
-
-        private void schedule(int command) {
-            int modes = 2 + INTERVALS.length;
-            int index = command / modes;
-            int mode = command % modes;
-            if (mode == 0) {
-                pulses |= pulse(ACTIONS[index]);
-            } else {
-                int interval = mode == 1 ? 1 : INTERVALS[mode - 2];
-                intervals[index] = intervals[index] == interval ? 0 : interval;
-                due[index] = time;
-            }
-        }
-
-        private static int pulse(int flag) {
-            return flag == ATTACK ? ATTACK_ONCE : flag == USE ? USE_ONCE : flag;
         }
 
         private void look(int index) {
@@ -578,15 +616,7 @@ public final class PlayerCloneAutomationManager {
             }
             int input;
             if (clip == null) {
-                input = stance | pulses;
-                pulses = 0;
-                for (int i = 0; i < intervals.length; i++) {
-                    int interval = intervals[i];
-                    if (interval > 0 && time >= due[i]) {
-                        due[i] = time + interval;
-                        input |= interval == 1 ? ACTIONS[i] : pulse(ACTIONS[i]);
-                    }
-                }
+                input = actions.next(time);
             } else {
                 var frame = Frame.unpack(clip[cursor++]);
                 actor.setYRot(Mth.wrapDegrees(yawOffset + frame.yaw()));
@@ -629,7 +659,7 @@ public final class PlayerCloneAutomationManager {
                 data.work.delay = loopDelay;
             }
             data.work.cursor = cursor;
-            return data.work.command == LABOR || clip != null || stance != 0 || java.util.Arrays.stream(intervals).anyMatch(interval -> interval > 0)
+            return data.work.command == LABOR || clip != null || actions.held() != 0
                     || actor.getDeltaMovement().lengthSqr() > 0.03;
         }
 

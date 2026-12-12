@@ -4,6 +4,7 @@ import com.jdte.JDTE;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.items.EntitySample;
 import com.jdte.common.network.data.CloneAppearancePayload;
+import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.setup.JDTEDataComponents;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.Optional;
@@ -278,6 +279,10 @@ public final class PlayerCloneManager {
                 return message(player, "destination_blocked", false);
             }
 
+            if (data.controllingClone()) {
+                PlayerCloneAutomationManager.finishRecording(player);
+                PacketDistributor.sendToPlayer(player, new PlayerCloneRecordingPayload.State(0));
+            }
             // The menu returns its carried stack to the outgoing inventory before it is parked.
             player.stopUsingItem();
             if (player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
