@@ -18,7 +18,9 @@ JDT Extras (`jdte`) is a NeoForge extension for Just Dire Things (JDT). It adds 
 
 Major features:
 
-- Terrain Goo stores its sampled rule in the vanilla block-state item component. Its server-only chunk index covers a 9×5×9 area. Coral checks use the vanilla underwater bonemeal loop, frost requires open sky and edge water, and mushroom fields filter natural monsters by spawn reason.
+- Terrain Goo samples registry biome IDs and a bounded local surface palette. Its one-shot infection changes eight columns per pulse, writes the entire loaded chunk's real biome container once and resends biome data to tracking clients.
+- Pattern Goo stores sparse position-to-material mappings as chunk attachments. Its baked-model appearance uses neighbor-aware sampled model data. Life Goo consumes Life Fluid based on base maximum health and attack damage and converts nearby mobs into loot-bearing mother rocks.
+- Mineral and biological mother rocks grow by vanilla-style random ticks. The four fixed mineral clusters drop raw minerals (3–4) or a Silk Touch cluster. The Extended Gel Generator also accepts the four JDTE mineral goos. These conversions are displayed in JDT's recipe viewer categories.
 - Parasitic Goo discovers face-connected block-entity tickers, bounded to four blocks per axis and 32 hosts. Tags under `jdte:parasite_families/` group compatible types. It shares the time acceleration work queue, retains the JDT deny list, and applies one bonus tick per covered host across overlapping colonies.
 
 - Crafting Pattern (`jdte:crafting_pattern`): server-validated 3×3 ghost recipe editor, one-XP anvil binding, one pattern per Essence Conversion Upgrade, three per Advanced Essence Conversion Upgrade (`jdte:advanced_essence_conversion_upgrade`), or 2,147,483,647 per Ultimate Essence Conversion Upgrade (`jdte:ultimate_essence_conversion_upgrade`). All three cards share `UpgradeType.ESSENCE_CONVERSION` and its one-card limit. Recipes sharing ingredients run round-robin with exact component matching, batch counts, crafting remainders and capacity checks. Every AE flush converts buffered output first and retains pending ingredients. Jade/tooltips expose patterns and validity; smithing the advanced/ultimate card preserves bound components.
@@ -115,12 +117,12 @@ The Productive Bees JEI bridge uses its public `AdvancedBeehiveRecipe` and Produ
 
 | Dependency | Version | Purpose |
 |------------|---------|---------|
-| NeoForge | `21.1.216+`; dev `21.1.233` | Mod loader and API |
+| NeoForge | `21.1.216+`; dev `21.1.238` | Mod loader and API |
 | Just Dire Things | `1.5.7` | Base machines, interfaces, config, and Time Fluid |
 | Applied Energistics 2 | `19.2.17+` | Optional main-mod integrations; required by the matching JDTE-AE full-grid addon |
 | ExtendedAE | CurseForge `8025439` | Development verification runtime only; never a published JDTE or JDTE-AE hard dependency |
 | GuideME | `21.1.16` | In-game documentation |
-| JEI | `19.27.0.340` | Recipe categories, catalysts, information pages, and GUI click areas |
+| JEI | `19.27.0.340 API / 19.76.1.484 runtime` | Recipe categories, catalysts, information pages, and GUI click areas |
 | Apothic Spawners | CurseForge `7492121` | Optional spawner cycle and XP compatibility |
 | Draconic Evolution | CurseForge `7584459` | Optional Chaos Guardian, dragon loot, and Stabilized Spawner crushing compatibility |
 | FTB Ultimine | CurseForge `8231400` | Optional bulk wrench and Upgrade Card operations |

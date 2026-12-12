@@ -16,7 +16,6 @@
   "extra_recipe_mappings": {
     "jdte:life_goo": 0,
     "jdte:bio_mother_rock": 0,
-    "jdte:creature_sampler": 0,
-    "jdte:bio_pod": 0
+    "jdte:creature_sampler": 0
   }
 }

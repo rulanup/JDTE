@@ -5,7 +5,7 @@
 #### Unreleased
 
 - Mineral and Pattern Goos have animated active skins and distinct dormant skins. Raw clusters use JDT's item presentation and crystal facets through the growth stages.
-- Terrain Goo supports exposed ice pools, underwater coral bonemeal and local suppression of natural monsters. Parasitic Goo accelerates up to 32 connected machines within four blocks of its first host.
+- Terrain Goo replaces the actual biome in its chunk and probabilistically converts the surface. Life Goo converts nearby mobs using Life Fluid. Pattern Goo coats existing blocks in place. Parasitic Goo accelerates up to 32 connected machines within four blocks of its first host.
 - Machine recipes now use the four mineral ingots according to their function. The Crystal Incubator, Greenhouse and Life Breeder are available before the extended machine tier.
 
 #### v0.6.6.0 (Current) — 2026-12-07
@@ -507,7 +507,7 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 #### 未发布
 
 - 矿化凝胶和纹铸凝胶区分活跃动画与休眠外观，矿簇各生长阶段和手持视角沿用 JDT 的晶面与陈列角度。
-- 地貌凝胶可建立结冰池、骨粉珊瑚池或抑制自然敌对生物生成的区域。寄生凝胶可为首台宿主四格范围内最多 32 台相接机器提速。
+- 地貌凝胶永久转化本区块的群系并概率转化地表。生命凝胶消耗生命流体感染生物，纹铸凝胶就地伪装已有方块。寄生凝胶可为首台宿主四格范围内最多 32 台相接机器提速。
 - 四档矿簇锭按设备用途进入合成配方，水晶培育机、温室和生命繁育器在扩展机器之前即可制作。
 
 #### v0.6.6.0（当前）— 2026-12-07

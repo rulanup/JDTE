@@ -6,7 +6,7 @@ Current version: `0.6.6.0`
 
 ## Goo production (development build)
 
-Four mineral goos turn JDT storage blocks into smeltable clusters. Their ingots are used in basic, advanced, extended and ultimate equipment. Terrain Goo brings a small frost, reef or mushroom habitat back to base. Parasitic Goo speeds up furnaces and other connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/terrain-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/parasitic-goo.md)
+Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/parasitic-goo.md)
 
 ## What's new in 0.6.6.0
 

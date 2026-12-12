@@ -8,7 +8,7 @@ JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/
 
 ## 凝胶生产线（开发版）
 
-四档矿化凝胶把 JDT 材料块催化成矿簇，烧炼出的锭分别用于基础、中级、扩展和终极设备。地貌凝胶把雪地、暖水海洋和蘑菇岛的局部规则带回基地；把寄生凝胶贴在熔炉或机器上，则能让相接的同类机器一起提速。[矿化凝胶](src/main/resources/assets/jdte/guides/jdte/guide/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/guides/jdte/guide/terrain-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/guides/jdte/guide/parasitic-goo.md)
+四档矿化凝胶把 JDT 材料块催化成矿簇。挖掘矿簇得到粗矿，再烧炼成锭，用于基础、高级、扩展和终极设备。地貌凝胶将所在区块转换为取样群系，生命凝胶将生物转化为生长战利品荚囊的母岩，纹铸凝胶为已有方块换上样本材质。寄生凝胶可让相接的同类机器一起提速。[矿化凝胶](src/main/resources/assets/jdte/guides/jdte/guide/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/guides/jdte/guide/terrain-goo.md) · [生命凝胶](src/main/resources/assets/jdte/guides/jdte/guide/bio-mother-rock.md) · [纹铸凝胶](src/main/resources/assets/jdte/guides/jdte/guide/pattern-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/guides/jdte/guide/parasitic-goo.md)
 
 ## 0.6.6.0 更新
 
