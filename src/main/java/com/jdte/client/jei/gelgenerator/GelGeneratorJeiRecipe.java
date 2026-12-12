@@ -5,6 +5,7 @@ import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipe;
 import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipeTag;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.blockentities.GelGeneratorBE;
+import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.client.Minecraft;
@@ -75,9 +76,10 @@ public record GelGeneratorJeiRecipe(
             if (r.output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {
                 output.set(com.jdte.setup.JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(r.input()));
             }
-            for (int tier = 1; tier <= goos.size(); tier++) {
+            for (int tier = GelCatalysisRecipe.MORPH; tier < goos.size(); tier++) {
                 if (!r.acceptsTier(tier)) continue;
-                recipes.add(new GelGeneratorJeiRecipe(goos.get(tier - 1), getFoodStacksForTier(tier), input,
+                int foodTier = tier == GelCatalysisRecipe.MORPH ? 4 : tier;
+                recipes.add(new GelGeneratorJeiRecipe(goos.get(tier), getFoodStacksForTier(foodTier), input,
                         output, Fluids.EMPTY, Fluids.EMPTY, 0, JDTEConfig.COMMON.gelGeneratorEnergyCost.get()));
             }
         }

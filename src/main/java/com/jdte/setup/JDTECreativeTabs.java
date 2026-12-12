@@ -47,6 +47,8 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.LIFE_GOO.get());
                 output.accept(JDTEItems.TERRAIN_GOO.get());
                 output.accept(JDTEItems.PARASITIC_GOO.get());
+                output.accept(JDTEItems.MORPH_GOO.get());
+                output.accept(JDTEItems.PHASE_BLOCK.get());
                 output.accept(JDTEItems.PATTERN_GOO.get());
                 output.accept(JDTEItems.BLOCK_SAMPLER.get());
 

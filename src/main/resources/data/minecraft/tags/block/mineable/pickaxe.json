@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "jdte:phase_block",
     "jdte:tide_etched_alloy_block",
     "jdte:starprism_block",
     "jdte:ashbloom_gold_block",

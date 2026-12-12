@@ -28,6 +28,10 @@ public class JDTEBlocks {
             BLOCKS.register("starpendant_goo", () -> new CatalysisGooBlock(3));
     public static final DeferredHolder<Block, CatalysisGooBlock> DUSKTIDE_GOO =
             BLOCKS.register("dusktide_goo", () -> new CatalysisGooBlock(4));
+    public static final DeferredHolder<Block, CatalysisGooBlock> MORPH_GOO =
+            BLOCKS.register("morph_goo", () -> new CatalysisGooBlock(4));
+    public static final DeferredHolder<Block, PhaseBlock> PHASE_BLOCK =
+            BLOCKS.register("phase_block", PhaseBlock::new);
     public static final DeferredHolder<Block, Block> ROCKVEIN_IRON_BLOCK =
             BLOCKS.register("rockvein_iron_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
     public static final DeferredHolder<Block, Block> ASHBLOOM_GOLD_BLOCK =

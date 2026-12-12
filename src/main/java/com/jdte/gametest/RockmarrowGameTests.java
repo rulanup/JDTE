@@ -45,6 +45,25 @@ public final class RockmarrowGameTests {
     private RockmarrowGameTests() {
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 180)
+    public static void morphGooMakesSwitchablePassage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(SAMPLE);
+        helper.setBlock(GOO, JDTEBlocks.MORPH_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
+        helper.setBlock(SAMPLE, Blocks.TINTED_GLASS);
+        helper.setBlock(GOO.west(), Blocks.DIAMOND_ORE);
+        helper.startSequence().thenWaitUntil(() -> helper.assertBlockPresent(JDTEBlocks.PHASE_BLOCK.get(), SAMPLE))
+                .thenExecute(() -> {
+                    helper.assertTrue(!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "Solid by default");
+                    helper.assertTrue(((CatalysisGooBE) helper.getBlockEntity(GOO)).getRemainingTimeFor(Direction.WEST) < 0,
+                            "Morph goo should not mineralize ores");
+                    helper.setBlock(SAMPLE.above(), Blocks.REDSTONE_BLOCK);
+                    helper.assertTrue(level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "Powered passage");
+                    helper.setBlock(SAMPLE.above(), Blocks.AIR);
+                    helper.assertTrue(!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "Closes on power loss");
+                }).thenSucceed();
+    }
+
     @GameTest(template = "solar_empty")
     public static void mineralBlocksRoundTrip(GameTestHelper helper) {
         var level = helper.getLevel();

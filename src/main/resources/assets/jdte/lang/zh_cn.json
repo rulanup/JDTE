@@ -1,4 +1,11 @@
 {
+  "block.jdte.morph_goo": "形态凝胶",
+  "jdte.tooltip.morph_goo": "喂食幽匿块或幽匿催发体，催化遮光玻璃。",
+  "block.jdte.phase_block": "折相方块",
+  "block.jdte.phase_block.tooltip": "通电时可穿行，断电后等通道清空再闭合。",
+  "fluid_type.jdte.morph_goo_fluid_type": "形态凝胶流体",
+  "block.jdte.morph_goo_fluid_block": "形态凝胶流体",
+  "item.jdte.morph_goo_fluid_bucket": "形态凝胶流体桶",
   "block.jdte.rockvein_iron_block": "岩纹铁块",
   "block.jdte.ashbloom_gold_block": "烬花金块",
   "block.jdte.starprism_block": "星棱块",

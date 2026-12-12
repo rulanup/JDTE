@@ -104,7 +104,8 @@ public class CatalysisGooBE extends GooBlockBE_Base {
 
     protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
                                                           BlockPos pos, BlockState input) {
-        return MineralCatalysisHelper.find(level, input, getTier());
+        int tier = getBlockState().is(com.jdte.setup.JDTEBlocks.MORPH_GOO.get()) ? GelCatalysisRecipe.MORPH : getTier();
+        return MineralCatalysisHelper.find(level, input, tier);
     }
 
     protected void clearJobs() {

@@ -23,10 +23,12 @@ import java.util.Optional;
 
 public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier, int growthTicks,
                                  Optional<ItemStack> harvest) implements Recipe<SingleRecipeInput> {
+    // Tier zero is the separate architectural branch. It shares tier-four food only.
+    public static final int MORPH = 0;
     public static final int DEFAULT_GROWTH_TICKS = 200;
 
     public boolean acceptsTier(int gooTier) {
-        return gooTier == tier || gooTier > tier && output instanceof MineralMotherRockBlock;
+        return gooTier == tier || tier != MORPH && gooTier > tier && output instanceof MineralMotherRockBlock;
     }
 
     @Override
@@ -69,7 +71,7 @@ public record GelCatalysisRecipe(Block input, Block output, int ticks, int tier,
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(GelCatalysisRecipe::input),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("output").forGetter(GelCatalysisRecipe::output),
                 Codec.intRange(1, Integer.MAX_VALUE).fieldOf("ticks").forGetter(GelCatalysisRecipe::ticks),
-                Codec.intRange(1, 4).optionalFieldOf("tier", 1).forGetter(GelCatalysisRecipe::tier),
+                Codec.intRange(MORPH, 4).optionalFieldOf("tier", 1).forGetter(GelCatalysisRecipe::tier),
                 Codec.intRange(20, 72_000).optionalFieldOf("growth_ticks", DEFAULT_GROWTH_TICKS)
                         .forGetter(GelCatalysisRecipe::growthTicks),
                 ItemStack.STRICT_CODEC.optionalFieldOf("harvest").forGetter(GelCatalysisRecipe::harvest)

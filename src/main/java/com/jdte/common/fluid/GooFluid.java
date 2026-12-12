@@ -37,7 +37,8 @@ public enum GooFluid {
     PATTERN(0, false, 0xffe7bc69),
     TERRAIN(0, false, 0xff91c755),
     LIFE(0, false, 0xfff34a7b),
-    PARASITIC(0, false, 0xffbc77c7);
+    PARASITIC(0, false, 0xffbc77c7),
+    MORPH(com.jdte.common.recipes.GelCatalysisRecipe.MORPH, false, 0xff61ebda);
 
     public static final int DURATION = 12000;
     public final int tier;

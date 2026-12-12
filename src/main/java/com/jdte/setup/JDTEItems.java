@@ -96,6 +96,8 @@ public class JDTEItems {
             ITEMS.register("tide_etched_alloy_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> TIDE_ETCHED_ALLOY_BLOCK =
             blockItem("tide_etched_alloy_block", JDTEBlocks.TIDE_ETCHED_ALLOY_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> MORPH_GOO = blockItem("morph_goo", JDTEBlocks.MORPH_GOO);
+    public static final DeferredHolder<Item, BlockItem> PHASE_BLOCK = blockItem("phase_block", JDTEBlocks.PHASE_BLOCK);
     public static final DeferredHolder<Item, BlockItem> MINERAL_MOTHER_ROCK =
             blockItem("mineral_mother_rock", JDTEBlocks.MINERAL_MOTHER_ROCK);
     public static final DeferredHolder<Item, BlockItem> BIO_MOTHER_ROCK =

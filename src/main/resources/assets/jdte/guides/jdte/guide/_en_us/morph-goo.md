@@ -1,0 +1,22 @@
+---
+navigation:
+  title: Morph Goo
+  icon: "jdte:morph_goo"
+  position: 18.25
+item_ids:
+  - jdte:morph_goo
+  - jdte:morph_goo_fluid_bucket
+  - jdte:phase_block
+---
+
+# Morph Goo
+
+<BlockImage id="jdte:morph_goo" scale="2" />
+
+Feed sculk or a sculk catalyst, then place tinted glass against the goo for five seconds to make a Phase Block. The Extended Gel Generator also accepts this combination. Mix Morph Goo with one bucket of Polymorphic Fluid in the Fluid Mixer to convert blocks on contact.
+
+## Phase Block
+
+Run redstone behind each block of a hidden door. Powered blocks let entities through. After power cuts out, occupied blocks wait for the passage to clear. Use Pattern Goo to disguise the door.
+
+<RecipeFor id="jdte:morph_goo" />

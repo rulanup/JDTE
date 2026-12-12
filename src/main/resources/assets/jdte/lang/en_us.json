@@ -1,4 +1,11 @@
 {
+  "block.jdte.morph_goo": "Morph Goo",
+  "jdte.tooltip.morph_goo": "Feed sculk or a sculk catalyst to transform tinted glass.",
+  "block.jdte.phase_block": "Phase Block",
+  "block.jdte.phase_block.tooltip": "Power to pass through. Closes when the passage is clear.",
+  "fluid_type.jdte.morph_goo_fluid_type": "Morph Goo Fluid",
+  "block.jdte.morph_goo_fluid_block": "Morph Goo Fluid",
+  "item.jdte.morph_goo_fluid_bucket": "Morph Goo Fluid Bucket",
   "block.jdte.rockvein_iron_block": "Block of Rockvein Iron",
   "block.jdte.ashbloom_gold_block": "Block of Ashbloom Gold",
   "block.jdte.starprism_block": "Block of Starprism",

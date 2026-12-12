@@ -16,7 +16,7 @@ public class JDTEBlockEntities {
             BLOCK_ENTITIES.register("rockmarrow_goo",
                     () -> BlockEntityType.Builder.of(CatalysisGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get(),
                             JDTEBlocks.EMBERCALYX_GOO.get(), JDTEBlocks.STARPENDANT_GOO.get(),
-                            JDTEBlocks.DUSKTIDE_GOO.get()).build(null));
+                            JDTEBlocks.DUSKTIDE_GOO.get(), JDTEBlocks.MORPH_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGrowthBE>> MINERAL_GROWTH =
             BLOCK_ENTITIES.register("mineral_growth", () -> BlockEntityType.Builder.of(MineralGrowthBE::new,
                     JDTEBlocks.MINERAL_MOTHER_ROCK.get(), JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get()).build(null));

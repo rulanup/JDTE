@@ -36,15 +36,15 @@ public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe reci
     }
 
     public static List<ItemStack> allGoos() {
-        return List.of(new ItemStack(JDTEItems.ROCKMARROW_GOO.get()), new ItemStack(JDTEItems.EMBERCALYX_GOO.get()),
+        return List.of(new ItemStack(JDTEItems.MORPH_GOO.get()), new ItemStack(JDTEItems.ROCKMARROW_GOO.get()), new ItemStack(JDTEItems.EMBERCALYX_GOO.get()),
                 new ItemStack(JDTEItems.STARPENDANT_GOO.get()), new ItemStack(JDTEItems.DUSKTIDE_GOO.get()));
     }
 
     public List<ItemStack> goos() {
         List<ItemStack> goos = allGoos();
         List<ItemStack> eligible = new ArrayList<>();
-        for (int tier = 1; tier <= goos.size(); tier++) {
-            ItemStack goo = goos.get(tier - 1);
+        for (int tier = GelCatalysisRecipe.MORPH; tier < goos.size(); tier++) {
+            ItemStack goo = goos.get(tier);
             if (recipe().acceptsTier(tier) && JDTEContentControl.current()
                     .isBlockEnabled(BuiltInRegistries.ITEM.getKey(goo.getItem()))) {
                 eligible.add(goo);

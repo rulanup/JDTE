@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "jdte:block/phase_block"
+    },
+    "open=true": {
+      "model": "jdte:block/phase_block_open"
+    }
+  }
+}

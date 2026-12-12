@@ -2,6 +2,7 @@ package com.jdte.common.blockentities;
 
 import com.jdte.common.blocks.CatalysisGooBlock;
 import com.jdte.common.minerals.MineralCatalysisHelper;
+import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
@@ -37,7 +38,12 @@ public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUp
         if ((!mineral && !gel.isEmpty()) || !(input.getItem() instanceof BlockItem block) || !(level instanceof ServerLevel server)) {
             return super.findItemConversion(input, tier);
         }
-        var match = MineralCatalysisHelper.find(server, block.getBlock().defaultBlockState(), tier);
+        var state = block.getBlock().defaultBlockState();
+        boolean morph = gel.is(JDTEBlocks.MORPH_GOO.get().asItem());
+        var match = MineralCatalysisHelper.find(server, state, morph ? GelCatalysisRecipe.MORPH : tier);
+        if (match == null && gel.isEmpty() && tier == 4) {
+            match = MineralCatalysisHelper.find(server, state, GelCatalysisRecipe.MORPH);
+        }
         if (match == null) return mineral ? ItemConversion.EMPTY : super.findItemConversion(input, tier);
         var output = match.value().output();
         if (output == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {

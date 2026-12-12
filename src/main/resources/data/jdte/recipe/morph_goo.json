@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "EGE",
+    " R "
+  ],
+  "key": {
+    "T": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "G": {
+      "item": "jdte:dusktide_goo"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "jdte:morph_goo"
+  }
+}
