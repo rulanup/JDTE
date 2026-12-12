@@ -14,6 +14,8 @@ import com.jdte.common.items.EnergyOverloadUpgradeItem;
 import com.jdte.common.items.MixingUpgradeItem;
 import com.jdte.common.items.UltimateMixingParallelUpgradeItem;
 import com.jdte.common.blockentities.BioExtractorBE;
+import com.jdte.common.blockentities.AdvancedBioExtractorBE;
+import com.jdte.common.blockentities.ExtendedBioExtractorBE;
 import com.jdte.common.blockentities.FluidMixerBE;
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandler;
@@ -545,6 +547,9 @@ public class UpgradeHelper {
         double baseRadius = machine instanceof FactoryPackerBE
                 ? JDTEConfig.COMMON.factoryPackerBaseRadius.get()
                 : JDTEConfig.COMMON.baseAreaRadius.get();
+        if (machine instanceof ExtendedBioExtractorBE) {
+            baseRadius *= ExtendedBioExtractorBE.BASE_RADIUS / (double) AdvancedBioExtractorBE.BASE_RADIUS;
+        }
         return baseRadius * (1 << rangeUpgrades);
     }
 
