@@ -72,6 +72,12 @@ public record FluidMixerRecipe(FluidStack fluidInputA, FluidStack fluidInputB,
             var key = com.jdte.setup.JDTEDataComponents.BUILDING_SAMPLE.get();
             result.set(key, catalyst.get(key));
         }
+        if (type.kind == com.jdte.common.fluid.GooFluid.TERRAIN) {
+            var biome = com.jdte.setup.JDTEDataComponents.BIOME_SAMPLE.get();
+            var palette = com.jdte.setup.JDTEDataComponents.SURFACE_PALETTE.get();
+            result.set(biome, catalyst.get(biome));
+            result.set(palette, catalyst.get(palette));
+        }
         return result;
     }
 

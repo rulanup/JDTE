@@ -34,6 +34,7 @@ public final class GooFlowManager {
     private final TreeMap<Long, LongOpenHashSet> expiry = new TreeMap<>();
     private final Long2ObjectOpenHashMap<ResourceLocation> painted = new Long2ObjectOpenHashMap<>();
     private final Map<LevelChunk, Map<Long, ResourceLocation>> paintBatch = new IdentityHashMap<>();
+    private final TerrainFlowManager terrain = new TerrainFlowManager();
     private final GooContactHandler contacts = new GooContactHandler();
 
     public static GooFlowManager get(ServerLevel level) {
@@ -104,6 +105,7 @@ public final class GooFlowManager {
 
     public void chunkChanged(LevelChunk chunk, boolean loaded) {
         var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
+        if (!loaded) terrain.unload(chunk);
         for (var entry : data.sources.long2ObjectEntrySet()) {
             long key = entry.getLongKey();
             if (loaded) track(key, entry.getValue());
@@ -224,6 +226,10 @@ public final class GooFlowManager {
             }
             var source = sourceAt(level, origin);
             if (source == null || source.expires() <= now || !source.contents().is(block.kind.source.get())) continue;
+            if (block.kind == GooFluid.TERRAIN) {
+                terrain.enter(level, pos, source);
+                continue;
+            }
             if (block.kind == GooFluid.PATTERN) {
                 paint(level, pos, source);
                 continue;
@@ -233,6 +239,7 @@ public final class GooFlowManager {
                 if (level.hasChunkAt(target)) contacts.apply(level, target, face, block.kind);
             }
         }
+        terrain.tick(level);
         if (!paintBatch.isEmpty()) {
             paintBatch.forEach(CamouflageData::paintBatch);
             paintBatch.clear();

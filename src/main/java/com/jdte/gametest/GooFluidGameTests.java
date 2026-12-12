@@ -87,6 +87,23 @@ public final class GooFluidGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 340)
+    public static void sampledTerrainMixInfectsChunk(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(SOURCE);
+        var sample = net.minecraft.world.level.biome.Biomes.BADLANDS;
+        var goo = JDTEBlocks.TERRAIN_GOO.get().asItem().getDefaultInstance();
+        goo.set(JDTEDataComponents.BIOME_SAMPLE.get(), sample.location());
+        var kind = GooFluid.TERRAIN;
+        var mixed = level.getRecipeManager().getAllRecipesFor(JDTERecipes.FLUID_MIXER_RECIPE_TYPE.get()).stream()
+                .map(holder -> holder.value()).filter(r -> r.output().is(kind.source.get())).findFirst().orElseThrow().resultFor(goo);
+        helper.setBlock(SOURCE.below(), Blocks.STONE);
+        for (var face : net.minecraft.core.Direction.Plane.HORIZONTAL) helper.setBlock(SOURCE.relative(face), Blocks.STONE);
+        kind.bucket.get().emptyContents(null, level, pos, null, FluidUtil.getFilledBucket(mixed));
+        helper.succeedWhen(() -> helper.assertTrue(level.getChunkAt(pos).getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2)
+                .is(sample), "Terrain fluid did not apply the sampled biome"));
+    }
+
     @GameTest(template = "solar_empty")
     public static void nativeGooConvertsIron(GameTestHelper helper) {
         helper.setBlock(SOURCE.below(), Blocks.IRON_BLOCK);

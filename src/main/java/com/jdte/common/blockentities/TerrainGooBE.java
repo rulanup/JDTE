@@ -66,9 +66,15 @@ public final class TerrainGooBE extends BlockEntity {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 1 + server.random.nextInt(4));
             return;
         }
+        cursor = pulse(server, worldPosition, biome, palette, cursor);
+        schedule();
+    }
+
+    public static int pulse(ServerLevel server, BlockPos carrier, ResourceLocation biome,
+                            List<ResourceLocation> palette, int cursor) {
         var target = server.registryAccess().registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME, biome));
-        if (target.isEmpty()) return;
-        var chunk = server.getChunkAt(worldPosition);
+        if (target.isEmpty()) return 256;
+        var chunk = server.getChunkAt(carrier);
         var origin = chunk.getPos();
 
         int start = cursor;
@@ -84,18 +90,18 @@ public final class TerrainGooBE extends BlockEntity {
                     server.setBlock(pos, sample.get().defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
-        int color = target.get().value().getGrassColor(worldPosition.getX(), worldPosition.getZ());
+        int color = target.get().value().getGrassColor(carrier.getX(), carrier.getZ());
         PacketDistributor.sendToPlayersTrackingChunk(server, origin,
-                new TerrainBloomPayload(worldPosition, start, color));
+                new TerrainBloomPayload(carrier, start, color));
         if (cursor == 256) {
             var holder = target.orElseThrow();
             chunk.fillBiomesFromNoise((x, y, z, sampler) -> holder, server.getChunkSource().randomState().sampler());
             server.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunk));
-            server.sendParticles(ParticleTypes.REVERSE_PORTAL, worldPosition.getX() + .5, worldPosition.getY() + 1,
-                    worldPosition.getZ() + .5, 80, 4, 1.25, 4, .12);
+            server.sendParticles(ParticleTypes.REVERSE_PORTAL, carrier.getX() + .5, carrier.getY() + 1,
+                    carrier.getZ() + .5, 80, 4, 1.25, 4, .12);
         }
         chunk.setUnsaved(true);
-        schedule();
+        return cursor;
     }
 
     public static boolean natural(BlockState state) {

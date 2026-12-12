@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.terrain_goo_fluid_type": "地貌凝胶流体",
+  "block.jdte.terrain_goo_fluid_block": "地貌凝胶流体",
+  "item.jdte.terrain_goo_fluid_bucket": "地貌凝胶流体桶",
   "fluid_type.jdte.pattern_goo_fluid_type": "纹铸凝胶流体",
   "block.jdte.pattern_goo_fluid_block": "纹铸凝胶流体",
   "item.jdte.pattern_goo_fluid_bucket": "纹铸凝胶流体桶",

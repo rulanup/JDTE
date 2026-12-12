@@ -13,6 +13,8 @@ public final class GooChunkData implements INBTSerializable<CompoundTag> {
     public record Source(long expires, FluidStack contents) {}
 
     public final Long2ObjectOpenHashMap<Source> sources = new Long2ObjectOpenHashMap<>();
+    public net.minecraft.resources.ResourceLocation biome;
+    public int progress;
     public final LongOpenHashSet flow = new LongOpenHashSet();
 
     @Override
@@ -27,6 +29,10 @@ public final class GooChunkData implements INBTSerializable<CompoundTag> {
             tag.put("contents", source.contents().save(registries));
             entries.add(tag);
         }
+        if (biome != null) {
+            result.putString("biome", biome.toString());
+            result.putInt("progress", progress);
+        }
         result.put("sources", entries);
         result.putLongArray("flow", flow.toLongArray());
         return result;
@@ -34,6 +40,8 @@ public final class GooChunkData implements INBTSerializable<CompoundTag> {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+        biome = tag.contains("biome") ? net.minecraft.resources.ResourceLocation.tryParse(tag.getString("biome")) : null;
+        progress = Math.clamp(tag.getInt("progress"), 0, 256);
         sources.clear();
         flow.clear();
         for (long key : tag.getLongArray("flow")) flow.add(key);

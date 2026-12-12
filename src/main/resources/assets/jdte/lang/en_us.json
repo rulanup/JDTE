@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.terrain_goo_fluid_type": "Terrain Goo Fluid",
+  "block.jdte.terrain_goo_fluid_block": "Terrain Goo Fluid",
+  "item.jdte.terrain_goo_fluid_bucket": "Terrain Goo Fluid Bucket",
   "fluid_type.jdte.pattern_goo_fluid_type": "Pattern Goo Fluid",
   "block.jdte.pattern_goo_fluid_block": "Pattern Goo Fluid",
   "item.jdte.pattern_goo_fluid_bucket": "Pattern Goo Fluid Bucket",

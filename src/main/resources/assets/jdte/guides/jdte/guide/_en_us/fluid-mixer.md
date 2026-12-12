@@ -4,6 +4,7 @@ navigation:
   icon: "jdte:advanced_fluid_mixer"
   position: 15.5
 item_ids:
+  - jdte:terrain_goo_fluid_bucket
   - jdte:pattern_goo_fluid_bucket
   - jdte:blazebloom_goo_fluid_bucket
   - jdte:dusktide_goo_fluid_bucket

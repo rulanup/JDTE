@@ -56,6 +56,8 @@ public final class GooBucketItem extends BucketItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var sample = stack.get(JDTEDataComponents.BUILDING_SAMPLE.get());
         if (sample != null) lines.add(com.jdte.common.items.BlockSampleItem.describe(sample));
+        var biome = stack.get(JDTEDataComponents.BIOME_SAMPLE.get());
+        if (biome != null) lines.add(Component.translatable(biome.toLanguageKey("biome")));
         int remaining = stack.getOrDefault(JDTEDataComponents.GOO_TIME.get(), GooFluid.DURATION);
         lines.add(Component.translatable("jdte.goo.lifetime", (remaining + 19) / 20));
     }
