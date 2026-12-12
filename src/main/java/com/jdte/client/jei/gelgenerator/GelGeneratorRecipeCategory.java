@@ -1,6 +1,7 @@
 package com.jdte.client.jei.gelgenerator;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -19,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 public class GelGeneratorRecipeCategory implements IRecipeCategory<GelGeneratorJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "gel_generator");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("gel_generator");
     public static final RecipeType<GelGeneratorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, GelGeneratorJeiRecipe.class);
 
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");

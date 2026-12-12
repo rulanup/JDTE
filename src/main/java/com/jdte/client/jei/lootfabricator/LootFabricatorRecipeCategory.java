@@ -2,6 +2,7 @@ package com.jdte.client.jei.lootfabricator;
 
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.jei.OutputScrollGrid;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.blockentities.LootFabricatorBE;
@@ -39,7 +40,7 @@ import java.util.Map;
  * slot, the life and time fluid tanks, and the loot the mob can drop in a scrollable store.
  */
 public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabricatorJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "loot_fabricator");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("loot_fabricator");
     public static final RecipeType<LootFabricatorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, LootFabricatorJeiRecipe.class);
     private static final ResourceLocation JDT_BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "textures/gui/fluid_bar.png");

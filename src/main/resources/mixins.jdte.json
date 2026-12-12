@@ -44,6 +44,8 @@
   "client": [
     "CamouflageSectionMixin",
     "CamouflageDispatchMixin",
+    "GooSpreadDisplayMixin",
+    "GooTagDisplayMixin",
     "ScreenMixin",
     "AbstractContainerScreenMixin",
     "BaseMachineScreenAccessor",

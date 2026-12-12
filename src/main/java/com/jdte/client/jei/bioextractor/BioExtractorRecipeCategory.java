@@ -1,6 +1,7 @@
 package com.jdte.client.jei.bioextractor;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.recipes.BioFactoryOutput;
 import com.jdte.setup.JDTEBlocks;
@@ -35,7 +36,7 @@ import java.util.Map;
  * harvest yields (items with their chance, plus the fluid tank when the animal gives a fluid).
  */
 public class BioExtractorRecipeCategory implements IRecipeCategory<BioExtractorJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "bio_extractor");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("bio_extractor");
     public static final RecipeType<BioExtractorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, BioExtractorJeiRecipe.class);
 
     private static final ResourceLocation JDT_BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");

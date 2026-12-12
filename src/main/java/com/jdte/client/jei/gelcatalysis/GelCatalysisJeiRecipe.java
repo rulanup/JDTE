@@ -8,14 +8,14 @@ import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import com.jdte.setup.JDTERecipes;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.ResourceLocation;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.Tags;
 
 public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe recipe) {
     public static List<GelCatalysisJeiRecipe> getRecipes() {
@@ -59,6 +59,10 @@ public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe reci
             result.set(JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(recipe().input()));
         }
         return result;
+    }
+
+    public boolean tagged() {
+        return id.getPath().startsWith("gel_catalysis/auto/") && recipe.input().defaultBlockState().is(Tags.Blocks.ORES);
     }
 
     public boolean makesMotherRock() {

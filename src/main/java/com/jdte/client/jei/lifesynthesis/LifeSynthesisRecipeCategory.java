@@ -1,6 +1,6 @@
 package com.jdte.client.jei.lifesynthesis;
 
-import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.screens.util.MachineFluidBarRenderer;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEItems;
@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
  * the nutrient bath turns into rising life fluid, and the life fluid output tank.
  */
 public class LifeSynthesisRecipeCategory implements IRecipeCategory<LifeSynthesisJeiRecipe> {
-    public static final ResourceLocation UID = JDTE.id("life_synthesis");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("life_synthesis");
     public static final RecipeType<LifeSynthesisJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, LifeSynthesisJeiRecipe.class);
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");

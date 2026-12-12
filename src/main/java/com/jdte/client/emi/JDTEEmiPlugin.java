@@ -6,11 +6,13 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.widget.Bounds;
+import net.neoforged.fml.ModList;
 
 @EmiEntrypoint
 public final class JDTEEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
+        if (!ModList.get().isLoaded("jei")) GooEmiRecipe.register(registry);
         registry.addExclusionArea(BaseMachineScreen.class, (screen, consumer) -> {
             if (!(screen instanceof MachineScreenAreaProvider provider)) {
                 return;

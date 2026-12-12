@@ -1,6 +1,6 @@
 package com.jdte.client.jei.greenhouse;
 
-import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.jei.OutputScrollGrid;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEBlocks;
@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRecipe> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<ResourceLocation> MISSING_FLUID_WARNINGS = ConcurrentHashMap.newKeySet();
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "greenhouse");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("greenhouse");
     public static final RecipeType<GreenhouseJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, GreenhouseJeiRecipe.class);
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");

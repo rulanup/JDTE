@@ -1,6 +1,7 @@
 package com.jdte.client.jei.mineralextractor;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.jei.OutputScrollGrid;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
@@ -30,7 +31,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralExtractorJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "mineral_extractor");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("mineral_extractor");
     public static final RecipeType<MineralExtractorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, MineralExtractorJeiRecipe.class);
 
     private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");

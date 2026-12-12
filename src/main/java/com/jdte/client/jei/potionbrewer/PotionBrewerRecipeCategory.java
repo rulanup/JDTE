@@ -1,6 +1,7 @@
 package com.jdte.client.jei.potionbrewer;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import com.jdte.setup.JDTEBlocks;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class PotionBrewerRecipeCategory implements IRecipeCategory<PotionBrewerJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "advanced_potion_brewer");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("advanced_potion_brewer");
     public static final RecipeType<PotionBrewerJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, PotionBrewerJeiRecipe.class);
 
     private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");

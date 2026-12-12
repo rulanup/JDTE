@@ -1,4 +1,5 @@
 {
+  "tag.item.jdte.upgrades": "Upgrades",
   "jdte.info.life_goo": "Supply Life Fluid and keep a mob within three blocks for five seconds. Each point of base health costs 25 mB and each point of base attack damage costs 100 mB.",
   "block.jdte.life_goo": "Life Goo",
   "jdte.terrain_goo.progress": "%s · chunk conversion %s%%",

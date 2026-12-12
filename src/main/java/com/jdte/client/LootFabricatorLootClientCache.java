@@ -1,11 +1,11 @@
 package com.jdte.client;
 
 import com.jdte.client.jei.JDTEJeiPlugin;
-import net.minecraft.resources.ResourceLocation;
 import com.jdte.common.utils.LootDropInfo;
-
 import java.util.List;
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
 
 public final class LootFabricatorLootClientCache {
     private static Map<ResourceLocation, List<LootDropInfo>> drops = Map.of();
@@ -18,7 +18,7 @@ public final class LootFabricatorLootClientCache {
         if (synced && drops.equals(updated)) return;
         drops = updated;
         synced = true;
-        JDTEJeiPlugin.refreshLootFabricatorRecipes();
+        if (ModList.get().isLoaded("jei")) JDTEJeiPlugin.refreshLootFabricatorRecipes();
     }
 
     public static Map<ResourceLocation, List<LootDropInfo>> get() { return drops; }

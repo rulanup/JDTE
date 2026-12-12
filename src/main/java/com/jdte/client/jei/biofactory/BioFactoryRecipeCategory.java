@@ -1,7 +1,7 @@
 package com.jdte.client.jei.biofactory;
 
 import com.direwolf20.justdirethings.setup.Registration;
-import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.jei.OutputScrollGrid;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEFluids;
@@ -32,7 +32,7 @@ import java.util.List;
  * gauge filling over the cycle, the product store (scrollable), then product, life and time fluid tanks.
  */
 public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRecipe> {
-    public static final ResourceLocation UID = JDTE.id("bio_factory");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("bio_factory");
     public static final RecipeType<BioFactoryJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, BioFactoryJeiRecipe.class);
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");

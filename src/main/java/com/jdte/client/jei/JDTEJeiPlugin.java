@@ -1,9 +1,16 @@
 package com.jdte.client.jei;
 
 import com.jdte.JDTE;
+import com.jdte.client.LootFabricatorLootClientCache;
+import com.jdte.client.MineralSurveyClientCache;
 import com.jdte.client.jei.MachineScreenJeiGuiHandler;
 import com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe;
-import com.jdte.client.jei.gelcatalysis.GelCatalysisRecipeCategory;
+import com.jdte.client.jei.gelcatalysis.NativeGooDisplay;
+import com.direwolf20.justdirethings.client.jei.GooSpreadRecipeTagCategory;
+import com.direwolf20.justdirethings.client.jei.GooSpreadRecipeCategory;
+import com.direwolf20.justdirethings.client.jei.OreToResourceCategory;
+import com.direwolf20.justdirethings.client.jei.OreToResourceRecipe;
+import mezz.jei.api.recipe.RecipeType;
 import com.jdte.client.jei.gelgenerator.GelGeneratorJeiRecipe;
 import com.jdte.client.jei.gelgenerator.GelGeneratorRecipeCategory;
 import com.jdte.client.jei.infusion.InfusionJeiRecipe;
@@ -51,7 +58,7 @@ import java.util.Set;
 
 @JeiPlugin
 public class JDTEJeiPlugin implements IModPlugin {
-    private static final ResourceLocation PLUGIN_ID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "jei_plugin");
+    private static final ResourceLocation PLUGIN_ID = JeiIdHelper.displayId("jei_plugin");
     private static IJeiRuntime runtime;
     private static java.util.List<InfusionJeiRecipe> visibleSpawnEggRecipes = java.util.List.of();
     private static boolean infusionRecipesRegistered;
@@ -59,8 +66,12 @@ public class JDTEJeiPlugin implements IModPlugin {
     private static boolean lootFabricatorRecipesRegistered;
     private static java.util.List<MineralExtractorJeiRecipe> visibleMineralExtractorRecipes = java.util.List.of();
     private static boolean mineralExtractorRecipesRegistered;
+    private java.util.Map<?, ?> initialLoot;
+    private List<?> initialSurveys;
     private static List<GelCatalysisJeiRecipe> visibleGelCatalysisRecipes = List.of();
-    private static final Set<GelCatalysisJeiRecipe> REGISTERED_GEL_CATALYSIS_RECIPES = new HashSet<>();
+    private static final java.util.Map<GelCatalysisJeiRecipe, com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipe> GOO_DISPLAYS = new java.util.HashMap<>();
+    private static final java.util.Map<GelCatalysisJeiRecipe, com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipeTag> TAG_DISPLAYS = new java.util.HashMap<>();
+    private static final RecipeType<OreToResourceRecipe> ORE_RESOURCES = new RecipeType<>(OreToResourceCategory.UID, OreToResourceRecipe.class);
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -73,7 +84,6 @@ public class JDTEJeiPlugin implements IModPlugin {
         JDTEContentControl control = JDTEContentControl.current();
         registration.addRecipeCategories(
                 new GelGeneratorRecipeCategory(guiHelper),
-                new GelCatalysisRecipeCategory(guiHelper),
                 new InfusionRecipeCategory(guiHelper),
                 new PotionBrewerRecipeCategory(guiHelper),
                 new LifeSynthesisRecipeCategory(guiHelper),
@@ -98,10 +108,15 @@ public class JDTEJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         JDTEContentControl control = JDTEContentControl.current();
+        initialLoot = LootFabricatorLootClientCache.get();
+        initialSurveys = MineralSurveyClientCache.get();
         registration.addRecipes(GelGeneratorRecipeCategory.RECIPE_TYPE, GelGeneratorJeiRecipe.getRecipes());
         visibleGelCatalysisRecipes = GelCatalysisJeiRecipe.getRecipes();
-        registration.addRecipes(GelCatalysisRecipeCategory.TYPE, visibleGelCatalysisRecipes);
-        REGISTERED_GEL_CATALYSIS_RECIPES.addAll(visibleGelCatalysisRecipes);
+        registration.addRecipes(GooSpreadRecipeCategory.TYPE, visibleGelCatalysisRecipes.stream().filter(v -> !v.tagged())
+                .map(view -> GOO_DISPLAYS.computeIfAbsent(view, NativeGooDisplay::new)).toList());
+        registration.addRecipes(GooSpreadRecipeTagCategory.TYPE, visibleGelCatalysisRecipes.stream().filter(GelCatalysisJeiRecipe::tagged)
+                .map(view -> TAG_DISPLAYS.computeIfAbsent(view, NativeGooDisplay.Tagged::new)).toList());
+        registration.addRecipes(ORE_RESOURCES, NativeGooDisplay.oreResources());
         registration.addRecipes(PotionBrewerRecipeCategory.RECIPE_TYPE, PotionBrewerJeiRecipe.getRecipes());
         if (greenhouseBlockEnabled(control)) {
             registration.addRecipes(GreenhouseRecipeCategory.RECIPE_TYPE, GreenhouseJeiRecipe.getRecipes());
@@ -135,8 +150,8 @@ public class JDTEJeiPlugin implements IModPlugin {
                 Component.translatable("jei.jdte.elder_guardian_essence.info"));
         registration.addIngredientInfo(JDTEItems.PATTERN_GOO.get(),
                 Component.translatable("jei.jdte.pattern_goo.info"));
-        registration.addIngredientInfo(JDTEItems.SAMPLED_STAIRS.get(),
-                Component.translatable("jei.jdte.pattern_goo.info"));
+        registration.addIngredientInfo(JDTEItems.LIFE_GOO.get(), Component.translatable("jdte.info.life_goo"));
+        registration.addIngredientInfo(JDTEItems.TERRAIN_GOO.get(), Component.translatable("jdte.terrain_goo.sample"));
     }
 
     @Override
@@ -146,7 +161,8 @@ public class JDTEJeiPlugin implements IModPlugin {
             registration.addRecipeCatalyst(machine, GelGeneratorRecipeCategory.RECIPE_TYPE);
         }
         for (ItemStack goo : GelCatalysisJeiRecipe.allGoos()) {
-            registration.addRecipeCatalyst(goo, GelCatalysisRecipeCategory.TYPE);
+            registration.addRecipeCatalyst(goo, GooSpreadRecipeCategory.TYPE);
+            registration.addRecipeCatalyst(goo, GooSpreadRecipeTagCategory.TYPE);
         }
         for (ItemStack machine : InfusionJeiRecipe.getMachines()) {
             registration.addRecipeCatalyst(machine, InfusionRecipeCategory.RECIPE_TYPE);
@@ -211,14 +227,19 @@ public class JDTEJeiPlugin implements IModPlugin {
                             new ItemStack(JDTEItems.MAIQILIN_FUMO.get())));
         }
         refreshSpawnEggRecipes();
-        refreshLootFabricatorRecipes();
-        refreshMineralExtractorRecipes();
+        // Only replay syncs that arrived during registration. EMI imports hidden JEI rows too.
+        if (initialLoot != LootFabricatorLootClientCache.get()) refreshLootFabricatorRecipes();
+        if (initialSurveys != MineralSurveyClientCache.get()) refreshMineralExtractorRecipes();
+        initialLoot = null;
+        initialSurveys = null;
         refreshGelCatalysisRecipes();
     }
 
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+        initialLoot = null;
+        initialSurveys = null;
         visibleSpawnEggRecipes = java.util.List.of();
         infusionRecipesRegistered = false;
         visibleLootFabricatorRecipes = java.util.List.of();
@@ -226,7 +247,8 @@ public class JDTEJeiPlugin implements IModPlugin {
         visibleMineralExtractorRecipes = java.util.List.of();
         mineralExtractorRecipesRegistered = false;
         visibleGelCatalysisRecipes = List.of();
-        REGISTERED_GEL_CATALYSIS_RECIPES.clear();
+        GOO_DISPLAYS.clear();
+        TAG_DISPLAYS.clear();
         com.jdte.client.MineralSurveyClientCache.reset();
     }
 
@@ -238,17 +260,26 @@ public class JDTEJeiPlugin implements IModPlugin {
         if (next.equals(visibleGelCatalysisRecipes)) {
             return;
         }
-        var recipes = runtime.getRecipeManager();
         Set<GelCatalysisJeiRecipe> current = new HashSet<>(next);
         Set<GelCatalysisJeiRecipe> previous = new HashSet<>(visibleGelCatalysisRecipes);
         var removed = previous.stream().filter(recipe -> !current.contains(recipe)).toList();
         var incoming = next.stream().filter(recipe -> !previous.contains(recipe)).toList();
-        var restored = incoming.stream().filter(REGISTERED_GEL_CATALYSIS_RECIPES::contains).toList();
-        var newRecipes = incoming.stream().filter(REGISTERED_GEL_CATALYSIS_RECIPES::add).toList();
-        if (!removed.isEmpty()) recipes.hideRecipes(GelCatalysisRecipeCategory.TYPE, removed);
-        if (!restored.isEmpty()) recipes.unhideRecipes(GelCatalysisRecipeCategory.TYPE, restored);
-        if (!newRecipes.isEmpty()) recipes.addRecipes(GelCatalysisRecipeCategory.TYPE, newRecipes);
+        refreshDisplayList(removed, incoming, false, GooSpreadRecipeCategory.TYPE, GOO_DISPLAYS, NativeGooDisplay::new);
+        refreshDisplayList(removed, incoming, true, GooSpreadRecipeTagCategory.TYPE, TAG_DISPLAYS, NativeGooDisplay.Tagged::new);
         visibleGelCatalysisRecipes = next;
+    }
+
+    private static <T> void refreshDisplayList(List<GelCatalysisJeiRecipe> removed, List<GelCatalysisJeiRecipe> incoming,
+            boolean tagged, RecipeType<T> type, java.util.Map<GelCatalysisJeiRecipe,T> cache,
+            java.util.function.Function<GelCatalysisJeiRecipe,T> create) {
+        var manager = runtime.getRecipeManager();
+        var hidden = removed.stream().filter(r -> r.tagged() == tagged).map(cache::get).filter(java.util.Objects::nonNull).toList();
+        var restored = incoming.stream().filter(cache::containsKey).map(cache::get).toList();
+        var added = incoming.stream().filter(r -> r.tagged() == tagged && !cache.containsKey(r))
+                .map(r -> cache.computeIfAbsent(r, create)).toList();
+        if (!hidden.isEmpty()) manager.hideRecipes(type, hidden);
+        if (!restored.isEmpty()) manager.unhideRecipes(type, restored);
+        if (!added.isEmpty()) manager.addRecipes(type, added);
     }
 
     public static void refreshSpawnEggRecipes() {
