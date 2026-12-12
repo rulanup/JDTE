@@ -7,6 +7,7 @@ item_ids:
   - jdte:morph_goo
   - jdte:morph_goo_fluid_bucket
   - jdte:phase_block
+  - jdte:tide_gate
 ---
 
 # 形态凝胶
@@ -20,3 +21,7 @@ item_ids:
 每格通电时单独开放通行。在墙后沿通道每一格铺红石，拉动拉杆即可开门。断电时有人或生物挡在门内的格子会等它离开再闭合。可用纹铸凝胶伪装成墙面。
 
 <RecipeFor id="jdte:morph_goo" />
+
+## 潮幕水闸
+
+在形态凝胶旁放置一桶 JDT 传送流体。8 秒后只有源头会凝成水闸。将水闸嵌入水渠，通电放水，断电隔水，人和生物始终可以穿过。水下施工时先用水闸封住入口，再用海绵排空舱内已有的水。

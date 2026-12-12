@@ -18,7 +18,13 @@ public abstract class GooSpreadDisplayMixin {
             at = @At("HEAD"), cancellable = true)
     private void jdte$showMineralCatalysis(IRecipeLayoutBuilder builder, GooSpreadRecipe recipe, IFocusGroup focuses, CallbackInfo ci) {
         if (recipe instanceof NativeGooDisplay display) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 9, 12).addItemLike(display.view.recipe().input());
+            var input = display.view.recipe().input();
+            var slot = builder.addSlot(RecipeIngredientRole.INPUT, 9, 12);
+            if (input instanceof net.minecraft.world.level.block.LiquidBlock) {
+                slot.addFluidStack(input.defaultBlockState().getFluidState().getType(), 1000);
+            } else {
+                slot.addItemLike(input);
+            }
             builder.addSlot(RecipeIngredientRole.CATALYST, 29, 12).addItemStacks(display.view.goos());
             builder.addSlot(RecipeIngredientRole.OUTPUT, 88, 12).addItemStack(display.view.output());
             ci.cancel();

@@ -7,6 +7,7 @@ item_ids:
   - jdte:morph_goo
   - jdte:morph_goo_fluid_bucket
   - jdte:phase_block
+  - jdte:tide_gate
 ---
 
 # Morph Goo
@@ -20,3 +21,7 @@ Feed sculk or a sculk catalyst, then place tinted glass against the goo for five
 Run redstone behind each block of a hidden door. Powered blocks let entities through. After power cuts out, occupied blocks wait for the passage to clear. Use Pattern Goo to disguise the door.
 
 <RecipeFor id="jdte:morph_goo" />
+
+## Tide Gate
+
+Place a bucket of JDT Portal Fluid beside the goo. After eight seconds the source becomes a Tide Gate. Power it to let water flow through. Cut power to stop the flow. Entities can always pass. Seal an underwater entrance with gates and use sponges to drain existing water inside.

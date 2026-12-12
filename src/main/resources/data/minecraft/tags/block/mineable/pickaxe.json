@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "jdte:tide_gate",
     "jdte:phase_block",
     "jdte:tide_etched_alloy_block",
     "jdte:starprism_block",

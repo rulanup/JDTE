@@ -1,6 +1,8 @@
 {
+  "block.jdte.tide_gate": "Tide Gate",
+  "block.jdte.tide_gate.tooltip": "Always passable. Power to let water through.",
   "block.jdte.morph_goo": "Morph Goo",
-  "jdte.tooltip.morph_goo": "Feed sculk or a sculk catalyst to transform tinted glass.",
+  "jdte.tooltip.morph_goo": "Feed sculk or a sculk catalyst to transform tinted glass and Portal Fluid sources.",
   "block.jdte.phase_block": "Phase Block",
   "block.jdte.phase_block.tooltip": "Power to pass through. Closes when the passage is clear.",
   "fluid_type.jdte.morph_goo_fluid_type": "Morph Goo Fluid",

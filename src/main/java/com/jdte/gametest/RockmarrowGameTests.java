@@ -64,6 +64,55 @@ public final class RockmarrowGameTests {
                 }).thenSucceed();
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 340)
+    public static void tideGatePassesFlowAndDrainsWithoutLosingFrame(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var gate = new BlockPos(3, 1, 3);
+        var power = gate.above();
+        var source = gate.west(2);
+        var inlet = gate.west();
+        var outlet = gate.east();
+        var pos = helper.absolutePos(gate);
+        var portal = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("justdirethings:portal_fluid_block"));
+        var flowing = portal.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 1);
+        helper.assertTrue(MineralCatalysisHelper.find(level, flowing, 0) == null, "Only convert sources");
+        for (int x = 0; x < 7; x++) {
+            helper.setBlock(x, 0, 3, Blocks.STONE);
+            helper.setBlock(x, 1, 2, Blocks.STONE);
+            helper.setBlock(x, 1, 4, Blocks.STONE);
+        }
+        helper.setBlock(inlet, Blocks.STONE);
+        helper.setBlock(outlet, Blocks.STONE);
+        helper.setBlock(power, JDTEBlocks.MORPH_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
+        helper.setBlock(gate, portal);
+        helper.startSequence().thenWaitUntil(() -> helper.assertBlockPresent(JDTEBlocks.TIDE_GATE.get(), gate))
+                .thenExecute(() -> {
+                    helper.setBlock(power, Blocks.AIR);
+                    helper.setBlock(inlet, Blocks.AIR);
+                    helper.setBlock(outlet, Blocks.AIR);
+                    helper.setBlock(source, Blocks.WATER);
+                }).thenIdle(24).thenExecute(() -> {
+                    helper.assertTrue(!level.getFluidState(pos.west()).isEmpty() && level.getFluidState(pos).isEmpty()
+                            && level.getFluidState(pos.east()).isEmpty(), "Closed gate stops water");
+                    helper.assertTrue(level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "Players can cross");
+                    helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+                }).thenIdle(22).thenExecute(() -> {
+                    helper.assertTrue(!level.getFluidState(pos.east()).isEmpty() && !level.getFluidState(pos).isSource(),
+                            "Open gate passes flowing water without making a source");
+                    helper.setBlock(power, Blocks.AIR);
+                }).thenIdle(30).thenExecute(() -> {
+                    helper.assertTrue(level.getFluidState(pos).isEmpty() && level.getFluidState(pos.east()).isEmpty(),
+                            "Downstream flow should dry up");
+                    helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+                }).thenIdle(20).thenExecute(() -> {
+                    helper.assertTrue(!level.getFluidState(pos.east()).isEmpty(), "Gate reopens");
+                    helper.setBlock(source, Blocks.AIR);
+                }).thenIdle(38).thenExecute(() -> {
+                    helper.assertBlockPresent(JDTEBlocks.TIDE_GATE.get(), gate);
+                    helper.assertTrue(level.getFluidState(pos).isEmpty(), "Gate dries when upstream is removed");
+                }).thenSucceed();
+    }
+
     @GameTest(template = "solar_empty")
     public static void mineralBlocksRoundTrip(GameTestHelper helper) {
         var level = helper.getLevel();

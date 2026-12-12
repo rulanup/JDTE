@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "tier": 0,
+  "input": "justdirethings:portal_fluid_block",
+  "output": "jdte:tide_gate",
+  "ticks": 160
+}

@@ -53,6 +53,9 @@ public final class MineralCatalysisHelper {
 
     @Nullable
     public static RecipeHolder<GelCatalysisRecipe> find(ServerLevel level, BlockState input, int tier) {
+        if (input.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && !input.getFluidState().isSource()) {
+            return null;
+        }
         if (input.isAir() || input.hasBlockEntity() && input.getBlock().getClass() != com.jdte.common.blocks.CatalysisGooBlock.class) {
             return null;
         }

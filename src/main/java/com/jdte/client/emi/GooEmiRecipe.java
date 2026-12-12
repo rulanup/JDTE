@@ -69,7 +69,7 @@ final class GooEmiRecipe extends BasicEmiRecipe {
         for (var view : GelCatalysisJeiRecipe.getRecipes()) {
             var id = view.id();
             if (id.getPath().startsWith("gel_catalysis/auto/")) id = id.withPrefix("/");
-            registry.addRecipe(new GooEmiRecipe(view.tagged() ? tags : spread, id, EmiStack.of(view.recipe().input()),
+            registry.addRecipe(new GooEmiRecipe(view.tagged() ? tags : spread, id, stack(view.recipe().input().defaultBlockState()),
                     EmiIngredient.of(view.goos().stream().map(EmiStack::of).toList()), EmiStack.of(view.output())));
         }
         for (var block : List.of(Registration.RawFerricoreOre.get(), Registration.RawBlazegoldOre.get(),
