@@ -13,4 +13,6 @@ Attach goo to the outside of a tickable machine. Sneak-place against machines wi
 
 Use an empty hand to show the boundary. Sneak-use to toggle the colony or apply redstone to pause. Furnaces, JDT solid fuel generators and compatible modded machines are supported. Block tags under jdte:parasite_families/ group related variants. Overlapping colonies give one bonus tick per machine; time accelerators add their own work.
 
+Goo spreads across each new host. Pulsing edges mark active hosts and disappear when the last colony pauses or loses contact.
+
 <RecipeFor id="jdte:parasitic_goo" />

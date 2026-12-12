@@ -95,6 +95,8 @@ public class JDTEPacketHandler {
                 com.jdte.common.network.data.WarmLightSettingsPayload::handle);
         registrar.playToServer(com.jdte.common.network.data.WarmLightRangePayload.TYPE, com.jdte.common.network.data.WarmLightRangePayload.CODEC,
                 com.jdte.common.network.data.WarmLightRangePayload::handle);
+        registrar.playToClient(com.jdte.common.network.data.ParasiteHostsPayload.TYPE, com.jdte.common.network.data.ParasiteHostsPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.jdte.client.GooSpreadRenderer.update(payload)));
         registrar.playToClient(com.jdte.common.network.data.TerrainBloomPayload.TYPE, com.jdte.common.network.data.TerrainBloomPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.TerrainBloomEffects.show(payload)));
         registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);

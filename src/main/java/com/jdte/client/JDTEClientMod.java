@@ -26,6 +26,7 @@ public class JDTEClientMod {
         container.registerExtensionPoint(IConfigScreenFactory.class, JDTEClientMod::createConfigurationScreen);
         NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::render);
         NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::unload);
+        NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::forgetChunk);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::scroll);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::tick);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::unload);

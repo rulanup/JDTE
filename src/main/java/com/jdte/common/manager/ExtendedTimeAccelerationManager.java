@@ -17,6 +17,9 @@ import com.jdte.common.content.JDTEContentControl;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEConfig;
+import com.jdte.common.network.data.ParasiteHostsPayload;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
@@ -67,6 +70,18 @@ public final class ExtendedTimeAccelerationManager {
         return be != null && !be.isRemoved() && !(be instanceof TimeAcceleratorMachine)
                 && !(be instanceof TimeAccelerationTargetProxy) && !be.getBlockState().is(JDT_TICK_SPEED_DENY)
                 && isBlockEntityTarget(level, be);
+    }
+
+    public static void onChunkSent(ChunkWatchEvent.Sent event) {
+        var state = LEVELS.get(event.getLevel());
+        if (state == null || state.hostSections.isEmpty()) return;
+        var chunk = event.getChunk();
+        for (int y = chunk.getMinSection(); y < chunk.getMaxSection(); y++) {
+            long section = SectionPos.asLong(chunk.getPos().x, y, chunk.getPos().z);
+            var hosts = state.hostSections.get(section);
+            if (hosts != null) PacketDistributor.sendToPlayer(event.getPlayer(),
+                    new ParasiteHostsPayload(event.getLevel().dimension().location(), section, List.copyOf(hosts)));
+        }
     }
 
     public static void submitGoo(ServerLevel level, GooContributor goo, Collection<BlockPos> hosts) {
@@ -846,7 +861,7 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean hasWork() {
-            return !submitted.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
+            return !submitted.isEmpty() || !hostSections.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
         }
 
         private void deactivate(TimeAcceleratorBE accelerator) {
@@ -1010,8 +1025,36 @@ public final class ExtendedTimeAccelerationManager {
             submittedWands.clear();
         }
 
+        private Set<TargetKey> previousHosts = Set.of();
+        private final Map<Long, Set<BlockPos>> hostSections = new LinkedHashMap<>();
+
+        // Snapshot only changed sections. Keep the previous keys independent of the contributing machines.
+        private void syncHosts(ServerLevel level, Set<TargetKey> current) {
+            if (previousHosts.equals(current)) return;
+            Set<Long> changed = new LinkedHashSet<>();
+            for (var target : previousHosts) {
+                if (current.contains(target)) continue;
+                long section = SectionPos.asLong(target.pos());
+                hostSections.get(section).remove(target.pos());
+                changed.add(section);
+            }
+            for (var target : current) {
+                if (previousHosts.contains(target)) continue;
+                long section = SectionPos.asLong(target.pos());
+                hostSections.computeIfAbsent(section, ignored -> new LinkedHashSet<>()).add(target.pos());
+                changed.add(section);
+            }
+            previousHosts = Set.copyOf(current);
+            for (long section : changed) {
+                var hosts = hostSections.get(section);
+                if (hosts.isEmpty()) hostSections.remove(section);
+                PacketDistributor.sendToPlayersTrackingChunk(level, SectionPos.of(section).chunk(),
+                        new ParasiteHostsPayload(level.dimension().location(), section, List.copyOf(hosts)));
+            }
+        }
+
         private void prepareGooWork(ServerLevel level) {
-            if (submittedGoos.isEmpty()) return;
+            if (submittedGoos.isEmpty() && previousHosts.isEmpty()) return;
             Map<TargetKey, GooContributor> owners = new LinkedHashMap<>();
             for (var entry : submittedGoos.entrySet()) {
                 var source = entry.getKey();
@@ -1022,6 +1065,7 @@ public final class ExtendedTimeAccelerationManager {
                     }
                 }
             }
+            syncHosts(level, owners.keySet());
             // Reassign pending work when overlapping colonies change owners under a saturated budget.
             workQueue.retainContributors((target, source) ->
                     !(source instanceof GooContributor) || owners.get(target) == source);

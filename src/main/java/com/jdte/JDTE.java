@@ -130,6 +130,7 @@ public class JDTE {
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST,
                 ExtendedTimeAccelerationManager::onServerTickPost);
+        NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onChunkSent);
         NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onServerStopped);
         NeoForge.EVENT_BUS.addListener(com.jdte.common.integrations.ae2.AE2CraftingReadNetwork::onServerStopped);

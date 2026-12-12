@@ -1,6 +1,10 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.common.network.data.ParasiteHostsPayload;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -18,7 +22,9 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-final class GooSpreadRenderer {
+public final class GooSpreadRenderer {
+    private static final Direction[] SIDES = Direction.values();
+    private static final Map<Long, Map<BlockPos, Long>> HOSTS = new LinkedHashMap<>();
     private static final RenderType LAYER = RenderType.entityTranslucentEmissive(JDTE.id("textures/block/goo_spread.png"));
     private static final Map<BlockPos, Bloom> BLOOMS = new LinkedHashMap<>();
     private record Bloom(AABB surface, int rotation, int tint, long start) {}
@@ -33,12 +39,36 @@ final class GooSpreadRenderer {
         BLOOMS.put(pos, new Bloom(surface, rotation, tint, start));
     }
 
+    public static void update(ParasiteHostsPayload packet) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !level.dimension().location().equals(packet.dimension())) return;
+        var old = HOSTS.remove(packet.section());
+        if (packet.hosts().isEmpty()) return;
+        Map<BlockPos, Long> hosts = new LinkedHashMap<>();
+        long now = level.getGameTime();
+        for (var pos : packet.hosts()) {
+            hosts.put(pos, old == null ? now : old.getOrDefault(pos, now));
+        }
+        HOSTS.put(packet.section(), hosts);
+    }
+
+    static void forgetChunk(ChunkEvent.Unload event) {
+        if (!(event.getLevel() instanceof ClientLevel) || HOSTS.isEmpty()) return;
+        var chunk = event.getChunk();
+        for (int y = chunk.getMinSection(); y < chunk.getMaxSection(); y++) {
+            HOSTS.remove(SectionPos.asLong(chunk.getPos().x, y, chunk.getPos().z));
+        }
+    }
+
     static void unload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ClientLevel) BLOOMS.clear();
+        if (event.getLevel() instanceof ClientLevel) {
+            BLOOMS.clear();
+            HOSTS.clear();
+        }
     }
 
     static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || BLOOMS.isEmpty()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || BLOOMS.isEmpty() && HOSTS.isEmpty()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -62,6 +92,24 @@ final class GooSpreadRenderer {
             int tint = FastColor.ARGB32.lerp(Math.min(1f, age / 16f), 0xffffffff, bloom.tint());
             face(vertices, pose, bloom.surface(), Direction.UP, bloom.rotation(), Math.min(14, age),
                     FastColor.ARGB32.color(alpha, tint));
+        }
+        int remaining = 512;
+        for (var hosts : HOSTS.values()) {
+            for (var host : hosts.entrySet()) {
+                var pos = host.getKey();
+                if (!pos.closerToCenterThan(camera, 64) || !event.getFrustum().isVisible(new AABB(pos))) continue;
+                var state = level.getBlockState(pos);
+                if (!state.hasBlockEntity()) continue;
+                var shape = state.getShape(level, pos);
+                var box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
+                long age = level.getGameTime() - host.getValue();
+                int frame = (int) Math.clamp(age, 0L, 15L);
+                int alpha = age < 15 ? 210 : 178 + (int) (55 * Mth.sin((age % 48) * Mth.TWO_PI / 48));
+                int tint = FastColor.ARGB32.color(alpha, 0xffc6ff91);
+                for (var side : SIDES) face(vertices, pose, box, side, 0, frame, tint);
+                if (--remaining == 0) break;
+            }
+            if (remaining == 0) break;
         }
         pose.popPose();
         buffers.endBatch(LAYER);
