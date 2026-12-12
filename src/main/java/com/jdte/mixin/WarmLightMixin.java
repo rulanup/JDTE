@@ -21,6 +21,6 @@ abstract class WarmLightMixin implements WarmLightIndex.Access {
     @ModifyReturnValue(method = "getLightValue", at = @At("RETURN"))
     private int jdte$applyWarmLight(int light, BlockPos pos) {
         var index = jdte$light;
-        return light < 14 && index != null && index.covers(pos) ? 14 : light;
+        return light == 15 || index == null ? light : index.lightAt(pos, light);
     }
 }

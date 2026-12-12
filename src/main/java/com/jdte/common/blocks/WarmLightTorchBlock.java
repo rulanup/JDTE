@@ -1,6 +1,11 @@
 package com.jdte.common.blocks;
 
 import com.jdte.common.manager.WarmLightData;
+import com.jdte.common.manager.WarmLightSettings;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,17 +39,20 @@ import org.jetbrains.annotations.Nullable;
 public final class WarmLightTorchBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.create("facing", direction -> direction != Direction.DOWN);
     public static final IntegerProperty RANGE = IntegerProperty.create("range", 1, 4);
+    public static final IntegerProperty BRIGHTNESS = IntegerProperty.create("brightness", 0, 15);
+    public static final BooleanProperty FALLOFF = BooleanProperty.create("falloff");
     private static final int DEFAULT_RANGE = 3;
 
     public WarmLightTorchBlock() {
-        super(Properties.ofFullCopy(Blocks.TORCH).lightLevel(state -> state.getValue(BlockStateProperties.POWERED) ? 0 : 14));
+        super(Properties.ofFullCopy(Blocks.TORCH).lightLevel(state -> state.getValue(BlockStateProperties.POWERED) ? 0 : state.getValue(BRIGHTNESS)));
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(RANGE, DEFAULT_RANGE)
+                .setValue(BRIGHTNESS, 14).setValue(FALLOFF, false)
                 .setValue(BlockStateProperties.POWERED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, RANGE, BlockStateProperties.POWERED);
+        builder.add(FACING, RANGE, BRIGHTNESS, FALLOFF, BlockStateProperties.POWERED);
     }
 
     public static int range(ItemStack stack) {
@@ -60,7 +68,21 @@ public final class WarmLightTorchBlock extends Block {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(description(range(stack)));
+        var options = settings(stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).apply(defaultBlockState()));
+        lines.add(Component.translatable("jdte.warm_light.summary", options.brightness(),
+                Component.translatable(options.falloff() ? "jdte.warm_light.fade" : "jdte.warm_light.uniform")));
         lines.add(Component.translatable("jdte.warm_light.controls"));
+    }
+
+    public static WarmLightSettings settings(BlockState state) {
+        return new WarmLightSettings(state.getValue(RANGE), state.getValue(BRIGHTNESS), state.getValue(FALLOFF));
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) return InteractionResult.PASS;
+        if (level.isClientSide) com.jdte.client.WarmLightClient.open(pos, state);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private static BlockState torch(BlockState state) {
@@ -102,14 +124,15 @@ public final class WarmLightTorchBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         if (level instanceof ServerLevel server) {
-            int radius = state.getValue(BlockStateProperties.POWERED) ? 0 : 16 << state.getValue(RANGE);
-            WarmLightData.update(server, pos, radius);
+            var settings = settings(state);
+            WarmLightData.update(server, pos, state.getValue(BlockStateProperties.POWERED) || settings.brightness() == 0
+                    ? WarmLightSettings.OFF : settings);
         }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
-        if (!replacement.is(this) && level instanceof ServerLevel server) WarmLightData.update(server, pos, 0);
+        if (!replacement.is(this) && level instanceof ServerLevel server) WarmLightData.update(server, pos, WarmLightSettings.OFF);
         super.onRemove(state, level, pos, replacement, moved);
     }
 

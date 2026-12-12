@@ -1,5 +1,6 @@
 package com.jdte.client;
 
+import com.jdte.common.manager.WarmLightSettings;
 import com.jdte.common.manager.WarmLightIndex;
 import com.jdte.common.network.data.WarmLightPayload;
 import com.jdte.common.network.data.WarmLightRangePayload;
@@ -17,8 +18,12 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class WarmLightClient {
-    private static final Map<BlockPos, Integer> LIGHTS = new HashMap<>();
+    private static final Map<BlockPos, WarmLightSettings> LIGHTS = new HashMap<>();
     private static final LongLinkedOpenHashSet DIRTY = new LongLinkedOpenHashSet();
+
+    public static void open(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        Minecraft.getInstance().setScreen(new com.jdte.client.screens.WarmLightScreen(pos, state));
+    }
 
     public static void scroll(InputEvent.MouseScrollingEvent event) {
         var mc = Minecraft.getInstance();
@@ -40,13 +45,13 @@ public final class WarmLightClient {
         var level = mc.level;
         if (level == null || !level.dimension().location().equals(payload.dimension())) return;
         var index = WarmLightIndex.of(level);
-        payload.lights().forEach((pos, radius) -> {
-            int old = LIGHTS.getOrDefault(pos, 0);
-            if (radius == old || radius < 0 || radius > 256) return;
-            if (radius == 0) LIGHTS.remove(pos);
-            else LIGHTS.put(pos, radius);
-            if (payload.lights().size() == 1) index.update(pos, old, radius);
-            if (mc.player != null) invalidate(level, pos, Math.max(old, radius), mc.player.blockPosition(), mc.options.getEffectiveRenderDistance());
+        payload.lights().forEach((pos, settings) -> {
+            var old = LIGHTS.getOrDefault(pos, WarmLightSettings.OFF);
+            if (settings.equals(old) || !settings.valid()) return;
+            if (settings.radius() == 0) LIGHTS.remove(pos);
+            else LIGHTS.put(pos, settings);
+            if (payload.lights().size() == 1) index.update(pos, old, settings);
+            if (mc.player != null) invalidate(level, pos, Math.max(old.radius(), settings.radius()), mc.player.blockPosition(), mc.options.getEffectiveRenderDistance());
         });
         if (payload.lights().size() > 1) index.restore(LIGHTS);
     }

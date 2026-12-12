@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class WarmLightData extends SavedData {
     private static final Factory<WarmLightData> FACTORY = new Factory<>(WarmLightData::new, WarmLightData::read);
-    private final Map<BlockPos, Integer> lights = new HashMap<>();
+    private final Map<BlockPos, WarmLightSettings> lights = new HashMap<>();
 
     private static WarmLightData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, "jdte_warm_lights");
@@ -26,22 +26,22 @@ public final class WarmLightData extends SavedData {
         if (!data.lights.isEmpty()) WarmLightIndex.of(level).restore(data.lights);
     }
 
-    public static void update(ServerLevel level, BlockPos pos, int radius) {
+    public static void update(ServerLevel level, BlockPos pos, WarmLightSettings settings) {
         var data = get(level);
-        int previous = data.lights.getOrDefault(pos, 0);
-        if (previous == radius) return;
-        if (radius == 0) data.lights.remove(pos);
-        else data.lights.put(pos.immutable(), radius);
+        var previous = data.lights.getOrDefault(pos, WarmLightSettings.OFF);
+        if (previous.equals(settings)) return;
+        if (settings.radius() == 0) data.lights.remove(pos);
+        else data.lights.put(pos.immutable(), settings);
         data.setDirty();
-        WarmLightIndex.of(level).update(pos, previous, radius);
-        PacketDistributor.sendToPlayersInDimension(level, new WarmLightPayload(level.dimension().location(), Map.of(pos.immutable(), radius)));
+        WarmLightIndex.of(level).update(pos, previous, settings);
+        PacketDistributor.sendToPlayersInDimension(level, new WarmLightPayload(level.dimension().location(), Map.of(pos.immutable(), settings)));
     }
 
     static void sync(ServerPlayer player) {
         var level = player.serverLevel();
         var lights = get(level).lights;
         if (lights.isEmpty()) return;
-        var batch = new HashMap<BlockPos, Integer>();
+        var batch = new HashMap<BlockPos, WarmLightSettings>();
         for (var entry : lights.entrySet()) {
             batch.put(entry.getKey(), entry.getValue());
             if (batch.size() == 512) {
@@ -55,10 +55,12 @@ public final class WarmLightData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var entries = new ListTag();
-        lights.forEach((pos, radius) -> {
+        lights.forEach((pos, settings) -> {
             var entry = new CompoundTag();
             entry.putLong("pos", pos.asLong());
-            entry.putInt("radius", radius);
+            entry.putInt("radius", settings.radius());
+            entry.putInt("brightness", settings.brightness());
+            entry.putBoolean("falloff", settings.falloff());
             entries.add(entry);
         });
         tag.put("lights", entries);
@@ -71,7 +73,9 @@ public final class WarmLightData extends SavedData {
             var entry = (CompoundTag) element;
             int radius = entry.getInt("radius");
             if (radius == 32 || radius == 64 || radius == 128 || radius == 256) {
-                data.lights.put(BlockPos.of(entry.getLong("pos")), radius);
+                int brightness = entry.contains("brightness") ? entry.getInt("brightness") : 14;
+                var settings = new WarmLightSettings(Integer.numberOfTrailingZeros(radius) - 4, brightness, entry.getBoolean("falloff"));
+                if (settings.valid() && brightness > 0) data.lights.put(BlockPos.of(entry.getLong("pos")), settings);
             }
         }
         return data;

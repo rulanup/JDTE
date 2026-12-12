@@ -34,6 +34,15 @@ public final class WarmLightGameTests {
         helper.assertTrue(level.getBrightness(LightLayer.SKY, edge) == sky, "Sky changed");
         helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge.above()) < 14, "Vertical boundary ignored");
         helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge.west()) < 14, "Horizontal boundary ignored");
+        var dim = torch.setValue(WarmLightTorchBlock.BRIGHTNESS, 9);
+        helper.setBlock(pos, dim);
+        helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge) == 9, "Uniform intensity ignored");
+        helper.setBlock(pos, dim.setValue(WarmLightTorchBlock.FALLOFF, true));
+        helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge) == 1, "Falloff boundary ignored");
+        helper.assertTrue(level.getBrightness(LightLayer.BLOCK, center.above(32)) == 5, "Wrong midpoint");
+        helper.setBlock(pos, dim.setValue(WarmLightTorchBlock.BRIGHTNESS, 0));
+        helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge) == original, "Level zero still lit");
+        helper.setBlock(pos, torch);
         helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
         helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge) == original, "Redstone did not turn off the light");
         helper.setBlock(pos.east(), Blocks.AIR);

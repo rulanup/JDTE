@@ -90,6 +90,8 @@ public class JDTEPacketHandler {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.WarmLightClient.apply(payload)));
+        registrar.playToServer(com.jdte.common.network.data.WarmLightSettingsPayload.TYPE, com.jdte.common.network.data.WarmLightSettingsPayload.CODEC,
+                com.jdte.common.network.data.WarmLightSettingsPayload::handle);
         registrar.playToServer(com.jdte.common.network.data.WarmLightRangePayload.TYPE, com.jdte.common.network.data.WarmLightRangePayload.CODEC,
                 com.jdte.common.network.data.WarmLightRangePayload::handle);
         registrar.playToClient(com.jdte.common.network.data.TerrainBloomPayload.TYPE, com.jdte.common.network.data.TerrainBloomPayload.CODEC,

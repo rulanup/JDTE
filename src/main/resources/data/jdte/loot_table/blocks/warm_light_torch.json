@@ -12,7 +12,9 @@
               "function": "minecraft:copy_state",
               "block": "jdte:warm_light_torch",
               "properties": [
-                "range"
+                "range",
+                "brightness",
+                "falloff"
               ]
             }
           ]

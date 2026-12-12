@@ -17,11 +17,15 @@ public final class WarmLightIndex {
         return ((Access) engine).jdte$warmLight();
     }
 
-    private record Area(BlockPos center, int radius) {
-        boolean contains(BlockPos pos) {
-            return Math.abs(pos.getY() - center.getY()) <= radius / 2
-                    && Math.abs(pos.getX() - center.getX()) <= radius
-                    && Math.abs(pos.getZ() - center.getZ()) <= radius;
+    private record Area(BlockPos center, WarmLightSettings settings) {
+        int lightAt(BlockPos pos) {
+            int distance = Math.max(Math.abs(pos.getX() - center.getX()), Math.abs(pos.getZ() - center.getZ()));
+            distance = Math.max(distance, Math.abs(pos.getY() - center.getY()) * 2);
+            int radius = settings.radius();
+            if (distance > radius) return 0;
+            // Scale distance to the same box as uniform mode. The last lit layer has level one.
+            return settings.falloff() ? settings.brightness() - distance * settings.brightness() / (radius + 1)
+                    : settings.brightness();
         }
     }
 
@@ -29,32 +33,35 @@ public final class WarmLightIndex {
     private static final int TILE_SHIFT = 6;
     private volatile Long2ObjectOpenHashMap<Area[]> tiles = new Long2ObjectOpenHashMap<>();
 
-    public boolean covers(BlockPos pos) {
+    public int lightAt(BlockPos pos, int light) {
         var snapshot = tiles;
-        if (snapshot.isEmpty()) return false;
+        if (snapshot.isEmpty()) return light;
         var areas = snapshot.get(ChunkPos.asLong(pos.getX() >> TILE_SHIFT, pos.getZ() >> TILE_SHIFT));
-        if (areas == null) return false;
-        for (var area : areas) if (area.contains(pos)) return true;
-        return false;
+        if (areas == null) return light;
+        for (var area : areas) {
+            light = Math.max(light, area.lightAt(pos));
+            if (light == 15) break;
+        }
+        return light;
     }
 
-    public void update(BlockPos pos, int oldRadius, int radius) {
-        if (oldRadius == radius) return;
+    public void update(BlockPos pos, WarmLightSettings previous, WarmLightSettings settings) {
+        if (previous.equals(settings)) return;
         var next = tiles.clone();
-        if (oldRadius > 0) change(next, new Area(pos, oldRadius), false);
-        if (radius > 0) change(next, new Area(pos.immutable(), radius), true);
+        if (previous.radius() > 0) change(next, new Area(pos, previous), false);
+        if (settings.radius() > 0) change(next, new Area(pos.immutable(), settings), true);
         tiles = next;
     }
 
-    public void restore(java.util.Map<BlockPos, Integer> lights) {
+    public void restore(java.util.Map<BlockPos, WarmLightSettings> lights) {
         var next = new Long2ObjectOpenHashMap<Area[]>();
-        lights.forEach((pos, radius) -> change(next, new Area(pos, radius), true));
+        lights.forEach((pos, settings) -> change(next, new Area(pos, settings), true));
         tiles = next;
     }
 
     private static void change(Long2ObjectOpenHashMap<Area[]> next, Area area, boolean add) {
         var pos = area.center();
-        int radius = area.radius();
+        int radius = area.settings().radius();
         int lastX = (pos.getX() + radius) >> TILE_SHIFT;
         int lastZ = (pos.getZ() + radius) >> TILE_SHIFT;
         for (int x = (pos.getX() - radius) >> TILE_SHIFT; x <= lastX; x++) {
