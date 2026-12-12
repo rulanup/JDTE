@@ -169,13 +169,8 @@ public class JDTE {
     private void syncSpawnEggRecipes(OnDatapackSyncEvent event) {
         if (event.getPlayer() == null) {
             MineralSurveyIndex.rebuild(event.getPlayerList().getServer());
+            invalidateProductionCaches(event.getPlayerList().getServer());
         }
-        GreenhouseCropResolver.invalidateCaches();
-        RecipeCacheSignal.invalidate();
-        if (ModList.get().isLoaded("botanypots")) {
-            BotanyPotsGreenhouseIntegration.invalidateCrops();
-        }
-        MobLootSpawnEggHelper.invalidate(event.getPlayerList().getServer().getResourceManager());
         SpawnEggRecipeSyncPayload payload = new SpawnEggRecipeSyncPayload(
                 MobLootSpawnEggHelper.getRecipeIds(event.getPlayerList().getServer().getResourceManager()));
         JDTEContentControl content = JDTEContentControl.current();
@@ -213,8 +208,16 @@ public class JDTE {
         event.addListener(new MineralSourceReloadListener());
     }
 
+    private static void invalidateProductionCaches(net.minecraft.server.MinecraftServer server) {
+        GreenhouseCropResolver.invalidateCaches();
+        RecipeCacheSignal.invalidate();
+        if (ModList.get().isLoaded("botanypots")) BotanyPotsGreenhouseIntegration.invalidateCrops();
+        MobLootSpawnEggHelper.invalidate(server.getResourceManager());
+    }
+
     private void clearMineralIndex(ServerStoppedEvent event) {
         MineralSurveyIndex.clear(event.getServer());
+        invalidateProductionCaches(event.getServer());
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

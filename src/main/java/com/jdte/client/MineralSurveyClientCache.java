@@ -3,11 +3,10 @@ package com.jdte.client;
 import com.jdte.client.jei.JDTEJeiPlugin;
 import com.jdte.common.minerals.MineralSurveyData;
 import com.jdte.common.minerals.MineralSurveyIndex;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
-
-import java.util.List;
 
 public final class MineralSurveyClientCache {
     private static List<MineralSurveyData> surveys = List.of();
@@ -27,6 +26,7 @@ public final class MineralSurveyClientCache {
     }
 
     public static void setUniversalOres(List<ResourceLocation> ores) {
+        if (universalOres.equals(ores)) return;
         universalOres = List.copyOf(ores);
         if (ModList.get().isLoaded("jei")) {
             JDTEJeiPlugin.refreshGelCatalysisRecipes();
