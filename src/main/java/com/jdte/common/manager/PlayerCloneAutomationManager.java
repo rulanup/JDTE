@@ -415,6 +415,7 @@ public final class PlayerCloneAutomationManager {
         private final PlayerCloneEntity shell;
         private final PlayerCloneActor actor;
         private final ItemStack[] lastSaved;
+        private CloneLaborManager labor;
         @Nullable
         private AutomationInventory accessories;
         private final int[] intervals = new int[ACTIONS.length];
@@ -480,6 +481,7 @@ public final class PlayerCloneAutomationManager {
 
         private void idle() {
             data.work.clear();
+            labor = null;
             loopDelay = 0;
             if (acting) {
                 actor.finish();
@@ -596,10 +598,16 @@ public final class PlayerCloneAutomationManager {
             ticking = true;
             try {
                 var modules = CloneLaborHelper.modules(actor, data.coreTier());
+                boolean autonomous = acting && data.work.command == LABOR && !shell.isPassenger();
+                if (autonomous && modules.empty()) return false;
                 actor.setPickupModule(modules.recovery().isEmpty() ? modules.harvest() : modules.recovery());
-                actor.act(input, shell);
+                if (autonomous) {
+                    if (labor == null) labor = new CloneLaborManager(actor);
+                    input = labor.tick(modules);
+                }
+                actor.act(input, shell, autonomous);
                 if (acting && time % 20 == 0 && actor.isAlive()) {
-                    CloneLaborHelper.work(actor, modules, time / 20);
+                    CloneLaborHelper.work(actor, modules, time / 20, autonomous);
                 }
             } finally {
                 ticking = false;

@@ -51,6 +51,7 @@ public final class PlayerCloneActor extends FakePlayer {
     private float miningProgress;
     private int useDelay;
     private boolean ridingShell;
+    private boolean laboring;
     private boolean forwardingDamage;
     private final EmbeddedChannel network;
 
@@ -151,7 +152,17 @@ public final class PlayerCloneActor extends FakePlayer {
         return hurt;
     }
 
+    @Override
+    public boolean canTrample(net.minecraft.world.level.block.state.BlockState state, BlockPos pos, float fallDistance) {
+        return !laboring && super.canTrample(state, pos, fallDistance);
+    }
+
     public void act(int input, PlayerCloneEntity shell) {
+        act(input, shell, false);
+    }
+
+    public void act(int input, PlayerCloneEntity shell, boolean autonomous) {
+        laboring = autonomous;
         refreshHealthLimit();
         if (invulnerableTime > 0) {
             invulnerableTime--;

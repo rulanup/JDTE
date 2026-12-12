@@ -37,6 +37,13 @@ public final class CloneLaborModuleItem extends Item {
                     && max.getX() - min.getX() < 32 && max.getY() - min.getY() < 9 && max.getZ() - min.getZ() < 32;
         }
 
+        // A single floor layer includes crops and drops resting on it.
+        public boolean contains(BlockPos pos) {
+            return pos.getX() >= min.getX() && pos.getX() <= max.getX()
+                    && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ()
+                    && pos.getY() >= min.getY() && pos.getY() <= max.getY() + 1;
+        }
+
         public AABB bounds() {
             return AABB.encapsulatingFullBlocks(min, max);
         }

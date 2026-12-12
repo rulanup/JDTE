@@ -14,6 +14,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -46,12 +49,7 @@ public final class CloneLaborHelper {
 
     public static boolean allows(PlayerCloneActor actor, ItemStack module, BlockPos pos) {
         var area = module.get(JDTEDataComponents.LABOR_AREA.get());
-        if (area == null) return true;
-        if (!area.complete() || !area.valid(actor.level())) return false;
-        // A one-layer floor selection includes crops and items resting on it.
-        return pos.getX() >= area.min().getX() && pos.getX() <= area.max().getX()
-                && pos.getZ() >= area.min().getZ() && pos.getZ() <= area.max().getZ()
-                && pos.getY() >= area.min().getY() && pos.getY() <= area.max().getY() + 1;
+        return area == null || area.complete() && area.valid(actor.level()) && area.contains(pos);
     }
 
     public static void onPickup(ItemEntityPickupEvent.Pre event) {
@@ -61,15 +59,24 @@ public final class CloneLaborHelper {
         }
     }
 
-    public static void work(PlayerCloneActor actor, Modules modules, int cycle) {
+    public static void work(PlayerCloneActor actor, Modules modules, int cycle, boolean autonomous) {
         if (modules.life() && actor.getHealth() < actor.getMaxHealth()) heal(actor);
         if (!modules.recovery().isEmpty()) {
             var nearby = new ArrayList<ItemEntity>(8);
             actor.serverLevel().getEntities(EntityType.ITEM, actor.getBoundingBox().inflate(3),
-                    item -> item.isAlive() && !item.hasPickUpDelay() && allows(actor, modules.recovery(), item.blockPosition()), nearby, 8);
-            for (var item : nearby) item.playerTouch(actor);
+                    item -> canCollect(actor, modules.recovery(), item), nearby, 8);
+            for (var item : nearby) {
+                if (visible(actor, item.position().add(0, .15, 0))) item.playerTouch(actor);
+            }
         }
-        if (!modules.harvest().isEmpty() && !actor.isUsingItem()) harvest(actor, modules.harvest(), cycle);
+        if (autonomous || modules.harvest().isEmpty() || actor.isUsingItem()) return;
+        // Passive support during recordings must never redirect the player's recorded movement.
+        var feet = feet(actor);
+        for (int x = -2; x <= 2; x++) {
+            var pos = feet.offset(x, 0, cycle % 5 - 2);
+            if (actor.level().hasChunkAt(pos) && !actor.level().isEmptyBlock(pos)
+                    && farm(actor, modules.harvest(), pos)) return;
+        }
     }
 
     private static void heal(PlayerCloneActor actor) {
@@ -86,33 +93,65 @@ public final class CloneLaborHelper {
         }
     }
 
-    private static void harvest(PlayerCloneActor actor, ItemStack module, int cycle) {
+    public static BlockPos feet(PlayerCloneActor actor) {
+        return BlockPos.containing(actor.getX(), actor.getY() + .125, actor.getZ());
+    }
+
+    public static boolean visible(PlayerCloneActor actor, Vec3 target) {
+        var hit = actor.level().clip(new ClipContext(actor.getEyePosition(), target,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor));
+        return hit.getType() == HitResult.Type.MISS;
+    }
+
+    public static boolean canCollect(PlayerCloneActor actor, ItemStack module, ItemEntity item) {
+        if (module.isEmpty() || !item.isAlive() || item.hasPickUpDelay() || item.level() != actor.level()
+                || item.getTarget() != null && !item.getTarget().equals(actor.getUUID())
+                || !allows(actor, module, item.blockPosition()) || !actor.serverLevel().shouldTickBlocksAt(item.blockPosition())) return false;
+        var bag = actor.getInventory();
+        return bag.getFreeSlot() >= 0 || bag.getSlotWithRemainingSpace(item.getItem()) >= 0;
+    }
+
+    public static int seedSlot(PlayerCloneActor actor, BlockPos pos) {
         var level = actor.serverLevel();
+        if (!level.isInWorldBounds(pos)) return -1;
+        var state = level.getBlockState(pos);
+        if (state.isAir()) {
+            if (!(level.getBlockState(pos.below()).getBlock() instanceof FarmBlock)) return -1;
+        } else if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) {
+            return -1;
+        }
         var inventory = actor.getInventory();
-        // Five positions per second cover a 5x5 plot. Require a spare seed before breaking.
-        for (int x = -2; x <= 2; x++) {
-            var pos = BlockPos.containing(actor.getX(), actor.getY() + .125, actor.getZ()).offset(x, 0, cycle % 5 - 2);
-            if (!allows(actor, module, pos) || !actor.mayInteract(level, pos) || !actor.mayInteract(level, pos.below())) continue;
-            var state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) continue;
-            for (int slot = 0; slot < inventory.items.size(); slot++) {
-                var seed = inventory.getItem(slot);
-                if (!(seed.getItem() instanceof BlockItem item) || item.getBlock() != crop) continue;
-                if (!actor.gameMode.destroyBlock(pos) || !level.isEmptyBlock(pos)) return;
-                int selected = inventory.selected;
-                var held = inventory.getItem(selected);
-                inventory.setItem(slot, held);
-                inventory.setItem(selected, seed);
-                try {
-                    var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
-                    actor.gameMode.useItemOn(actor, level, seed, InteractionHand.MAIN_HAND, hit);
-                } finally {
-                    var remaining = inventory.getItem(selected);
-                    inventory.setItem(selected, inventory.getItem(slot));
-                    inventory.setItem(slot, remaining);
-                }
-                return;
-            }
+        for (int slot = 0; slot < inventory.items.size(); slot++) {
+            var seed = inventory.getItem(slot);
+            if (!(seed.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof CropBlock crop)) continue;
+            if (state.is(crop) || state.isAir() && crop.defaultBlockState().canSurvive(level, pos)) return slot;
+        }
+        return -1;
+    }
+
+    public static boolean farm(PlayerCloneActor actor, ItemStack module, BlockPos pos) {
+        var level = actor.serverLevel();
+        if (module.isEmpty() || !allows(actor, module, pos) || !actor.mayInteract(level, pos)
+                || !actor.mayInteract(level, pos.below()) || !actor.canInteractWithBlock(pos, 0)
+                || !visible(actor, pos.getCenter())) return false;
+        int slot = seedSlot(actor, pos);
+        if (slot < 0) return false;
+        var inventory = actor.getInventory();
+        var seed = inventory.getItem(slot);
+        if (!level.isEmptyBlock(pos) && (!actor.gameMode.destroyBlock(pos) || !level.isEmptyBlock(pos))) return false;
+        if (seed.isEmpty() || inventory.getItem(slot) != seed) return false;
+        int selected = inventory.selected;
+        inventory.setItem(slot, inventory.getItem(selected));
+        inventory.setItem(selected, seed);
+        try {
+            var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
+            var result = actor.gameMode.useItemOn(actor, level, seed, InteractionHand.MAIN_HAND, hit);
+            if (result.consumesAction()) actor.swing(InteractionHand.MAIN_HAND);
+            return result.consumesAction();
+        } finally {
+            var remaining = inventory.getItem(selected);
+            inventory.setItem(selected, inventory.getItem(slot));
+            inventory.setItem(slot, remaining);
         }
     }
 }
