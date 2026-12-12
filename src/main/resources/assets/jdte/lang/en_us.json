@@ -1,4 +1,8 @@
 {
+  "jdte.goo.life_reserve": "Life Fluid reserve: %s mB. Refill the source with a Life Fluid bucket or pipe.",
+  "fluid_type.jdte.life_goo_fluid_type": "Life Goo Fluid",
+  "block.jdte.life_goo_fluid_block": "Life Goo Fluid",
+  "item.jdte.life_goo_fluid_bucket": "Life Goo Fluid Bucket",
   "fluid_type.jdte.terrain_goo_fluid_type": "Terrain Goo Fluid",
   "block.jdte.terrain_goo_fluid_block": "Terrain Goo Fluid",
   "item.jdte.terrain_goo_fluid_bucket": "Terrain Goo Fluid Bucket",

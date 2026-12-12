@@ -105,6 +105,27 @@ public final class GooFluidGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void lifeContactSpendsSharedReserve(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(SOURCE);
+        var kind = GooFluid.LIFE;
+        helper.setBlock(SOURCE, kind.block.get());
+        helper.setBlock(SOURCE.below().below(), Blocks.STONE);
+        var tank = FluidUtil.getFluidHandler(level, origin, net.minecraft.core.Direction.NORTH).orElseThrow();
+        var fuel = new FluidStack(com.jdte.setup.JDTEFluids.LIFE_FLUID_SOURCE.get(), 1000);
+        helper.assertTrue(tank.fill(fuel, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) == 1000, "Fuel rejected");
+        helper.runAfterDelay(10, () -> {
+            var mob = helper.spawn(net.minecraft.world.entity.EntityType.COW, SOURCE.below());
+            int cost = com.jdte.common.blockentities.LifeGooBE.fluidCost(mob);
+            helper.succeedWhen(() -> {
+                helper.assertTrue(!mob.isAlive(), "Mob should be converted");
+                helper.assertBlockPresent(JDTEBlocks.BIO_MOTHER_ROCK.get(), SOURCE.below());
+                helper.assertTrue(tank.getFluidInTank(0).getAmount() == 1000 - cost, "Incorrect life cost");
+            });
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void nativeGooConvertsIron(GameTestHelper helper) {
         helper.setBlock(SOURCE.below(), Blocks.IRON_BLOCK);
         helper.setBlock(SOURCE, GooFluid.PRIMOGEL.block.get());

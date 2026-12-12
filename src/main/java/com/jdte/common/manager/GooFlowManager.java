@@ -123,7 +123,7 @@ public final class GooFlowManager {
     }
 
     @Nullable
-    private static Source sourceAt(ServerLevel level, BlockPos pos) {
+    static Source sourceAt(ServerLevel level, BlockPos pos) {
         var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null || !chunk.hasData(JDTEAttachments.GOO_FLOWS)) return null;
         return chunk.getData(JDTEAttachments.GOO_FLOWS).sources.get(pos.asLong());
@@ -219,6 +219,7 @@ public final class GooFlowManager {
                 remove(level, pos);
                 continue;
             }
+            if (block.kind == GooFluid.LIFE) continue;
             var origin = upstream(level, pos, block.kind);
             if (origin == null) {
                 level.scheduleTick(pos, state.getFluidState().getType(), 1);

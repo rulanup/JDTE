@@ -1,4 +1,8 @@
 {
+  "jdte.goo.life_reserve": "储存生命流体 %s mB，可用生命流体桶或管道向源头补充",
+  "fluid_type.jdte.life_goo_fluid_type": "生命凝胶流体",
+  "block.jdte.life_goo_fluid_block": "生命凝胶流体",
+  "item.jdte.life_goo_fluid_bucket": "生命凝胶流体桶",
   "fluid_type.jdte.terrain_goo_fluid_type": "地貌凝胶流体",
   "block.jdte.terrain_goo_fluid_block": "地貌凝胶流体",
   "item.jdte.terrain_goo_fluid_bucket": "地貌凝胶流体桶",

@@ -40,6 +40,15 @@ public final class GooLiquidBlock extends LiquidBlock {
     }
 
     @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        if (kind == GooFluid.LIFE && level instanceof ServerLevel server && entity instanceof net.minecraft.world.entity.Mob mob
+                && mob.getBoundingBox().minY < pos.getY() + state.getFluidState().getHeight(level, pos)) {
+            com.jdte.common.manager.LifeFlowHandler.infect(server, pos, mob);
+        }
+    }
+
+    @Override
     public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
         if (!(level instanceof ServerLevel server)) return super.pickupBlock(player, level, pos, state);
         var fluid = GooFlowManager.collect(server, pos, kind);

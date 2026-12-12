@@ -35,7 +35,8 @@ public enum GooFluid {
     STARPENDANT(3, false, 0xff749dfd),
     DUSKTIDE(4, false, 0xff6745a9),
     PATTERN(0, false, 0xffe7bc69),
-    TERRAIN(0, false, 0xff91c755);
+    TERRAIN(0, false, 0xff91c755),
+    LIFE(0, false, 0xfff34a7b);
 
     public static final int DURATION = 12000;
     public final int tier;
@@ -66,6 +67,8 @@ public enum GooFluid {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, entity, side) ->
+                state.getFluidState().isSource() ? new com.jdte.common.manager.LifeFlowHandler(level, pos) : null, LIFE.block.get());
         for (var kind : values()) {
             event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new FluidBucketWrapper(stack) {
                 @Override
@@ -80,6 +83,7 @@ public enum GooFluid {
 
     public static void copyData(DataComponentHolder from, MutableDataComponentHolder to) {
         copy(from, to, JDTEDataComponents.GOO_TIME.get());
+        copy(from, to, JDTEDataComponents.GOO_LIFE.get());
         copy(from, to, JDTEDataComponents.BUILDING_SAMPLE.get());
         copy(from, to, JDTEDataComponents.BIOME_SAMPLE.get());
         copy(from, to, JDTEDataComponents.SURFACE_PALETTE.get());
