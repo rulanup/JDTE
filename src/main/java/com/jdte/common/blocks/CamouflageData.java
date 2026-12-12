@@ -5,6 +5,7 @@ import com.jdte.setup.JDTEAttachments;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -23,6 +24,10 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
     private long changed;
 
     public ResourceLocation material(BlockPos pos) { return materials.get(pos.asLong()); }
+
+    public void forEachMaterial(BiConsumer<Long, ResourceLocation> consumer) {
+        materials.forEach(consumer);
+    }
 
     @Nullable
     public static ResourceLocation at(LevelChunk chunk, BlockPos pos) {
