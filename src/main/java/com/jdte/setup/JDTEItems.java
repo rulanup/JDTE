@@ -158,6 +158,9 @@ public class JDTEItems {
     public static final DeferredHolder<Item, ConsciousnessCoreItem> ADVANCED_CONSCIOUSNESS_CORE = ITEMS.register(
             "advanced_consciousness_core", () -> new ConsciousnessCoreItem(2));
     public static final DeferredHolder<Item, MemoryChipItem> MEMORY_CHIP = ITEMS.register("memory_chip", MemoryChipItem::new);
+    public static final DeferredHolder<Item, Item> LIFE_SUPPORT_MODULE = ITEMS.register("life_support_module", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> RECOVERY_MODULE = ITEMS.register("recovery_module", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> HARVEST_MODULE = ITEMS.register("harvest_module", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, PlayerCloneModuleItem> PLAYER_CLONE_MODULE = ITEMS.register(
             "player_clone_module", PlayerCloneModuleItem::new);
 

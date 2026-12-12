@@ -5,6 +5,9 @@ navigation:
   position: 15.7
 item_ids:
   - jdte:player_clone_module
+  - jdte:life_support_module
+  - jdte:recovery_module
+  - jdte:harvest_module
   - jdte:memory_chip
   - jdte:clone_chamber
   - jdte:clone_life_support
@@ -25,3 +28,7 @@ Select a clone and use the clone module on a station to link it. Pipe in energy 
 ## Memory chips
 
 Select the source clone. Use the chip to copy its four recordings in order. Rename it at an anvil. Sneak-use to select a loop delay of 0, 1, 5, 10, 30 or 60 seconds. Put the chip in the destination inventory and choose Loop chip in Recordings. The first recorded chip takes priority.
+
+## Labor modules
+
+Put modules in the clone inventory and select Run modules in Recordings. Modules also operate during playback. Entry, normal and advanced bodies enable the first one, two or three distinct modules. Life Support drains 25 mB per second from a partial-drain container to heal one health point. Recovery collects up to eight drops within three blocks per second. Harvest rotates through a 5×5 plot at foot level. Supply spare seeds to replant mature crops.

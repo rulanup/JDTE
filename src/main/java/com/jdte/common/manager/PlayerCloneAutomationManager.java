@@ -3,6 +3,7 @@ package com.jdte.common.manager;
 import com.jdte.common.entities.PlayerCloneActor;
 import com.jdte.common.blockentities.CloneStationBE;
 import com.jdte.common.items.MemoryChipItem;
+import com.jdte.common.player.CloneLaborHelper;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
@@ -43,6 +44,7 @@ public final class PlayerCloneAutomationManager {
     public static final int MOUNT = 62;
     public static final int DROP_INVENTORY = 65;
     public static final int CHIP = 68;
+    public static final int LABOR = 69;
     public static final int MOTION = 100;
     public static final int MANUAL_STATUS = 1;
     public static final int PLAYING_STATUS = 2;
@@ -160,7 +162,7 @@ public final class PlayerCloneAutomationManager {
             message(player, "action_unavailable");
             return false;
         }
-        if (button == CHIP || button >= PLAY && button < DELETE) {
+        if (button == LABOR || button == CHIP || button >= PLAY && button < DELETE) {
             Playback playback = create(player, data);
             if (playback == null) {
                 return false;
@@ -169,7 +171,7 @@ public final class PlayerCloneAutomationManager {
             data.work.yaw = playback.actor.getYRot();
             if (!playback.resume()) {
                 playback.idle();
-                message(player, "missing_chip");
+                message(player, button == LABOR ? "missing_module" : "missing_chip");
                 return false;
             }
             return true;
@@ -453,6 +455,7 @@ public final class PlayerCloneAutomationManager {
         private boolean resume() {
             int command = data.work.command;
             acting = true;
+            if (command == LABOR) return CloneLaborHelper.modules(actor, data.coreTier()) != 0;
             if (command == STANCE) {
                 stance = data.work.stance;
                 System.arraycopy(data.work.intervals, 0, intervals, 0, intervals.length);
@@ -593,6 +596,9 @@ public final class PlayerCloneAutomationManager {
             ticking = true;
             try {
                 actor.act(input, shell);
+                if (acting && time % 20 == 0 && actor.isAlive()) {
+                    CloneLaborHelper.work(actor, data.coreTier(), time / 20);
+                }
             } finally {
                 ticking = false;
             }
@@ -613,7 +619,7 @@ public final class PlayerCloneAutomationManager {
                 data.work.delay = loopDelay;
             }
             data.work.cursor = cursor;
-            return clip != null || stance != 0 || java.util.Arrays.stream(intervals).anyMatch(interval -> interval > 0)
+            return data.work.command == LABOR || clip != null || stance != 0 || java.util.Arrays.stream(intervals).anyMatch(interval -> interval > 0)
                     || actor.getDeltaMovement().lengthSqr() > 0.03;
         }
 

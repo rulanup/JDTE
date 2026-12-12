@@ -207,6 +207,7 @@ final class PlayerCloneAutomationWindow {
             button(188, row, 29, DELETE + i, confirm == DELETE + i ? "confirm" : "delete", ticks > 0, false);
         }
         button(9, 128, 100, CHIP, "chip", canRun(), false);
+        button(113, 128, 104, LABOR, "labor", canRun(), false);
         status(graphics, font, 151);
     }
 

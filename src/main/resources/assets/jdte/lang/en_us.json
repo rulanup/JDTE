@@ -1,4 +1,9 @@
 {
+  "item.jdte.life_support_module": "Clone Life Support Module",
+  "item.jdte.recovery_module": "Clone Recovery Module",
+  "item.jdte.harvest_module": "Clone Harvest Module",
+  "jdte.screen.player_clone.labor": "Run modules",
+  "jdte.command.player_clone.missing_module": "Put a labor module in the clone's inventory",
   "item.jdte.memory_chip": "Memory Chip",
   "jdte.clone.empty": "No recordings on selected clone",
   "jdte.clone.chip": "%s frames · %s s loop delay",

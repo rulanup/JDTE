@@ -1,4 +1,9 @@
 {
+  "item.jdte.life_support_module": "克隆维生模块",
+  "item.jdte.recovery_module": "克隆回收模块",
+  "item.jdte.harvest_module": "克隆采集模块",
+  "jdte.screen.player_clone.labor": "运行劳工模块",
+  "jdte.command.player_clone.missing_module": "请将劳工模块放入克隆体背包",
   "item.jdte.memory_chip": "记忆芯片",
   "jdte.clone.empty": "当前克隆体还没有录制",
   "jdte.clone.chip": "%s 帧 · 循环间隔 %s 秒",

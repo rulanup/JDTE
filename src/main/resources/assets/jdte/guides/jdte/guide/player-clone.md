@@ -5,6 +5,9 @@ navigation:
   position: 15.7
 item_ids:
   - jdte:player_clone_module
+  - jdte:life_support_module
+  - jdte:recovery_module
+  - jdte:harvest_module
   - jdte:memory_chip
   - jdte:clone_chamber
   - jdte:clone_life_support
@@ -25,3 +28,7 @@ item_ids:
 ## 记忆芯片
 
 选中源克隆体，右键芯片依次写入四个录制槽中的动作。可用铁砧命名。潜行右键选择循环间隔（0、1、5、10、30 或 60 秒）。在终端把芯片放入目标克隆体背包，打开录制面板点击循环记忆芯片。优先读取背包中第一张有内容的芯片。
+
+## 劳工模块
+
+把模块放入克隆体背包，在录制面板点击运行劳工模块，也可随回放一起运行。入门、普通和高级身体分别按物品栏顺序启用 1、2、3 种模块。维生模块每秒从可部分排出的容器消耗 25 mB 生命流体恢复 1 点生命。回收模块每秒尝试拾取 3 格内最多 8 个掉落物。采集模块在脚下同高度的 5×5 区域轮流收割成熟作物，背包需备好种子进行补种。

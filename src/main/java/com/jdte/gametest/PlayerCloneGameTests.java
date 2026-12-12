@@ -7,6 +7,7 @@ import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.manager.PlayerCloneManager;
 import com.jdte.common.player.PlayerCloneAccessories;
 import com.jdte.common.player.PlayerCloneData;
+import com.jdte.common.player.CloneLaborHelper;
 import com.jdte.common.player.PlayerCloneRecording;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEEntities;
@@ -68,6 +69,30 @@ public final class PlayerCloneGameTests {
             helper.assertTrue(actor.getUseItemRemainingTicks() == remaining - 1, "Held use advanced exactly once");
             actor.act(0, shell);
             helper.assertTrue(!actor.isUsingItem(), "Releasing use stopped eating");
+        } finally {
+            actor.dispose();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void cloneLaborModules(GameTestHelper helper) {
+        var shell = shell(helper);
+        var actor = actor(helper, shell);
+        try {
+            plant(helper);
+            helper.setBlock(CROP, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+            var bag = actor.getInventory();
+            bag.setItem(1, new ItemStack(JDTEItems.RECOVERY_MODULE.get()));
+            bag.setItem(2, new ItemStack(JDTEItems.HARVEST_MODULE.get()));
+            bag.setItem(9, new ItemStack(Items.WHEAT_SEEDS, 4));
+            var drop = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), actor.getX(), actor.getY(),
+                    actor.getZ(), new ItemStack(Items.DIAMOND));
+            helper.getLevel().addFreshEntity(drop);
+            CloneLaborHelper.work(actor, 0, 2);
+            helper.assertTrue(bag.countItem(Items.DIAMOND) == 1 && cropAge(helper) == 7, "One module on entry clone");
+            CloneLaborHelper.work(actor, 1, 2);
+            helper.assertTrue(cropAge(helper) == 0 && bag.countItem(Items.WHEAT_SEEDS) == 3, "Harvest and replant with one seed");
         } finally {
             actor.dispose();
         }
