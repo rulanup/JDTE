@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:coalblock_t1",
+  "output": "jdte:raw_flintvein_coal_cluster",
+  "tier": 1,
+  "ticks": 400
+}

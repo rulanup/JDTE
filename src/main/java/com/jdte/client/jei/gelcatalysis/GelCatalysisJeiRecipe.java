@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 
 public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe recipe) {
@@ -33,6 +34,18 @@ public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe reci
         return recipes.stream().filter(holder -> control.isRecipeEnabled(holder.id()))
                 .map(holder -> new GelCatalysisJeiRecipe(holder.id(), holder.value()))
                 .filter(recipe -> !recipe.goos().isEmpty()).toList();
+    }
+
+    public static List<Block> resourceClusters() {
+        return List.of(
+                JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER.get(),
+                JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER.get(),
+                JDTEBlocks.RAW_STARPRISM_CLUSTER.get(),
+                JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get(),
+                JDTEBlocks.RAW_FLINTVEIN_COAL_CLUSTER.get(),
+                JDTEBlocks.RAW_SCARLET_EMBER_CLUSTER.get(),
+                JDTEBlocks.RAW_STARCROWN_COAL_CLUSTER.get(),
+                JDTEBlocks.RAW_DUSK_ECLIPSE_EMBER_CLUSTER.get());
     }
 
     public static List<ItemStack> allGoos() {

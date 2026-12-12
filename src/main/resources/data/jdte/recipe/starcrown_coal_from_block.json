@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:starcrown_coal_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:starcrown_coal",
+    "count": 9
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "justdirethings:block/raw_coal_t1_ore",
+  "textures": {
+    "1": "jdte:block/raw_flintvein_coal_cluster",
+    "particle": "#1"
+  }
+}

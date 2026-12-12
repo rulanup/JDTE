@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:coalblock_t2",
+  "output": "jdte:raw_scarlet_ember_cluster",
+  "tier": 2,
+  "ticks": 520
+}

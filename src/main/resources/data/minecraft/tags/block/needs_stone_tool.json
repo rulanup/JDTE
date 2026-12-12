@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "jdte:rockvein_iron_block",
+    "jdte:flintvein_coal_block",
+    "jdte:raw_flintvein_coal_cluster",
     "jdte:raw_rockvein_iron_cluster",
     "jdte:mineral_mother_rock",
     "jdte:mineral_crystal_cluster"

@@ -1,5 +1,9 @@
 package com.jdte.setup;
 
+import com.direwolf20.justdirethings.common.items.resources.Coal_T1;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T2;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T3;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T4;
 import com.jdte.JDTE;
 import com.jdte.common.items.CloneLaborModuleItem;
 import com.jdte.common.items.AdvancedMachineSettingsCopierItem;
@@ -53,6 +57,31 @@ import java.util.List;
 
 public class JDTEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JDTE.MODID);
+
+    public static final DeferredHolder<Item, Item> FLINTVEIN_COAL =
+            ITEMS.register("flintvein_coal", Coal_T1::new);
+    public static final DeferredHolder<Item, BlockItem> FLINTVEIN_COAL_BLOCK =
+            blockItem("flintvein_coal_block", JDTEBlocks.FLINTVEIN_COAL_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_FLINTVEIN_COAL_CLUSTER =
+            blockItem("raw_flintvein_coal_cluster", JDTEBlocks.RAW_FLINTVEIN_COAL_CLUSTER);
+    public static final DeferredHolder<Item, Item> SCARLET_EMBER =
+            ITEMS.register("scarlet_ember", Coal_T2::new);
+    public static final DeferredHolder<Item, BlockItem> SCARLET_EMBER_BLOCK =
+            blockItem("scarlet_ember_block", JDTEBlocks.SCARLET_EMBER_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_SCARLET_EMBER_CLUSTER =
+            blockItem("raw_scarlet_ember_cluster", JDTEBlocks.RAW_SCARLET_EMBER_CLUSTER);
+    public static final DeferredHolder<Item, Item> STARCROWN_COAL =
+            ITEMS.register("starcrown_coal", Coal_T3::new);
+    public static final DeferredHolder<Item, BlockItem> STARCROWN_COAL_BLOCK =
+            blockItem("starcrown_coal_block", JDTEBlocks.STARCROWN_COAL_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_STARCROWN_COAL_CLUSTER =
+            blockItem("raw_starcrown_coal_cluster", JDTEBlocks.RAW_STARCROWN_COAL_CLUSTER);
+    public static final DeferredHolder<Item, Item> DUSK_ECLIPSE_EMBER =
+            ITEMS.register("dusk_eclipse_ember", Coal_T4::new);
+    public static final DeferredHolder<Item, BlockItem> DUSK_ECLIPSE_EMBER_BLOCK =
+            blockItem("dusk_eclipse_ember_block", JDTEBlocks.DUSK_ECLIPSE_EMBER_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_DUSK_ECLIPSE_EMBER_CLUSTER =
+            blockItem("raw_dusk_eclipse_ember_cluster", JDTEBlocks.RAW_DUSK_ECLIPSE_EMBER_CLUSTER);
 
     public static final DeferredHolder<Item, BlockItem> WARM_LIGHT_TORCH =
             blockItem("warm_light_torch", JDTEBlocks.WARM_LIGHT_TORCH);

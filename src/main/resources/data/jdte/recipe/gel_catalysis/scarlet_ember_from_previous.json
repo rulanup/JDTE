@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:flintvein_coal_block",
+  "output": "jdte:raw_scarlet_ember_cluster",
+  "tier": 2,
+  "ticks": 520
+}

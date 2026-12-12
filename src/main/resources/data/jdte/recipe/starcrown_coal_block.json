@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:starcrown_coal"
+    }
+  },
+  "result": {
+    "id": "jdte:starcrown_coal_block"
+  }
+}

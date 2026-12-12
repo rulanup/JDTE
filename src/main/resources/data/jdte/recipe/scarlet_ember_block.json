@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:scarlet_ember"
+    }
+  },
+  "result": {
+    "id": "jdte:scarlet_ember_block"
+  }
+}

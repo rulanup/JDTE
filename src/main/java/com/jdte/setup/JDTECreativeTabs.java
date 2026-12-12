@@ -40,6 +40,18 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.RAW_TIDE_ETCHED_ALLOY.get());
                 output.accept(JDTEItems.TIDE_ETCHED_ALLOY_INGOT.get());
                 output.accept(JDTEItems.TIDE_ETCHED_ALLOY_BLOCK.get());
+                output.accept(JDTEItems.RAW_FLINTVEIN_COAL_CLUSTER.get());
+                output.accept(JDTEItems.FLINTVEIN_COAL.get());
+                output.accept(JDTEItems.FLINTVEIN_COAL_BLOCK.get());
+                output.accept(JDTEItems.RAW_SCARLET_EMBER_CLUSTER.get());
+                output.accept(JDTEItems.SCARLET_EMBER.get());
+                output.accept(JDTEItems.SCARLET_EMBER_BLOCK.get());
+                output.accept(JDTEItems.RAW_STARCROWN_COAL_CLUSTER.get());
+                output.accept(JDTEItems.STARCROWN_COAL.get());
+                output.accept(JDTEItems.STARCROWN_COAL_BLOCK.get());
+                output.accept(JDTEItems.RAW_DUSK_ECLIPSE_EMBER_CLUSTER.get());
+                output.accept(JDTEItems.DUSK_ECLIPSE_EMBER.get());
+                output.accept(JDTEItems.DUSK_ECLIPSE_EMBER_BLOCK.get());
                 ItemStack ironMotherRock = new ItemStack(JDTEItems.MINERAL_MOTHER_ROCK.get());
                 ironMotherRock.set(JDTEDataComponents.MINERAL_SOURCE.get(), ResourceLocation.withDefaultNamespace("iron_ore"));
                 output.accept(ironMotherRock);

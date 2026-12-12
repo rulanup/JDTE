@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:dusk_eclipse_ember"
+    }
+  },
+  "result": {
+    "id": "jdte:dusk_eclipse_ember_block"
+  }
+}

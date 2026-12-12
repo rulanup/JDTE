@@ -1,5 +1,9 @@
 package com.jdte.setup;
 
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T1;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T2;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T3;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T4;
 import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseRawOre;
 import com.jdte.JDTE;
 import com.mojang.serialization.MapCodec;
@@ -52,6 +56,23 @@ public class JDTEBlocks {
             BLOCKS.register("raw_starprism_cluster", () -> new BaseRawOre(mineralClusterProperties(5.0F)));
     public static final DeferredHolder<Block, BaseRawOre> RAW_TIDE_ETCHED_ALLOY_CLUSTER =
             BLOCKS.register("raw_tide_etched_alloy_cluster", () -> new BaseRawOre(mineralClusterProperties(6.0F)));
+
+    public static final DeferredHolder<Block, Block> FLINTVEIN_COAL_BLOCK =
+            BLOCKS.register("flintvein_coal_block", CoalBlock_T1::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_FLINTVEIN_COAL_CLUSTER =
+            BLOCKS.register("raw_flintvein_coal_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, Block> SCARLET_EMBER_BLOCK =
+            BLOCKS.register("scarlet_ember_block", CoalBlock_T2::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_SCARLET_EMBER_CLUSTER =
+            BLOCKS.register("raw_scarlet_ember_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, Block> STARCROWN_COAL_BLOCK =
+            BLOCKS.register("starcrown_coal_block", CoalBlock_T3::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_STARCROWN_COAL_CLUSTER =
+            BLOCKS.register("raw_starcrown_coal_cluster", () -> new BaseRawOre(mineralClusterProperties(5.0F)));
+    public static final DeferredHolder<Block, Block> DUSK_ECLIPSE_EMBER_BLOCK =
+            BLOCKS.register("dusk_eclipse_ember_block", CoalBlock_T4::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_DUSK_ECLIPSE_EMBER_CLUSTER =
+            BLOCKS.register("raw_dusk_eclipse_ember_cluster", () -> new BaseRawOre(mineralClusterProperties(6.0F)));
 
     private static Block.Properties mineralClusterProperties(float hardness) {
         return Block.Properties.of().strength(hardness, 6.0F).requiresCorrectToolForDrops().noOcclusion();

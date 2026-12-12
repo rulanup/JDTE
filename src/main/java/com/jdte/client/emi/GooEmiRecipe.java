@@ -72,11 +72,11 @@ final class GooEmiRecipe extends BasicEmiRecipe {
             registry.addRecipe(new GooEmiRecipe(view.tagged() ? tags : spread, id, stack(view.recipe().input().defaultBlockState()),
                     EmiIngredient.of(view.goos().stream().map(EmiStack::of).toList()), EmiStack.of(view.output())));
         }
-        for (var block : List.of(Registration.RawFerricoreOre.get(), Registration.RawBlazegoldOre.get(),
+        var clusters = new java.util.ArrayList<>(GelCatalysisJeiRecipe.resourceClusters());
+        clusters.addAll(List.of(Registration.RawFerricoreOre.get(), Registration.RawBlazegoldOre.get(),
                 Registration.RawCelestigemOre.get(), Registration.RawEclipseAlloyOre.get(),
-                Registration.RawCoal_T1.get(), Registration.RawCoal_T2.get(), Registration.RawCoal_T3.get(), Registration.RawCoal_T4.get(),
-                JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER.get(),
-                JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER.get(), JDTEBlocks.RAW_STARPRISM_CLUSTER.get(), JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get())) {
+                Registration.RawCoal_T1.get(), Registration.RawCoal_T2.get(), Registration.RawCoal_T3.get(), Registration.RawCoal_T4.get()));
+        for (var block : clusters) {
             var id = BuiltInRegistries.BLOCK.getKey(block);
             ItemStack result = GelGeneratorBE.getOutputItemForState(block.defaultBlockState());
             registry.addRecipe(new GooEmiRecipe(ore, JDTE.id("/emi/ore_to_resource/" + id.getNamespace() + "/" + id.getPath()),

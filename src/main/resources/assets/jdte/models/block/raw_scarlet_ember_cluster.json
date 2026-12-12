@@ -1,0 +1,7 @@
+{
+  "parent": "justdirethings:block/raw_coal_t2_ore",
+  "textures": {
+    "1": "jdte:block/raw_scarlet_ember_cluster",
+    "particle": "#1"
+  }
+}

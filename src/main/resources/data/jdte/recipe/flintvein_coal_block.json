@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:flintvein_coal"
+    }
+  },
+  "result": {
+    "id": "jdte:flintvein_coal_block"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:scarlet_ember_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:scarlet_ember",
+    "count": 9
+  }
+}

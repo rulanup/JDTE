@@ -595,6 +595,10 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         if (outputState.is(JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_ASHBLOOM_GOLD.get());
         if (outputState.is(JDTEBlocks.RAW_STARPRISM_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_STARPRISM.get());
         if (outputState.is(JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get())) return new ItemStack(JDTEItems.RAW_TIDE_ETCHED_ALLOY.get());
+        if (outputState.is(JDTEBlocks.RAW_FLINTVEIN_COAL_CLUSTER.get())) return new ItemStack(JDTEItems.FLINTVEIN_COAL.get(), 3);
+        if (outputState.is(JDTEBlocks.RAW_SCARLET_EMBER_CLUSTER.get())) return new ItemStack(JDTEItems.SCARLET_EMBER.get(), 3);
+        if (outputState.is(JDTEBlocks.RAW_STARCROWN_COAL_CLUSTER.get())) return new ItemStack(JDTEItems.STARCROWN_COAL.get(), 3);
+        if (outputState.is(JDTEBlocks.RAW_DUSK_ECLIPSE_EMBER_CLUSTER.get())) return new ItemStack(JDTEItems.DUSK_ECLIPSE_EMBER.get(), 3);
         if (outputState.is(Registration.RawFerricoreOre.get())) return new ItemStack(Registration.RawFerricore.get());
         if (outputState.is(Registration.RawBlazegoldOre.get())) return new ItemStack(Registration.RawBlazegold.get());
         if (outputState.is(Registration.RawCelestigemOre.get())) return new ItemStack(Registration.Celestigem.get());
