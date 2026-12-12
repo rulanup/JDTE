@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "facing=up,powered=false": {
+      "model": "jdte:block/warm_light_torch",
+      "y": 0
+    },
+    "facing=north,powered=false": {
+      "model": "jdte:block/warm_light_torch_wall",
+      "y": 270
+    },
+    "facing=east,powered=false": {
+      "model": "jdte:block/warm_light_torch_wall",
+      "y": 0
+    },
+    "facing=south,powered=false": {
+      "model": "jdte:block/warm_light_torch_wall",
+      "y": 90
+    },
+    "facing=west,powered=false": {
+      "model": "jdte:block/warm_light_torch_wall",
+      "y": 180
+    },
+    "facing=up,powered=true": {
+      "model": "jdte:block/warm_light_torch_off",
+      "y": 0
+    },
+    "facing=north,powered=true": {
+      "model": "jdte:block/warm_light_torch_off_wall",
+      "y": 270
+    },
+    "facing=east,powered=true": {
+      "model": "jdte:block/warm_light_torch_off_wall",
+      "y": 0
+    },
+    "facing=south,powered=true": {
+      "model": "jdte:block/warm_light_torch_off_wall",
+      "y": 90
+    },
+    "facing=west,powered=true": {
+      "model": "jdte:block/warm_light_torch_off_wall",
+      "y": 180
+    }
+  }
+}

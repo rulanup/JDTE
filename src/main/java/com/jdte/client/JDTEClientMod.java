@@ -24,6 +24,9 @@ import java.util.Locale;
 public class JDTEClientMod {
     public JDTEClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, JDTEClientMod::createConfigurationScreen);
+        NeoForge.EVENT_BUS.addListener(WarmLightClient::scroll);
+        NeoForge.EVENT_BUS.addListener(WarmLightClient::tick);
+        NeoForge.EVENT_BUS.addListener(WarmLightClient::unload);
         NeoForge.EVENT_BUS.addListener(WrenchAreaSelectionClient::onMouseScroll);
         NeoForge.EVENT_BUS.addListener(WrenchScrollHandler::onMouseScroll);
         NeoForge.EVENT_BUS.addListener(FactoryPackageScrollHandler::onMouseScroll);

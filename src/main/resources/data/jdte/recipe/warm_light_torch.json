@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    }
+  },
+  "pattern": [
+    " G ",
+    "ATA",
+    " A "
+  ],
+  "result": {
+    "id": "jdte:warm_light_torch",
+    "count": 1
+  }
+}

@@ -1,4 +1,7 @@
 {
+  "block.jdte.warm_light_torch": "暖光火把",
+  "jdte.warm_light.range": "水平半径 %s 格，上下各 %s 格",
+  "jdte.warm_light.controls": "潜行滚轮调节范围，红石信号关闭照明",
   "fluid_type.jdte.parasitic_goo_fluid_type": "寄生凝胶流体",
   "block.jdte.parasitic_goo_fluid_block": "寄生凝胶流体",
   "item.jdte.parasitic_goo_fluid_bucket": "寄生凝胶流体桶",

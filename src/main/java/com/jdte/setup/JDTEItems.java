@@ -51,6 +51,8 @@ import java.util.List;
 public class JDTEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JDTE.MODID);
 
+    public static final DeferredHolder<Item, BlockItem> WARM_LIGHT_TORCH =
+            blockItem("warm_light_torch", JDTEBlocks.WARM_LIGHT_TORCH);
     public static final DeferredHolder<Item, BlockItem> ROCKMARROW_GOO =
             blockItem("rockmarrow_goo", JDTEBlocks.ROCKMARROW_GOO);
     public static final DeferredHolder<Item, Item> RAW_ROCKVEIN_IRON =

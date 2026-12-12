@@ -1,4 +1,7 @@
 {
+  "block.jdte.warm_light_torch": "Warm Light Torch",
+  "jdte.warm_light.range": "Horizontal radius %s, vertical radius %s",
+  "jdte.warm_light.controls": "Sneak and scroll to adjust range. A redstone signal turns the light off.",
   "fluid_type.jdte.parasitic_goo_fluid_type": "Parasitic Goo Fluid",
   "block.jdte.parasitic_goo_fluid_block": "Parasitic Goo Fluid",
   "item.jdte.parasitic_goo_fluid_bucket": "Parasitic Goo Fluid Bucket",

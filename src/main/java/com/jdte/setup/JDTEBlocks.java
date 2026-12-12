@@ -17,6 +17,8 @@ public class JDTEBlocks {
     public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<DecorativeFumoBlock>> DECORATIVE_FUMO_CODEC =
             BLOCK_TYPES.register("decorative_fumo", () -> DecorativeFumoBlock.CODEC);
 
+    public static final DeferredHolder<Block, com.jdte.common.blocks.WarmLightTorchBlock> WARM_LIGHT_TORCH =
+            BLOCKS.register("warm_light_torch", com.jdte.common.blocks.WarmLightTorchBlock::new);
     public static final DeferredHolder<Block, CatalysisGooBlock> ROCKMARROW_GOO =
             BLOCKS.register("rockmarrow_goo", () -> new CatalysisGooBlock(1));
     public static final DeferredHolder<Block, CatalysisGooBlock> EMBERCALYX_GOO =

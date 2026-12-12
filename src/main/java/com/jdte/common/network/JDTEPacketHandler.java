@@ -88,6 +88,10 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.jdte.client.WarmLightClient.apply(payload)));
+        registrar.playToServer(com.jdte.common.network.data.WarmLightRangePayload.TYPE, com.jdte.common.network.data.WarmLightRangePayload.CODEC,
+                com.jdte.common.network.data.WarmLightRangePayload::handle);
         registrar.playToClient(com.jdte.common.network.data.TerrainBloomPayload.TYPE, com.jdte.common.network.data.TerrainBloomPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.TerrainBloomEffects.show(payload)));
         registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);

@@ -157,6 +157,7 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.ADVANCED_LIFE_EXTRACTOR.get());
                 output.accept(JDTEItems.EXTENDED_LIFE_EXTRACTOR.get());
                 output.accept(JDTEItems.LIFE_APPLE.get());
+                output.accept(JDTEItems.WARM_LIGHT_TORCH.get());
                 output.accept(JDTEFluids.LIFE_FLUID_BUCKET.get());
                 for (var goo : com.jdte.common.fluid.GooFluid.values()) output.accept(goo.bucket.get());
 
