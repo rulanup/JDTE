@@ -18,6 +18,9 @@ JDT Extras (`jdte`) is a NeoForge extension for Just Dire Things (JDT). It adds 
 
 Major features:
 
+- Terrain Goo stores its sampled rule in the vanilla block-state item component. Its server-only chunk index covers a 9×5×9 area. Coral checks use the vanilla underwater bonemeal loop, frost requires open sky and edge water, and mushroom fields filter natural monsters by spawn reason.
+- Parasitic Goo discovers face-connected block-entity tickers, bounded to four blocks per axis and 32 hosts. Tags under `jdte:parasite_families/` group compatible types. It shares the time acceleration work queue, retains the JDT deny list, and applies one bonus tick per covered host across overlapping colonies.
+
 - Crafting Pattern (`jdte:crafting_pattern`): server-validated 3×3 ghost recipe editor, one-XP anvil binding, one pattern per Essence Conversion Upgrade, three per Advanced Essence Conversion Upgrade (`jdte:advanced_essence_conversion_upgrade`), or 2,147,483,647 per Ultimate Essence Conversion Upgrade (`jdte:ultimate_essence_conversion_upgrade`). All three cards share `UpgradeType.ESSENCE_CONVERSION` and its one-card limit. Recipes sharing ingredients run round-robin with exact component matching, batch counts, crafting remainders and capacity checks. Every AE flush converts buffered output first and retains pending ingredients. Jade/tooltips expose patterns and validity; smithing the advanced/ultimate card preserves bound components.
 - Advanced Machine Settings Copier upgrades are exchanged transactionally: reuse matching installed cards, withdraw only missing cards from inventory/basic/advanced cases (including equipped advanced cases), and return surplus cards through the player's inventory/drop path. The common JDT fluid bar uses clamped long arithmetic when capacity shrinks.
 

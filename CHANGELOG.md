@@ -2,6 +2,12 @@
 
 ### English
 
+#### Unreleased
+
+- Mineral and Pattern Goos have animated active skins and distinct dormant skins. Raw clusters use JDT's item presentation and crystal facets through the growth stages.
+- Terrain Goo supports exposed ice pools, underwater coral bonemeal and local suppression of natural monsters. Parasitic Goo accelerates up to 32 connected machines within four blocks of its first host.
+- Machine recipes now use the four mineral ingots according to their function. The Crystal Incubator, Greenhouse and Life Breeder are available before the extended machine tier.
+
 #### v0.6.6.0 (Current) — 2026-12-07
 
 - Added the Player Clone and Clone Module: deploy a clone, swap bodies with it, move items between both inventories (including Curios accessories), trigger single actions or record up to five minutes of input and replay it once or in a loop. The clone acts through a full server-side player, and half of the damage it takes is shared with its owner through the `jdte:clone_link` damage type.
@@ -497,6 +503,12 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 ---
 
 ### 中文
+
+#### 未发布
+
+- 矿化凝胶和纹铸凝胶区分活跃动画与休眠外观，矿簇各生长阶段和手持视角沿用 JDT 的晶面与陈列角度。
+- 地貌凝胶可建立结冰池、骨粉珊瑚池或抑制自然敌对生物生成的区域。寄生凝胶可为首台宿主四格范围内最多 32 台相接机器提速。
+- 四档矿簇锭按设备用途进入合成配方，水晶培育机、温室和生命繁育器在扩展机器之前即可制作。
 
 #### v0.6.6.0（当前）— 2026-12-07
 

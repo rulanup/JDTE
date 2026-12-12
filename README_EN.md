@@ -4,6 +4,10 @@ JDT Extras (`jdte`) is a NeoForge addon for [Just Dire Things](https://www.curse
 
 Current version: `0.6.6.0`
 
+## Goo production (development build)
+
+Four mineral goos turn JDT storage blocks into smeltable clusters. Their ingots are used in basic, advanced, extended and ultimate equipment. Terrain Goo brings a small frost, reef or mushroom habitat back to base. Parasitic Goo speeds up furnaces and other connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/terrain-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/parasitic-goo.md)
+
 ## What's new in 0.6.6.0
 
 - Added the Player Clone and Clone Module: deploy a clone, swap bodies, move items between both inventories, trigger single actions or record up to five minutes of input and replay it in a loop. Half of the damage the clone takes is shared with you.
