@@ -162,6 +162,7 @@ public final class PlayerCloneGameTests {
             helper.assertTrue(helper.getBlockState(mature).is(Blocks.WHEAT) && helper.getBlockState(mature).getValue(CropBlock.AGE) < 7,
                     "Worker failed to walk around wall and replant, position " + actor.position());
             helper.assertBlockPresent(Blocks.WHEAT, empty);
+            helper.assertTrue(bag.countItem(Items.WHEAT) >= 1, "Harvest module retrieved its crop without Recovery");
             var recovery = new ItemStack(JDTEItems.RECOVERY_MODULE.get());
             recovery.set(JDTEDataComponents.LABOR_AREA.get(), area);
             bag.setItem(1, recovery);

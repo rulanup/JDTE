@@ -75,7 +75,7 @@ public final class CloneLaborManager {
         }
         var target = drop == null ? goal.getCenter() : drop.position().add(0, .15, 0);
         boolean collectYield = drop == null && modules.recovery().isEmpty();
-        double reachSquared = collectYield ? 1.25 : 4;
+        double reachSquared = collectYield ? .7 : 4;
         if (actor.distanceToSqr(target) <= reachSquared && CloneLaborHelper.visible(actor, target)) {
             lookAt(target);
             if (drop == null) {

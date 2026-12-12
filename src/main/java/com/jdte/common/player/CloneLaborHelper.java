@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -61,6 +62,15 @@ public final class CloneLaborHelper {
     public static boolean allows(PlayerCloneActor actor, ItemStack module, BlockPos pos) {
         var area = module.get(JDTEDataComponents.LABOR_AREA.get());
         return area == null || area.complete() && area.valid(actor.level()) && area.contains(pos);
+    }
+
+    // Keep a worker's harvest over its plot. Drops still spawn and follow ordinary pickup rules.
+    public static void onHarvestDrops(BlockDropsEvent event) {
+        if (event.getBreaker() instanceof PlayerCloneActor actor && event.getPos().equals(actor.harvestPosition())) {
+            for (var item : event.getDrops()) {
+                item.setDeltaMovement(0, item.getDeltaMovement().y, 0);
+            }
+        }
     }
 
     public static void onPickup(ItemEntityPickupEvent.Pre event) {
@@ -149,7 +159,7 @@ public final class CloneLaborHelper {
         if (slot < 0) return false;
         var inventory = actor.getInventory();
         var seed = inventory.getItem(slot);
-        if (!level.isEmptyBlock(pos) && (!actor.gameMode.destroyBlock(pos) || !level.isEmptyBlock(pos))) return false;
+        if (!level.isEmptyBlock(pos) && (!actor.harvest(pos) || !level.isEmptyBlock(pos))) return false;
         if (seed.isEmpty() || inventory.getItem(slot) != seed) return false;
         int selected = inventory.selected;
         inventory.setItem(slot, inventory.getItem(selected));

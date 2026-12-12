@@ -47,6 +47,7 @@ import static com.jdte.common.player.PlayerCloneRecording.*;
 public final class PlayerCloneActor extends FakePlayer {
     private final ServerPlayer owner;
     private ItemStack pickupModule = ItemStack.EMPTY;
+    private BlockPos harvestPosition;
     private BlockHitResult mining;
     private float miningProgress;
     private int useDelay;
@@ -84,6 +85,18 @@ public final class PlayerCloneActor extends FakePlayer {
     public void setPickupModule(ItemStack module) { pickupModule = module; }
 
     public ItemStack pickupModule() { return pickupModule; }
+
+    @Nullable
+    public BlockPos harvestPosition() { return harvestPosition; }
+
+    public boolean harvest(BlockPos pos) {
+        harvestPosition = pos;
+        try {
+            return gameMode.destroyBlock(pos);
+        } finally {
+            harvestPosition = null;
+        }
+    }
 
     public boolean areaLoaded() {
         return areaLoaded(serverLevel(), blockPosition());
