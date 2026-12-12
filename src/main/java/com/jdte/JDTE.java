@@ -219,6 +219,7 @@ public class JDTE {
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         MachineCapabilities.register(event);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, JDTEBlockEntities.LIFE_GOO.get(), (goo, side) -> goo.tank);
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new FluidHandlerItemStack(
                         com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents.FLUID_CONTAINER,

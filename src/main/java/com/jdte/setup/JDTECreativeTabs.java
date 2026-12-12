@@ -40,7 +40,7 @@ public class JDTECreativeTabs {
                 ironMotherRock.set(JDTEDataComponents.MINERAL_SOURCE.get(), ResourceLocation.withDefaultNamespace("iron_ore"));
                 output.accept(ironMotherRock);
                 output.accept(JDTEItems.BIO_MOTHER_ROCK.get());
-                output.accept(JDTEItems.CREATURE_SAMPLER.get());
+                output.accept(JDTEItems.LIFE_GOO.get());
                 output.accept(JDTEItems.TERRAIN_GOO.get());
                 output.accept(JDTEItems.PARASITIC_GOO.get());
                 output.accept(JDTEItems.PATTERN_GOO.get());

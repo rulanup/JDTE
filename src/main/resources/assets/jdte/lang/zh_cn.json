@@ -1,4 +1,6 @@
 {
+  "jdte.info.life_goo": "注入生命流体，让生物在三格内停留五秒。费用为每点基础生命值 25 mB、每点基础攻击力 100 mB。",
+  "block.jdte.life_goo": "生命凝胶",
   "jdte.terrain_goo.progress": "%s · 区块感染 %s%%",
   "item.jdte.raw_tide_etched_alloy": "粗回刻合金",
   "item.jdte.raw_starprism": "粗星棱",

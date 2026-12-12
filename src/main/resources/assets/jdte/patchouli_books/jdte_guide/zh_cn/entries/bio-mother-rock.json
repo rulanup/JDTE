@@ -1,24 +1,22 @@
 {
   "name": "生物母岩",
-  "icon": "jdte:bio_mother_rock",
+  "icon": "jdte:life_goo",
   "category": "jdte:greenhouses_resources",
   "sortnum": 1830,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "用生物取样器右键点击动物，再用取样器右键点击空白生物母岩。取样会记录物种，也会记录羊的毛色。也可将刷怪蛋拿在另一只手上，手持取样器朝空中右键。$(br2)留出母岩旁的空气方块供荚囊生长。鸡样本产鸡蛋和羽毛，蓝羊样本会长出蓝色纤维荚，采下得到蓝色羊毛。荚囊采完会再长，也可以交给$(l:jdte:crystal-incubator)水晶培育机$(/l)自动采收。挖下母岩后，样本会随物品保留。$(br2)数据包可用 $(thing)jdte:bio_growth$() 配方为其他物种定义产物和生长间隔。"
+      "text": "$(bold)生命凝胶与生物母岩$()$(br2)给生命凝胶接入生命流体，也可以手持流体容器右键注入。把生物引到凝胶三格内，保持五秒，生物脚下需要可替换的空间。完成时生物原位转为母岩，并一次扣除费用。每点基础最大生命值消耗 25 mB，每点基础攻击力再消耗 100 mB。例如基础生命值为 8、没有攻击属性的羊需要 200 mB。$(br2)母岩按生物体型与种类形成翼、鳍、角或背甲。留出空面，荚囊会按紫水晶母岩的随机刻分四个阶段生长。采下成熟荚囊时按物种的实体战利品表重新抽取掉落。玩家采收可满足玩家击杀条件。羊会保留原有毛色。$(br2)数据包仍可用 $(thing)jdte:bio_growth$() 单独覆盖某种生物的荚囊产物。"
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "jdte:creature_sampler"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "jdte:bio_mother_rock"
+      "recipe": "jdte:life_goo"
     }
   ],
   "extra_recipe_mappings": {
+    "jdte:life_goo": 0,
     "jdte:bio_mother_rock": 0,
-    "jdte:creature_sampler": 0
+    "jdte:creature_sampler": 0,
+    "jdte:bio_pod": 0
   }
 }

@@ -1,4 +1,6 @@
 {
+  "jdte.info.life_goo": "Supply Life Fluid and keep a mob within three blocks for five seconds. Each point of base health costs 25 mB and each point of base attack damage costs 100 mB.",
+  "block.jdte.life_goo": "Life Goo",
   "jdte.terrain_goo.progress": "%s · chunk conversion %s%%",
   "item.jdte.raw_tide_etched_alloy": "Raw Tide-Etched Alloy",
   "item.jdte.raw_starprism": "Raw Starprism",

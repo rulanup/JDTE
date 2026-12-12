@@ -1,20 +1,23 @@
 package com.jdte.common.blockentities;
 
+import com.jdte.common.blocks.BioMotherRockBlock;
 import com.jdte.common.items.EntitySample;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEDataComponents;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Objects;
 
 public final class BioMotherRockBE extends BlockEntity {
     @Nullable
@@ -34,11 +37,33 @@ public final class BioMotherRockBE extends BlockEntity {
         syncSample();
     }
 
+    private int form() {
+        if (sample == null) return 0;
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(sample.type()).orElse(null);
+        if (type == null) return 0;
+        if (type == EntityType.CHICKEN || type == EntityType.PARROT) return 1;
+        if (type.getCategory() == MobCategory.WATER_CREATURE
+                || type.getCategory() == MobCategory.WATER_AMBIENT
+                || type.getCategory() == MobCategory.UNDERGROUND_WATER_CREATURE) return 2;
+        if (type.getWidth() > type.getHeight()) return 3;
+        if (type.getCategory() == MobCategory.MONSTER) return 4;
+        return 5;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide && sample != null
+                && getBlockState().getValue(BioMotherRockBlock.FORM) != form()) syncSample();
+    }
+
     public void syncSample() {
         setChanged();
         if (level != null && !level.isClientSide) {
             var state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+            var shaped = state.setValue(BioMotherRockBlock.FORM, form());
+            if (shaped != state) level.setBlock(worldPosition, shaped, Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(worldPosition, state, shaped, Block.UPDATE_CLIENTS);
         }
     }
 

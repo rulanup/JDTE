@@ -89,6 +89,7 @@ public class JDTEItems {
             blockItem("bio_mother_rock", JDTEBlocks.BIO_MOTHER_ROCK);
     public static final DeferredHolder<Item, CreatureSampleItem> CREATURE_SAMPLER =
             ITEMS.register("creature_sampler", () -> new CreatureSampleItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, BlockItem> LIFE_GOO = blockItem("life_goo", JDTEBlocks.LIFE_GOO);
     public static final DeferredHolder<Item, TerrainGooItem> TERRAIN_GOO =
             ITEMS.register("terrain_goo", () -> new TerrainGooItem(JDTEBlocks.TERRAIN_GOO.get()));
     public static final DeferredHolder<Item, BlockItem> PARASITIC_GOO =
