@@ -1,6 +1,8 @@
 package com.jdte.common.player;
 
 import com.jdte.common.entities.PlayerCloneActor;
+import com.jdte.common.items.CloneLaborModuleItem.Area;
+import net.minecraft.world.entity.player.Inventory;
 import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTEItems;
 import com.jdte.setup.JDTEDataComponents;
@@ -33,11 +35,15 @@ public final class CloneLaborHelper {
     }
 
     public static Modules modules(PlayerCloneActor actor, int tier) {
+        return modules(actor.getInventory(), tier);
+    }
+
+    public static Modules modules(Inventory inventory, int tier) {
         boolean life = false;
         ItemStack recovery = ItemStack.EMPTY;
         ItemStack harvest = ItemStack.EMPTY;
         int remaining = tier + 1;
-        for (var item : actor.getInventory().items) {
+        for (var item : inventory.items) {
             if (!life && item.is(JDTEItems.LIFE_SUPPORT_MODULE.get())) life = true;
             else if (recovery.isEmpty() && item.is(JDTEItems.RECOVERY_MODULE.get())) recovery = item;
             else if (harvest.isEmpty() && item.is(JDTEItems.HARVEST_MODULE.get())) harvest = item;
@@ -45,6 +51,11 @@ public final class CloneLaborHelper {
             if (--remaining == 0) break;
         }
         return new Modules(life, recovery, harvest);
+    }
+
+    public static boolean newlyBound(ItemStack before, ItemStack after) {
+        Area area = after.get(JDTEDataComponents.LABOR_AREA.get());
+        return area != null && area.complete() && !area.equals(before.get(JDTEDataComponents.LABOR_AREA.get()));
     }
 
     public static boolean allows(PlayerCloneActor actor, ItemStack module, BlockPos pos) {

@@ -331,6 +331,17 @@ public final class PlayerCloneGameTests {
                 helper.assertTrue(PlayerCloneAutomationManager.status(player) == 0 && cropAge(helper) > 0,
                         "A deployed, idle clone's offhand Harvest Goddess Band grew the crop");
             }
+            var recovery = new ItemStack(JDTEItems.RECOVERY_MODULE.get());
+            var floor = helper.absolutePos(FEET.below());
+            recovery.set(JDTEDataComponents.LABOR_AREA.get(), new CloneLaborModuleItem.Area(
+                    level.dimension().location(), floor, floor.east(4), true));
+            player.getInventory().setItem(9, recovery);
+            menu.clicked(source, 0, ClickType.QUICK_MOVE, player);
+            helper.assertTrue(data.work.command == PlayerCloneAutomationManager.LABOR, "Bound module starts an idle worker");
+            menu.clickMenuButton(player, PlayerCloneAutomationManager.STOP);
+            menu.broadcastChanges();
+            menu.clicked(source, 0, ClickType.PICKUP, player);
+            helper.assertTrue(data.work.command == 0, "Unrelated inventory clicks respect manual stop");
         } finally {
             player.closeContainer();
             PlayerCloneManager.store(player);

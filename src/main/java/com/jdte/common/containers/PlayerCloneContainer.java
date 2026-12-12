@@ -4,6 +4,7 @@ import com.jdte.common.manager.PlayerCloneManager;
 import com.jdte.common.items.EntitySample;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.entities.PlayerCloneEntity;
+import com.jdte.common.player.CloneLaborHelper;
 import com.jdte.common.player.PlayerCloneAccessories;
 import com.jdte.common.player.PlayerCloneAccessories.Access;
 import com.jdte.common.player.PlayerCloneAccessories.Key;
@@ -341,11 +342,26 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             return;
         }
         refreshParkedInventory();
+        var before = idleModules();
         try {
             super.clicked(slotId, button, clickType, player);
         } finally {
             persistParked();
         }
+        if (before != null) {
+            var after = idleModules();
+            if (after != null && (CloneLaborHelper.newlyBound(before.harvest(), after.harvest())
+                    || CloneLaborHelper.newlyBound(before.recovery(), after.recovery()))) {
+                PlayerCloneAutomationManager.command((ServerPlayer) owner, PlayerCloneAutomationManager.LABOR);
+            }
+        }
+    }
+
+    private @Nullable CloneLaborHelper.Modules idleModules() {
+        if (!(owner instanceof ServerPlayer player) || view.state() != State.DEPLOYED || running()) return null;
+        var data = PlayerCloneData.current(player);
+        if (data.work.command != 0 || !PlayerCloneManager.hasModule(player)) return null;
+        return CloneLaborHelper.modules(displayedParkedInventory(), data.coreTier());
     }
 
     @Override

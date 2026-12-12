@@ -33,7 +33,7 @@ Select the source clone. Use the chip to copy its four recordings in order. Rena
 
 ## Labor modules
 
-Put modules in the clone inventory and select Run modules in Recordings. Modules also operate during playback. Entry, normal and advanced bodies enable the first one, two or three distinct modules. Life Support drains 25 mB per second from a partial-drain container to heal one health point.
+Putting a bound Harvest or Recovery Module in an idle deployed clone starts work. Use Stop or Run modules in Recordings to pause or restart work. Use Run modules for unbound modules. Entry, normal and advanced bodies enable the first one, two or three distinct modules. Life Support drains 25 mB per second from a partial-drain container to heal one health point.
 
 In standalone mode the clone walks to drops and crops, routes around obstacles and retries unreachable targets later. Without a selection it searches eight blocks horizontally from its starting point. Recovery also collects up to eight nearby drops per second. Harvest replants mature crops with matching seeds and sows vacant farmland. Supply spare seeds. During playback, modules assist locally while the recording controls movement and aim.
 
