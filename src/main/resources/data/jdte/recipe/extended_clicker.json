@@ -1,19 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CUC",
-    "UDU",
-    "CUC"
+    " U ",
+    " C "
   ],
   "key": {
     "C": {
       "item": "justdirethings:clickert2"
     },
     "U": {
-      "item": "jdte:capacity_upgrade"
-    },
-    "D": {
-      "item": "minecraft:diamond_block"
+      "item": "jdte:extended_upgrade"
     }
   },
   "result": {

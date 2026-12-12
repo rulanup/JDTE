@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "S": { "item": "minecraft:slime_ball" },
-    "G": { "item": "minecraft:gold_ingot" },
+    "G": { "item": "jdte:ashbloom_gold_ingot" },
     "R": { "item": "minecraft:redstone" },
     "F": { "item": "jdte:fluid_upgrade" }
   },

@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": { "item": "jdte:extended_bio_crusher" },
+    "E": { "item": "jdte:advanced_bio_crusher" },
     "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:diamond" },
+    "D": { "item": "jdte:ashbloom_gold_ingot" },
     "R": { "item": "minecraft:redstone" }
   },
   "pattern": [

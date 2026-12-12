@@ -4,7 +4,7 @@
   "key": {
     "C": { "item": "minecraft:compass" },
     "E": { "item": "minecraft:ender_eye" },
-    "R": { "item": "justdirethings:celestigem" }
+    "R": { "item": "jdte:ashbloom_gold_ingot" }
   },
   "pattern": [
     "RER",

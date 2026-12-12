@@ -4,7 +4,7 @@
   "key": {
     "B": { "item": "jdte:basic_item_receiver" },
     "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:diamond" },
+    "D": { "item": "jdte:ashbloom_gold_ingot" },
     "R": { "item": "minecraft:redstone" }
   },
   "pattern": [

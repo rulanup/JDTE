@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": { "item": "minecraft:copper_block" },
+    "C": { "item": "jdte:rockvein_iron_ingot" },
     "F": { "item": "jdte:fluid_upgrade" },
     "T": { "item": "justdirethings:time_crystal" }
   },

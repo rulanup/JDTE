@@ -5,7 +5,7 @@
     "B": { "item": "jdte:basic_glue_activator" },
     "G": { "item": "minecraft:gold_ingot" },
     "R": { "item": "minecraft:redstone" },
-    "D": { "item": "minecraft:diamond" }
+    "D": { "item": "jdte:ashbloom_gold_ingot" }
   },
   "pattern": [
     "GRG",

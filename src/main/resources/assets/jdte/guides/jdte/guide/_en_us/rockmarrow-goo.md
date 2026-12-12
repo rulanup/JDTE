@@ -50,3 +50,9 @@ Smelt each fixed cluster into nine ingots. Mine the three higher-tier clusters w
 <RecipeFor id="jdte:dusktide_goo" />
 
 Dusktide Goo also recognizes common ore tags and ores in supported modded world-generation features, including Mekanism's osmium ore. The clusters retain the source ore's tool requirements. A data pack can declare a source with a `jdte:gel_catalysis` recipe, including its minimum `tier`, `growth_ticks` and optional fixed `harvest`. The `jdte:excluded_mineral_samples` block tag disables automatic detection for selected blocks.
+
+## Machine materials
+
+Rockvein Iron makes basic item and fluid endpoints, Goo Activators, Capacity Upgrades and Upgrade Storage. The basic fluid receiver has a hopper at the top. Ashbloom Gold is used by advanced endpoints, the Crystal Incubator, Greenhouse and Life Breeder. Build the Greenhouse from the incubator, and the breeder before large biological machines.
+
+Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.

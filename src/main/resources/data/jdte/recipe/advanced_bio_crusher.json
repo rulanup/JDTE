@@ -9,8 +9,8 @@
   "key": {
     "A": { "item": "minecraft:diamond" },
     "B": { "item": "minecraft:gold_ingot" },
-    "C": { "item": "minecraft:iron_ingot" },
-    "D": { "item": "minecraft:nether_star" }
+    "C": { "item": "jdte:ashbloom_gold_ingot" },
+    "D": { "item": "minecraft:grindstone" }
   },
   "result": {
     "count": 1,

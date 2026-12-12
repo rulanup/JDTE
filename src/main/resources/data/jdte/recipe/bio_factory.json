@@ -4,9 +4,9 @@
   "pattern": ["GBG", "BLB", "GTG"],
   "key": {
     "G": { "item": "minecraft:glass" },
-    "B": { "item": "justdirethings:blazegold_ingot" },
-    "L": { "item": "jdte:loot_fabricator" },
-    "T": { "item": "justdirethings:time_crystal" }
+    "B": { "item": "jdte:starprism_ingot" },
+    "L": { "item": "jdte:advanced_bio_extractor" },
+    "T": { "item": "jdte:life_breeder" }
   },
   "result": { "count": 1, "id": "jdte:bio_factory" }
 }

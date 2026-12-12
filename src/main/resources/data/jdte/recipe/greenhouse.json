@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": { "item": "justdirethings:celestigem" },
-    "E": { "item": "justdirethings:eclipsealloy_ingot" },
+    "C": { "item": "minecraft:moss_block" },
+    "E": { "item": "jdte:ashbloom_gold_ingot" },
     "G": { "item": "minecraft:glass" },
     "I": { "item": "jdte:crystal_incubator" },
-    "T": { "item": "justdirethings:time_crystal" }
+    "T": { "item": "minecraft:water_bucket" }
   },
   "pattern": ["GCG", "EIE", "GTG"],
   "result": { "count": 1, "id": "jdte:greenhouse" }

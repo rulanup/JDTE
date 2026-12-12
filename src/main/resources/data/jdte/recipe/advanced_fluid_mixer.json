@@ -4,7 +4,7 @@
   "key": {
     "C": { "item": "minecraft:cauldron" },
     "B": { "item": "minecraft:bucket" },
-    "G": { "item": "minecraft:gold_ingot" },
+    "G": { "item": "jdte:ashbloom_gold_ingot" },
     "R": { "item": "minecraft:redstone" },
     "F": { "item": "jdte:fluid_upgrade" }
   },

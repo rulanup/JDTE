@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "justdirethings:celestigem"
+      "item": "jdte:rockvein_iron_ingot"
     },
     "E": {
-      "item": "justdirethings:eclipsealloy_ingot"
+      "item": "minecraft:iron_ingot"
     },
     "S": {
       "item": "minecraft:chest"

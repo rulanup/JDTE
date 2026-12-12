@@ -35,7 +35,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "晦潮凝胶还能识别通用矿石标签与部分模组世界生成中登记的矿石，例如 Mekanism 的锇矿。这些母岩会继续长出原矿对应的晶簇，并保留原矿要求的镐等级。数据包可用 $(thing)jdte:gel_catalysis$() 配方指定矿石、最低档位 $(thing)tier$()、生长间隔 $(thing)growth_ticks$() 及可选的固定收获 $(thing)harvest$()，也可用 $(thing)jdte:excluded_mineral_samples$() 方块标签取消自动识别。"
+      "text": "晦潮凝胶还能识别通用矿石标签与部分模组世界生成中登记的矿石，例如 Mekanism 的锇矿。这些母岩会继续长出原矿对应的晶簇，并保留原矿要求的镐等级。数据包可用 $(thing)jdte:gel_catalysis$() 配方指定矿石、最低档位 $(thing)tier$()、生长间隔 $(thing)growth_ticks$() 及可选的固定收获 $(thing)harvest$()，也可用 $(thing)jdte:excluded_mineral_samples$() 方块标签取消自动识别。$(br2)$(bold)机器用料$()$(br2)岩纹铁用于基础物品和流体收发器、凝胶激活器、容量升级与升级收纳盒。基础流体接收器的顶部加漏斗。烬花金用于高级收发器、水晶培育机、温室和生命繁育器。普通温室从水晶培育机升级，生命繁育器可先于大型生物设备制作。$(br2)星棱锭用于八槽扩展升级、高级时间加速器、大型温室和大型矿物提取器。回刻合金用于终极超频、终极容量、终极混合并行和能量过载。时间设备还需要相应的 JDT 时间材料；已有机器继续按原有能量和流体规则运行。"
     }
   ],
   "extra_recipe_mappings": {

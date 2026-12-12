@@ -5,7 +5,7 @@
     "E": { "item": "jdte:advanced_life_extractor" },
     "S": { "item": "minecraft:shears" },
     "B": { "item": "minecraft:bucket" },
-    "D": { "item": "minecraft:diamond" },
+    "D": { "item": "jdte:ashbloom_gold_ingot" },
     "R": { "item": "minecraft:redstone_block" }
   },
   "pattern": [

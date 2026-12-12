@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": { "item": "justdirethings:celestigem" },
-    "E": { "item": "justdirethings:eclipsealloy_ingot" },
+    "E": { "item": "jdte:starprism_ingot" },
     "G": { "item": "minecraft:tinted_glass" },
     "H": { "item": "jdte:greenhouse" },
     "T": { "item": "justdirethings:time_crystal" }
