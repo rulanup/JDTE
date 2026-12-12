@@ -24,6 +24,8 @@ import java.util.Locale;
 public class JDTEClientMod {
     public JDTEClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, JDTEClientMod::createConfigurationScreen);
+        NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::render);
+        NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::unload);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::scroll);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::tick);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::unload);

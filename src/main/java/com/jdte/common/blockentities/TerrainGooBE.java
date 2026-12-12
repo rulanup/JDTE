@@ -7,6 +7,7 @@ import com.jdte.common.network.data.TerrainBloomPayload;
 import com.jdte.common.region.TerrainInfectionHelper;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEDataComponents;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
@@ -78,11 +79,13 @@ public final class TerrainGooBE extends BlockEntity {
         var origin = chunk.getPos();
 
         int start = cursor;
-        for (int i = 0; i < 8; i++, cursor++) {
+        List<Short> heights = new ArrayList<>(8);
+        for (int i = 0; i < 8 && cursor < 256; i++, cursor++) {
             int column = TerrainInfectionHelper.column(cursor);
             int x = origin.getMinBlockX() + (column & 15);
             int z = origin.getMinBlockZ() + (column >> 4);
             var pos = new BlockPos(x, chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15), z);
+            heights.add((short) pos.getY());
             var state = chunk.getBlockState(pos);
             if (!palette.isEmpty() && server.random.nextInt(4) == 0 && natural(state)) {
                 var sample = BuiltInRegistries.BLOCK.getOptional(palette.get(server.random.nextInt(palette.size())));
@@ -92,7 +95,7 @@ public final class TerrainGooBE extends BlockEntity {
         }
         int color = target.get().value().getGrassColor(carrier.getX(), carrier.getZ());
         PacketDistributor.sendToPlayersTrackingChunk(server, origin,
-                new TerrainBloomPayload(carrier, start, color));
+                new TerrainBloomPayload(carrier, start, color, heights));
         if (cursor == 256) {
             var holder = target.orElseThrow();
             chunk.fillBiomesFromNoise((x, y, z, sampler) -> holder, server.getChunkSource().randomState().sampler());

@@ -13,4 +13,6 @@ Sneak-use in any registered biome, then place the goo at the destination. It pro
 
 Particles follow the advancing surface. Each column has a one-in-four chance to replace suitable natural ground with a sampled local material. Packs may add custom terrain to `jdte:terrain_materials`.
 
+A glowing wave spreads from the chunk center over the surface, taking on the target biome’s color.
+
 <RecipeFor id="jdte:terrain_goo" />
