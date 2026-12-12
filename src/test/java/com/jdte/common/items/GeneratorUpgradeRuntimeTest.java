@@ -1,6 +1,10 @@
 package com.jdte.common.items;
 
 import com.jdte.common.blockentities.ExtendedGeneratorBE;
+import com.jdte.common.blockentities.ExtendedFluidGeneratorBE;
+import com.jdte.setup.JDTEConfig;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
@@ -51,6 +55,35 @@ class GeneratorUpgradeRuntimeTest {
 
         assertEquals(1, handler.getStackInSlot(0).getCount());
         assertEquals(Items.COAL, handler.getStackInSlot(0).getItem());
+    }
+
+    @Test
+    void fluidGeneratorCommitsOnlyAFullConfiguredCharge() {
+        var generator = new ExtendedFluidGeneratorBE(BlockPos.ZERO, JDTEBlocks.EXTENDED_FLUID_GENERATOR.get().defaultBlockState()) {
+            @Override public int getMaxEnergy() { return 10_000; }
+            @Override public int getFePerFuelTick() { return 10; }
+            @Override public boolean isActiveRedstone() { return true; }
+        };
+        var cost = JDTEConfig.COMMON.generatorUpgradeFluidCost;
+        var output = JDTEConfig.COMMON.generatorUpgradeEnergyMultiplier;
+        int oldCost = cost.get();
+        int oldOutput = output.get();
+        try {
+            cost.set(4);
+            output.set(5);
+            UpgradeHelper.getUpgradeHandler(generator).setStackInSlot(0, new ItemStack(JDTEItems.GENERATOR_UPGRADE.get()));
+            generator.getFluidTank().setFluid(new FluidStack(Fluids.WATER, 3));
+            generator.doGenerate();
+            assertEquals(3, generator.getFluidTank().getFluidAmount());
+            assertEquals(0, generator.getEnergyStored());
+            generator.getFluidTank().setFluid(new FluidStack(Fluids.WATER, 4));
+            generator.doGenerate();
+            assertEquals(0, generator.getFluidTank().getFluidAmount());
+            assertEquals(50, generator.getEnergyStored());
+        } finally {
+            cost.set(oldCost);
+            output.set(oldOutput);
+        }
     }
 
     private static final class ConfigIndependentGenerator extends ExtendedGeneratorBE {
