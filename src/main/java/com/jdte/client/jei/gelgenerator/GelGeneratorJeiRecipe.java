@@ -135,7 +135,7 @@ public record GelGeneratorJeiRecipe(
                     inputFluid,
                     outputFluid,
                     fluidAmount,
-                    GelGeneratorBE.STANDARD_ENERGY_COST
+                    JDTEConfig.COMMON.gelGeneratorEnergyCost.get()
             ));
         }
     }

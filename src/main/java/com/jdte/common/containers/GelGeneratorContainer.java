@@ -1,6 +1,7 @@
 package com.jdte.common.containers;
 
 import com.jdte.common.blockentities.GelGeneratorBE;
+import com.jdte.setup.JDTEConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
@@ -77,6 +78,6 @@ public abstract class GelGeneratorContainer extends PagedMachineContainer {
     }
 
     public int getOutputFluidCapacity() {
-        return baseMachineBE instanceof GelGeneratorBE gelGenerator ? gelGenerator.getMaxMB() : GelGeneratorBE.BASE_FLUID_CAPACITY;
+        return baseMachineBE instanceof GelGeneratorBE gelGenerator ? gelGenerator.getMaxMB() : JDTEConfig.COMMON.gelGeneratorFluidCapacity.get();
     }
 }
