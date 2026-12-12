@@ -272,7 +272,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             "src/main/resources/data/jdte/patchouli_books/jdte_guide/book.json",
             relative_paths,
         )
-        self.assertEqual(107, len(relative_paths))
+        self.assertEqual(111, len(relative_paths))
         for language in ("zh_cn", "en_us"):
             prefix = (
                 "src/main/resources/assets/jdte/patchouli_books/"
@@ -283,7 +283,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
                 sum(path.startswith(f"{prefix}/categories/") for path in relative_paths),
             )
             self.assertEqual(
-                47,
+                49,
                 sum(path.startswith(f"{prefix}/entries/") for path in relative_paths),
             )
 
@@ -298,6 +298,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             "rockmarrow-goo": "greenhouses_resources",
             "bio-mother-rock": "greenhouses_resources",
             "pattern-goo": "greenhouses_resources",
+            "parasitic-goo": "greenhouses_resources",
             "terrain-goo": "greenhouses_resources",
         }
 

@@ -1,4 +1,7 @@
 {
+  "block.jdte.parasitic_goo": "寄生凝胶",
+  "jdte.parasitic_goo.active": "寄生活跃 · %s 台机器 · 半径 %s 格",
+  "jdte.parasitic_goo.paused": "寄生暂停 · 半径 %2$s 格",
   "block.jdte.terrain_goo": "地貌凝胶",
   "jdte.habitat.blank": "未取样",
   "jdte.habitat.frost": "雪地 · 露天结冰",

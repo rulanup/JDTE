@@ -1,5 +1,6 @@
 package com.jdte.common.manager;
 import com.jdte.common.blockentities.UltimateTimeWandTargetRuntime;
+import com.jdte.common.blockentities.ParasiticGooBE;
 import com.jdte.common.blockentities.TimeAcceleratorMachine;
 import com.jdte.common.blockentities.TimeAcceleratorExecutionPolicy;
 import com.jdte.common.blockentities.TimeAccelerationTargetProxy;
@@ -59,6 +60,19 @@ public final class ExtendedTimeAccelerationManager {
     private static final Map<MinecraftServer, Integer> LEVEL_CURSORS = new IdentityHashMap<>();
 
     private ExtendedTimeAccelerationManager() {
+    }
+
+    public static boolean canHostGoo(ServerLevel level, BlockPos pos) {
+        var be = getLoadedBlockEntity(level, pos);
+        return be != null && !be.isRemoved() && !(be instanceof TimeAcceleratorMachine)
+                && !(be instanceof TimeAccelerationTargetProxy) && !be.getBlockState().is(JDT_TICK_SPEED_DENY)
+                && isBlockEntityTarget(level, be);
+    }
+
+    public static void submitGoo(ServerLevel level, ParasiticGooBE goo, Collection<BlockPos> hosts) {
+        if (JDTEContentControl.current().isBlockEnabled(goo.getBlockState().getBlock())) {
+            LEVELS.computeIfAbsent(level, ignored -> new LevelState()).submittedGoos.put(goo, hosts);
+        }
     }
 
     public static void submit(TimeAcceleratorBE accelerator) {
@@ -803,6 +817,7 @@ public final class ExtendedTimeAccelerationManager {
     }
 
     static final class LevelState {
+        private final Map<ParasiticGooBE, Collection<BlockPos>> submittedGoos = new LinkedHashMap<>();
         private final Set<TimeAcceleratorBE> submitted = Collections.newSetFromMap(new IdentityHashMap<>());
         private final Map<UltimateTimeWandEntity, WandSubmission> submittedWands = new IdentityHashMap<>();
         private final Set<TargetKey> wandAe2Targets = new LinkedHashSet<>();
@@ -828,7 +843,7 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean hasWork() {
-            return !submitted.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
+            return !submitted.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
         }
 
         private void deactivate(TimeAcceleratorBE accelerator) {
@@ -857,6 +872,7 @@ public final class ExtendedTimeAccelerationManager {
             }
             Set<Object> active = Collections.newSetFromMap(new IdentityHashMap<>());
             active.addAll(submitted);
+            active.addAll(submittedGoos.keySet());
             active.addAll(submittedWands.keySet());
             Set<Object> ae2Active = Collections.newSetFromMap(new IdentityHashMap<>());
             ae2Active.addAll(submittedWands.keySet());
@@ -878,6 +894,7 @@ public final class ExtendedTimeAccelerationManager {
             randomTargets.keySet().removeIf(accelerator -> !active.contains(accelerator));
             machineTargets.keySet().removeIf(accelerator -> !active.contains(accelerator));
             wandAe2Targets.removeIf(target -> workQueue.pendingTicks(target) <= 0L);
+            prepareGooWork(level);
             if (submitted.isEmpty() && submittedWands.isEmpty()) {
                 return;
             }
@@ -988,6 +1005,27 @@ public final class ExtendedTimeAccelerationManager {
                 }
             }
             submittedWands.clear();
+        }
+
+        private void prepareGooWork(ServerLevel level) {
+            if (submittedGoos.isEmpty()) return;
+            Map<TargetKey, ParasiticGooBE> owners = new LinkedHashMap<>();
+            for (var entry : submittedGoos.entrySet()) {
+                var source = entry.getKey();
+                if (!source.isActive()) continue;
+                for (BlockPos pos : entry.getValue()) {
+                    if (source.hasHost(level, pos)) {
+                        owners.putIfAbsent(new TargetKey(level, pos, TargetKind.BLOCK_ENTITY), source);
+                    }
+                }
+            }
+            // Reassign pending work when overlapping colonies change owners under a saturated budget.
+            workQueue.retainContributors((target, source) ->
+                    !(source instanceof ParasiticGooBE) || owners.get(target) == source);
+            owners.forEach((target, source) -> {
+                if (workQueue.pendingTicks(target, source) == 0) workQueue.enqueue(target, source, 1, 0, 1);
+            });
+            submittedGoos.clear();
         }
 
         private void retainActiveContributors(Set<Object> active, Set<Object> ae2Active) {
@@ -1145,6 +1183,9 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean isContributorFilterValid(TargetKey target, Object source) {
+            if (source instanceof ParasiticGooBE goo) {
+                return goo.isActive() && goo.hasHost(target.targetLevel(), target.pos());
+            }
             return ExtendedTimeAccelerationManager.isContributorFilterValid(
                     target, source, ExtendedTimeAccelerationManager::getLoadedBlockState,
                     (contributor, level, pos, state) ->

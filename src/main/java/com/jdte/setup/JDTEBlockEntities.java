@@ -25,6 +25,8 @@ public class JDTEBlockEntities {
                     () -> BlockEntityType.Builder.of(BioMotherRockBE::new, JDTEBlocks.BIO_MOTHER_ROCK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerrainGooBE>> TERRAIN_GOO =
             BLOCK_ENTITIES.register("terrain_goo", () -> BlockEntityType.Builder.of(TerrainGooBE::new, JDTEBlocks.TERRAIN_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParasiticGooBE>> PARASITIC_GOO =
+            BLOCK_ENTITIES.register("parasitic_goo", () -> BlockEntityType.Builder.of(ParasiticGooBE::new, JDTEBlocks.PARASITIC_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =
             BLOCK_ENTITIES.register("pattern_goo",
                     () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get()).build(null));

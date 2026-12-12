@@ -1,4 +1,7 @@
 {
+  "block.jdte.parasitic_goo": "Parasitic Goo",
+  "jdte.parasitic_goo.active": "Colony active · %s machines · radius %s",
+  "jdte.parasitic_goo.paused": "Colony paused · radius %2$s",
   "block.jdte.terrain_goo": "Terrain Goo",
   "jdte.habitat.blank": "Unsampled",
   "jdte.habitat.frost": "Frost · exposed ice pool",

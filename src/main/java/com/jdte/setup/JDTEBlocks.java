@@ -49,6 +49,8 @@ public class JDTEBlocks {
             BLOCKS.register("bio_pod", BioPodBlock::new);
     public static final DeferredHolder<Block, TerrainGooBlock> TERRAIN_GOO =
             BLOCKS.register("terrain_goo", TerrainGooBlock::new);
+    public static final DeferredHolder<Block, ParasiticGooBlock> PARASITIC_GOO =
+            BLOCKS.register("parasitic_goo", ParasiticGooBlock::new);
     public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =
             BLOCKS.register("pattern_goo", PatternGooBlock::new);
     public static final DeferredHolder<Block, SampledStairsBlock> SAMPLED_STAIRS =
