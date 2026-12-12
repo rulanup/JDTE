@@ -330,17 +330,8 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
 
             // Roll item outputs
             List<ItemStack> rolledItems = rollOutputs(recipe, living, serverLevel);
-            if (!canFitAll(rolledItems)) {
+            if (!storeOutputs(rolledItems, recipe.outputFluid().orElse(FluidStack.EMPTY))) {
                 continue;
-            }
-
-            // Execute extraction
-            if (recipe.outputFluid().isPresent()) {
-                fluidTank.fill(recipe.outputFluid().get(), IFluidHandler.FluidAction.EXECUTE);
-            }
-
-            for (ItemStack item : rolledItems) {
-                insertOutput(item);
             }
 
             if (energyCost > 0 && !UpgradeHelper.hasCreativeUpgrade(this)) {
@@ -421,25 +412,30 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
         return results;
     }
 
-    private boolean canFitAll(List<ItemStack> items) {
-        if (items.isEmpty()) return true;
-        ItemStackHandler copy = new ItemStackHandler(outputSlotCount);
+    private boolean storeOutputs(List<ItemStack> items, FluidStack fluid) {
+        ItemStackHandler planned = new ItemStackHandler(outputSlotCount);
         for (int i = 0; i < outputSlotCount; i++) {
-            copy.setStackInSlot(i, itemHandler.getStackInSlot(i).copy());
+            planned.setStackInSlot(i, itemHandler.getStackInSlot(i).copy());
         }
         for (ItemStack item : items) {
-            if (!ItemHandlerHelper.insertItemStacked(copy, item.copy(), false).isEmpty()) {
+            if (!ItemHandlerHelper.insertItemStacked(planned, item, false).isEmpty()) {
                 return false;
             }
         }
-        return true;
-    }
-
-    private void insertOutput(ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int i = 0; i < outputSlotCount && !remaining.isEmpty(); i++) {
-            remaining = itemHandler.insertItem(i, remaining, false);
+        if (!fluid.isEmpty()) {
+            FluidStack previous = fluidTank.getFluid().copy();
+            if (fluidTank.fill(fluid, IFluidHandler.FluidAction.EXECUTE) != fluid.getAmount()) {
+                fluidTank.setFluid(previous);
+                return false;
+            }
         }
+        for (int i = 0; i < outputSlotCount; i++) {
+            ItemStack next = planned.getStackInSlot(i);
+            if (!ItemStack.matches(next, itemHandler.getStackInSlot(i))) {
+                itemHandler.setStackInSlot(i, next);
+            }
+        }
+        return true;
     }
 
     private void playExtractionSound(ServerLevel level, LivingEntity entity, BioExtractorRecipe recipe) {
