@@ -1,7 +1,6 @@
 {
-  "parent": "justdirethings:block/raw_coal_t1_ore",
+  "parent": "jdte:block/mineral_crystal_stage_2",
   "textures": {
-    "1": "jdte:block/raw_flintvein_coal_cluster",
-    "particle": "#1"
+    "crystal": "jdte:block/raw_flintvein_coal_cluster"
   }
 }
