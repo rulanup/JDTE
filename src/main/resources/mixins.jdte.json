@@ -20,7 +20,7 @@
     "EnergyTransmitterParticleMixin",
     "EnergyStorageAccessor",
     "FakePlayerUtilCleanupMixin",
-    "FilterBasicHandlerAccessor",
+    "FilterBasicHandlerMixin",
     "FluidCapacityMixin",
     "FluidTankAccessor",
     "GeneratorFluidUpgradeMixin",

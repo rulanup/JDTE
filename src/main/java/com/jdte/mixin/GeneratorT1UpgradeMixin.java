@@ -65,7 +65,7 @@ public abstract class GeneratorT1UpgradeMixin {
         }
         GeneratorUpgradeHelper.consumeFuel(getMachineHandler(), fuelStack);
 
-        feRemaining = burnTime * getFePerFuelTick() * 3;
+        feRemaining = GeneratorUpgradeHelper.upgradedOutput((long) burnTime * getFePerFuelTick());
         maxBurn = (int) (Math.floor(burnTime) / getBurnSpeedMultiplier());
         burnRemaining = maxBurn + 1;
         ci.cancel();
@@ -74,7 +74,7 @@ public abstract class GeneratorT1UpgradeMixin {
     @Inject(method = "getFEPerTick", at = @At("RETURN"), cancellable = true)
     private void jdte$generatorUpgradeOutput(CallbackInfoReturnable<Integer> cir) {
         if (UpgradeHelper.hasGeneratorUpgrade((GeneratorT1BE) (Object) this)) {
-            cir.setReturnValue(Config.GENERATOR_T1_FE_PER_TICK.get() * 3);
+            cir.setReturnValue(GeneratorUpgradeHelper.upgradedOutput(Config.GENERATOR_T1_FE_PER_TICK.get()));
         }
     }
 

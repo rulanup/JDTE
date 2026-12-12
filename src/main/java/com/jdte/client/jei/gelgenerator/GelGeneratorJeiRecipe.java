@@ -5,6 +5,7 @@ import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipe;
 import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipeTag;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.blockentities.GelGeneratorBE;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -87,7 +88,7 @@ public record GelGeneratorJeiRecipe(
         Fluid outputFluid = getFluid(recipe.getOutput());
         if (inputFluid != Fluids.EMPTY && outputFluid != Fluids.EMPTY) {
             addRecipeForEachGelFood(recipes, recipe.getTierRequirement(),
-                    ItemStack.EMPTY, ItemStack.EMPTY, inputFluid, outputFluid, GelGeneratorBE.FLUID_CONVERSION_AMOUNT);
+                    ItemStack.EMPTY, ItemStack.EMPTY, inputFluid, outputFluid, JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get());
             return;
         }
 
@@ -134,7 +135,7 @@ public record GelGeneratorJeiRecipe(
                     inputFluid,
                     outputFluid,
                     fluidAmount,
-                    GelGeneratorBE.STANDARD_ENERGY_COST
+                    JDTEConfig.COMMON.gelGeneratorEnergyCost.get()
             ));
         }
     }

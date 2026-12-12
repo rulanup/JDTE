@@ -1,8 +1,9 @@
 package com.jdte.mixin;
 
 import com.direwolf20.justdirethings.common.blockentities.GeneratorFluidT1BE;
+import com.jdte.common.items.GeneratorUpgradeHelper;
 import com.jdte.common.upgrades.UpgradeHelper;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.jdte.setup.JDTEConfig;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,16 +23,17 @@ public abstract class GeneratorFluidUpgradeMixin {
             ci.cancel();
             return;
         }
-        int generated = generator.getFePerFuelTick() * 3;
+        int generated = GeneratorUpgradeHelper.upgradedOutput(generator.getFePerFuelTick());
         if (generated == 0 || generator.insertEnergy(generated, true) != generated) {
             ci.cancel();
             return;
         }
-        FluidStack extracted = generator.getFluidTank().drain(2, IFluidHandler.FluidAction.EXECUTE);
-        if (extracted.getAmount() < 2) {
+        int fuelCost = JDTEConfig.COMMON.generatorUpgradeFluidCost.get();
+        if (generator.getFluidStack().getAmount() < fuelCost) {
             ci.cancel();
             return;
         }
+        generator.getFluidTank().drain(fuelCost, IFluidHandler.FluidAction.EXECUTE);
         generator.insertEnergy(generated, false);
         generator.setChanged();
         ci.cancel();
@@ -40,7 +42,7 @@ public abstract class GeneratorFluidUpgradeMixin {
     @Inject(method = "getFEOutputPerTick", at = @At("RETURN"), cancellable = true)
     private void jdte$generatorUpgradeOutput(CallbackInfoReturnable<Integer> cir) {
         if (UpgradeHelper.hasGeneratorUpgrade((GeneratorFluidT1BE) (Object) this)) {
-            cir.setReturnValue(cir.getReturnValue() * 3);
+            cir.setReturnValue(GeneratorUpgradeHelper.upgradedOutput(cir.getReturnValue()));
         }
     }
 }

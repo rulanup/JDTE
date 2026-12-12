@@ -12,6 +12,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.IntSupplier;
+
 public abstract class PoweredFluidSenderBE extends FluidSenderBE implements PoweredMachineBE {
     protected final MachineEnergySupport energySupport;
     public final MachineEnergyStorage energyStorage;
@@ -19,6 +21,11 @@ public abstract class PoweredFluidSenderBE extends FluidSenderBE implements Powe
 
     protected PoweredFluidSenderBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                    int baseEnergyCapacity, int baseEnergyCost) {
+        this(type, pos, state, () -> baseEnergyCapacity, () -> baseEnergyCost);
+    }
+
+    protected PoweredFluidSenderBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
+                                  IntSupplier baseEnergyCapacity, IntSupplier baseEnergyCost) {
         super(type, pos, state);
         tickSpeed = 1;
         energySupport = new MachineEnergySupport(this, baseEnergyCapacity, baseEnergyCost);
@@ -47,24 +54,12 @@ public abstract class PoweredFluidSenderBE extends FluidSenderBE implements Powe
     }
 
     @Override
-    protected int sendFluid() {
-        if (!UpgradeHelper.hasCreativeUpgrade(this)) {
-            if (!hasEnoughPower(getStandardEnergyCost())) return 0;
-        }
-        int transferred = super.sendFluid();
-        if (transferred > 0 && !UpgradeHelper.hasCreativeUpgrade(this)) {
-            extractEnergy(getStandardEnergyCost(), false);
-        }
-        return transferred;
-    }
-
-    @Override
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return UpgradeHelper.hasCreativeUpgrade(this) || hasEnoughPower(getStandardEnergyCost());
     }
 
     @Override
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
         if (!UpgradeHelper.hasCreativeUpgrade(this)) extractEnergy(getStandardEnergyCost(), false);
     }
 

@@ -1,6 +1,5 @@
 package com.jdte.common.containers;
 
-import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,9 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
-public abstract class ItemReceiverContainerBase extends BaseMachineContainer {
+public abstract class ItemReceiverContainerBase extends PagedMachineContainer {
     private final Block machineBlock;
 
     protected ItemReceiverContainerBase(MenuType<?> menuType, int windowId, Inventory playerInventory,
@@ -31,8 +29,9 @@ public abstract class ItemReceiverContainerBase extends BaseMachineContainer {
         int startY = basic ? config.getBasicItemReceiverSlotStartY() : config.getItemReceiverSlotStartY();
         int spacing = basic ? config.getBasicItemReceiverSlotSpacing() : config.getItemReceiverSlotSpacing();
         int count = basic ? config.getBasicItemReceiverSlotCount() : config.getItemReceiverSlotCount();
-        for (int i = 0; i < count; i++) {
-            addSlot(new SlotItemHandler(machineHandler, i, startX + i * spacing, startY));
+        int columns = Math.max(1, count);
+        for (int i = 0; i < machineHandler.getSlots(); i++) {
+            addPagedSlot(i, startX + (i % columns) * spacing, startY, i / columns);
         }
     }
 

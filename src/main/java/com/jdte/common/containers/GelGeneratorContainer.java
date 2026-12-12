@@ -1,7 +1,7 @@
 package com.jdte.common.containers;
 
-import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.jdte.common.blockentities.GelGeneratorBE;
+import com.jdte.setup.JDTEConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 import javax.annotation.Nullable;
 
-public abstract class GelGeneratorContainer extends BaseMachineContainer {
+public abstract class GelGeneratorContainer extends PagedMachineContainer {
     private final Block machineBlock;
     private ContainerData gelGeneratorData;
     private ContainerData outputFluidData;
@@ -45,9 +45,11 @@ public abstract class GelGeneratorContainer extends BaseMachineContainer {
         // 坐标对应 gui_layout.json 中的 gel_generator_slots 默认值
         addSlot(new SlotItemHandler(machineHandler, GelGeneratorBE.GEL_SLOT, 8, -12));
         addSlot(new SlotItemHandler(machineHandler, GelGeneratorBE.FOOD_SLOT, 8, 24));
-        for (int i = 0; i < GelGeneratorBE.INPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(machineHandler, GelGeneratorBE.INPUT_START_SLOT + i, 44, -21 + i * 18));
-            addSlot(new SlotItemHandler(machineHandler, GelGeneratorBE.OUTPUT_START_SLOT + i, 116, -21 + i * 18));
+        var gel = (GelGeneratorBE) baseMachineBE;
+        for (int i = 0; i < Math.max(gel.inputSlots(), gel.outputSlots()); i++) {
+            int y = -21 + (i % 4) * 18;
+            if (i < gel.inputSlots()) addPagedSlot(GelGeneratorBE.INPUT_START_SLOT + i, 44, y, i / 4);
+            if (i < gel.outputSlots()) addPagedSlot(gel.outputStart() + i, 116, y, i / 4);
         }
     }
 
@@ -76,6 +78,6 @@ public abstract class GelGeneratorContainer extends BaseMachineContainer {
     }
 
     public int getOutputFluidCapacity() {
-        return baseMachineBE instanceof GelGeneratorBE gelGenerator ? gelGenerator.getMaxMB() : GelGeneratorBE.BASE_FLUID_CAPACITY;
+        return baseMachineBE instanceof GelGeneratorBE gelGenerator ? gelGenerator.getMaxMB() : JDTEConfig.COMMON.gelGeneratorFluidCapacity.get();
     }
 }

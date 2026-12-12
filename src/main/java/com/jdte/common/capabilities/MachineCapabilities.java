@@ -176,7 +176,7 @@ public final class MachineCapabilities {
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> LIFE_EXTRACTOR_TANK =
             (level, pos, state, be, side) -> be instanceof LifeExtractorBE extractor ? extractor.getFluidTank() : null;
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> BIO_EXTRACTOR_TANK =
-            (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getFluidTank() : null;
+            (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getAutomationFluidHandler() : null;
     private static final IBlockCapabilityProvider<IItemHandler, Direction> BIO_EXTRACTOR_ITEMS =
             (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getAutomationItemHandler() : null;
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> INFUSION_MACHINE_TANK =
@@ -294,8 +294,6 @@ public final class MachineCapabilities {
             machine(JDTEBlocks.EXTENDED_LIFE_EXTRACTOR, energy(POWERED_ENERGY), fluid(LIFE_EXTRACTOR_TANK)),
 
             // --- 生物提取机 ---
-            machine(JDTEBlocks.ADVANCED_BIO_EXTRACTOR, energy(POWERED_ENERGY), fluid(BIO_EXTRACTOR_TANK), items(BIO_EXTRACTOR_ITEMS)),
-            machine(JDTEBlocks.EXTENDED_BIO_EXTRACTOR, energy(POWERED_ENERGY), fluid(BIO_EXTRACTOR_TANK), items(BIO_EXTRACTOR_ITEMS)),
 
             // --- 注入机 ---
             machine(JDTEBlocks.ADVANCED_INFUSION_MACHINE, energy(POWERED_ENERGY), fluid(INFUSION_MACHINE_TANK), items(MACHINE_ITEMS)),

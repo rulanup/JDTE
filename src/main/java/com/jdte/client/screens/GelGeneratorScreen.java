@@ -10,6 +10,7 @@ import com.direwolf20.justdirethings.util.MiscHelpers;
 import com.direwolf20.justdirethings.util.MiscTools;
 import com.jdte.JDTE;
 import com.jdte.client.screens.util.MachineBarMath;
+import com.jdte.client.screens.util.MachineInventoryPageButton;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import com.jdte.common.blockentities.GelGeneratorBE;
 import com.jdte.common.containers.GelGeneratorContainer;
@@ -98,9 +99,9 @@ public abstract class GelGeneratorScreen<T extends GelGeneratorContainer> extend
                 slotLabel = Component.translatable("jdte.screen.gel_slot");
             } else if (idx == GelGeneratorBE.FOOD_SLOT) {
                 slotLabel = Component.translatable("jdte.screen.food_slot");
-            } else if (idx >= GelGeneratorBE.INPUT_START_SLOT && idx < GelGeneratorBE.INPUT_START_SLOT + GelGeneratorBE.INPUT_SLOTS) {
+            } else if (((GelGeneratorBE) container.baseMachineBE).isInputIndex(idx)) {
                 slotLabel = Component.translatable("jdte.screen.input_slot");
-            } else if (idx >= GelGeneratorBE.OUTPUT_START_SLOT && idx < GelGeneratorBE.OUTPUT_START_SLOT + GelGeneratorBE.OUTPUT_SLOTS) {
+            } else if (((GelGeneratorBE) container.baseMachineBE).isOutputIndex(idx)) {
                 slotLabel = Component.translatable("jdte.screen.output_slot");
             }
             if (slotLabel != null) {
@@ -112,6 +113,9 @@ public abstract class GelGeneratorScreen<T extends GelGeneratorContainer> extend
     @Override
     public void init() {
         super.init();
+        if (getMenu().pageCount() > 1) {
+            addRenderableWidget(new MachineInventoryPageButton(getMenu(), getGuiLeft() + 125, getGuiTop() + 72));
+        }
         autoBalanceLocal = ((GelGeneratorContainer) container).isAutoBalanceInputs();
         var config = GuiUpgradeLayoutConfig.getInstance();
         autoBalanceWidget = new AutoBalanceWidget(

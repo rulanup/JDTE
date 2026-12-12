@@ -14,6 +14,8 @@ import com.jdte.common.items.EnergyOverloadUpgradeItem;
 import com.jdte.common.items.MixingUpgradeItem;
 import com.jdte.common.items.UltimateMixingParallelUpgradeItem;
 import com.jdte.common.blockentities.BioExtractorBE;
+import com.jdte.common.blockentities.AdvancedBioExtractorBE;
+import com.jdte.common.blockentities.ExtendedBioExtractorBE;
 import com.jdte.common.blockentities.FluidMixerBE;
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandler;
@@ -271,14 +273,7 @@ public class UpgradeHelper {
     }
 
     public static int getBaseFilterSlots(FilterBasicHandler handler) {
-        int slots = handler.getSlots();
-        int filterSlotsPerUpgrade = getFilterSlotsPerUpgrade();
-        if (slots <= filterSlotsPerUpgrade) {
-            return slots;
-        }
-
-        int remainder = slots % filterSlotsPerUpgrade;
-        return remainder == 0 ? filterSlotsPerUpgrade : remainder;
+        return ((FilterSlotLayout) handler).jdte$baseFilterSlots();
     }
 
     public static boolean hasBaseFilterSlots(BaseMachineBE machine) {
@@ -286,7 +281,8 @@ public class UpgradeHelper {
     }
 
     public static void trimInactiveFilterSlots(BaseMachineBE machine) {
-        if (!(machine instanceof FilterableBE filterable)) {
+        if (!(machine instanceof FilterableBE filterable)
+                || machine.getLevel() != null && machine.getLevel().isClientSide()) {
             return;
         }
 
@@ -552,6 +548,9 @@ public class UpgradeHelper {
         double baseRadius = machine instanceof FactoryPackerBE
                 ? JDTEConfig.COMMON.factoryPackerBaseRadius.get()
                 : JDTEConfig.COMMON.baseAreaRadius.get();
+        if (machine instanceof ExtendedBioExtractorBE) {
+            baseRadius *= ExtendedBioExtractorBE.BASE_RADIUS / (double) AdvancedBioExtractorBE.BASE_RADIUS;
+        }
         return baseRadius * (1 << rangeUpgrades);
     }
 

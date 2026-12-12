@@ -1,13 +1,9 @@
 package com.jdte.common.containers;
 
 import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
-import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandler;
 import com.direwolf20.justdirethings.common.containers.slots.FilterBasicSlot;
-import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.upgrades.UpgradeSlot;
-import com.jdte.common.upgrades.UpgradeType;
+import com.jdte.common.upgrades.FilterSlotLayout;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -15,13 +11,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class DynamicFilterSlot extends FilterBasicSlot {
     private final BaseMachineContainer container;
-    private final int baseFilterSlots;
     private final int col;
 
-    public DynamicFilterSlot(IItemHandler itemHandler, int col, int xPosition, int yPosition, BaseMachineContainer container, int baseFilterSlots) {
+    public DynamicFilterSlot(IItemHandler itemHandler, int col, int xPosition, int yPosition, BaseMachineContainer container) {
         super(itemHandler, col, xPosition, yPosition);
         this.container = container;
-        this.baseFilterSlots = baseFilterSlots;
         this.col = col;
     }
 
@@ -32,29 +26,8 @@ public class DynamicFilterSlot extends FilterBasicSlot {
         return 0;
     }
 
-    private int jdte$getFilterUpgradeCount() {
-        int count = 0;
-        boolean sawUpgradeSlot = false;
-        for (Slot slot : container.slots) {
-            if (slot instanceof UpgradeSlot) {
-                sawUpgradeSlot = true;
-                if (UpgradeHelper.isUpgrade(slot.getItem(), UpgradeType.FILTER)) {
-                    count++;
-                }
-            }
-        }
-        if (!sawUpgradeSlot && container.baseMachineBE != null) {
-            count = UpgradeHelper.countUpgrades(container.baseMachineBE, UpgradeType.FILTER);
-        }
-        return Math.min(count, UpgradeType.FILTER.getMaxPerMachine());
-    }
-
-    private int jdte$getActiveFilterSlots() {
-        return baseFilterSlots + jdte$getFilterUpgradeCount() * UpgradeHelper.getFilterSlotsPerUpgrade();
-    }
-
     private int jdte$getHandlerIndex() {
-        return jdte$getPage() * UpgradeHelper.getFilterSlotsPerUpgrade() + col;
+        return jdte$getPage() * FilterSlotLayout.PAGE_SIZE + col;
     }
 
     @Override
@@ -64,7 +37,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public boolean isActive() {
-        return jdte$getHandlerIndex() < jdte$getActiveFilterSlots();
+        return container instanceof FilterPageHolder holder && jdte$getHandlerIndex() < holder.jdte$getActiveFilterSlots();
     }
 
     // SlotItemHandler uses its own `index` field instead of calling getSlotIndex(),
@@ -72,12 +45,12 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public @NotNull ItemStack getItem() {
-        return getItemHandler().getStackInSlot(getSlotIndex());
+        return getSlotIndex() < getItemHandler().getSlots() ? getItemHandler().getStackInSlot(getSlotIndex()) : ItemStack.EMPTY;
     }
 
     @Override
     public void set(@NotNull ItemStack stack) {
-        if (isActive() || stack.isEmpty()) {
+        if (getSlotIndex() < getItemHandler().getSlots() && (isActive() || stack.isEmpty())) {
             ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(getSlotIndex(), stack);
             setChanged();
         }
@@ -85,7 +58,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public void initialize(@NotNull ItemStack stack) {
-        if (!(getItemHandler() instanceof IItemHandlerModifiable modifiable)) return;
+        if (getSlotIndex() >= getItemHandler().getSlots() || !(getItemHandler() instanceof IItemHandlerModifiable modifiable)) return;
         modifiable.setStackInSlot(getSlotIndex(), stack);
         setChanged();
     }
@@ -102,7 +75,7 @@ public class DynamicFilterSlot extends FilterBasicSlot {
 
     @Override
     public @NotNull ItemStack remove(int amount) {
-        return getItemHandler().extractItem(getSlotIndex(), amount, false);
+        return isActive() ? getItemHandler().extractItem(getSlotIndex(), amount, false) : ItemStack.EMPTY;
     }
 
     @Override

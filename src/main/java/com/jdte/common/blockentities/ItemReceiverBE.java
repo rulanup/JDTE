@@ -13,6 +13,7 @@ import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.autoioconfig.OverclockDirectTransferHelper;
 import com.jdte.setup.JDTEConfig;
+import com.jdte.common.machines.MachineInventoryLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -37,19 +38,18 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
     protected final ItemStackHandler itemHandler;
     private int transferRetryTicks;
     private int transferFailureBackoff;
-    private boolean transferMoved;
     private int incomingFilterFingerprint;
     private boolean incomingFilterFingerprintInitialized;
 
     protected ItemReceiverBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        MACHINE_SLOTS = STORAGE_SLOTS;
+        MACHINE_SLOTS = JDTEConfig.COMMON.senderStorageSlots.get();
         areaAffectingData = new AreaAffectingData(getBlockState().getValue(BlockStateProperties.FACING));
         // 设置默认半径为1，这样可以搜索相邻方块
         areaAffectingData.xRadius = 1;
         areaAffectingData.yRadius = 1;
         areaAffectingData.zRadius = 1;
-        itemHandler = new ItemStackHandler(STORAGE_SLOTS) {
+        itemHandler = new ItemStackHandler(MACHINE_SLOTS) {
             @Override
             protected void onContentsChanged(int slot) {
                 resetTransferBackoff();
@@ -85,20 +85,15 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
             return;
         }
         if (isActiveRedstone() && canRun()) {
-            if (OverclockDirectTransferHelper.isEnabled(this)) {
-                int moved = canRunDirectTransfer() ? OverclockDirectTransferHelper.transfer(this) : 0;
-                if (moved > 0) onDirectTransferSuccess();
-                updateTransferBackoff(moved > 0);
-                return;
-            }
-            transferMoved = false;
-            receiveItems();
-            updateTransferBackoff(transferMoved);
+            boolean moved = canRunTransfer() && (OverclockDirectTransferHelper.isEnabled(this)
+                    ? OverclockDirectTransferHelper.transfer(this) > 0 : receiveItems());
+            if (moved) onTransferSuccess();
+            updateTransferBackoff(moved);
         }
     }
 
-    protected void receiveItems() {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    protected boolean receiveItems() {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
 
         refreshIncomingFilterCache();
         int itemsToReceive = getItemsToReceive();
@@ -124,9 +119,10 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         }
 
         if (received > 0) {
-            transferMoved = true;
             setChanged();
+            return true;
         }
+        return false;
     }
 
     private int receiveItemsFromSide(ServerLevel serverLevel, BlockPos sourcePos, Direction side, int limit) {
@@ -195,7 +191,7 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         transferFailureBackoff = 0;
     }
 
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return true;
     }
 
@@ -209,7 +205,7 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         return isStackValidFilter(stack);
     }
 
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
     }
 
     private void refreshIncomingFilterCache() {
@@ -298,7 +294,18 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         if (tag.contains("inventory")) {
-            itemHandler.deserializeNBT(provider, tag.getCompound("inventory"));
+            var saved = tag.getCompound("inventory");
+            itemHandler.deserializeNBT(provider, saved);
+            if (level == null || !level.isClientSide()) {
+                int size = MachineInventoryLayout.retainedSlots(itemHandler, 0, itemHandler.getSlots(),
+                        JDTEConfig.COMMON.senderStorageSlots.get());
+                if (size != itemHandler.getSlots()) {
+                    var resized = saved.copy();
+                    resized.putInt("Size", size);
+                    itemHandler.deserializeNBT(provider, resized);
+                }
+            }
+            MACHINE_SLOTS = itemHandler.getSlots();
         }
         loadAreaSettings(tag);
         areaAffectingData.area = null;

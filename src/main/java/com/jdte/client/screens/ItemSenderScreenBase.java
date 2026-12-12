@@ -9,6 +9,7 @@ import com.direwolf20.justdirethings.client.screens.widgets.ToggleButton;
 import com.direwolf20.justdirethings.common.network.data.TickSpeedPayload;
 import com.jdte.common.containers.ItemSenderContainerBase;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
+import com.jdte.client.screens.util.MachineInventoryPageButton;
 import com.jdte.common.upgrades.UpgradeHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,14 @@ public abstract class ItemSenderScreenBase<T extends ItemSenderContainerBase> ex
     }
 
     protected abstract boolean useBasicLayout();
+
+    @Override
+    public void init() {
+        super.init();
+        if (getMenu().pageCount() > 1) {
+            addRenderableWidget(new MachineInventoryPageButton(getMenu(), getGuiLeft() + 125, getGuiTop() + 72));
+        }
+    }
 
     private int allowlistX(GuiUpgradeLayoutConfig config) {
         return useBasicLayout() ? config.getBasicItemSenderAllowlistX() : config.getItemSenderAllowlistX();
@@ -163,7 +172,7 @@ public abstract class ItemSenderScreenBase<T extends ItemSenderContainerBase> ex
     @Override
     protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderTooltip(guiGraphics, mouseX, mouseY);
-        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index < 9) {
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index < container.MACHINE_SLOTS) {
             guiGraphics.renderTooltip(font, ITEM_SLOT_TOOLTIP, mouseX, mouseY);
         }
     }

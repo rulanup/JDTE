@@ -1,6 +1,8 @@
 package com.jdte.common.blockentities;
 
+import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
 import com.jdte.setup.JDTEConfig;
 import net.minecraft.core.BlockPos;
@@ -124,9 +126,9 @@ public final class UltimateTimeWandTargetRuntime {
         }
         if (blockEntity instanceof CoalescedAcceleratedMachine coalesced) {
             int multiplier = 1;
-            if (blockEntity instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE machine) {
-                multiplier = com.jdte.common.upgrades.UpgradeHelper.getExecutionMultiplier(machine);
-                if (multiplier <= 0) {
+            if (blockEntity instanceof BaseMachineBE machine) {
+                multiplier = UpgradeHelper.getExecutionMultiplier(machine);
+                if (multiplier <= 0 || !UpgradeHelper.mayRunWithUpgrades(machine)) {
                     return new Result(requestedTicks, true, true, null);
                 }
             }
@@ -138,12 +140,12 @@ public final class UltimateTimeWandTargetRuntime {
         int executed = 0;
         int idleStreak = 0;
         for (; executed < requestedTicks && !blockEntity.isRemoved(); executed++) {
-            if (blockEntity instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE machine) {
+            if (blockEntity instanceof BaseMachineBE machine) {
                 if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControlledBE redstone
                         && !redstone.isActiveRedstoneTestOnly()) {
                     break;
                 }
-                if (!com.jdte.common.upgrades.UpgradeHelper.mayRunWithUpgrades(machine)) {
+                if (!UpgradeHelper.mayRunWithUpgrades(machine)) {
                     break;
                 }
                 if (!machine.canRun()) {

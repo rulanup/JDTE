@@ -12,6 +12,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.FluidMachineBE;
 import com.direwolf20.justdirethings.util.ItemStackKey;
 import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
 import com.jdte.common.blockentities.BioCrusherBE;
+import com.jdte.common.blockentities.BioExtractorBE;
 import com.jdte.common.blockentities.FluidMixerBE;
 import com.jdte.common.blockentities.FluidReceiverBE;
 import com.jdte.common.blockentities.FluidSenderBE;
@@ -344,14 +345,8 @@ public final class AutoIoTransferHelper {
         IFluidHandler fluidOutput = null;
 
         if (machine instanceof GelGeneratorBE generator) {
-            itemInputs = boundedSlots(handler,
-                    GelGeneratorBE.GEL_SLOT,
-                    GelGeneratorBE.FOOD_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT + 1,
-                    GelGeneratorBE.INPUT_START_SLOT + 2,
-                    GelGeneratorBE.INPUT_START_SLOT + 3);
-            itemOutputs = boundedSlots(handler, range(GelGeneratorBE.OUTPUT_START_SLOT, GelGeneratorBE.OUTPUT_SLOTS));
+            itemInputs = boundedSlots(handler, range(0, generator.outputStart()));
+            itemOutputs = boundedSlots(handler, range(generator.outputStart(), generator.outputSlots()));
             fluidInput = generator.getFluidTank();
             fluidOutput = generator.getOutputFluidTank();
         } else if (machine instanceof FluidMixerBE mixer) {
@@ -396,6 +391,9 @@ public final class AutoIoTransferHelper {
             fluidInput = sender.getFluidTank();
         } else if (machine instanceof FluidReceiverBE receiver) {
             fluidOutput = receiver.getFluidTank();
+        } else if (machine instanceof BioExtractorBE extractor) {
+            itemOutputs = allSlots(handler);
+            fluidOutput = extractor.getFluidTank();
         } else if (machine instanceof BioCrusherBE crusher) {
             itemOutputs = crusher.hasOutputInventory() ? boundedSlots(handler, range(0, crusher.getActiveOutputSlotCount())) : NO_SLOTS;
             fluidOutput = crusher.getFluidTank();

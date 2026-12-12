@@ -14,6 +14,7 @@ import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
+import com.jdte.common.capabilities.OutputFluidHandler;
 import com.jdte.common.recipes.BioExtractorRecipe;
 import com.jdte.common.recipes.BioFactoryOutput;
 import com.jdte.common.upgrades.JDTEFluidTank;
@@ -61,6 +62,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
     public final MachineEnergyStorage energyStorage;
     public final PoweredMachineContainerData poweredMachineData;
     public final JDTEFluidTank fluidTank;
+    private final IFluidHandler automationFluidHandler;
     public final FluidContainerData fluidContainerData;
     public final FilterData filterData = new FilterData();
     public final RedstoneControlData redstoneControlData = new RedstoneControlData();
@@ -88,6 +90,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
         poweredMachineData = new PoweredMachineContainerData(this);
 
         fluidTank = new JDTEFluidTank(getMaxMB(), f -> true);
+        automationFluidHandler = new OutputFluidHandler(fluidTank);
         fluidContainerData = new FluidContainerData(this);
 
         itemHandler = new ItemStackHandler(outputSlotCount) {
@@ -142,6 +145,10 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
 
     public IItemHandler getAutomationItemHandler() {
         return automationItemHandler;
+    }
+
+    public IFluidHandler getAutomationFluidHandler() {
+        return automationFluidHandler;
     }
 
     public int getOutputSlotCount() {
@@ -211,6 +218,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
     protected abstract int getMaxEntitiesPerTick();
 
     protected int getExtractInterval() {
+        if (UpgradeHelper.hasUltimateOverclock(this)) return 1;
         if (UpgradeHelper.hasCreativeUpgrade(this)) return OVERCLOCK_SCAN_INTERVAL;
         if (UpgradeHelper.countUpgrades(this, UpgradeType.OVERCLOCK) > 0) return OVERCLOCK_SCAN_INTERVAL;
         if (UpgradeHelper.countUpgrades(this, UpgradeType.UNDERCLOCK) > 0) return 40;
@@ -330,17 +338,8 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
 
             // Roll item outputs
             List<ItemStack> rolledItems = rollOutputs(recipe, living, serverLevel);
-            if (!canFitAll(rolledItems)) {
+            if (!storeOutputs(rolledItems, recipe.outputFluid().orElse(FluidStack.EMPTY))) {
                 continue;
-            }
-
-            // Execute extraction
-            if (recipe.outputFluid().isPresent()) {
-                fluidTank.fill(recipe.outputFluid().get(), IFluidHandler.FluidAction.EXECUTE);
-            }
-
-            for (ItemStack item : rolledItems) {
-                insertOutput(item);
             }
 
             if (energyCost > 0 && !UpgradeHelper.hasCreativeUpgrade(this)) {
@@ -421,25 +420,30 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
         return results;
     }
 
-    private boolean canFitAll(List<ItemStack> items) {
-        if (items.isEmpty()) return true;
-        ItemStackHandler copy = new ItemStackHandler(outputSlotCount);
+    private boolean storeOutputs(List<ItemStack> items, FluidStack fluid) {
+        ItemStackHandler planned = new ItemStackHandler(outputSlotCount);
         for (int i = 0; i < outputSlotCount; i++) {
-            copy.setStackInSlot(i, itemHandler.getStackInSlot(i).copy());
+            planned.setStackInSlot(i, itemHandler.getStackInSlot(i).copy());
         }
         for (ItemStack item : items) {
-            if (!ItemHandlerHelper.insertItemStacked(copy, item.copy(), false).isEmpty()) {
+            if (!ItemHandlerHelper.insertItemStacked(planned, item, false).isEmpty()) {
                 return false;
             }
         }
-        return true;
-    }
-
-    private void insertOutput(ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int i = 0; i < outputSlotCount && !remaining.isEmpty(); i++) {
-            remaining = itemHandler.insertItem(i, remaining, false);
+        if (!fluid.isEmpty()) {
+            FluidStack previous = fluidTank.getFluid().copy();
+            if (fluidTank.fill(fluid, IFluidHandler.FluidAction.EXECUTE) != fluid.getAmount()) {
+                fluidTank.setFluid(previous);
+                return false;
+            }
         }
+        for (int i = 0; i < outputSlotCount; i++) {
+            ItemStack next = planned.getStackInSlot(i);
+            if (!ItemStack.matches(next, itemHandler.getStackInSlot(i))) {
+                itemHandler.setStackInSlot(i, next);
+            }
+        }
+        return true;
     }
 
     private void playExtractionSound(ServerLevel level, LivingEntity entity, BioExtractorRecipe recipe) {
