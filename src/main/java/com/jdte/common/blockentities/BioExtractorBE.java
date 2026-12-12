@@ -218,6 +218,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
     protected abstract int getMaxEntitiesPerTick();
 
     protected int getExtractInterval() {
+        if (UpgradeHelper.hasUltimateOverclock(this)) return 1;
         if (UpgradeHelper.hasCreativeUpgrade(this)) return OVERCLOCK_SCAN_INTERVAL;
         if (UpgradeHelper.countUpgrades(this, UpgradeType.OVERCLOCK) > 0) return OVERCLOCK_SCAN_INTERVAL;
         if (UpgradeHelper.countUpgrades(this, UpgradeType.UNDERCLOCK) > 0) return 40;

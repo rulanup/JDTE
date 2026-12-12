@@ -824,7 +824,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     }
 
     public int getEffectiveTickSpeed(int original) {
-        if (UpgradeHelper.hasCreativeUpgrade(this)) return 1;
+        if (UpgradeHelper.hasUltimateOverclock(this) || UpgradeHelper.hasCreativeUpgrade(this)) return 1;
         if (UpgradeHelper.countUpgrades(this, com.jdte.common.upgrades.UpgradeType.OVERCLOCK) > 0) return Math.max(1, original / 2);
         if (UpgradeHelper.countUpgrades(this, com.jdte.common.upgrades.UpgradeType.UNDERCLOCK) > 0) return original * 2;
         return original;
