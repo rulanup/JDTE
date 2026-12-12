@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 
 public final class CamouflageData implements INBTSerializable<CompoundTag> {
     private final ConcurrentHashMap<Long, ResourceLocation> materials = new ConcurrentHashMap<>();
-    private long changed;
+    private java.util.Set<Long> changed = java.util.Set.of();
 
     public ResourceLocation material(BlockPos pos) { return materials.get(pos.asLong()); }
 
@@ -41,10 +41,23 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
         long key = pos.asLong();
         ResourceLocation previous = material == null ? data.materials.remove(key) : data.materials.put(key, material);
         if (Objects.equals(material, previous)) return;
-        data.changed = key;
+        data.changed = java.util.Set.of(key);
         chunk.setUnsaved(true);
         chunk.syncData(JDTEAttachments.CAMOUFLAGE);
         if (data.materials.isEmpty()) chunk.removeData(JDTEAttachments.CAMOUFLAGE);
+    }
+
+    public static void paintBatch(LevelChunk chunk, java.util.Map<Long, ResourceLocation> batch) {
+        var data = chunk.getData(JDTEAttachments.CAMOUFLAGE);
+        var changed = new HashSet<Long>();
+        batch.forEach((pos, material) -> {
+            if (!material.equals(data.materials.put(pos, material))) changed.add(pos);
+        });
+        if (changed.isEmpty()) return;
+        data.changed = changed;
+        chunk.setUnsaved(true);
+        chunk.syncData(JDTEAttachments.CAMOUFLAGE);
+        data.changed = java.util.Set.of();
     }
 
     @Override
@@ -75,8 +88,11 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
                 buf.writeVarInt(data.materials.size());
                 data.materials.forEach((pos, id) -> { buf.writeLong(pos); buf.writeResourceLocation(id); });
             } else {
-                buf.writeLong(data.changed);
-                buf.writeNullable(data.materials.get(data.changed), FriendlyByteBuf::writeResourceLocation);
+                buf.writeVarInt(data.changed.size());
+                for (long key : data.changed) {
+                    buf.writeLong(key);
+                    buf.writeNullable(data.materials.get(key), FriendlyByteBuf::writeResourceLocation);
+                }
             }
         }
 
@@ -97,11 +113,17 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
                 return data;
             }
             var data = previous == null ? new CamouflageData() : previous;
-            long key = buf.readLong();
-            var material = buf.readNullable(FriendlyByteBuf::readResourceLocation);
-            if (material == null) data.materials.remove(key); else data.materials.put(key, material);
-            var pos = BlockPos.of(key);
-            chunk.getLevel().setBlocksDirty(pos, Blocks.AIR.defaultBlockState(), chunk.getBlockState(pos));
+            int count = buf.readVarInt();
+            var sections = new HashSet<Integer>();
+            for (int i = 0; i < count; i++) {
+                long key = buf.readLong();
+                var material = buf.readNullable(FriendlyByteBuf::readResourceLocation);
+                if (material == null) data.materials.remove(key); else data.materials.put(key, material);
+                var pos = BlockPos.of(key);
+                if (count == 1) chunk.getLevel().setBlocksDirty(pos, Blocks.AIR.defaultBlockState(), chunk.getBlockState(pos));
+                else sections.add(pos.getY() >> 4);
+            }
+            for (int y : sections) CamouflageModel.dirtySection(chunk, y);
             return data;
         }
     }

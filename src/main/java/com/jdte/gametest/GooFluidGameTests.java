@@ -73,6 +73,21 @@ public final class GooFluidGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void patternFollowsStream(GameTestHelper helper) {
+        var pos = SOURCE.below().east();
+        helper.setBlock(pos, Blocks.STONE_STAIRS);
+        helper.setBlock(SOURCE, GooFluid.PATTERN.block.get());
+        var level = helper.getLevel();
+        var actual = helper.absolutePos(pos);
+        var sample = ResourceLocation.withDefaultNamespace("gold_block");
+        helper.runAfterDelay(12, () -> com.jdte.common.manager.GooFlowManager.samplePattern(level, helper.absolutePos(SOURCE), sample));
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.STONE_STAIRS, pos);
+            helper.assertTrue(sample.equals(com.jdte.common.blocks.CamouflageData.at(level.getChunkAt(actual), actual)), "Missing flowing coating");
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void nativeGooConvertsIron(GameTestHelper helper) {
         helper.setBlock(SOURCE.below(), Blocks.IRON_BLOCK);
         helper.setBlock(SOURCE, GooFluid.PRIMOGEL.block.get());

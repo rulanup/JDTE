@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.pattern_goo_fluid_type": "纹铸凝胶流体",
+  "block.jdte.pattern_goo_fluid_block": "纹铸凝胶流体",
+  "item.jdte.pattern_goo_fluid_bucket": "纹铸凝胶流体桶",
   "fluid_type.jdte.primogel_goo_fluid_type": "原初浆凝胶流体",
   "block.jdte.primogel_goo_fluid_block": "原初浆凝胶流体",
   "item.jdte.primogel_goo_fluid_bucket": "原初浆凝胶流体桶",

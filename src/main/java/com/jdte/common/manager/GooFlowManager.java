@@ -1,6 +1,13 @@
 package com.jdte.common.manager;
 
+import com.jdte.common.blocks.CamouflageData;
 import com.jdte.common.fluid.GooChunkData;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.LiquidBlock;
 import com.jdte.common.fluid.GooChunkData.Source;
 import com.jdte.common.fluid.GooFluid;
 import com.jdte.common.fluid.GooLiquidBlock;
@@ -25,6 +32,8 @@ public final class GooFlowManager {
     private static final Direction[] FACES = Direction.values();
     private final LongLinkedOpenHashSet pending = new LongLinkedOpenHashSet();
     private final TreeMap<Long, LongOpenHashSet> expiry = new TreeMap<>();
+    private final Long2ObjectOpenHashMap<ResourceLocation> painted = new Long2ObjectOpenHashMap<>();
+    private final Map<LevelChunk, Map<Long, ResourceLocation>> paintBatch = new IdentityHashMap<>();
     private final GooContactHandler contacts = new GooContactHandler();
 
     public static GooFlowManager get(ServerLevel level) {
@@ -86,6 +95,7 @@ public final class GooFlowManager {
         var manager = get(level);
         long key = pos.asLong();
         manager.pending.remove(key);
+        manager.painted.remove(key);
         manager.forget(key, data.sources.remove(key));
         data.flow.remove(key);
         if (data.sources.isEmpty() && data.flow.isEmpty()) chunk.removeData(JDTEAttachments.GOO_FLOWS);
@@ -100,10 +110,14 @@ public final class GooFlowManager {
             else {
                 forget(key, entry.getValue());
                 pending.remove(key);
+                painted.remove(key);
             }
         }
         if (loaded) pending.addAll(data.flow);
-        else pending.removeAll(data.flow);
+        else {
+            pending.removeAll(data.flow);
+            for (long key : data.flow) painted.remove(key);
+        }
     }
 
     @Nullable
@@ -151,6 +165,34 @@ public final class GooFlowManager {
         return pos;
     }
 
+    public static boolean samplePattern(ServerLevel level, BlockPos pos, ResourceLocation sample) {
+        var source = sourceAt(level, pos);
+        if (source == null || !source.contents().is(GooFluid.PATTERN.source.get()) || source.expires() <= level.getGameTime()) return false;
+        source.contents().set(JDTEDataComponents.BUILDING_SAMPLE.get(), sample);
+        level.getChunkAt(pos).setUnsaved(true);
+        queue(level, pos);
+        return true;
+    }
+
+    private void paint(ServerLevel level, BlockPos pos, Source source) {
+        var sample = source.contents().get(JDTEDataComponents.BUILDING_SAMPLE.get());
+        if (sample == null || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(sample)) return;
+        boolean propagate = !sample.equals(painted.put(pos.asLong(), sample));
+        for (var face : FACES) {
+            var target = pos.relative(face);
+            if (!level.hasChunkAt(target)) continue;
+            var state = level.getBlockState(target);
+            if (state.is(GooFluid.PATTERN.block.get())) {
+                if (propagate) queue(level, target);
+            } else if (!state.isAir() && !(state.getBlock() instanceof LiquidBlock)) {
+                var chunk = level.getChunkAt(target);
+                if (!sample.equals(CamouflageData.at(chunk, target))) {
+                    paintBatch.computeIfAbsent(chunk, ignored -> new HashMap<>()).putIfAbsent(target.asLong(), sample);
+                }
+            }
+        }
+    }
+
     public void tick(ServerLevel level) {
         long now = level.getGameTime();
         for (int i = 0; i < EXPIRY_BUDGET && !expiry.isEmpty() && expiry.firstKey() <= now; i++) {
@@ -182,10 +224,18 @@ public final class GooFlowManager {
             }
             var source = sourceAt(level, origin);
             if (source == null || source.expires() <= now || !source.contents().is(block.kind.source.get())) continue;
+            if (block.kind == GooFluid.PATTERN) {
+                paint(level, pos, source);
+                continue;
+            }
             for (var face : FACES) {
                 var target = pos.relative(face);
                 if (level.hasChunkAt(target)) contacts.apply(level, target, face, block.kind);
             }
+        }
+        if (!paintBatch.isEmpty()) {
+            paintBatch.forEach(CamouflageData::paintBatch);
+            paintBatch.clear();
         }
     }
 }

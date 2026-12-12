@@ -1,4 +1,7 @@
 {
+  "fluid_type.jdte.pattern_goo_fluid_type": "Pattern Goo Fluid",
+  "block.jdte.pattern_goo_fluid_block": "Pattern Goo Fluid",
+  "item.jdte.pattern_goo_fluid_bucket": "Pattern Goo Fluid Bucket",
   "fluid_type.jdte.primogel_goo_fluid_type": "Primogel Goo Fluid",
   "block.jdte.primogel_goo_fluid_block": "Primogel Goo Fluid",
   "item.jdte.primogel_goo_fluid_bucket": "Primogel Goo Fluid Bucket",

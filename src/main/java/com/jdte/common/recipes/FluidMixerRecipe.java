@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -66,6 +65,16 @@ public record FluidMixerRecipe(FluidStack fluidInputA, FluidStack fluidInputB,
         return tankB.is(fluidInputB.getFluid()) ? fluidInputB.getAmount() : fluidInputA.getAmount();
     }
 
+    public FluidStack resultFor(ItemStack catalyst) {
+        if (!(output.getFluidType() instanceof com.jdte.common.fluid.GooFluid.Type type)) return output;
+        var result = output.copy();
+        if (type.kind == com.jdte.common.fluid.GooFluid.PATTERN) {
+            var key = com.jdte.setup.JDTEDataComponents.BUILDING_SAMPLE.get();
+            result.set(key, catalyst.get(key));
+        }
+        return result;
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return false;
@@ -114,14 +123,6 @@ public record FluidMixerRecipe(FluidStack fluidInputA, FluidStack fluidInputB,
     }
 
     public static final class Serializer implements RecipeSerializer<FluidMixerRecipe> {
-        private static final StreamCodec<RegistryFriendlyByteBuf, FluidStack> FLUID_STACK_CODEC = StreamCodec.of(
-                (buf, stack) -> {
-                    ByteBufCodecs.holderRegistry(Registries.FLUID).encode(buf, stack.getFluid().builtInRegistryHolder());
-                    ByteBufCodecs.INT.encode(buf, stack.getAmount());
-                },
-                buf -> new FluidStack(ByteBufCodecs.holderRegistry(Registries.FLUID).decode(buf).value(),
-                        ByteBufCodecs.INT.decode(buf)));
-
         private static final MapCodec<FluidMixerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 FluidStack.CODEC.fieldOf("fluid_input_a").forGetter(FluidMixerRecipe::fluidInputA),
                 FluidStack.CODEC.optionalFieldOf("fluid_input_b", FluidStack.EMPTY).forGetter(FluidMixerRecipe::fluidInputB),
@@ -141,15 +142,15 @@ public record FluidMixerRecipe(FluidStack fluidInputA, FluidStack fluidInputB,
             return new StreamCodec<>() {
                 @Override
                 public FluidMixerRecipe decode(RegistryFriendlyByteBuf buffer) {
-                    FluidStack a = FLUID_STACK_CODEC.decode(buffer);
+                    FluidStack a = FluidStack.STREAM_CODEC.decode(buffer);
                     FluidStack b = ByteBufCodecs.BOOL.decode(buffer)
-                            ? FLUID_STACK_CODEC.decode(buffer)
+                            ? FluidStack.STREAM_CODEC.decode(buffer)
                             : FluidStack.EMPTY;
                     boolean hasItem = ByteBufCodecs.BOOL.decode(buffer);
                     Optional<InputItem> item = hasItem
                             ? Optional.of(InputItem.STREAM_CODEC.decode(buffer))
                             : Optional.empty();
-                    FluidStack out = FLUID_STACK_CODEC.decode(buffer);
+                    FluidStack out = FluidStack.STREAM_CODEC.decode(buffer);
                     int ticks = ByteBufCodecs.VAR_INT.decode(buffer);
                     int energy = ByteBufCodecs.VAR_INT.decode(buffer);
                     return new FluidMixerRecipe(a, b, item, out, ticks, energy);
@@ -157,14 +158,14 @@ public record FluidMixerRecipe(FluidStack fluidInputA, FluidStack fluidInputB,
 
                 @Override
                 public void encode(RegistryFriendlyByteBuf buffer, FluidMixerRecipe recipe) {
-                    FLUID_STACK_CODEC.encode(buffer, recipe.fluidInputA());
+                    FluidStack.STREAM_CODEC.encode(buffer, recipe.fluidInputA());
                     ByteBufCodecs.BOOL.encode(buffer, !recipe.fluidInputB().isEmpty());
                     if (!recipe.fluidInputB().isEmpty()) {
-                        FLUID_STACK_CODEC.encode(buffer, recipe.fluidInputB());
+                        FluidStack.STREAM_CODEC.encode(buffer, recipe.fluidInputB());
                     }
                     ByteBufCodecs.BOOL.encode(buffer, recipe.itemInput().isPresent());
                     recipe.itemInput().ifPresent(item -> InputItem.STREAM_CODEC.encode(buffer, item));
-                    FLUID_STACK_CODEC.encode(buffer, recipe.output());
+                    FluidStack.STREAM_CODEC.encode(buffer, recipe.output());
                     ByteBufCodecs.VAR_INT.encode(buffer, recipe.processTicks());
                     ByteBufCodecs.VAR_INT.encode(buffer, recipe.energy());
                 }

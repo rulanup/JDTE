@@ -311,7 +311,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
         }
 
         // 检查输出空间
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (!canOutputFluid(outputResult)) {
             resetProgress();
             return;
@@ -393,7 +393,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
             resetProgress();
             return;
         }
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (!canOutputFluid(outputResult)) {
             return;
         }
@@ -477,10 +477,10 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
             }
         }
 
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (outputResult.getAmount() > 0) {
             FluidStack existing = outputTank.getFluid();
-            if (!existing.isEmpty() && !existing.is(outputResult.getFluid())) {
+            if (!existing.isEmpty() && !FluidStack.isSameFluidSameComponents(existing, outputResult)) {
                 return 0;
             }
             int availableOutputSpace = outputTank.getCapacity() - outputTank.getFluidAmount();

@@ -33,7 +33,8 @@ public enum GooFluid {
     ROCKMARROW(1, false, 0xffa6c499),
     EMBERCALYX(2, false, 0xffe26e41),
     STARPENDANT(3, false, 0xff749dfd),
-    DUSKTIDE(4, false, 0xff6745a9);
+    DUSKTIDE(4, false, 0xff6745a9),
+    PATTERN(0, false, 0xffe7bc69);
 
     public static final int DURATION = 12000;
     public final int tier;
@@ -78,6 +79,7 @@ public enum GooFluid {
 
     public static void copyData(DataComponentHolder from, MutableDataComponentHolder to) {
         copy(from, to, JDTEDataComponents.GOO_TIME.get());
+        copy(from, to, JDTEDataComponents.BUILDING_SAMPLE.get());
     }
 
     private static <T> void copy(DataComponentHolder from, MutableDataComponentHolder to, DataComponentType<T> key) {
