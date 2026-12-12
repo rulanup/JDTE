@@ -53,24 +53,32 @@ public class JDTEItems {
 
     public static final DeferredHolder<Item, BlockItem> ROCKMARROW_GOO =
             blockItem("rockmarrow_goo", JDTEBlocks.ROCKMARROW_GOO);
+    public static final DeferredHolder<Item, Item> RAW_ROCKVEIN_IRON =
+            ITEMS.register("raw_rockvein_iron", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> RAW_ROCKVEIN_IRON_CLUSTER =
             blockItem("raw_rockvein_iron_cluster", JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER);
     public static final DeferredHolder<Item, Item> ROCKVEIN_IRON_INGOT =
             ITEMS.register("rockvein_iron_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EMBERCALYX_GOO =
             blockItem("embercalyx_goo", JDTEBlocks.EMBERCALYX_GOO);
+    public static final DeferredHolder<Item, Item> RAW_ASHBLOOM_GOLD =
+            ITEMS.register("raw_ashbloom_gold", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> RAW_ASHBLOOM_GOLD_CLUSTER =
             blockItem("raw_ashbloom_gold_cluster", JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER);
     public static final DeferredHolder<Item, Item> ASHBLOOM_GOLD_INGOT =
             ITEMS.register("ashbloom_gold_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> STARPENDANT_GOO =
             blockItem("starpendant_goo", JDTEBlocks.STARPENDANT_GOO);
+    public static final DeferredHolder<Item, Item> RAW_STARPRISM =
+            ITEMS.register("raw_starprism", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> RAW_STARPRISM_CLUSTER =
             blockItem("raw_starprism_cluster", JDTEBlocks.RAW_STARPRISM_CLUSTER);
     public static final DeferredHolder<Item, Item> STARPRISM_INGOT =
             ITEMS.register("starprism_ingot", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> DUSKTIDE_GOO =
             blockItem("dusktide_goo", JDTEBlocks.DUSKTIDE_GOO);
+    public static final DeferredHolder<Item, Item> RAW_TIDE_ETCHED_ALLOY =
+            ITEMS.register("raw_tide_etched_alloy", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> RAW_TIDE_ETCHED_ALLOY_CLUSTER =
             blockItem("raw_tide_etched_alloy_cluster", JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER);
     public static final DeferredHolder<Item, Item> TIDE_ETCHED_ALLOY_INGOT =

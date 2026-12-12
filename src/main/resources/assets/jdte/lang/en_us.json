@@ -1,4 +1,8 @@
 {
+  "item.jdte.raw_tide_etched_alloy": "Raw Tide-Etched Alloy",
+  "item.jdte.raw_starprism": "Raw Starprism",
+  "item.jdte.raw_ashbloom_gold": "Raw Ashbloom Gold",
+  "item.jdte.raw_rockvein_iron": "Raw Rockvein Iron",
   "block.jdte.parasitic_goo": "Parasitic Goo",
   "jdte.parasitic_goo.active": "Colony active · %s machines · radius %s",
   "jdte.parasitic_goo.paused": "Colony paused · radius %2$s",

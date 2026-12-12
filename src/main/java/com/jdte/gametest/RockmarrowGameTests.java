@@ -86,13 +86,13 @@ public final class RockmarrowGameTests {
             var pos = helper.absolutePos(SAMPLE);
             var drops = Block.getDrops(level.getBlockState(pos), level, pos, null, null,
                     new ItemStack(Items.STONE_PICKAXE));
-            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(JDTEItems.RAW_ROCKVEIN_IRON_CLUSTER.get()),
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(JDTEItems.RAW_ROCKVEIN_IRON.get()),
                     "Catalyzed cluster should be mined with a stone pickaxe");
             var input = new SingleRecipeInput(drops.getFirst());
             var result = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level)
                     .orElseThrow().value().assemble(input, level.registryAccess());
-            helper.assertTrue(result.is(JDTEItems.ROCKVEIN_IRON_INGOT.get()) && result.getCount() == 9,
-                    "Smelting the cluster should return nine rockvein iron ingots");
+            helper.assertTrue(result.is(JDTEItems.ROCKVEIN_IRON_INGOT.get()) && result.getCount() == 1,
+                    "Smelting raw iron should return one rockvein iron ingot");
             var sender = level.getRecipeManager().byKey(JDTE.id("basic_item_sender")).orElseThrow().value();
             helper.assertTrue(sender.getIngredients().stream().anyMatch(ingredient -> ingredient.test(result)),
                     "The basic item sender should use rockvein iron");
@@ -173,11 +173,11 @@ public final class RockmarrowGameTests {
             helper.assertTrue(mother.sourceBlock() == ore, "Ore conversion should retain the original ore");
             var pos = helper.absolutePos(SAMPLE);
             var drops = Block.getDrops(level.getBlockState(pos), level, pos, null, null, Items.IRON_PICKAXE.getDefaultInstance());
-            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(cluster.asItem()), "Mine the fixed cluster");
+            helper.assertTrue(drops.size() == 1 && BuiltInRegistries.ITEM.getKey(drops.getFirst().getItem()).getPath().equals(BuiltInRegistries.BLOCK.getKey(cluster).getPath().replace("_cluster", "")) && drops.getFirst().getCount() >= 3 && drops.getFirst().getCount() <= 4, "Mine the fixed cluster");
             var recipe = level.getRecipeManager().getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(drops.getFirst()), level)
                     .orElseThrow().value();
             var result = recipe.getResultItem(level.registryAccess());
-            helper.assertTrue(result.is(ingot.getItem()) && result.getCount() == 9, "A fixed cluster should smelt into nine ingots");
+            helper.assertTrue(result.is(ingot.getItem()) && result.getCount() == 1, "Each raw mineral should smelt into one ingot");
             var gooId = BuiltInRegistries.BLOCK.getKey(goo);
             var gooRecipe = level.getRecipeManager().byKey(gooId).orElseThrow().value();
             helper.assertTrue(gooRecipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(previousIngot)),

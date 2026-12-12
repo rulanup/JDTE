@@ -2,11 +2,11 @@
   "type": "minecraft:blasting",
   "category": "misc",
   "ingredient": {
-    "item": "jdte:raw_tide_etched_alloy_cluster"
+    "item": "jdte:raw_tide_etched_alloy"
   },
   "result": {
     "id": "jdte:tide_etched_alloy_ingot",
-    "count": 9
+    "count": 1
   },
   "experience": 2.0,
   "cookingtime": 100

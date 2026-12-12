@@ -1,4 +1,8 @@
 {
+  "item.jdte.raw_tide_etched_alloy": "粗回刻合金",
+  "item.jdte.raw_starprism": "粗星棱",
+  "item.jdte.raw_ashbloom_gold": "粗烬花金",
+  "item.jdte.raw_rockvein_iron": "粗岩纹铁",
   "block.jdte.parasitic_goo": "寄生凝胶",
   "jdte.parasitic_goo.active": "寄生活跃 · %s 台机器 · 半径 %s 格",
   "jdte.parasitic_goo.paused": "寄生暂停 · 半径 %2$s 格",
