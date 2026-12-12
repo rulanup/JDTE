@@ -1,4 +1,8 @@
 {
+  "block.jdte.rockvein_iron_block": "Block of Rockvein Iron",
+  "block.jdte.ashbloom_gold_block": "Block of Ashbloom Gold",
+  "block.jdte.starprism_block": "Block of Starprism",
+  "block.jdte.tide_etched_alloy_block": "Block of Tide-Etched Alloy",
   "jdte.clone.area": "Work area %s  [%s] → [%s]",
   "jdte.clone.area_limit": "Select 1 to 32×9×32 blocks within the world border",
   "jdte.clone.area_help": "Left-click two corners, Ctrl + scroll to resize, sneak + left-click to clear",

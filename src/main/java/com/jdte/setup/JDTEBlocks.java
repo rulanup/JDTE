@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import com.jdte.common.blocks.*;
 import com.jdte.common.solar.SolarPanelTier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -27,6 +28,15 @@ public class JDTEBlocks {
             BLOCKS.register("starpendant_goo", () -> new CatalysisGooBlock(3));
     public static final DeferredHolder<Block, CatalysisGooBlock> DUSKTIDE_GOO =
             BLOCKS.register("dusktide_goo", () -> new CatalysisGooBlock(4));
+    public static final DeferredHolder<Block, Block> ROCKVEIN_IRON_BLOCK =
+            BLOCKS.register("rockvein_iron_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
+    public static final DeferredHolder<Block, Block> ASHBLOOM_GOLD_BLOCK =
+            BLOCKS.register("ashbloom_gold_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.GOLD_BLOCK)));
+    public static final DeferredHolder<Block, Block> STARPRISM_BLOCK =
+            BLOCKS.register("starprism_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.DIAMOND_BLOCK)));
+    public static final DeferredHolder<Block, Block> TIDE_ETCHED_ALLOY_BLOCK =
+            BLOCKS.register("tide_etched_alloy_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.NETHERITE_BLOCK)));
+
     public static final DeferredHolder<Block, BaseRawOre> RAW_ROCKVEIN_IRON_CLUSTER =
             BLOCKS.register("raw_rockvein_iron_cluster",
                     () -> new BaseRawOre(mineralClusterProperties(4.0F)));

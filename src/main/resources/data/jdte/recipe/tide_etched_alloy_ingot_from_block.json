@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:tide_etched_alloy_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:tide_etched_alloy_ingot",
+    "count": 9
+  }
+}

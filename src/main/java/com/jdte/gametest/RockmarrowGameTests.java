@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -42,6 +43,26 @@ public final class RockmarrowGameTests {
     private static final BlockPos SAMPLE = GOO.east();
 
     private RockmarrowGameTests() {
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void mineralBlocksRoundTrip(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (String metal : List.of("rockvein_iron", "ashbloom_gold", "starprism", "tide_etched_alloy")) {
+            var ingot = BuiltInRegistries.ITEM.get(ResourceLocation.parse("jdte:" + metal + "_ingot"));
+            var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("jdte:" + metal + "_block"));
+            var grid = CraftingInput.of(3, 3, java.util.Collections.nCopies(9, ingot.getDefaultInstance()));
+            var packed = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow()
+                    .value().assemble(grid, level.registryAccess());
+            helper.assertTrue(packed.is(block.asItem()) && packed.getCount() == 1, metal + " packing");
+            var single = CraftingInput.of(1, 1, List.of(packed));
+            var unpacked = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, single, level).orElseThrow()
+                    .value().assemble(single, level.registryAccess());
+            helper.assertTrue(unpacked.is(ingot) && unpacked.getCount() == 9, metal + " unpacking");
+            helper.assertTrue(MineralCatalysisHelper.find(level, block.defaultBlockState(), 4) == null,
+                    metal + " storage should not count as ore");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "solar_empty", timeoutTicks = 120)

@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
+    "jdte:tide_etched_alloy_block",
+    "jdte:starprism_block",
+    "jdte:ashbloom_gold_block",
+    "jdte:rockvein_iron_block",
     "jdte:clone_chamber",
     "jdte:clone_life_support",
     "jdte:raw_rockvein_iron_cluster",

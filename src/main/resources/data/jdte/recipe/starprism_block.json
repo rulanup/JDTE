@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:starprism_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:starprism_block"
+  }
+}

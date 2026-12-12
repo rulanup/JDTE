@@ -8,18 +8,22 @@ item_ids:
   - jdte:raw_rockvein_iron
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
+  - jdte:rockvein_iron_block
   - jdte:embercalyx_goo
   - jdte:raw_ashbloom_gold
   - jdte:raw_ashbloom_gold_cluster
   - jdte:ashbloom_gold_ingot
+  - jdte:ashbloom_gold_block
   - jdte:starpendant_goo
   - jdte:raw_starprism
   - jdte:raw_starprism_cluster
   - jdte:starprism_ingot
+  - jdte:starprism_block
   - jdte:dusktide_goo
   - jdte:raw_tide_etched_alloy
   - jdte:raw_tide_etched_alloy_cluster
   - jdte:tide_etched_alloy_ingot
+  - jdte:tide_etched_alloy_block
   - jdte:mineral_mother_rock
 ---
 
@@ -62,3 +66,7 @@ Rockvein Iron makes basic item and fluid endpoints, Goo Activators, Capacity Upg
 Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.
 
 Growth follows budding amethyst: one chance in five per random tick, one random face and four stages. Higher mineral goo converts any lower mineral goo to its own tier. The Extended Gel Generator accepts all four mineral goos to make imprinted rocks, raw minerals and upgraded goo.
+
+## Storage blocks
+
+Craft nine matching ingots into a block. Place the block in a crafting grid to recover all nine ingots.

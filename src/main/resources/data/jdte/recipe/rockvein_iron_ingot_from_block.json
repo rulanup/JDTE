@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:rockvein_iron_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:rockvein_iron_ingot",
+    "count": 9
+  }
+}

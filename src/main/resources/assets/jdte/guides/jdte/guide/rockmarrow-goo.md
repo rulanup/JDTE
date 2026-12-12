@@ -8,18 +8,22 @@ item_ids:
   - jdte:raw_rockvein_iron
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
+  - jdte:rockvein_iron_block
   - jdte:embercalyx_goo
   - jdte:raw_ashbloom_gold
   - jdte:raw_ashbloom_gold_cluster
   - jdte:ashbloom_gold_ingot
+  - jdte:ashbloom_gold_block
   - jdte:starpendant_goo
   - jdte:raw_starprism
   - jdte:raw_starprism_cluster
   - jdte:starprism_ingot
+  - jdte:starprism_block
   - jdte:dusktide_goo
   - jdte:raw_tide_etched_alloy
   - jdte:raw_tide_etched_alloy_cluster
   - jdte:tide_etched_alloy_ingot
+  - jdte:tide_etched_alloy_block
   - jdte:mineral_mother_rock
 ---
 
@@ -62,3 +66,7 @@ item_ids:
 星棱锭用于八槽扩展升级、高级时间加速器、大型温室和大型矿物提取器。回刻合金用于终极超频、终极容量、终极混合并行和能量过载。时间设备还需要相应的 JDT 时间材料；已有机器继续按原有能量和流体规则运行。
 
 与原版紫水晶母岩一样，生长取决于随机刻。每次随机刻有 1/5 的机会尝试一个方向，共四个阶段。高档凝胶能把相邻的任一低档矿化凝胶转成自己的档位。扩展凝胶发生器也可装入这四档凝胶，制造带样本的母岩、粗矿和升档凝胶。
+
+## 矿块收纳
+
+四种锭均可在工作台摆满九格压成矿块。将矿块放入合成栏可拆回九个对应的锭。

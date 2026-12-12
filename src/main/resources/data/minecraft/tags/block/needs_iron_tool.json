@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "jdte:tide_etched_alloy_block",
+    "jdte:starprism_block",
+    "jdte:ashbloom_gold_block",
     "jdte:raw_ashbloom_gold_cluster",
     "jdte:raw_starprism_cluster",
     "jdte:raw_tide_etched_alloy_cluster"

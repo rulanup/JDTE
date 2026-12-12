@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:rockvein_iron_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:rockvein_iron_block"
+  }
+}
