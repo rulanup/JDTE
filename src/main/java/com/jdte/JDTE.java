@@ -99,6 +99,7 @@ public class JDTE {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(JDTEPacketHandler::registerNetworking);
         NeoForge.EVENT_BUS.addListener(JDTECommands::register);
+        NeoForge.EVENT_BUS.addListener(com.jdte.common.player.CloneLaborHelper::onPickup);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onClone);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onRespawn);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogin);

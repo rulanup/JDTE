@@ -77,6 +77,7 @@ import com.jdte.common.network.handler.UltimatePortalGunPacket;
 import com.jdte.common.network.handler.WrenchAreaAdjustPacket;
 import com.jdte.common.network.handler.WrenchAreaAdjustResultPacket;
 import com.jdte.common.network.handler.WrenchAreaSelectionPacket;
+import com.jdte.common.network.data.LaborAreaPayload;
 import com.jdte.common.network.handler.SpawnEggRecipeSyncPacket;
 import com.jdte.common.network.handler.LootFabricatorLootSyncPacket;
 import com.jdte.common.network.handler.MineralSurveySyncPacket;
@@ -99,6 +100,7 @@ public class JDTEPacketHandler {
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.GooSpreadRenderer.update(payload)));
         registrar.playToClient(com.jdte.common.network.data.TerrainBloomPayload.TYPE, com.jdte.common.network.data.TerrainBloomPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.TerrainBloomEffects.show(payload)));
+        registrar.playToServer(LaborAreaPayload.TYPE, LaborAreaPayload.CODEC, LaborAreaPayload::handle);
         registrar.playToServer(OpenPlayerClonePayload.TYPE, OpenPlayerClonePayload.STREAM_CODEC, OpenPlayerClonePayload::handle);
         registrar.playToClient(CloneAppearancePayload.TYPE, CloneAppearancePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.entityrenders.CloneAppearanceEvents.update(payload)));

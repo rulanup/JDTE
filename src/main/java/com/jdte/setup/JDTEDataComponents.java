@@ -1,6 +1,7 @@
 package com.jdte.setup;
 
 import com.jdte.JDTE;
+import com.jdte.common.items.CloneLaborModuleItem.Area;
 import com.jdte.common.items.CraftingPatternData;
 import com.jdte.common.items.EntitySample;
 import com.jdte.common.minerals.MineralSurveyData;
@@ -19,6 +20,9 @@ public final class JDTEDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, JDTE.MODID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Area>> LABOR_AREA =
+            DATA_COMPONENTS.register("labor_area", () -> DataComponentType.<Area>builder().persistent(Area.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Area.CODEC)).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MINERAL_SOURCE =
             DATA_COMPONENTS.register("mineral_source", () -> DataComponentType.<ResourceLocation>builder()
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());

@@ -1,4 +1,7 @@
 {
+  "jdte.clone.area": "工作范围 %s  [%s] → [%s]",
+  "jdte.clone.area_limit": "工作范围需在世界边界内，最小 1 格，最大 32×9×32",
+  "jdte.clone.area_help": "左键选两角，Ctrl + 滚轮调面，潜行左键清除",
   "jdte.screen.player_clone.apply_form": "应用生物外观",
   "jdte.screen.player_clone.clear_form": "恢复玩家外观",
   "jdte.clone.form": "生物外观 · %s",

@@ -1,4 +1,7 @@
 {
+  "jdte.clone.area": "Work area %s  [%s] → [%s]",
+  "jdte.clone.area_limit": "Select 1 to 32×9×32 blocks within the world border",
+  "jdte.clone.area_help": "Left-click two corners, Ctrl + scroll to resize, sneak + left-click to clear",
   "jdte.screen.player_clone.apply_form": "Apply form",
   "jdte.screen.player_clone.clear_form": "Restore skin",
   "jdte.clone.form": "Appearance · %s",

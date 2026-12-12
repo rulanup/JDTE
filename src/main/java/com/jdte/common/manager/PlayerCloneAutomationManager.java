@@ -455,7 +455,7 @@ public final class PlayerCloneAutomationManager {
         private boolean resume() {
             int command = data.work.command;
             acting = true;
-            if (command == LABOR) return CloneLaborHelper.modules(actor, data.coreTier()) != 0;
+            if (command == LABOR) return !CloneLaborHelper.modules(actor, data.coreTier()).empty();
             if (command == STANCE) {
                 stance = data.work.stance;
                 System.arraycopy(data.work.intervals, 0, intervals, 0, intervals.length);
@@ -595,9 +595,11 @@ public final class PlayerCloneAutomationManager {
             Vec3 before = actor.position();
             ticking = true;
             try {
+                var modules = CloneLaborHelper.modules(actor, data.coreTier());
+                actor.setPickupModule(modules.recovery().isEmpty() ? modules.harvest() : modules.recovery());
                 actor.act(input, shell);
                 if (acting && time % 20 == 0 && actor.isAlive()) {
-                    CloneLaborHelper.work(actor, data.coreTier(), time / 20);
+                    CloneLaborHelper.work(actor, modules, time / 20);
                 }
             } finally {
                 ticking = false;

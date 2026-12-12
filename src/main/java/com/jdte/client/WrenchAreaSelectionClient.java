@@ -4,6 +4,10 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.jdte.client.renderers.AreaPreviewRenderBatch;
 import com.jdte.common.items.EclipseAlloyWrenchItem;
+import com.jdte.common.items.CloneLaborModuleItem;
+import com.jdte.common.items.CloneLaborModuleItem.Action;
+import com.jdte.common.network.data.LaborAreaPayload;
+import com.jdte.setup.JDTEDataComponents;
 import com.jdte.common.network.data.WrenchAreaSelectionPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -39,7 +43,7 @@ public final class WrenchAreaSelectionClient {
 
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.screen != null || !isHoldingWrench(player)) {
+        if (player == null || minecraft.screen != null || !isHoldingWrench(player) && !holdingModule(player)) {
             return;
         }
         if (attackHandled) {
@@ -48,6 +52,15 @@ public final class WrenchAreaSelectionClient {
         }
         attackHandled = true;
 
+        if (holdingModule(player)) {
+            cancelAttack(event);
+            if (player.isShiftKeyDown()) {
+                PacketDistributor.sendToServer(new LaborAreaPayload(Action.CLEAR, BlockPos.ZERO, Direction.UP));
+            } else if (minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+                PacketDistributor.sendToServer(new LaborAreaPayload(Action.PICK, hit.getBlockPos(), hit.getDirection()));
+            }
+            return;
+        }
         if (player.isShiftKeyDown()) {
             boolean hadSelection = firstCorner != null;
             clearSelection();
@@ -106,21 +119,23 @@ public final class WrenchAreaSelectionClient {
     }
 
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
-        if (event.isCanceled() || secondCorner == null || !Screen.hasControlDown()) {
+        if (event.isCanceled() || !Screen.hasControlDown()) {
             return;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.screen != null || !isHoldingWrench(player)) {
+        if (player == null || minecraft.screen != null || !isHoldingWrench(player) && !holdingModule(player)) {
             return;
         }
 
         int delta = event.getScrollDeltaY() > 0.0D ? 1 : event.getScrollDeltaY() < 0.0D ? -1 : 0;
         if (delta == 0) return;
 
-        BlockPos min = min(firstCorner, secondCorner);
-        BlockPos max = max(firstCorner, secondCorner);
+        Selection selection = selection(player);
+        if (selection == null || selection.second == null) return;
+        BlockPos min = min(selection.first, selection.second);
+        BlockPos max = max(selection.first, selection.second);
         AABB area = AABB.encapsulatingFullBlocks(min, max);
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
         Direction face = findLookedAtFace(area, camera, player.getLookAngle(), 75.0D);
@@ -128,6 +143,11 @@ public final class WrenchAreaSelectionClient {
 
         // Match Create's selection behavior: scrolling from inside the box reverses the adjustment direction.
         if (area.contains(camera)) delta *= -1;
+        if (holdingModule(player)) {
+            PacketDistributor.sendToServer(new LaborAreaPayload(delta < 0 ? Action.EXPAND : Action.SHRINK, BlockPos.ZERO, face));
+            event.setCanceled(true);
+            return;
+        }
         BlockPos[] adjusted = adjustFace(min, max, face, delta, minecraft);
         firstCorner = adjusted[0];
         secondCorner = adjusted[1];
@@ -141,18 +161,15 @@ public final class WrenchAreaSelectionClient {
     }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || firstCorner == null) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             return;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || !isHoldingWrench(minecraft.player)) {
-            return;
-        }
-
-        BlockPos previewCorner = getPreviewCorner(minecraft);
-        AABB area = AABB.encapsulatingFullBlocks(firstCorner, previewCorner);
-        Direction selectedFace = secondCorner == null ? null : findLookedAtFace(area,
+        Selection selection = selection(minecraft.player);
+        if (selection == null) return;
+        AABB area = AABB.encapsulatingFullBlocks(selection.first, getPreviewCorner(minecraft, selection));
+        Direction selectedFace = selection.second == null ? null : findLookedAtFace(area,
                 minecraft.gameRenderer.getMainCamera().getPosition(), minecraft.player.getLookAngle(), 75.0D);
         AreaPreviewRenderBatch.enqueueMain(area, selectedFace);
     }
@@ -166,12 +183,9 @@ public final class WrenchAreaSelectionClient {
 
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (firstCorner == null || minecraft.player == null || minecraft.screen != null
-                || !isHoldingWrench(minecraft.player)) {
-            return;
-        }
-
-        int[] size = getSize(firstCorner, getPreviewCorner(minecraft));
+        Selection selection = selection(minecraft.player);
+        if (selection == null || minecraft.screen != null) return;
+        int[] size = getSize(selection.first, getPreviewCorner(minecraft, selection));
         Component text = Component.translatable("message.jdte.wrench_selection.size", size[0], size[1], size[2]);
         int x = event.getGuiGraphics().guiWidth() / 2;
         int y = event.getGuiGraphics().guiHeight() / 2 + 28;
@@ -188,15 +202,29 @@ public final class WrenchAreaSelectionClient {
         event.setCanceled(true);
     }
 
-    private static BlockPos getPreviewCorner(Minecraft minecraft) {
-        if (secondCorner != null) {
-            return secondCorner;
+    private record Selection(BlockPos first, BlockPos second) {}
+
+    private static boolean holdingModule(Player player) {
+        return player.getMainHandItem().getItem() instanceof CloneLaborModuleItem;
+    }
+
+    private static Selection selection(Player player) {
+        if (player == null) return null;
+        if (holdingModule(player)) {
+            var area = player.getMainHandItem().get(JDTEDataComponents.LABOR_AREA.get());
+            if (area == null || !area.valid(player.level())) return null;
+            return new Selection(area.min(), area.complete() ? area.max() : null);
         }
+        return firstCorner != null && isHoldingWrench(player) ? new Selection(firstCorner, secondCorner) : null;
+    }
+
+    private static BlockPos getPreviewCorner(Minecraft minecraft, Selection selection) {
+        if (selection.second != null) return selection.second;
         if (minecraft.hitResult instanceof BlockHitResult hitResult
                 && hitResult.getType() == HitResult.Type.BLOCK) {
             return hitResult.getBlockPos();
         }
-        return firstCorner;
+        return selection.first;
     }
 
     private static int[] getSize(BlockPos first, BlockPos second) {

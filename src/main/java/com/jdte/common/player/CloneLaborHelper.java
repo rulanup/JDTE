@@ -3,7 +3,12 @@ package com.jdte.common.player;
 import com.jdte.common.entities.PlayerCloneActor;
 import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTEDataComponents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -18,33 +23,53 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import java.util.ArrayList;
 
 public final class CloneLaborHelper {
-    private static final int LIFE = 1;
-    private static final int RECOVERY = 2;
-    private static final int HARVEST = 4;
-
     private CloneLaborHelper() {}
 
-    public static int modules(PlayerCloneActor actor, int tier) {
-        int enabled = 0;
-        for (var item : actor.getInventory().items) {
-            if (item.is(JDTEItems.LIFE_SUPPORT_MODULE.get())) enabled |= LIFE;
-            if (item.is(JDTEItems.RECOVERY_MODULE.get())) enabled |= RECOVERY;
-            if (item.is(JDTEItems.HARVEST_MODULE.get())) enabled |= HARVEST;
-            if (Integer.bitCount(enabled) >= tier + 1) break;
-        }
-        return enabled;
+    public record Modules(boolean life, ItemStack recovery, ItemStack harvest) {
+        public boolean empty() { return !life && recovery.isEmpty() && harvest.isEmpty(); }
     }
 
-    public static void work(PlayerCloneActor actor, int tier, int cycle) {
-        int enabled = modules(actor, tier);
-        if ((enabled & LIFE) != 0 && actor.getHealth() < actor.getMaxHealth()) heal(actor);
-        if ((enabled & RECOVERY) != 0) {
+    public static Modules modules(PlayerCloneActor actor, int tier) {
+        boolean life = false;
+        ItemStack recovery = ItemStack.EMPTY;
+        ItemStack harvest = ItemStack.EMPTY;
+        int remaining = tier + 1;
+        for (var item : actor.getInventory().items) {
+            if (!life && item.is(JDTEItems.LIFE_SUPPORT_MODULE.get())) life = true;
+            else if (recovery.isEmpty() && item.is(JDTEItems.RECOVERY_MODULE.get())) recovery = item;
+            else if (harvest.isEmpty() && item.is(JDTEItems.HARVEST_MODULE.get())) harvest = item;
+            else continue;
+            if (--remaining == 0) break;
+        }
+        return new Modules(life, recovery, harvest);
+    }
+
+    public static boolean allows(PlayerCloneActor actor, ItemStack module, BlockPos pos) {
+        var area = module.get(JDTEDataComponents.LABOR_AREA.get());
+        if (area == null) return true;
+        if (!area.complete() || !area.valid(actor.level())) return false;
+        // A one-layer floor selection includes crops and items resting on it.
+        return pos.getX() >= area.min().getX() && pos.getX() <= area.max().getX()
+                && pos.getZ() >= area.min().getZ() && pos.getZ() <= area.max().getZ()
+                && pos.getY() >= area.min().getY() && pos.getY() <= area.max().getY() + 1;
+    }
+
+    public static void onPickup(ItemEntityPickupEvent.Pre event) {
+        if (event.getPlayer() instanceof PlayerCloneActor actor
+                && !allows(actor, actor.pickupModule(), event.getItemEntity().blockPosition())) {
+            event.setCanPickup(TriState.FALSE);
+        }
+    }
+
+    public static void work(PlayerCloneActor actor, Modules modules, int cycle) {
+        if (modules.life() && actor.getHealth() < actor.getMaxHealth()) heal(actor);
+        if (!modules.recovery().isEmpty()) {
             var nearby = new ArrayList<ItemEntity>(8);
             actor.serverLevel().getEntities(EntityType.ITEM, actor.getBoundingBox().inflate(3),
-                    item -> item.isAlive() && !item.hasPickUpDelay(), nearby, 8);
+                    item -> item.isAlive() && !item.hasPickUpDelay() && allows(actor, modules.recovery(), item.blockPosition()), nearby, 8);
             for (var item : nearby) item.playerTouch(actor);
         }
-        if ((enabled & HARVEST) != 0 && !actor.isUsingItem()) harvest(actor, cycle);
+        if (!modules.harvest().isEmpty() && !actor.isUsingItem()) harvest(actor, modules.harvest(), cycle);
     }
 
     private static void heal(PlayerCloneActor actor) {
@@ -61,15 +86,15 @@ public final class CloneLaborHelper {
         }
     }
 
-    private static void harvest(PlayerCloneActor actor, int cycle) {
+    private static void harvest(PlayerCloneActor actor, ItemStack module, int cycle) {
         var level = actor.serverLevel();
         var inventory = actor.getInventory();
         // Five positions per second cover a 5x5 plot. Require a spare seed before breaking.
         for (int x = -2; x <= 2; x++) {
-            var pos = actor.blockPosition().offset(x, 0, cycle % 5 - 2);
+            var pos = BlockPos.containing(actor.getX(), actor.getY() + .125, actor.getZ()).offset(x, 0, cycle % 5 - 2);
+            if (!allows(actor, module, pos) || !actor.mayInteract(level, pos) || !actor.mayInteract(level, pos.below())) continue;
             var state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)
-                    || !level.mayInteract(actor, pos) || !level.mayInteract(actor, pos.below())) continue;
+            if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) continue;
             for (int slot = 0; slot < inventory.items.size(); slot++) {
                 var seed = inventory.getItem(slot);
                 if (!(seed.getItem() instanceof BlockItem item) || item.getBlock() != crop) continue;

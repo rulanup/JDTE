@@ -34,3 +34,5 @@ Select the source clone. Use the chip to copy its four recordings in order. Rena
 ## Labor modules
 
 Put modules in the clone inventory and select Run modules in Recordings. Modules also operate during playback. Entry, normal and advanced bodies enable the first one, two or three distinct modules. Life Support drains 25 mB per second from a partial-drain container to heal one health point. Recovery collects up to eight drops within three blocks per second. Harvest rotates through a 5×5 plot at foot level. Supply spare seeds to replant mature crops.
+
+Hold a Harvest or Recovery Module in your main hand and left-click two corners. Ctrl + scroll resizes the highlighted face. Sneak + left-click clears the area. Each module stores its own dimension and up to 32×9×32 blocks. Selecting just the floor includes crops and drops on it. Incomplete or other-dimension selections pause that module.

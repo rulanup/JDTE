@@ -46,6 +46,7 @@ import static com.jdte.common.player.PlayerCloneRecording.*;
 /** Executes world interactions for a parked body. The visible entity remains the clone shell. */
 public final class PlayerCloneActor extends FakePlayer {
     private final ServerPlayer owner;
+    private ItemStack pickupModule = ItemStack.EMPTY;
     private BlockHitResult mining;
     private float miningProgress;
     private int useDelay;
@@ -78,6 +79,10 @@ public final class PlayerCloneActor extends FakePlayer {
             }
         };
     }
+
+    public void setPickupModule(ItemStack module) { pickupModule = module; }
+
+    public ItemStack pickupModule() { return pickupModule; }
 
     public boolean areaLoaded() {
         return areaLoaded(serverLevel(), blockPosition());

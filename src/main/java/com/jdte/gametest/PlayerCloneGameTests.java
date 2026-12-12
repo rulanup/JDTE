@@ -8,6 +8,10 @@ import com.jdte.common.manager.PlayerCloneManager;
 import com.jdte.common.player.PlayerCloneAccessories;
 import com.jdte.common.player.PlayerCloneData;
 import com.jdte.common.player.CloneLaborHelper;
+import com.jdte.common.items.CloneLaborModuleItem;
+import com.jdte.common.items.CloneLaborModuleItem.Action;
+import com.jdte.setup.JDTEDataComponents;
+import net.minecraft.core.Direction;
 import com.jdte.common.player.PlayerCloneRecording;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEEntities;
@@ -89,10 +93,40 @@ public final class PlayerCloneGameTests {
             var drop = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), actor.getX(), actor.getY(),
                     actor.getZ(), new ItemStack(Items.DIAMOND));
             helper.getLevel().addFreshEntity(drop);
-            CloneLaborHelper.work(actor, 0, 2);
+            CloneLaborHelper.work(actor, CloneLaborHelper.modules(actor, 0), 2);
             helper.assertTrue(bag.countItem(Items.DIAMOND) == 1 && cropAge(helper) == 7, "One module on entry clone");
-            CloneLaborHelper.work(actor, 1, 2);
+            CloneLaborHelper.work(actor, CloneLaborHelper.modules(actor, 1), 2);
             helper.assertTrue(cropAge(helper) == 0 && bag.countItem(Items.WHEAT_SEEDS) == 3, "Harvest and replant with one seed");
+        } finally {
+            actor.dispose();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void cloneLaborArea(GameTestHelper helper) {
+        var shell = shell(helper);
+        var actor = actor(helper, shell);
+        try {
+            helper.setBlock(FEET.below(), Blocks.FARMLAND);
+            actor.setPos(actor.position().add(0, -.0625, 0));
+            plant(helper);
+            helper.setBlock(CROP, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+            var module = new ItemStack(JDTEItems.HARVEST_MODULE.get());
+            actor.getInventory().setItem(0, module);
+            actor.getInventory().setItem(9, new ItemStack(Items.WHEAT_SEEDS, 4));
+            var floor = helper.absolutePos(FEET.below());
+            CloneLaborModuleItem.select(actor, Action.PICK, floor, Direction.UP);
+            CloneLaborModuleItem.select(actor, Action.PICK, floor, Direction.UP);
+            var area = module.copy().get(JDTEDataComponents.LABOR_AREA.get());
+            helper.assertTrue(area != null && area.complete() && area.min().equals(floor), "Bound module retains its selection");
+            CloneLaborHelper.work(actor, CloneLaborHelper.modules(actor, 0), 2);
+            helper.assertTrue(cropAge(helper) == 7, "Crop outside selection was untouched");
+            CloneLaborModuleItem.select(actor, Action.EXPAND, BlockPos.ZERO, Direction.EAST);
+            CloneLaborHelper.work(actor, CloneLaborHelper.modules(actor, 0), 2);
+            helper.assertTrue(cropAge(helper) == 0, "Single-layer farmland selection includes the crop");
+            CloneLaborModuleItem.select(actor, Action.CLEAR, BlockPos.ZERO, Direction.UP);
+            helper.assertTrue(!module.has(JDTEDataComponents.LABOR_AREA.get()), "Cleared area");
         } finally {
             actor.dispose();
         }
