@@ -4,6 +4,9 @@ import com.jdte.common.blockentities.SampledStairsBE;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
@@ -28,10 +31,6 @@ import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class SampledStairsModel extends BakedModelWrapper<BakedModel> {
     private final ConcurrentHashMap<FaceKey, Optional<MaterialFace>> faces;
@@ -127,7 +126,7 @@ public final class SampledStairsModel extends BakedModelWrapper<BakedModel> {
                         .map(face -> retexture(quad, face)).orElse(quad))).toList();
     }
 
-    private static BakedQuad retexture(BakedQuad quad, MaterialFace face) {
+    static BakedQuad retexture(BakedQuad quad, MaterialFace face) {
         TextureAtlasSprite old = quad.getSprite();
         TextureAtlasSprite replacement = face.sprite();
         int[] vertices = quad.getVertices().clone();
@@ -177,6 +176,6 @@ public final class SampledStairsModel extends BakedModelWrapper<BakedModel> {
     private record FaceKey(ResourceLocation material, Direction side) {
     }
 
-    private record MaterialFace(TextureAtlasSprite sprite, int tint) {
+    record MaterialFace(TextureAtlasSprite sprite, int tint) {
     }
 }

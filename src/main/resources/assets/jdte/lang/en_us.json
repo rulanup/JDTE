@@ -21,7 +21,7 @@
   "jdte.tooltip.pattern_goo": "Feed Nether Wart or Blaze Powder.",
   "jdte.tooltip.block_sampler.empty": "Sneak and use on a block to sample its material.",
   "jdte.tooltip.block_sampler.sample": "Material: %s",
-  "jei.jdte.pattern_goo.info": "Apply a block sample, feed nether wart or blaze powder, and place Stone Stairs beside the goo to copy the sampled material.",
+  "jei.jdte.pattern_goo.info": "Sample a material and apply it to Pattern Goo. Feed the goo to coat adjacent blocks while preserving their shapes and functions.",
   "block.jdte.bio_mother_rock": "Bio Mother Rock",
   "block.jdte.bio_pod": "Bio Pod",
   "item.jdte.creature_sampler": "Creature Sampler",

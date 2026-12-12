@@ -1,11 +1,14 @@
 package com.jdte.common.blockentities;
 
-import com.google.common.base.Suppliers;
 import com.jdte.JDTE;
+import com.jdte.common.blocks.CamouflageData;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlockEntities;
-import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -15,20 +18,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Supplier;
-
 public final class PatternGooBE extends CatalysisGooBE {
-    private static final Supplier<RecipeHolder<GelCatalysisRecipe>> STAIRS = Suppliers.memoize(() ->
-            new RecipeHolder<>(JDTE.id("pattern_goo/stone_stairs"),
-                    new GelCatalysisRecipe(Blocks.STONE_STAIRS, JDTEBlocks.SAMPLED_STAIRS.get(), 160, 2,
-                            GelCatalysisRecipe.DEFAULT_GROWTH_TICKS, Optional.empty())));
+    private final Map<Block, RecipeHolder<GelCatalysisRecipe>> coatings =
+            new IdentityHashMap<>();
     @Nullable
     private ResourceLocation sample;
 
@@ -50,20 +47,19 @@ public final class PatternGooBE extends CatalysisGooBE {
 
     @Override
     protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
-                                                          BlockState input) {
-        return sample != null && BuiltInRegistries.BLOCK.containsKey(sample) && input.is(Blocks.STONE_STAIRS)
-                ? STAIRS.get() : null;
+                                                          BlockPos pos, BlockState input) {
+        if (sample == null || input.isAir() || input.getBlock() instanceof LiquidBlock
+                || !BuiltInRegistries.BLOCK.containsKey(sample) || sample.equals(CamouflageData.at(level.getChunkAt(pos), pos))) return null;
+        if (coatings.size() >= 12 && !coatings.containsKey(input.getBlock())) coatings.clear();
+        return coatings.computeIfAbsent(input.getBlock(), block -> new RecipeHolder<>(JDTE.id("pattern_goo/coating"),
+                new GelCatalysisRecipe(block, block, 160, 2, GelCatalysisRecipe.DEFAULT_GROWTH_TICKS, Optional.empty())));
     }
 
     @Override
     protected boolean convert(ServerLevel level, BlockPos target, Direction side, BlockState input,
                               GelCatalysisRecipe recipe, ResourceLocation inputId) {
-        if (sample == null || !level.setBlockAndUpdate(target, recipe.output().withPropertiesOf(input))) {
-            return false;
-        }
-        if (level.getBlockEntity(target) instanceof SampledStairsBE stairs) {
-            stairs.setSample(sample);
-        }
+        if (sample == null) return false;
+        CamouflageData.paint(level.getChunkAt(target), target, sample);
         return true;
     }
 

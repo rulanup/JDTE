@@ -21,7 +21,7 @@
   "jdte.tooltip.pattern_goo": "喂食下界疣或烈焰粉。",
   "jdte.tooltip.block_sampler.empty": "潜行右键方块以采集材质。",
   "jdte.tooltip.block_sampler.sample": "材质：%s",
-  "jei.jdte.pattern_goo.info": "应用方块样本，喂食下界疣或烈焰粉，再把石头楼梯放在凝胶旁，即可制成对应材质的纹铸楼梯。",
+  "jei.jdte.pattern_goo.info": "用方块取样器保存材质并右键纹铸凝胶。喂醒后，相邻方块保持原有的形状和功能，并逐渐换上样本材质。",
   "block.jdte.bio_mother_rock": "生物母岩",
   "block.jdte.bio_pod": "生物荚囊",
   "item.jdte.creature_sampler": "生物取样器",

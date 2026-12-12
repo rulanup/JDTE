@@ -3,6 +3,7 @@
   "package": "com.jdte.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CamouflageRemovalMixin",
     "AbstractContainerMenuInvoker",
     "BaseMachineBEMixin",
     "BaseMachineBlockMixin",
@@ -41,6 +42,8 @@
     "EntityAccelerationLivingEntityMixin"
   ],
   "client": [
+    "CamouflageSectionMixin",
+    "CamouflageDispatchMixin",
     "ScreenMixin",
     "AbstractContainerScreenMixin",
     "BaseMachineScreenAccessor",

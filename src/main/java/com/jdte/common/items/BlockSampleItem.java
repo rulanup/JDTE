@@ -1,7 +1,9 @@
 package com.jdte.common.items;
 
 import com.jdte.common.blockentities.SampledStairsBE;
+import com.jdte.common.blocks.CamouflageData;
 import com.jdte.setup.JDTEDataComponents;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -11,8 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
-
-import java.util.List;
 
 public final class BlockSampleItem extends Item {
     public BlockSampleItem(Properties properties) {
@@ -35,6 +35,8 @@ public final class BlockSampleItem extends Item {
         if (!level.isClientSide) {
             var sample = level.getBlockEntity(pos) instanceof SampledStairsBE stairs && stairs.sample() != null
                     ? stairs.sample() : BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            var coating = CamouflageData.at(level.getChunkAt(pos), pos);
+            if (coating != null) sample = coating;
             context.getItemInHand().set(JDTEDataComponents.BUILDING_SAMPLE.get(), sample);
             if (context.getPlayer() != null) {
                 context.getPlayer().displayClientMessage(describe(sample), true);

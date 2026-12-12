@@ -11,11 +11,9 @@ item_ids:
 
 # Pattern Goo
 
-Sneak and right-click a block with the Block Sampler. Right-click Pattern Goo to give it the sample, feed it nether wart or blaze powder, and place Stone Stairs beside it. After about eight seconds, the stairs take on the sampled material.
+Sneak-use the sampler on a block, then use it on Pattern Goo. Feed nether wart or blaze powder. The six adjacent hosts take on the sampled material after about eight seconds. Stairs retain their orientation, chests retain inventory and machines keep working. Apply another sample to recoat. Removing a host clears its coating.
 
-Sample obsidian to make obsidian-looking stairs. They place, connect, waterlog and break like Stone Stairs. The goo and stairs remember their samples when picked up.
-
-Reuse the same sample for each batch. A Block Placer can supply Stone Stairs, a Block Breaker can collect the finished stairs, and a Glue Activator can feed the goo. Blocks using special renderers may use their particle textures.
+Baked models resolve connected textures using the painted neighborhood. Separately rendered moving parts still use their original renderer.
 
 <RecipeFor id="jdte:block_sampler" />
 <RecipeFor id="jdte:pattern_goo" />
