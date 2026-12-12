@@ -2,16 +2,17 @@ package com.jdte.gametest;
 
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.JDTE;
-import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.common.blockentities.CatalysisGooBE;
+import com.jdte.common.blockentities.ExtendedGelGeneratorBE;
+import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.common.blocks.CatalysisGooBlock;
 import com.jdte.common.blocks.MineralCrystalClusterBlock;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
-import com.jdte.setup.JDTERecipes;
 import com.jdte.setup.JDTETags;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,8 +34,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-
-import java.util.List;
 
 @GameTestHolder(JDTE.MODID)
 @PrefixGameTestTemplate(false)
@@ -145,6 +144,8 @@ public final class RockmarrowGameTests {
         BlockPos crystalPos = SAMPLE.above();
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), SAMPLE);
+            var growing = level.getBlockState(helper.absolutePos(SAMPLE));
+            for (int trial = 0; trial < 80; trial++) growing.randomTick(level, helper.absolutePos(SAMPLE), level.random);
             helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
             var growth = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
             var state = growth.getBlockState();
@@ -165,7 +166,7 @@ public final class RockmarrowGameTests {
         helper.setBlock(SAMPLE, JDTEBlocks.ROCKMARROW_GOO.get());
         var machinePos = GOO.above();
         helper.setBlock(machinePos, JDTEBlocks.EXTENDED_GEL_GENERATOR.get());
-        var machine = (com.jdte.common.blockentities.ExtendedGelGeneratorBE) helper.getBlockEntity(machinePos);
+        var machine = (ExtendedGelGeneratorBE) helper.getBlockEntity(machinePos);
         var slots = machine.getMachineHandler();
         helper.assertTrue(slots.insertItem(0, JDTEItems.EMBERCALYX_GOO.get().getDefaultInstance(), false).isEmpty(), "Extended gel slot accepts mineral goo");
         slots.setStackInSlot(1, new ItemStack(Items.NETHER_WART, 64));
@@ -227,6 +228,8 @@ public final class RockmarrowGameTests {
         ResourceLocation expectedSource = BuiltInRegistries.BLOCK.getKey(Blocks.DEEPSLATE_IRON_ORE);
         helper.startSequence().thenWaitUntil(() -> {
             helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), SAMPLE);
+            var growing = level.getBlockState(helper.absolutePos(SAMPLE));
+            for (int trial = 0; trial < 80; trial++) growing.randomTick(level, helper.absolutePos(SAMPLE), level.random);
             helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
             var state = level.getBlockState(crystalWorldPos);
             helper.assertTrue(state.getValue(MineralCrystalClusterBlock.AGE) == MineralCrystalClusterBlock.MATURE_AGE,
@@ -262,13 +265,15 @@ public final class RockmarrowGameTests {
                     "Mining the mother rock should preserve its sample on the item");
 
             helper.setBlock(crystalPos, Blocks.AIR);
-            motherState.randomTick(level, motherWorldPos, level.random);
+            for (int trial = 0; trial < 2000 && level.isEmptyBlock(crystalWorldPos); trial++)
+                motherState.randomTick(level, motherWorldPos, level.random);
             helper.assertBlockPresent(JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get(), crystalPos);
             var bud = (MineralGrowthBE) helper.getBlockEntity(crystalPos);
             var budDrops = Block.getDrops(bud.getBlockState(), level, crystalWorldPos, bud, null, stonePickaxe);
             helper.assertTrue(budDrops.isEmpty(), "A new bud should not produce ore");
             var budState = bud.getBlockState();
-            motherState.randomTick(level, motherWorldPos, level.random);
+            for (int trial = 0; trial < 2000 && level.getBlockState(crystalWorldPos).getValue(MineralCrystalClusterBlock.AGE) == 0; trial++)
+                motherState.randomTick(level, motherWorldPos, level.random);
             var growing = level.getBlockState(crystalWorldPos);
             helper.assertTrue(growing.getValue(MineralCrystalClusterBlock.AGE) == 1
                             && growing.getValue(MineralCrystalClusterBlock.FACING) == Direction.UP

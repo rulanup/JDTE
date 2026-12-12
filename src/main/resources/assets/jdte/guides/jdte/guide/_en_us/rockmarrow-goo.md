@@ -5,15 +5,19 @@ navigation:
   position: 18.2
 item_ids:
   - jdte:rockmarrow_goo
+  - jdte:raw_rockvein_iron
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
   - jdte:embercalyx_goo
+  - jdte:raw_ashbloom_gold
   - jdte:raw_ashbloom_gold_cluster
   - jdte:ashbloom_gold_ingot
   - jdte:starpendant_goo
+  - jdte:raw_starprism
   - jdte:raw_starprism_cluster
   - jdte:starprism_ingot
   - jdte:dusktide_goo
+  - jdte:raw_tide_etched_alloy
   - jdte:raw_tide_etched_alloy_cluster
   - jdte:tide_etched_alloy_ingot
   - jdte:mineral_mother_rock
@@ -25,7 +29,7 @@ item_ids:
 
 Placed goo starts dormant. Right-click it with sugar or rotten flesh, or supply food automatically with a Glue Activator. The goo spreads over neighboring materials as it catalyzes them. JDT's settings determine whether it goes dormant after each completed conversion.
 
-Place Rockmarrow Goo next to a Ferricore Block. After about 20 seconds, the block becomes a Raw Rockvein Iron Cluster. Mine it with a stone pickaxe or better, then smelt it in a furnace or blast furnace for nine Rockvein Iron Ingots. The Basic Item Sender uses Rockvein Iron.
+Place Rockmarrow Goo next to a Ferricore Block. After about 20 seconds, the block becomes a Raw Rockvein Iron Cluster. Mine the cluster for raw Rockvein Iron and smelt each piece into an ingot. The Basic Item Sender uses Rockvein Iron.
 
 ## Growing a Mineral Mother Rock
 
@@ -43,16 +47,18 @@ Mature clusters use the original ore's drops, including Fortune and Silk Touch. 
 - **Starpendant Goo** feeds on chorus fruit or ender pearls. It turns Celestigem Blocks into Raw Starprism Clusters and accepts diamond and emerald ores. Starprism Ingots go into the Extended Item Sender.
 - **Dusktide Goo** feeds on sculk or sculk catalysts. It turns Eclipse Alloy Blocks into Raw Tide-Etched Alloy Clusters and accepts ancient debris. Tide-Etched Alloy Ingots go into the Ultimate Capacity Upgrade.
 
-Smelt each fixed cluster into nine ingots. Mine the three higher-tier clusters with an iron pickaxe or better. Higher tiers can process lower-tier ores. Each JDT storage block requires its matching tier of goo.
+Mine each fixed cluster for 3–4 raw minerals, or use Silk Touch to collect the cluster. Smelt each raw mineral into one ingot. Mine the three higher-tier clusters with an iron pickaxe or better. Higher tiers can process lower-tier ores. Each JDT storage block requires its matching tier of goo.
 
 <RecipeFor id="jdte:embercalyx_goo" />
 <RecipeFor id="jdte:starpendant_goo" />
 <RecipeFor id="jdte:dusktide_goo" />
 
-Dusktide Goo also recognizes common ore tags and ores in supported modded world-generation features, including Mekanism's osmium ore. The clusters retain the source ore's tool requirements. A data pack can declare a source with a `jdte:gel_catalysis` recipe, including its minimum `tier`, `growth_ticks` and optional fixed `harvest`. The `jdte:excluded_mineral_samples` block tag disables automatic detection for selected blocks.
+Dusktide Goo also recognizes common ore tags and ores in supported modded world-generation features, including Mekanism's osmium ore. The clusters retain the source ore's tool requirements. A data pack can declare a source with a `jdte:gel_catalysis` recipe, including its minimum `tier` and optional fixed `harvest`. The `jdte:excluded_mineral_samples` block tag disables automatic detection for selected blocks.
 
 ## Machine materials
 
 Rockvein Iron makes basic item and fluid endpoints, Goo Activators, Capacity Upgrades and Upgrade Storage. The basic fluid receiver has a hopper at the top. Ashbloom Gold is used by advanced endpoints, the Crystal Incubator, Greenhouse and Life Breeder. Build the Greenhouse from the incubator, and the breeder before large biological machines.
 
 Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.
+
+Growth follows budding amethyst: one chance in five per random tick, one random face and four stages. Higher mineral goo converts any lower mineral goo to its own tier. The Extended Gel Generator accepts all four mineral goos to make imprinted rocks, raw minerals and upgraded goo.

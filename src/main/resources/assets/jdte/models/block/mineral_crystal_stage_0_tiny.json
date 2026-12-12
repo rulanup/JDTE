@@ -1,0 +1,234 @@
+{
+  "parent": "justdirethings:block/raw_ferricore_ore",
+  "textures": {
+    "crystal": "jdte:block/mineral_crystal",
+    "particle": "#crystal"
+  },
+  "elements": [
+    {
+      "from": [
+        6.05,
+        0.0,
+        6.05
+      ],
+      "to": [
+        9.95,
+        0.57,
+        9.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            5,
+            0
+          ],
+          "texture": "#crystal",
+          "tintindex": 1,
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            4
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            4,
+            5
+          ],
+          "texture": "#crystal",
+          "tintindex": 1,
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            0,
+            5
+          ],
+          "texture": "#crystal",
+          "tintindex": 1,
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            5,
+            0
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        6.7,
+        0.57,
+        6.7
+      ],
+      "to": [
+        9.3,
+        2.8499999999999996,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            14,
+            6
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            16,
+            6
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            12,
+            6
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            14,
+            6
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            14,
+            6,
+            16,
+            8
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        6.05,
+        0.57,
+        6.05
+      ],
+      "to": [
+        7.35,
+        1.71,
+        7.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            8,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            8,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            5,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            5,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            11,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#crystal",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

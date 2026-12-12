@@ -5,15 +5,19 @@ navigation:
   position: 18.2
 item_ids:
   - jdte:rockmarrow_goo
+  - jdte:raw_rockvein_iron
   - jdte:raw_rockvein_iron_cluster
   - jdte:rockvein_iron_ingot
   - jdte:embercalyx_goo
+  - jdte:raw_ashbloom_gold
   - jdte:raw_ashbloom_gold_cluster
   - jdte:ashbloom_gold_ingot
   - jdte:starpendant_goo
+  - jdte:raw_starprism
   - jdte:raw_starprism_cluster
   - jdte:starprism_ingot
   - jdte:dusktide_goo
+  - jdte:raw_tide_etched_alloy
   - jdte:raw_tide_etched_alloy_cluster
   - jdte:tide_etched_alloy_ingot
   - jdte:mineral_mother_rock
@@ -25,7 +29,7 @@ item_ids:
 
 放下的凝胶处于休眠状态。用糖或腐肉右键喂醒，也可以用凝胶激活器自动喂食。催化时，凝胶会逐渐覆盖相邻的原料。每次完成转化后，凝胶按 JDT 的配置判定是否休眠。
 
-把岩髓凝胶放在核源铁块旁。约 20 秒后，核源铁块会变成粗岩纹铁矿簇。用石镐或更好的镐采集，在熔炉或高炉中烧炼可得到 9 个岩纹铁锭。基础物品发送器需要岩纹铁锭。
+把岩髓凝胶放在核源铁块旁。约 20 秒后，核源铁块会变成粗岩纹铁矿簇。用石镐或更好的镐采集，获得 3～4 个粗岩纹铁，每个粗矿可烧成一个锭。基础物品发送器需要岩纹铁锭。
 
 ## 培育矿物母岩
 
@@ -43,16 +47,18 @@ item_ids:
 - **垂星凝胶**吃紫颂果或末影珍珠，用苍穹晶块生产粗星棱矿簇。也能催化钻石矿和绿宝石矿。星棱锭用于扩展物品发送器。
 - **晦潮凝胶**吃幽匿块或幽匿催发体，用蚀空合金块生产粗回刻合金矿簇。也能催化远古残骸。回刻合金锭用于终极容量升级。
 
-每档固定矿簇烧炼可得 9 个锭，用铁镐或更好的镐采收后三档矿簇。高档凝胶也能处理低档矿石。每种 JDT 材料块由对应档位的凝胶催化。
+精准采集保留固定矿簇，普通采集得到粗矿，每个粗矿烧成一个锭，用铁镐或更好的镐采收后三档矿簇。高档凝胶也能处理低档矿石。每种 JDT 材料块由对应档位的凝胶催化。
 
 <RecipeFor id="jdte:embercalyx_goo" />
 <RecipeFor id="jdte:starpendant_goo" />
 <RecipeFor id="jdte:dusktide_goo" />
 
-晦潮凝胶还能识别通用矿石标签与部分模组世界生成中登记的矿石，例如 Mekanism 的锇矿。这些母岩会继续长出原矿对应的晶簇，并保留原矿要求的镐等级。数据包可用 `jdte:gel_catalysis` 配方指定矿石、最低档位 `tier`、生长间隔 `growth_ticks` 及可选的固定收获 `harvest`，也可用 `jdte:excluded_mineral_samples` 方块标签取消自动识别。
+晦潮凝胶还能识别通用矿石标签与部分模组世界生成中登记的矿石，例如 Mekanism 的锇矿。这些母岩会继续长出原矿对应的晶簇，并保留原矿要求的镐等级。数据包可用 `jdte:gel_catalysis` 配方指定矿石、最低档位 `tier`、及可选的固定收获 `harvest`，也可用 `jdte:excluded_mineral_samples` 方块标签取消自动识别。
 
 ## 机器用料
 
 岩纹铁用于基础物品和流体收发器、凝胶激活器、容量升级与升级收纳盒。基础流体接收器的顶部加漏斗。烬花金用于高级收发器、水晶培育机、温室和生命繁育器。普通温室从水晶培育机升级，生命繁育器可先于大型生物设备制作。
 
 星棱锭用于八槽扩展升级、高级时间加速器、大型温室和大型矿物提取器。回刻合金用于终极超频、终极容量、终极混合并行和能量过载。时间设备还需要相应的 JDT 时间材料；已有机器继续按原有能量和流体规则运行。
+
+与原版紫水晶母岩一样，生长取决于随机刻。每次随机刻有 1/5 的机会尝试一个方向，共四个阶段。高档凝胶能把相邻的任一低档矿化凝胶转成自己的档位。扩展凝胶发生器也可装入这四档凝胶，制造带样本的母岩、粗矿和升档凝胶。
