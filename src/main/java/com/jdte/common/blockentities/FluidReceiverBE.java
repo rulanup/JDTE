@@ -195,7 +195,7 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
 
     @Override
     public int getMaxMB() {
-        return UpgradeHelper.adjustFluidCapacity(this, BASE_FLUID_CAPACITY);
+        return UpgradeHelper.adjustFluidCapacity(this, JDTEConfig.COMMON.fluidSenderFluidCapacity.get());
     }
 
     @Override

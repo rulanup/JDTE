@@ -7,27 +7,33 @@ import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.jdte.common.upgrades.UpgradeHelper;
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.function.IntSupplier;
+
 public class MachineEnergySupport {
     private final BaseMachineBE machine;
-    private final int baseCapacity;
-    private final int baseCost;
+    private final IntSupplier baseCapacity;
+    private final IntSupplier baseCost;
     public final MachineEnergyStorage energyStorage;
     public final PoweredMachineContainerData poweredMachineData;
 
     public MachineEnergySupport(BaseMachineBE machine, int baseCapacity, int baseCost) {
+        this(machine, () -> baseCapacity, () -> baseCost);
+    }
+
+    public MachineEnergySupport(BaseMachineBE machine, IntSupplier baseCapacity, IntSupplier baseCost) {
         this.machine = machine;
         this.baseCapacity = baseCapacity;
         this.baseCost = baseCost;
-        this.energyStorage = new MachineEnergyStorage(UpgradeHelper.adjustEnergyCapacity(machine, baseCapacity));
+        this.energyStorage = new MachineEnergyStorage(maxEnergy());
         this.poweredMachineData = new PoweredMachineContainerData((PoweredMachineBE) machine);
     }
 
     public int maxEnergy() {
-        return UpgradeHelper.adjustEnergyCapacity(machine, baseCapacity);
+        return UpgradeHelper.adjustEnergyCapacity(machine, baseCapacity.getAsInt());
     }
 
     public int standardCost() {
-        return UpgradeHelper.adjustEnergyCost(machine, baseCost);
+        return UpgradeHelper.adjustEnergyCost(machine, baseCost.getAsInt());
     }
 
     public void save(CompoundTag tag) {

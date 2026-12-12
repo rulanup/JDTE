@@ -12,6 +12,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.IntSupplier;
+
 public abstract class PoweredItemSenderBE extends ItemSenderBE implements PoweredMachineBE {
     protected final MachineEnergySupport energySupport;
     public final MachineEnergyStorage energyStorage;
@@ -19,6 +21,11 @@ public abstract class PoweredItemSenderBE extends ItemSenderBE implements Powere
 
     protected PoweredItemSenderBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                   int baseEnergyCapacity, int baseEnergyCost) {
+        this(type, pos, state, () -> baseEnergyCapacity, () -> baseEnergyCost);
+    }
+
+    protected PoweredItemSenderBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
+                                  IntSupplier baseEnergyCapacity, IntSupplier baseEnergyCost) {
         super(type, pos, state);
         tickSpeed = 1;
         energySupport = new MachineEnergySupport(this, baseEnergyCapacity, baseEnergyCost);

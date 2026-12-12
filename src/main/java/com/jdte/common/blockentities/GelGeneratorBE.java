@@ -18,6 +18,7 @@ import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.integrations.JustDynaThingsGooIntegration;
 import com.jdte.mixin.FluidTankAccessor;
@@ -425,7 +426,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         if (!foodStack.isEmpty()) {
             foodStack.shrink(1);
             itemHandler.setStackInSlot(FOOD_SLOT, foodStack);
-            fuelUsesRemaining = FUEL_USES_PER_ITEM - 1;
+            fuelUsesRemaining = JDTEConfig.COMMON.gelGeneratorFuelUsesPerItem.get() - 1;
         }
     }
 
@@ -597,8 +598,8 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
             return false;
         }
 
-        FluidStack drained = fluidTank.drain(FLUID_CONVERSION_AMOUNT, IFluidHandler.FluidAction.EXECUTE);
-        if (drained.getAmount() < FLUID_CONVERSION_AMOUNT) {
+        FluidStack drained = fluidTank.drain(JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get(), IFluidHandler.FluidAction.EXECUTE);
+        if (drained.getAmount() < JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get()) {
             if (!drained.isEmpty()) {
                 fluidTank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
             }
@@ -610,7 +611,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     }
 
     private FluidStack findFluidConversionResult(int gelTier) {
-        if (level == null || fluidTank.getFluidAmount() < FLUID_CONVERSION_AMOUNT) {
+        if (level == null || fluidTank.getFluidAmount() < JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get()) {
             return FluidStack.EMPTY;
         }
 
@@ -632,7 +633,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         if (!(outputState.getBlock() instanceof LiquidBlock liquidBlock)) {
             return FluidStack.EMPTY;
         }
-        return new FluidStack(liquidBlock.fluid, FLUID_CONVERSION_AMOUNT);
+        return new FluidStack(liquidBlock.fluid, JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get());
     }
 
     private boolean hasConversionForAnyTier(ItemStack stack) {
@@ -798,7 +799,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     @Override
     public int getMaxEnergy() {
-        return UpgradeHelper.adjustEnergyCapacity(this, BASE_ENERGY_CAPACITY);
+        return UpgradeHelper.adjustEnergyCapacity(this, JDTEConfig.COMMON.gelGeneratorEnergyCapacity.get());
     }
 
     @Override
@@ -813,7 +814,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     @Override
     public int getStandardEnergyCost() {
-        int adjustedCost = UpgradeHelper.adjustEnergyCost(this, STANDARD_ENERGY_COST);
+        int adjustedCost = UpgradeHelper.adjustEnergyCost(this, JDTEConfig.COMMON.gelGeneratorEnergyCost.get());
         int fortuneLevel = UpgradeHelper.countUpgrades(this, UpgradeType.FORTUNE);
         long scaledCost = (long) adjustedCost * (100L + (long) fortuneLevel * FORTUNE_ENERGY_PERCENT_PER_LEVEL);
         return (int) Math.min(Integer.MAX_VALUE, (scaledCost + 99L) / 100L);
@@ -829,7 +830,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     @Override
     public int getMaxMB() {
-        return UpgradeHelper.adjustFluidCapacity(this, BASE_FLUID_CAPACITY);
+        return UpgradeHelper.adjustFluidCapacity(this, JDTEConfig.COMMON.gelGeneratorFluidCapacity.get());
     }
 
     @Override
