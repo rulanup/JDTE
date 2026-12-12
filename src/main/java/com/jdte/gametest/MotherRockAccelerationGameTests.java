@@ -14,19 +14,25 @@ import com.jdte.common.items.UltimateTimeWandData;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTETags;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -37,6 +43,20 @@ public final class MotherRockAccelerationGameTests {
     private static final BlockPos ROCK = new BlockPos(1, 1, 1);
 
     private MotherRockAccelerationGameTests() {
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void motherRocksShareBuddingTags(GameTestHelper helper) {
+        var acceleratable = BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "growth_acceleratable"));
+        for (var block : List.of(Blocks.BUDDING_AMETHYST, JDTEBlocks.MINERAL_MOTHER_ROCK.get(), JDTEBlocks.BIO_MOTHER_ROCK.get())) {
+            var state = block.defaultBlockState();
+            helper.assertTrue(state.is(Tags.Blocks.BUDDING_BLOCKS), block + " missing from the common budding tag");
+            helper.assertTrue(state.is(JDTETags.CRYSTAL_INCUBATOR_BUDDING_BLOCKS), block + " missing from the incubator tag");
+            if (ModList.get().isLoaded("ae2")) {
+                helper.assertTrue(state.is(acceleratable), block + " missing from the AE2 growth accelerator tag");
+            }
+        }
+        helper.succeed();
     }
 
     private static void placeMineralRock(GameTestHelper helper) {
