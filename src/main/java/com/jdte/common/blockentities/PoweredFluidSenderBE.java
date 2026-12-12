@@ -47,24 +47,12 @@ public abstract class PoweredFluidSenderBE extends FluidSenderBE implements Powe
     }
 
     @Override
-    protected int sendFluid() {
-        if (!UpgradeHelper.hasCreativeUpgrade(this)) {
-            if (!hasEnoughPower(getStandardEnergyCost())) return 0;
-        }
-        int transferred = super.sendFluid();
-        if (transferred > 0 && !UpgradeHelper.hasCreativeUpgrade(this)) {
-            extractEnergy(getStandardEnergyCost(), false);
-        }
-        return transferred;
-    }
-
-    @Override
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return UpgradeHelper.hasCreativeUpgrade(this) || hasEnoughPower(getStandardEnergyCost());
     }
 
     @Override
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
         if (!UpgradeHelper.hasCreativeUpgrade(this)) extractEnergy(getStandardEnergyCost(), false);
     }
 

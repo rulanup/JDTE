@@ -37,7 +37,6 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
     protected final ItemStackHandler itemHandler;
     private int transferRetryTicks;
     private int transferFailureBackoff;
-    private boolean transferMoved;
     private int incomingFilterFingerprint;
     private boolean incomingFilterFingerprintInitialized;
 
@@ -85,20 +84,15 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
             return;
         }
         if (isActiveRedstone() && canRun()) {
-            if (OverclockDirectTransferHelper.isEnabled(this)) {
-                int moved = canRunDirectTransfer() ? OverclockDirectTransferHelper.transfer(this) : 0;
-                if (moved > 0) onDirectTransferSuccess();
-                updateTransferBackoff(moved > 0);
-                return;
-            }
-            transferMoved = false;
-            receiveItems();
-            updateTransferBackoff(transferMoved);
+            boolean moved = canRunTransfer() && (OverclockDirectTransferHelper.isEnabled(this)
+                    ? OverclockDirectTransferHelper.transfer(this) > 0 : receiveItems());
+            if (moved) onTransferSuccess();
+            updateTransferBackoff(moved);
         }
     }
 
-    protected void receiveItems() {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    protected boolean receiveItems() {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
 
         refreshIncomingFilterCache();
         int itemsToReceive = getItemsToReceive();
@@ -124,9 +118,10 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         }
 
         if (received > 0) {
-            transferMoved = true;
             setChanged();
+            return true;
         }
+        return false;
     }
 
     private int receiveItemsFromSide(ServerLevel serverLevel, BlockPos sourcePos, Direction side, int limit) {
@@ -195,7 +190,7 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         transferFailureBackoff = 0;
     }
 
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return true;
     }
 
@@ -209,7 +204,7 @@ public abstract class ItemReceiverBE extends BaseMachineBE implements Filterable
         return isStackValidFilter(stack);
     }
 
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
     }
 
     private void refreshIncomingFilterCache() {

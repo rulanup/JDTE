@@ -37,7 +37,6 @@ public abstract class ItemSenderBE extends BaseMachineBE implements FilterableBE
     protected final ItemStackHandler itemHandler;
     private int transferRetryTicks;
     private int transferFailureBackoff;
-    private boolean transferMoved;
 
     protected ItemSenderBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -83,20 +82,15 @@ public abstract class ItemSenderBE extends BaseMachineBE implements FilterableBE
             return;
         }
         if (isActiveRedstone() && canRun()) {
-            if (OverclockDirectTransferHelper.isEnabled(this)) {
-                int moved = canRunDirectTransfer() ? OverclockDirectTransferHelper.transfer(this) : 0;
-                if (moved > 0) onDirectTransferSuccess();
-                updateTransferBackoff(moved > 0);
-                return;
-            }
-            transferMoved = false;
-            sendItems();
-            updateTransferBackoff(transferMoved);
+            boolean moved = canRunTransfer() && (OverclockDirectTransferHelper.isEnabled(this)
+                    ? OverclockDirectTransferHelper.transfer(this) > 0 : sendItems());
+            if (moved) onTransferSuccess();
+            updateTransferBackoff(moved);
         }
     }
 
-    protected void sendItems() {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    protected boolean sendItems() {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
 
         int itemsToSend = getItemsToSend();
         int sent = 0;
@@ -121,9 +115,10 @@ public abstract class ItemSenderBE extends BaseMachineBE implements FilterableBE
         }
 
         if (sent > 0) {
-            transferMoved = true;
             setChanged();
+            return true;
         }
+        return false;
     }
 
     private int sendItemsToSide(ServerLevel serverLevel, BlockPos targetPos, Direction side, int limit) {
@@ -186,11 +181,11 @@ public abstract class ItemSenderBE extends BaseMachineBE implements FilterableBE
         transferFailureBackoff = 0;
     }
 
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return true;
     }
 
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
     }
 
     public ItemStackHandler getItemHandler() {

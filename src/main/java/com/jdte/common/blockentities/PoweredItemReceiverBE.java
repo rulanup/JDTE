@@ -47,20 +47,12 @@ public abstract class PoweredItemReceiverBE extends ItemReceiverBE implements Po
     }
 
     @Override
-    protected void receiveItems() {
-        if (!UpgradeHelper.hasCreativeUpgrade(this)) {
-            if (!hasEnoughPower(getStandardEnergyCost())) return;
-        }
-        super.receiveItems();
-    }
-
-    @Override
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return UpgradeHelper.hasCreativeUpgrade(this) || hasEnoughPower(getStandardEnergyCost());
     }
 
     @Override
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
         if (!UpgradeHelper.hasCreativeUpgrade(this)) extractEnergy(getStandardEnergyCost(), false);
     }
 

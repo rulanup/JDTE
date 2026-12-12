@@ -47,20 +47,12 @@ public abstract class PoweredItemSenderBE extends ItemSenderBE implements Powere
     }
 
     @Override
-    protected void sendItems() {
-        if (!UpgradeHelper.hasCreativeUpgrade(this)) {
-            if (!hasEnoughPower(getStandardEnergyCost())) return;
-        }
-        super.sendItems();
-    }
-
-    @Override
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return UpgradeHelper.hasCreativeUpgrade(this) || hasEnoughPower(getStandardEnergyCost());
     }
 
     @Override
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
         if (!UpgradeHelper.hasCreativeUpgrade(this)) extractEnergy(getStandardEnergyCost(), false);
     }
 
