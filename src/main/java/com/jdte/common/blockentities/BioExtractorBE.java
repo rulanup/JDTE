@@ -14,6 +14,7 @@ import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
+import com.jdte.common.capabilities.OutputFluidHandler;
 import com.jdte.common.recipes.BioExtractorRecipe;
 import com.jdte.common.recipes.BioFactoryOutput;
 import com.jdte.common.upgrades.JDTEFluidTank;
@@ -61,6 +62,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
     public final MachineEnergyStorage energyStorage;
     public final PoweredMachineContainerData poweredMachineData;
     public final JDTEFluidTank fluidTank;
+    private final IFluidHandler automationFluidHandler;
     public final FluidContainerData fluidContainerData;
     public final FilterData filterData = new FilterData();
     public final RedstoneControlData redstoneControlData = new RedstoneControlData();
@@ -88,6 +90,7 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
         poweredMachineData = new PoweredMachineContainerData(this);
 
         fluidTank = new JDTEFluidTank(getMaxMB(), f -> true);
+        automationFluidHandler = new OutputFluidHandler(fluidTank);
         fluidContainerData = new FluidContainerData(this);
 
         itemHandler = new ItemStackHandler(outputSlotCount) {
@@ -142,6 +145,10 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
 
     public IItemHandler getAutomationItemHandler() {
         return automationItemHandler;
+    }
+
+    public IFluidHandler getAutomationFluidHandler() {
+        return automationFluidHandler;
     }
 
     public int getOutputSlotCount() {

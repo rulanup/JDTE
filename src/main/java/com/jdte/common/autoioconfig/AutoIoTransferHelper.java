@@ -12,6 +12,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.FluidMachineBE;
 import com.direwolf20.justdirethings.util.ItemStackKey;
 import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
 import com.jdte.common.blockentities.BioCrusherBE;
+import com.jdte.common.blockentities.BioExtractorBE;
 import com.jdte.common.blockentities.FluidMixerBE;
 import com.jdte.common.blockentities.FluidReceiverBE;
 import com.jdte.common.blockentities.FluidSenderBE;
@@ -396,6 +397,9 @@ public final class AutoIoTransferHelper {
             fluidInput = sender.getFluidTank();
         } else if (machine instanceof FluidReceiverBE receiver) {
             fluidOutput = receiver.getFluidTank();
+        } else if (machine instanceof BioExtractorBE extractor) {
+            itemOutputs = allSlots(handler);
+            fluidOutput = extractor.getFluidTank();
         } else if (machine instanceof BioCrusherBE crusher) {
             itemOutputs = crusher.hasOutputInventory() ? boundedSlots(handler, range(0, crusher.getActiveOutputSlotCount())) : NO_SLOTS;
             fluidOutput = crusher.getFluidTank();
