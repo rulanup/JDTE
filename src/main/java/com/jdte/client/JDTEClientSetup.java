@@ -56,6 +56,8 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
+        var bucketColor = new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors();
+        for (var goo : com.jdte.common.fluid.GooFluid.values()) event.register(bucketColor, goo.bucket.get());
         MineralGrowthColors.registerItems(event);
         BioGrowthColors.registerItems(event);
         SampledStairsModel.registerItemColor(event);

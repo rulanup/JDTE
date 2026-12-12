@@ -3,6 +3,8 @@
   "package": "com.jdte.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "GooPlacementMixin",
+    "GooPickupMixin",
     "CamouflageRemovalMixin",
     "AbstractContainerMenuInvoker",
     "BaseMachineBEMixin",

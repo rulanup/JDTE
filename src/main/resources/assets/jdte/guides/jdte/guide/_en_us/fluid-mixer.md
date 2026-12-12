@@ -4,6 +4,14 @@ navigation:
   icon: "jdte:advanced_fluid_mixer"
   position: 15.5
 item_ids:
+  - jdte:blazebloom_goo_fluid_bucket
+  - jdte:dusktide_goo_fluid_bucket
+  - jdte:embercalyx_goo_fluid_bucket
+  - jdte:primogel_goo_fluid_bucket
+  - jdte:rockmarrow_goo_fluid_bucket
+  - jdte:shadowpulse_goo_fluid_bucket
+  - jdte:starpendant_goo_fluid_bucket
+  - jdte:voidshimmer_goo_fluid_bucket
   - jdte:advanced_fluid_mixer
   - jdte:extended_fluid_mixer
   - jdte:mixing_upgrade
@@ -105,3 +113,7 @@ Processes at most 8 batches in parallel.
 Raises the parallel limit to 2,147,483,647 batches.
 
 <RecipeFor id="jdte:ultimate_mixing_parallel_upgrade" />
+
+## Goo fluids
+
+Mix one goo block with 1,000 mB of Polymorphic Fluid to produce 1,000 mB of its goo fluid. Both the source and flowing liquid catalyze adjacent blocks, including newly placed inputs. The source expires after 12,000 game ticks and its streams recede. Picking it up in a bucket preserves the remaining time.

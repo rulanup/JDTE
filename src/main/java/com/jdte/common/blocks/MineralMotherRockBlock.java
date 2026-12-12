@@ -62,10 +62,12 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
             return;
         }
         BlockState neighbor = level.getBlockState(target);
-        if (neighbor.isAir() || neighbor.is(Blocks.WATER) && neighbor.getFluidState().isSource()) {
+        boolean water = neighbor.is(Blocks.WATER) && neighbor.getFluidState().isSource();
+        if (neighbor.isAir() || water || neighbor.getBlock() instanceof com.jdte.common.fluid.GooLiquidBlock
+                && !neighbor.getFluidState().isSource()) {
             boolean placed = level.setBlockAndUpdate(target, cluster.defaultBlockState()
                     .setValue(MineralCrystalClusterBlock.TINY, true)
-                    .setValue(MineralCrystalClusterBlock.WATERLOGGED, !neighbor.getFluidState().isEmpty())
+                    .setValue(MineralCrystalClusterBlock.WATERLOGGED, water)
                     .setValue(MineralCrystalClusterBlock.FACING, face));
             if (placed && level.getBlockEntity(target) instanceof MineralGrowthBE bud) {
                 bud.setSource(mother.source());

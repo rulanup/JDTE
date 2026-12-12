@@ -1,0 +1,82 @@
+package com.jdte.gametest;
+
+import com.direwolf20.justdirethings.setup.Registration;
+import com.jdte.JDTE;
+import com.jdte.common.blockentities.MineralGrowthBE;
+import com.jdte.common.fluid.GooFluid;
+import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEDataComponents;
+import com.jdte.setup.JDTERecipes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(JDTE.MODID)
+@PrefixGameTestTemplate(false)
+public final class GooFluidGameTests {
+    private static final BlockPos SOURCE = new BlockPos(1, 2, 1);
+
+    @GameTest(template = "solar_empty")
+    public static void mixingAndBucketData(GameTestHelper helper) {
+        var recipes = helper.getLevel().getRecipeManager().getAllRecipesFor(JDTERecipes.FLUID_MIXER_RECIPE_TYPE.get());
+        for (var kind : GooFluid.values()) {
+            var recipe = recipes.stream().map(holder -> holder.value()).filter(r -> r.output().is(kind.source.get())).findFirst().orElseThrow();
+            var catalyst = recipe.itemInput().orElseThrow();
+            helper.assertTrue(catalyst.count() == 1 && recipe.output().getAmount() == 1000
+                    && recipe.fluidInputA().is(Registration.POLYMORPHIC_FLUID_SOURCE.get()) && recipe.fluidInputA().getAmount() == 1000
+                    && recipe.matchesFluids(recipe.fluidInputA(), FluidStack.EMPTY, catalyst.ingredient().getItems()[0]), kind + " mixing");
+            var stack = recipe.output().copy();
+            stack.set(JDTEDataComponents.GOO_TIME.get(), 220);
+            var bucket = FluidUtil.getFilledBucket(stack);
+            helper.assertTrue(FluidStack.matches(stack, FluidUtil.getFluidContained(bucket).orElseThrow()), kind + " bucket component loss");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void flowingContactAndEvaporation(GameTestHelper helper) {
+        var target = SOURCE.below().east();
+        helper.setBlock(target, Blocks.IRON_ORE);
+        helper.setBlock(SOURCE.below().below(), Blocks.STONE);
+        var kind = GooFluid.ROCKMARROW;
+        var bucket = kind.bucket.get().getDefaultInstance();
+        bucket.set(JDTEDataComponents.GOO_TIME.get(), 30);
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(SOURCE);
+        helper.assertTrue(kind.bucket.get().emptyContents(null, level, origin, null, bucket), "Placement failed");
+        helper.runAfterDelay(10, () -> {
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), target);
+            var rock = (MineralGrowthBE) helper.getBlockEntity(target);
+            helper.assertTrue(ResourceLocation.withDefaultNamespace("iron_ore").equals(rock.source()), "Ore sample lost");
+            helper.setBlock(target, Blocks.COPPER_ORE);
+        });
+        helper.runAfterDelay(16, () -> {
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), target);
+            var picked = kind.block.get().pickupBlock(null, level, origin, level.getBlockState(origin));
+            int time = picked.getOrDefault(JDTEDataComponents.GOO_TIME.get(), 0);
+            helper.assertTrue(time > 0 && time < 30, "Pickup reset lifetime");
+            kind.bucket.get().emptyContents(null, level, origin, null, picked);
+        });
+        helper.runAfterDelay(32, () -> helper.assertBlockPresent(Blocks.AIR, SOURCE));
+        helper.runAfterDelay(96, () -> {
+            helper.assertBlockPresent(Blocks.AIR, SOURCE);
+            helper.assertBlockPresent(Blocks.AIR, SOURCE.below());
+            helper.assertBlockPresent(JDTEBlocks.MINERAL_MOTHER_ROCK.get(), target);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void nativeGooConvertsIron(GameTestHelper helper) {
+        helper.setBlock(SOURCE.below(), Blocks.IRON_BLOCK);
+        helper.setBlock(SOURCE, GooFluid.PRIMOGEL.block.get());
+        helper.succeedWhen(() -> helper.assertTrue(helper.getBlockState(SOURCE.below()).is(
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse("justdirethings:raw_ferricore_ore"))), "Missing ferricore"));
+    }
+}

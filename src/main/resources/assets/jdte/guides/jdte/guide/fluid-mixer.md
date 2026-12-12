@@ -4,6 +4,14 @@ navigation:
   icon: "jdte:advanced_fluid_mixer"
   position: 15.5
 item_ids:
+  - jdte:blazebloom_goo_fluid_bucket
+  - jdte:dusktide_goo_fluid_bucket
+  - jdte:embercalyx_goo_fluid_bucket
+  - jdte:primogel_goo_fluid_bucket
+  - jdte:rockmarrow_goo_fluid_bucket
+  - jdte:shadowpulse_goo_fluid_bucket
+  - jdte:starpendant_goo_fluid_bucket
+  - jdte:voidshimmer_goo_fluid_bucket
   - jdte:advanced_fluid_mixer
   - jdte:extended_fluid_mixer
   - jdte:mixing_upgrade
@@ -105,3 +113,7 @@ item_ids:
 并行上限为 2,147,483,647 批。
 
 <RecipeFor id="jdte:ultimate_mixing_parallel_upgrade" />
+
+## 凝胶流体
+
+将 1 个凝胶和 1000 mB 多态流体混合，得到 1000 mB 对应凝胶流体。倒出后，源头与支流会催化接触的方块，流水旁新放的方块也能加工。源头在 12000 游戏刻后蒸发，支流逐渐退去。用桶回收可保存剩余时间。

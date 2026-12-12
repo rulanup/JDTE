@@ -87,6 +87,7 @@ public class JDTE {
         JDTEAttachments.ATTACHMENT_TYPES.register(modEventBus);
         JDTECreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         JDTEEntities.ENTITIES.register(modEventBus);
+        com.jdte.common.fluid.GooFluid.register(modEventBus);
         JDTEFluids.FLUID_TYPES.register(modEventBus);
         JDTEFluids.FLUIDS.register(modEventBus);
         JDTEFluids.FLUID_BLOCKS.register(modEventBus);
@@ -298,6 +299,7 @@ public class JDTE {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            com.jdte.common.fluid.GooBucketItem.registerDispensers();
             AEOutputNetwork.registerLinkable();
             com.jdte.common.integrations.ae2.AE2CraftingReadNetwork.registerLinkable();
             AEExtractionNetwork.registerLinkable();

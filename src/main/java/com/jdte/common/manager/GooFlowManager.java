@@ -1,0 +1,191 @@
+package com.jdte.common.manager;
+
+import com.jdte.common.fluid.GooChunkData;
+import com.jdte.common.fluid.GooChunkData.Source;
+import com.jdte.common.fluid.GooFluid;
+import com.jdte.common.fluid.GooLiquidBlock;
+import com.jdte.setup.JDTEAttachments;
+import com.jdte.setup.JDTEDataComponents;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+public final class GooFlowManager {
+    private static final int CONTACT_BUDGET = 64;
+    private static final int EXPIRY_BUDGET = 32;
+    private static final Direction[] FACES = Direction.values();
+    private final LongLinkedOpenHashSet pending = new LongLinkedOpenHashSet();
+    private final TreeMap<Long, LongOpenHashSet> expiry = new TreeMap<>();
+    private final GooContactHandler contacts = new GooContactHandler();
+
+    public static GooFlowManager get(ServerLevel level) {
+        return level.getData(JDTEAttachments.GOO_RUNTIME);
+    }
+
+    public static void queue(ServerLevel level, BlockPos pos) {
+        get(level).pending.add(pos.asLong());
+    }
+
+    public static void place(ServerLevel level, BlockPos pos, GooFluid kind, BlockState state, BlockState old) {
+        if (state.getFluidState().isSource()) {
+            if (!old.is(state.getBlock()) || !old.getFluidState().isSource()) {
+                initialize(level, pos, kind, new FluidStack(kind.source.get(), 1000));
+            }
+        } else {
+            var chunk = level.getChunkAt(pos);
+            var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
+            data.sources.remove(pos.asLong());
+            data.flow.add(pos.asLong());
+            chunk.setUnsaved(true);
+            queue(level, pos);
+        }
+    }
+
+    public static void initialize(ServerLevel level, BlockPos pos, GooFluid kind, DataComponentHolder input) {
+        var state = level.getBlockState(pos);
+        if (!state.is(kind.block.get()) || !state.getFluidState().isSource()) return;
+        var stack = new FluidStack(kind.source.get(), 1000);
+        GooFluid.copyData(input, stack);
+        int time = stack.getOrDefault(JDTEDataComponents.GOO_TIME.get(), GooFluid.DURATION);
+        stack.remove(JDTEDataComponents.GOO_TIME.get());
+        var source = new Source(level.getGameTime() + Math.clamp(time, 1, GooFluid.DURATION), stack);
+        var chunk = level.getChunkAt(pos);
+        var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
+        data.flow.remove(pos.asLong());
+        var previous = data.sources.put(pos.asLong(), source);
+        var manager = get(level);
+        manager.forget(pos.asLong(), previous);
+        manager.track(pos.asLong(), source);
+        chunk.setUnsaved(true);
+    }
+
+    private void track(long key, Source source) {
+        expiry.computeIfAbsent(source.expires(), ignored -> new LongOpenHashSet()).add(key);
+        pending.add(key);
+    }
+
+    private void forget(long key, @Nullable Source source) {
+        if (source == null) return;
+        var group = expiry.get(source.expires());
+        if (group != null && group.remove(key) && group.isEmpty()) expiry.remove(source.expires());
+    }
+
+    public static void remove(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkAt(pos);
+        if (!chunk.hasData(JDTEAttachments.GOO_FLOWS)) return;
+        var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
+        var manager = get(level);
+        long key = pos.asLong();
+        manager.pending.remove(key);
+        manager.forget(key, data.sources.remove(key));
+        data.flow.remove(key);
+        if (data.sources.isEmpty() && data.flow.isEmpty()) chunk.removeData(JDTEAttachments.GOO_FLOWS);
+        chunk.setUnsaved(true);
+    }
+
+    public void chunkChanged(LevelChunk chunk, boolean loaded) {
+        var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
+        for (var entry : data.sources.long2ObjectEntrySet()) {
+            long key = entry.getLongKey();
+            if (loaded) track(key, entry.getValue());
+            else {
+                forget(key, entry.getValue());
+                pending.remove(key);
+            }
+        }
+        if (loaded) pending.addAll(data.flow);
+        else pending.removeAll(data.flow);
+    }
+
+    @Nullable
+    private static Source sourceAt(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null || !chunk.hasData(JDTEAttachments.GOO_FLOWS)) return null;
+        return chunk.getData(JDTEAttachments.GOO_FLOWS).sources.get(pos.asLong());
+    }
+
+    public static FluidStack collect(ServerLevel level, BlockPos pos, GooFluid kind) {
+        var source = sourceAt(level, pos);
+        if (source == null || !source.contents().is(kind.source.get()) || source.expires() <= level.getGameTime()) {
+            return FluidStack.EMPTY;
+        }
+        var result = source.contents().copy();
+        result.set(JDTEDataComponents.GOO_TIME.get(), (int) (source.expires() - level.getGameTime()));
+        return result;
+    }
+
+    @Nullable
+    static BlockPos upstream(ServerLevel level, BlockPos start, GooFluid kind) {
+        var pos = start;
+        var state = level.getFluidState(pos);
+        while (!state.isSource()) {
+            var above = pos.above();
+            var top = level.getFluidState(above);
+            if (top.getType().isSame(kind.source.get())) {
+                pos = above;
+                state = top;
+                continue;
+            }
+            BlockPos next = null;
+            for (var direction : Direction.Plane.HORIZONTAL) {
+                var neighbor = pos.relative(direction);
+                if (!level.hasChunkAt(neighbor)) continue;
+                var fluid = level.getFluidState(neighbor);
+                if (fluid.getAmount() > state.getAmount() && fluid.getType().isSame(kind.source.get())) {
+                    next = neighbor;
+                    state = fluid;
+                }
+            }
+            if (next == null) return null;
+            pos = next;
+        }
+        return pos;
+    }
+
+    public void tick(ServerLevel level) {
+        long now = level.getGameTime();
+        for (int i = 0; i < EXPIRY_BUDGET && !expiry.isEmpty() && expiry.firstKey() <= now; i++) {
+            var group = expiry.firstEntry();
+            var iterator = group.getValue().iterator();
+            long key = iterator.nextLong();
+            iterator.remove();
+            if (group.getValue().isEmpty()) expiry.pollFirstEntry();
+            var pos = BlockPos.of(key);
+            var source = sourceAt(level, pos);
+            if (source == null || source.expires() > now) continue;
+            if (level.getFluidState(pos).is(source.contents().getFluid())) {
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            } else remove(level, pos);
+        }
+        int budget = Math.min(CONTACT_BUDGET, pending.size());
+        for (int i = 0; i < budget; i++) {
+            var pos = BlockPos.of(pending.removeFirstLong());
+            if (!level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof GooLiquidBlock block)) {
+                remove(level, pos);
+                continue;
+            }
+            var origin = upstream(level, pos, block.kind);
+            if (origin == null) {
+                level.scheduleTick(pos, state.getFluidState().getType(), 1);
+                continue;
+            }
+            var source = sourceAt(level, origin);
+            if (source == null || source.expires() <= now || !source.contents().is(block.kind.source.get())) continue;
+            for (var face : FACES) {
+                var target = pos.relative(face);
+                if (level.hasChunkAt(target)) contacts.apply(level, target, face, block.kind);
+            }
+        }
+    }
+}

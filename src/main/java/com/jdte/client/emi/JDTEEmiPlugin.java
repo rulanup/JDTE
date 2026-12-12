@@ -12,7 +12,10 @@ import net.neoforged.fml.ModList;
 public final class JDTEEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
-        if (!ModList.get().isLoaded("jei")) GooEmiRecipe.register(registry);
+        if (!ModList.get().isLoaded("jei")) {
+            GooEmiRecipe.register(registry);
+            GooMixingEmiRecipe.register(registry);
+        }
         registry.addExclusionArea(BaseMachineScreen.class, (screen, consumer) -> {
             if (!(screen instanceof MachineScreenAreaProvider provider)) {
                 return;

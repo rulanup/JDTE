@@ -113,6 +113,10 @@ public final class JDTEDataComponents {
                             .cacheEncoding()
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOO_TIME =
+            DATA_COMPONENTS.register("goo_time", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.intRange(1, 12000)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     private JDTEDataComponents() {
     }
 }

@@ -114,6 +114,11 @@ public class CatalysisGooBE extends GooBlockBE_Base {
 
     protected boolean convert(ServerLevel level, BlockPos target, Direction side, BlockState input,
                               GelCatalysisRecipe recipe, ResourceLocation inputId) {
+        return applyCatalysis(level, target, side, recipe, inputId);
+    }
+
+    public static boolean applyCatalysis(ServerLevel level, BlockPos target, Direction side,
+                                         GelCatalysisRecipe recipe, ResourceLocation inputId) {
         BlockState output = recipe.output().defaultBlockState();
         if (output.hasProperty(BlockStateProperties.FACING)) {
             output = output.setValue(BlockStateProperties.FACING, side);

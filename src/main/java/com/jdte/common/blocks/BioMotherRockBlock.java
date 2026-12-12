@@ -67,10 +67,12 @@ public final class BioMotherRockBlock extends Block implements EntityBlock {
             return;
         }
         BlockState neighbor = level.getBlockState(target);
-        if (neighbor.isAir() || neighbor.is(Blocks.WATER) && neighbor.getFluidState().isSource()) {
+        boolean water = neighbor.is(Blocks.WATER) && neighbor.getFluidState().isSource();
+        if (neighbor.isAir() || water || neighbor.getBlock() instanceof com.jdte.common.fluid.GooLiquidBlock
+                && !neighbor.getFluidState().isSource()) {
             level.setBlockAndUpdate(target, pod.defaultBlockState()
                     .setValue(BioPodBlock.TINY, true)
-                    .setValue(BioPodBlock.WATERLOGGED, !neighbor.getFluidState().isEmpty())
+                    .setValue(BioPodBlock.WATERLOGGED, water)
                     .setValue(BioPodBlock.FACING, face)
                     .setValue(BioPodBlock.FIBROUS, wool));
         } else if (neighbor.is(pod) && neighbor.getValue(BioPodBlock.FACING) == face
