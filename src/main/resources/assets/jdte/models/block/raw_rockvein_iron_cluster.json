@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "jdte:block/mineral_crystal_stage_2",
   "textures": {
-    "all": "jdte:block/raw_rockvein_iron_cluster"
+    "crystal": "jdte:block/raw_rockvein_iron_cluster"
   }
 }

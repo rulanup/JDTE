@@ -6,14 +6,52 @@
   "elements": [
     {
       "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
         4,
-        1,
-        4
+        2,
+        5
       ],
       "to": [
         12,
         6,
-        12
+        11
       ],
       "faces": {
         "north": {
@@ -46,12 +84,12 @@
       "from": [
         5,
         6,
-        5
+        6
       ],
       "to": [
         11,
-        7,
-        11
+        8,
+        10
       ],
       "faces": {
         "north": {

@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "alive=false": {
+      "model": "jdte:block/starpendant_goo_dormant"
+    },
+    "alive=true": {
       "model": "jdte:block/starpendant_goo"
     }
   }

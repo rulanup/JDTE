@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "alive=false": {
+      "model": "jdte:block/embercalyx_goo_dormant"
+    },
+    "alive=true": {
       "model": "jdte:block/embercalyx_goo"
     }
   }

@@ -25,9 +25,9 @@ public class JDTEBlocks {
             BLOCKS.register("starpendant_goo", () -> new CatalysisGooBlock(3));
     public static final DeferredHolder<Block, CatalysisGooBlock> DUSKTIDE_GOO =
             BLOCKS.register("dusktide_goo", () -> new CatalysisGooBlock(4));
-    public static final DeferredHolder<Block, Block> RAW_ROCKVEIN_IRON_CLUSTER =
+    public static final DeferredHolder<Block, BaseRawOre> RAW_ROCKVEIN_IRON_CLUSTER =
             BLOCKS.register("raw_rockvein_iron_cluster",
-                    () -> new Block(Block.Properties.of().strength(4.0F, 6.0F).requiresCorrectToolForDrops()));
+                    () -> new BaseRawOre(mineralClusterProperties(4.0F)));
     public static final DeferredHolder<Block, BaseRawOre> RAW_ASHBLOOM_GOLD_CLUSTER =
             BLOCKS.register("raw_ashbloom_gold_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
     public static final DeferredHolder<Block, BaseRawOre> RAW_STARPRISM_CLUSTER =
