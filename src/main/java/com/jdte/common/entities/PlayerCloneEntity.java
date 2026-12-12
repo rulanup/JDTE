@@ -92,6 +92,11 @@ public final class PlayerCloneEntity extends Entity {
         };
     }
 
+    private UUID cloneId;
+
+    public void bind(UUID id) { cloneId = id; }
+    public UUID cloneId() { return cloneId; }
+
     public UUID skinOwner() {
         return entityData.get(OWNER).orElse(getUUID());
     }
@@ -129,6 +134,14 @@ public final class PlayerCloneEntity extends Entity {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer owner) {
+            var roster = owner.getData(com.jdte.setup.JDTEAttachments.PLAYER_CLONE);
+            var target = PlayerCloneManager.resolve(owner, this);
+            if (target == null) return InteractionResult.PASS;
+            if (target != roster.selected()) {
+                for (int i = 0; i < roster.size(); i++) {
+                    if (roster.at(i) == target && !PlayerCloneManager.select(owner, i)) return InteractionResult.FAIL;
+                }
+            }
             if (owner.isShiftKeyDown()) {
                 PlayerCloneManager.store(owner);
             } else {

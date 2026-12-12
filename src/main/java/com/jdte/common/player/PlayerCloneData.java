@@ -15,9 +15,43 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import com.jdte.setup.JDTEAttachments;
 
 /** The inactive body's state. The currently controlled body uses the real player's inventory. */
 public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
+    // The first record retains the legacy flat NBT layout. Only the attachment root owns siblings.
+    public record Key(UUID owner, UUID cloneId) {}
+    private UUID id = UUID.randomUUID();
+    private final List<PlayerCloneData> additional = new ArrayList<>();
+    private int selected;
+    private CompoundTag recovery;
+
+    public static PlayerCloneData current(ServerPlayer player) {
+        return player.getData(JDTEAttachments.PLAYER_CLONE).selected();
+    }
+
+    public UUID id() { return id; }
+    public Key key(ServerPlayer owner) { return new Key(owner.getUUID(), id); }
+    public int size() { return additional.size() + 1; }
+    public int index() { return selected; }
+    public PlayerCloneData at(int index) { return index == 0 ? this : additional.get(index - 1); }
+    public PlayerCloneData selected() { return at(selected); }
+
+    public boolean select(int index) {
+        if (index < 0 || index >= size() || selected().controllingClone()) return false;
+        selected = index;
+        return true;
+    }
+
+    public PlayerCloneData addClone() {
+        var next = new PlayerCloneData();
+        additional.add(next);
+        return next;
+    }
+
     private static final float DEFAULT_CLONE_HEALTH = 10.0F;
     @Nullable
     private Body parkedBody;
@@ -113,6 +147,11 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     }
 
     public void copyFrom(PlayerCloneData original) {
+        id = original.id;
+        selected = original.selected;
+        recovery = original.recovery == null ? null : original.recovery.copy();
+        additional.clear();
+        for (var clone : original.additional) addClone().copyFrom(clone);
         Body body = original.parkedBody;
         parkedBody = body == null ? null : new Body(body.position(), body.items().copy(), body.selectedSlot(),
                 body.accessories().copy());
@@ -135,7 +174,20 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = writeBody();
+        if (!additional.isEmpty()) {
+            ListTag siblings = new ListTag();
+            for (var clone : additional) siblings.add(clone.writeBody());
+            tag.put("additional_clones", siblings);
+            tag.putUUID("selected_clone", selected().id);
+        }
+        return tag;
+    }
+
+    private CompoundTag writeBody() {
         CompoundTag tag = new CompoundTag();
+        tag.putUUID("clone_id", id);
+        if (recovery != null) tag.put("recovery", recovery.copy());
         if (parkedBody != null) {
             Position pos = parkedBody.position();
             tag.putString("dimension", pos.dimension().location().toString());
@@ -168,7 +220,29 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        selected = 0;
+        additional.clear();
+        readBody(tag);
+        UUID chosen = tag.hasUUID("selected_clone") ? tag.getUUID("selected_clone") : id;
+        var seen = new java.util.HashSet<UUID>();
+        seen.add(id);
+        for (var entry : tag.getList("additional_clones", Tag.TAG_COMPOUND)) {
+            var clone = addClone();
+            clone.readBody((CompoundTag) entry);
+            if (!seen.add(clone.id)) clone.id = UUID.randomUUID();
+            if (clone.id.equals(chosen)) selected = additional.size();
+        }
+        for (int i = 0; i < size(); i++) if (at(i).controllingClone()) selected = i;
+    }
+
+    private void readBody(CompoundTag tag) {
+        this.id = tag.hasUUID("clone_id") ? tag.getUUID("clone_id") : UUID.randomUUID();
+        recovery = tag.contains("recovery") ? tag.getCompound("recovery").copy() : null;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("dimension"));
+        if ((tag.contains("dimension") && (id == null || !tag.contains("dimension", Tag.TAG_STRING)))
+                || (!tag.contains("dimension") && (tag.contains("items") || tag.contains("accessories")))) {
+            recovery = tag.copy();
+        }
         if (tag.contains("dimension", Tag.TAG_STRING) && id != null) {
             Position pos = new Position(ResourceKey.create(Registries.DIMENSION, id),
                     tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), tag.getFloat("pitch"));
@@ -184,6 +258,7 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
         dormantAccessories = tag.getList("dormant_accessories", Tag.TAG_COMPOUND).copy();
         for (int i = 0; i < recordings.length; i++) {
             long[] clip = tag.getLongArray("recording_" + i);
+            if (clip.length > PlayerCloneRecording.MAX_TICKS) recovery = tag.copy();
             recordings[i] = clip.length <= PlayerCloneRecording.MAX_TICKS ? clip : null;
         }
     }

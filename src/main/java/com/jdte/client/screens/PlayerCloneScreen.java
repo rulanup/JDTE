@@ -57,6 +57,10 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         super.init();
         State state = menu.view().state();
         preview = null;
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> sendButton(PlayerCloneContainer.PREVIOUS))
+                .bounds(leftPos + 45, topPos + 4, 16, 16).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> sendButton(PlayerCloneContainer.NEXT))
+                .bounds(leftPos + 134, topPos + 4, 16, 16).build());
         if ((state == State.DEPLOYED || state == State.CONTROLLING) && minecraft.player != null) {
             var player = minecraft.player;
             preview = new PlayerCloneEntity(JDTEEntities.PLAYER_CLONE.get(), player.level());
@@ -111,7 +115,17 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 45, 9, TEXT_COLOR, false);
+        var number = Component.translatable(TEXT + "number", menu.cloneIndex() + 1, Math.max(1, menu.cloneCount()));
+        drawFitted(graphics, number, 64, 9, 68, TEXT_COLOR);
+        if (isHovering(62, 4, 71, 16, mouseX, mouseY)) {
+            var list = new java.util.ArrayList<Component>();
+            list.add(title);
+            for (int i = 0; i < menu.cloneCount(); i++) {
+                String key = menu.working(i) ? "action_running" : menu.deployed(i) ? "state.deployed" : "state.stored";
+                list.add(Component.literal((i == menu.cloneIndex() ? "> " : "  ") + (i + 1) + "  ").append(Component.translatable(TEXT + key)));
+            }
+            setTooltipForNextRenderPass(list.stream().map(Component::getVisualOrderText).toList());
+        }
         State state = menu.view().state();
         int light = switch (state) {
             case CONTROLLING -> 0xFFEAB04F;

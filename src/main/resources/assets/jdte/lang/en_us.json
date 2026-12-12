@@ -1,4 +1,5 @@
 {
+  "jdte.screen.player_clone.number": "Clone %s/%s",
   "jdte.warm_light.summary": "Level %s · %s",
   "jdte.warm_light.radius": "Radius XZ / Y",
   "jdte.warm_light.intensity": "Light level",

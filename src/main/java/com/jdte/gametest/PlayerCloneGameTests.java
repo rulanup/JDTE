@@ -226,6 +226,63 @@ public final class PlayerCloneGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void independentClones(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var profile = new GameProfile(UUID.randomUUID(), "CloneRosterTest");
+        var owner = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
+        var connection = new Connection(PacketFlow.SERVERBOUND);
+        var channel = new EmbeddedChannel(connection);
+        owner.connection = new ServerGamePacketListenerImpl(owner.server, connection, owner,
+                CommonListenerCookie.createInitial(profile, false)) {
+            @Override
+            public void send(Packet<?> packet, PacketSendListener listener) {}
+        };
+        var position = shell(helper).position();
+        owner.setPos(position.add(0, 0, 1));
+        owner.getAttribute(Attributes.MAX_HEALTH).setBaseValue(24);
+        owner.getAttribute(Attributes.ARMOR).setBaseValue(20);
+        owner.setHealth(24);
+        owner.getInventory().setItem(0, new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get()));
+        for (int i = 0; i < 60; i++) {
+            owner.tick();
+        }
+        var data = owner.getData(JDTEAttachments.PLAYER_CLONE);
+        data.place(new PlayerCloneData.Position(level.dimension(), position.x(), position.y(), position.z(), 0, 0));
+        var second = data.addClone();
+        second.place(data.parkedBody().position());
+        try {
+            var first = PlayerCloneManager.parkedShell(owner, data);
+            var other = PlayerCloneManager.parkedShell(owner, second);
+            helper.assertTrue(first != null && other != null && first != other, "Independent shells");
+            helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "First worker");
+            var one = PlayerCloneAutomationManager.runtimeInventory(owner);
+            one.setItem(2, new ItemStack(Items.DIAMOND));
+            helper.assertTrue(PlayerCloneManager.select(owner, 1), "Select second");
+            helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "Second worker");
+            var two = PlayerCloneAutomationManager.runtimeInventory(owner);
+            helper.assertTrue(!two.player.getUUID().equals(one.player.getUUID()), "Independent profiles");
+            two.setItem(2, new ItemStack(Items.GOLD_INGOT));
+            PlayerCloneAutomationManager.tickBodies();
+            helper.assertTrue(PlayerCloneAutomationManager.status(owner, data) != 0 && PlayerCloneAutomationManager.status(owner, second) != 0, "Concurrent workers");
+            PlayerCloneManager.store(owner);
+            helper.assertTrue(first.isAlive() && other.isRemoved(), "Store only selected shell");
+            PlayerCloneManager.select(owner, 0);
+            PlayerCloneManager.store(owner);
+            var restored = new PlayerCloneData();
+            restored.deserializeNBT(level.registryAccess(), data.serializeNBT(level.registryAccess()));
+            var inventory = new Inventory(owner);
+            restored.at(1).parkedBody().loadInto(inventory);
+            helper.assertTrue(inventory.getItem(2).is(Items.GOLD_INGOT) && restored.at(1).id().equals(second.id()), "Second inventory");
+            restored.parkedBody().loadInto(inventory);
+            helper.assertTrue(inventory.getItem(2).is(Items.DIAMOND) && restored.id().equals(data.id()), "First inventory");
+        } finally {
+            PlayerCloneAutomationManager.stopAll(owner);
+            channel.finishAndReleaseAll();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
     public static void cloneDamageSharesHalfAndRecallsWithoutLosingItems(GameTestHelper helper) {
         var level = helper.getLevel();
         var profile = new GameProfile(UUID.randomUUID(), "CloneDamageTest");

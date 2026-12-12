@@ -47,13 +47,17 @@ public final class PlayerCloneAutomationManager {
     private static final int[] STANCES = {FORWARD, BACK, LEFT, RIGHT, SNEAK, SPRINT};
     private static final int[] ACTIONS = {USE, ATTACK, JUMP, DROP, DROP_STACK, SWAP};
     private static final Map<UUID, Recorder> RECORDERS = new HashMap<>();
-    private static final Map<UUID, Playback> BODIES = new HashMap<>();
+    private static final Map<PlayerCloneData.Key, Playback> BODIES = new HashMap<>();
     private static int nextRecordingId;
 
     private PlayerCloneAutomationManager() {}
 
     public static int status(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        return status(player, PlayerCloneData.current(player));
+    }
+
+    public static int status(ServerPlayer player, PlayerCloneData data) {
+        Playback playback = BODIES.get(data.key(player));
         if (playback == null || !playback.acting) {
             return 0;
         }
@@ -62,12 +66,12 @@ public final class PlayerCloneAutomationManager {
 
     @Nullable
     public static Inventory runtimeInventory(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         return playback == null ? null : playback.actor.getInventory();
     }
 
     public static boolean saveRuntimeInventory(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         if (playback == null) {
             return false;
         }
@@ -76,7 +80,7 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static boolean editIdleAccessory(ServerPlayer player, Key key, ItemStack stack) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         if (playback == null || playback.acting || playback.accessories == null) {
             return false;
         }
@@ -85,7 +89,7 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static void saveRuntimeAccessories(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         if (playback != null && playback.accessories != null) {
             playback.accessories.save(playback.data);
             playback.saveInventory();
@@ -93,17 +97,17 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static int progress(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         return playback == null ? 0 : playback.cursor;
     }
 
     public static int total(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         return playback == null || playback.clip == null ? 0 : playback.clip.length;
     }
 
     public static int heldActions(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         if (playback == null || !playback.acting || playback.clip != null) {
             return 0;
         }
@@ -123,13 +127,13 @@ public final class PlayerCloneAutomationManager {
     public static boolean command(ServerPlayer player, int button) {
         if (button == STOP) {
             finishRecording(player);
-            Playback playback = BODIES.get(player.getUUID());
+            Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
             if (playback != null) {
                 playback.idle();
             }
             return true;
         }
-        var data = player.getData(JDTEAttachments.PLAYER_CLONE);
+        var data = PlayerCloneData.current(player);
         if (player.isFakePlayer() || player.isSpectator() || !player.isAlive()) {
             return false;
         }
@@ -169,7 +173,7 @@ public final class PlayerCloneAutomationManager {
         if (!scheduledAction && (button < STANCE || button >= DROP_INVENTORY + 3)) {
             return false;
         }
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(PlayerCloneData.current(player).key(player));
         if (playback == null || !playback.acting || playback.clip != null) {
             playback = create(player, data);
         }
@@ -207,9 +211,9 @@ public final class PlayerCloneAutomationManager {
             message(player, "action_unloaded");
             return null;
         }
-        Playback playback = BODIES.get(player.getUUID());
+        Playback playback = BODIES.get(data.key(player));
         if (playback == null || playback.shell != shell) {
-            releaseBody(player);
+            releaseBody(player, data);
             playback = createBody(player, data, shell);
         }
         if (playback != null) {
@@ -220,10 +224,11 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static void prepareIdle(ServerPlayer player, PlayerCloneEntity shell) {
-        if (!player.isAlive() || player.isSpectator() || shell.isRemoved() || BODIES.containsKey(player.getUUID())) {
+        if (!player.isAlive() || player.isSpectator() || shell.isRemoved()) {
             return;
         }
-        var data = player.getData(JDTEAttachments.PLAYER_CLONE);
+        var data = PlayerCloneManager.resolve(player, shell);
+        if (data == null || BODIES.containsKey(data.key(player))) return;
         var level = (ServerLevel) shell.level();
         if (data.deployed() && !data.controllingClone()
                 && PlayerCloneActor.areaLoaded(level, shell.blockPosition()) && level.isPositionEntityTicking(shell.blockPosition())) {
@@ -232,7 +237,7 @@ public final class PlayerCloneAutomationManager {
     }
 
     static boolean hurtBody(ServerPlayer player, PlayerCloneData data, PlayerCloneEntity shell, DamageSource source, float damage) {
-        var playback = BODIES.get(player.getUUID());
+        var playback = BODIES.get(data.key(player));
         if (playback == null) {
             if (!PlayerCloneActor.areaLoaded((ServerLevel) shell.level(), shell.blockPosition())) {
                 return false;
@@ -245,7 +250,7 @@ public final class PlayerCloneAutomationManager {
         boolean hurt = playback.actor.hurt(source, damage);
         data.setCloneHealth(playback.actor.getHealth());
         if (!playback.actor.isAlive() && !playback.ticking) {
-            releaseBody(player);
+            releaseBody(player, data);
             PlayerCloneManager.recallDefeatedClone(player, data);
         }
         return hurt;
@@ -261,7 +266,7 @@ public final class PlayerCloneAutomationManager {
             message(player, "action_failed");
             return null;
         }
-        BODIES.put(player.getUUID(), playback);
+        BODIES.put(data.key(player), playback);
         return playback;
     }
 
@@ -294,7 +299,7 @@ public final class PlayerCloneAutomationManager {
         Recorder recorder = RECORDERS.remove(player.getUUID());
         if (recorder != null) {
             if (!recorder.frames.isEmpty()) {
-                player.getData(JDTEAttachments.PLAYER_CLONE).setRecording(recorder.slot, recorder.frames.toLongArray());
+                PlayerCloneData.current(player).setRecording(recorder.slot, recorder.frames.toLongArray());
             }
             PacketDistributor.sendToPlayer(player, new PlayerCloneRecordingPayload.State(0));
             message(player, "record_finished");
@@ -303,11 +308,18 @@ public final class PlayerCloneAutomationManager {
 
     public static void stop(ServerPlayer player) {
         finishRecording(player);
-        releaseBody(player);
+        releaseBody(player, PlayerCloneData.current(player));
     }
 
-    private static void releaseBody(ServerPlayer player) {
-        Playback playback = BODIES.remove(player.getUUID());
+    public static void stopAll(ServerPlayer player) {
+        finishRecording(player);
+        if (!player.hasData(JDTEAttachments.PLAYER_CLONE)) return;
+        var roster = player.getData(JDTEAttachments.PLAYER_CLONE);
+        for (int i = 0; i < roster.size(); i++) releaseBody(player, roster.at(i));
+    }
+
+    private static void releaseBody(ServerPlayer player, PlayerCloneData data) {
+        Playback playback = BODIES.remove(data.key(player));
         if (playback != null) {
             try {
                 playback.finish();
@@ -318,28 +330,24 @@ public final class PlayerCloneAutomationManager {
     }
 
     public static void tickBodies() {
-        if (!BODIES.isEmpty()) {
-            for (ServerPlayer player : BODIES.values().stream().map(playback -> playback.owner).toList()) {
-                tick(player);
-            }
+        if (BODIES.isEmpty()) return;
+        for (var playback : java.util.List.copyOf(BODIES.values())) {
+            if (BODIES.get(playback.data.key(playback.owner)) == playback) tick(playback);
         }
     }
 
-    private static void tick(ServerPlayer player) {
-        Playback playback = BODIES.get(player.getUUID());
-        if (playback == null) {
-            return;
-        }
+    private static void tick(Playback playback) {
+        ServerPlayer player = playback.owner;
         if (!player.isAlive() || player.isSpectator() || playback.shell.isRemoved()
                 || !playback.data.deployed() || playback.data.controllingClone() || !playback.actor.areaLoaded()) {
-            releaseBody(player);
+            releaseBody(player, playback.data);
             if (playback.acting) {
                 message(player, "action_unloaded");
             }
             return;
         }
         if (!playback.acting && !playback.actor.serverLevel().isPositionEntityTicking(playback.shell.blockPosition())) {
-            releaseBody(player);
+            releaseBody(player, playback.data);
             return;
         }
         try {
@@ -347,21 +355,21 @@ public final class PlayerCloneAutomationManager {
                 playback.idle();
             }
             if (playback.actor.isRemoved() || !playback.actor.isAlive()) {
-                releaseBody(player);
+                releaseBody(player, playback.data);
                 if (playback.actor.getHealth() <= 0) {
                     PlayerCloneManager.recallDefeatedClone(player, playback.data);
                 }
             }
         } catch (RuntimeException exception) {
             com.mojang.logging.LogUtils.getLogger().error("Clone automation failed for {}", player.getUUID(), exception);
-            releaseBody(player);
+            releaseBody(player, playback.data);
             message(player, "action_failed");
         }
     }
 
     public static void clear() {
         for (ServerPlayer player : BODIES.values().stream().map(playback -> playback.owner).toList()) {
-            stop(player);
+            stopAll(player);
         }
         RECORDERS.clear();
     }
@@ -409,7 +417,7 @@ public final class PlayerCloneAutomationManager {
             this.data = data;
             this.shell = shell;
             var body = data.parkedBody();
-            actor = new PlayerCloneActor(player, (net.minecraft.server.level.ServerLevel) shell.level());
+            actor = new PlayerCloneActor(player, (ServerLevel) shell.level(), data.id());
             actor.initializeHealth(data.cloneHealth());
             actor.moveTo(shell.getX(), shell.getY(), shell.getZ(), shell.getYRot(), shell.getXRot());
             actor.setOnGround(!actor.level().noCollision(actor, actor.getBoundingBox().move(0, -0.04, 0)));

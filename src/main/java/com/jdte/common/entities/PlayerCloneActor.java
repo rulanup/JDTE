@@ -54,7 +54,11 @@ public final class PlayerCloneActor extends FakePlayer {
     private final EmbeddedChannel network;
 
     public PlayerCloneActor(ServerPlayer owner, ServerLevel level) {
-        super(level, new GameProfile(UUID.nameUUIDFromBytes(("jdte:clone:" + owner.getUUID())
+        this(owner, level, com.jdte.common.player.PlayerCloneData.current(owner).id());
+    }
+
+    public PlayerCloneActor(ServerPlayer owner, ServerLevel level, UUID cloneId) {
+        super(level, new GameProfile(UUID.nameUUIDFromBytes(("jdte:clone:" + owner.getUUID() + ":" + cloneId)
                 .getBytes(StandardCharsets.UTF_8)), "JDTEClone"));
         this.owner = owner;
         // Mods can query negotiated channels from tick hooks. Give each actor an empty local channel.
