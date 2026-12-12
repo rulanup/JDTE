@@ -5,6 +5,7 @@ import com.jdte.common.items.AdvancedMachineSettingsCopierItem;
 import com.jdte.common.items.BossEssenceItem;
 import com.jdte.common.items.CraftingPatternItem;
 import com.jdte.common.items.CreatureSampleItem;
+import com.jdte.common.items.TerrainGooItem;
 import com.jdte.common.items.BlockSampleItem;
 import com.jdte.common.items.EssenceConversionUpgradeItem;
 import com.jdte.common.items.ChargedLightningRodItem;
@@ -80,6 +81,8 @@ public class JDTEItems {
             blockItem("bio_mother_rock", JDTEBlocks.BIO_MOTHER_ROCK);
     public static final DeferredHolder<Item, CreatureSampleItem> CREATURE_SAMPLER =
             ITEMS.register("creature_sampler", () -> new CreatureSampleItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, TerrainGooItem> TERRAIN_GOO =
+            ITEMS.register("terrain_goo", () -> new TerrainGooItem(JDTEBlocks.TERRAIN_GOO.get()));
     public static final DeferredHolder<Item, BlockItem> PATTERN_GOO =
             blockItem("pattern_goo", JDTEBlocks.PATTERN_GOO);
     public static final DeferredHolder<Item, BlockItem> SAMPLED_STAIRS =

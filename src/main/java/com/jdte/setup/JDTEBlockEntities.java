@@ -23,6 +23,8 @@ public class JDTEBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMotherRockBE>> BIO_MOTHER_ROCK =
             BLOCK_ENTITIES.register("bio_mother_rock",
                     () -> BlockEntityType.Builder.of(BioMotherRockBE::new, JDTEBlocks.BIO_MOTHER_ROCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerrainGooBE>> TERRAIN_GOO =
+            BLOCK_ENTITIES.register("terrain_goo", () -> BlockEntityType.Builder.of(TerrainGooBE::new, JDTEBlocks.TERRAIN_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =
             BLOCK_ENTITIES.register("pattern_goo",
                     () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get()).build(null));

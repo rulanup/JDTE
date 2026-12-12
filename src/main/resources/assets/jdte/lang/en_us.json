@@ -1,4 +1,12 @@
 {
+  "block.jdte.terrain_goo": "Terrain Goo",
+  "jdte.habitat.blank": "Unsampled",
+  "jdte.habitat.frost": "Frost · exposed ice pool",
+  "jdte.habitat.reef": "Reef · underwater bonemeal",
+  "jdte.habitat.mycelium": "Mycelium · suppress natural monsters",
+  "jdte.terrain_goo.status": "%s (9 × 5 × 9)",
+  "jdte.terrain_goo.sample": "Sneak-use in snow, a warm ocean or mushroom fields to sample",
+  "jdte.terrain_goo.unsuitable": "No suitable habitat at this position",
   "block.jdte.pattern_goo": "Pattern Goo",
   "block.jdte.sampled_stairs": "Patterned Stairs",
   "item.jdte.block_sampler": "Block Sampler",

@@ -1,0 +1,19 @@
+{
+  "name": "Terrain Goo",
+  "icon": "jdte:terrain_goo",
+  "category": "jdte:greenhouses_resources",
+  "sortnum": 1850,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sneak-use the goo in a snowy biome, warm ocean or mushroom fields. Place it at home and use an empty hand to see its rule and 9 × 5 × 9 boundary. Breaking it preserves the sample.$(br2)Frost freezes exposed, dimly lit edge water sources. Bonemeal the submerged floor of a reef pool to grow vanilla corals. Mycelium prevents natural monster spawns inside the field. Spawners still work."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:terrain_goo"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:terrain_goo": 0
+  }
+}

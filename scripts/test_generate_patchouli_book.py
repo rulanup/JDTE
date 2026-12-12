@@ -298,6 +298,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             "rockmarrow-goo": "greenhouses_resources",
             "bio-mother-rock": "greenhouses_resources",
             "pattern-goo": "greenhouses_resources",
+            "terrain-goo": "greenhouses_resources",
         }
 
         for language in ("zh_cn", "en_us"):

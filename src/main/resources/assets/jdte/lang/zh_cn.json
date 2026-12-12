@@ -1,4 +1,12 @@
 {
+  "block.jdte.terrain_goo": "地貌凝胶",
+  "jdte.habitat.blank": "未取样",
+  "jdte.habitat.frost": "雪地 · 露天结冰",
+  "jdte.habitat.reef": "暖水海洋 · 骨粉育珊瑚",
+  "jdte.habitat.mycelium": "蘑菇岛 · 抑制自然刷怪",
+  "jdte.terrain_goo.status": "%s（9 × 5 × 9）",
+  "jdte.terrain_goo.sample": "在雪地、暖水海洋或蘑菇岛潜行使用以取样",
+  "jdte.terrain_goo.unsuitable": "此处没有可采集的地貌样本",
   "block.jdte.pattern_goo": "纹铸凝胶",
   "block.jdte.sampled_stairs": "纹铸楼梯",
   "item.jdte.block_sampler": "方块取样器",
