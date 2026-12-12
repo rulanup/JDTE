@@ -42,7 +42,6 @@ import com.jdte.common.integrations.ae2.AE2CraftingReadNetwork;
 import com.jdte.common.items.UpgradeCardItem;
 import com.jdte.common.autoioconfig.AutoIoTransferHelper;
 import com.jdte.mixin.EnergyStorageAccessor;
-import com.jdte.mixin.FluidTankAccessor;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -597,9 +596,8 @@ public class UpgradeHelper {
 
         if (machine instanceof FluidMachineBE fluidMachine) {
             FluidTank tank = fluidMachine.getFluidTank();
-            int capacity = fluidMachine.getMaxMB();
-            if (tank instanceof FluidTankAccessor accessor) {
-                accessor.jdte$setCapacity(capacity);
+            if (tank != null && !(tank instanceof UpgradeableFluidTank)) {
+                tank.setCapacity(fluidMachine.getMaxMB());
             }
         }
 
@@ -610,9 +608,7 @@ public class UpgradeHelper {
     public static void syncClickerFluidTank(BaseMachineBE machine) {
         JDTEFluidTank tank = getClickerFluidTank(machine);
         int capacity = Math.max(UpgradeItemStackHandler.BASE_CLICKER_FLUID_CAPACITY, getClickerFluidCapacity(machine));
-        if (tank instanceof FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
+        tank.setCapacity(capacity);
     }
 
     public static void fillClickerItemFromTank(BaseMachineBE machine) {

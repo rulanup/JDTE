@@ -17,12 +17,12 @@ import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.common.machines.MachineInventoryLayout;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.integrations.JustDynaThingsGooIntegration;
-import com.jdte.mixin.FluidTankAccessor;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
@@ -89,8 +89,8 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         MACHINE_SLOTS = outputStart() + outputSlots;
         energyStorage = new MachineEnergyStorage(getMaxEnergy());
         poweredMachineData = new PoweredMachineContainerData(this);
-        fluidTank = new JDTEFluidTank(getMaxMB(), f -> true);
-        outputFluidTank = new JDTEFluidTank(getMaxMB(), f -> true);
+        fluidTank = new UpgradeableFluidTank(this::getMaxMB, f -> true);
+        outputFluidTank = new UpgradeableFluidTank(this::getMaxMB, f -> true);
         fluidContainerData = new FluidContainerData(this);
         outputFluidContainerData = new ContainerData() {
             @Override
@@ -246,7 +246,6 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     public void tickServer() {
         super.tickServer();
         UpgradeHelper.syncCapacities(this);
-        syncOutputFluidCapacity();
         if (autoBalanceInputs) {
             balanceInputSlots();
         }
@@ -814,13 +813,6 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
 
     public IFluidHandler getFluidHandler() {
         return fluidHandler;
-    }
-
-    private void syncOutputFluidCapacity() {
-        int capacity = getMaxMB();
-        if (outputFluidTank instanceof FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
     }
 
     public int getEffectiveTickSpeed(int original) {

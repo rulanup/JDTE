@@ -11,10 +11,10 @@ import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
 import com.jdte.common.recipes.BioFactoryRecipe;
 import com.jdte.common.upgrades.BioFactoryUpgradeItemStackHandler;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
-import com.jdte.mixin.FluidTankAccessor;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEFluids;
@@ -639,7 +639,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     }
 
     private JDTEFluidTank createTank(java.util.function.Predicate<FluidStack> validator, boolean clearsCache) {
-        return new JDTEFluidTank(getMaxFluidCapacity(), validator) {
+        return new UpgradeableFluidTank(this::getMaxFluidCapacity, validator) {
             private Fluid lastSyncedFluid = Fluids.EMPTY;
             private int lastSyncedAmount;
             @Override protected void onContentsChanged() {
@@ -757,16 +757,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     private void syncCapacities() {
         outputSlotLimitTick = Long.MIN_VALUE;
         activeOutputSlotsTick = Long.MIN_VALUE;
-        int fluidCapacity = getMaxFluidCapacity();
-        syncTank(lifeFluidTank, fluidCapacity);
-        syncTank(timeFluidTank, fluidCapacity);
-        syncTank(processFluidTank, fluidCapacity);
-        syncTank(productFluidTank, fluidCapacity);
         UpgradeHelper.syncCapacities(this);
-    }
-
-    private static void syncTank(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof FluidTankAccessor accessor) accessor.jdte$setCapacity(capacity);
     }
 
     @Override public boolean canRun() { return !itemHandler.getStackInSlot(SPECIMEN_SLOT).isEmpty(); }

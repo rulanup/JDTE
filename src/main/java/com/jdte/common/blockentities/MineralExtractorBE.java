@@ -19,12 +19,12 @@ import com.jdte.common.minerals.MineralOutputPlanner;
 import com.jdte.common.minerals.MineralSurveyData;
 import com.jdte.common.minerals.MineralSurveyIndex;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.AECraftingReadMachinePolicy;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.recipes.MineralExtractorResourceResolver;
 import com.jdte.common.utils.ContainerDataEncoding;
-import com.jdte.mixin.FluidTankAccessor;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEDataComponents;
@@ -84,9 +84,9 @@ public class MineralExtractorBE extends BaseMachineBE implements PoweredMachineB
     private final RedstoneControlData redstoneData = new RedstoneControlData();
     private final FilterData filterData = new FilterData();
     private Function<Level, MineralExtractorFluidRoles> fluidRolesResolver = MineralExtractorResourceResolver::resolve;
-    private final JDTEFluidTank experienceFluidTank = new JDTEFluidTank(getMaxFluidCapacity(),
+    private final JDTEFluidTank experienceFluidTank = new UpgradeableFluidTank(this::getMaxFluidCapacity,
             this::matchesFortuneFluid);
-    private final JDTEFluidTank timeFluidTank = new JDTEFluidTank(getMaxFluidCapacity(),
+    private final JDTEFluidTank timeFluidTank = new UpgradeableFluidTank(this::getMaxFluidCapacity,
             this::matchesAccelerationFluid);
     private final IFluidHandler combinedFluidHandler = new CombinedFluidHandler();
     private final ItemStackHandler itemHandler = new ItemStackHandler(totalSlots()) {
@@ -229,7 +229,7 @@ public class MineralExtractorBE extends BaseMachineBE implements PoweredMachineB
             return;
         }
         super.tickServer();
-        syncCapacities();
+        UpgradeHelper.syncCapacities(this);
         if (!(level instanceof ServerLevel serverLevel)) return;
         long gameTime = serverLevel.getGameTime();
         if (hasTransientWork() && (decision.runWork() || decision.resetInactiveState())) settle();
@@ -691,18 +691,6 @@ public class MineralExtractorBE extends BaseMachineBE implements PoweredMachineB
         state = next;
         onStateChanged(next);
         markDirtyClient();
-    }
-
-    private void syncCapacities() {
-        UpgradeHelper.syncCapacities(this);
-        int capacity = getMaxFluidCapacity();
-        syncTank(experienceFluidTank, capacity);
-        syncTank(timeFluidTank, capacity);
-    }
-    private static void syncTank(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
     }
 
     @Override public ItemStackHandler getMachineHandler() { return itemHandler; }

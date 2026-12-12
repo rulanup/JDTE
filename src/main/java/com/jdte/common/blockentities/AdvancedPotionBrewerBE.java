@@ -10,10 +10,10 @@ import com.direwolf20.justdirethings.setup.Config;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.upgrades.AdvancedPotionBrewerUpgradeItemStackHandler;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.integrations.ae2.AE2PatternProviderInputGuard;
 import com.jdte.common.utils.InfusionFluidHelper;
-import com.jdte.mixin.FluidTankAccessor;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEConfig;
 import net.minecraft.core.BlockPos;
@@ -301,7 +301,7 @@ public class AdvancedPotionBrewerBE extends BaseMachineBE implements PoweredMach
     }
 
     private JDTEFluidTank createTank(java.util.function.Predicate<FluidStack> validator) {
-        return new JDTEFluidTank(getMaxMB(), validator) {
+        return new UpgradeableFluidTank(this::getMaxMB, validator) {
             @Override
             protected void onContentsChanged() {
                 setChanged();
@@ -421,7 +421,6 @@ public class AdvancedPotionBrewerBE extends BaseMachineBE implements PoweredMach
     public void tickServer() {
         super.tickServer();
         UpgradeHelper.syncCapacities(this);
-        syncFluidCapacities();
         if (isActiveRedstone()) {
             try {
                 brew();
@@ -939,18 +938,6 @@ public class AdvancedPotionBrewerBE extends BaseMachineBE implements PoweredMach
             case 1 -> timeFluidTank;
             default -> null;
         };
-    }
-
-    private void syncFluidCapacities() {
-        int capacity = getMaxMB();
-        syncFluidCapacity(waterFluidTank, capacity);
-        syncFluidCapacity(timeFluidTank, capacity);
-    }
-
-    private void syncFluidCapacity(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
     }
 
     public ItemStack getLockedRecipeTemplate(int slot) {

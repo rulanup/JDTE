@@ -22,7 +22,6 @@
     "FakePlayerUtilCleanupMixin",
     "FilterBasicHandlerMixin",
     "FluidCapacityMixin",
-    "FluidTankAccessor",
     "GeneratorFluidUpgradeMixin",
     "GeneratorT1UpgradeMixin",
     "PocketGeneratorFuelMultiplierMixin",

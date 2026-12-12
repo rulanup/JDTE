@@ -12,6 +12,7 @@ import com.jdte.common.recipes.FluidMixerRecipe;
 import com.jdte.common.recipes.FluidMixerParallelLimit;
 import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.setup.JDTERecipes;
@@ -75,11 +76,11 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
         this.baseEnergyCapacity = baseEnergyCapacity;
         energyStorage = new MachineEnergyStorage(getMaxEnergy());
         poweredData = new PoweredMachineContainerData(this);
-        inputTankA = new JDTEFluidTank(getMaxMB(), f -> true);
-        inputTankB = new JDTEFluidTank(getMaxMB(), f -> true);
+        inputTankA = new UpgradeableFluidTank(this::getMaxMB, f -> true);
+        inputTankB = new UpgradeableFluidTank(this::getMaxMB, f -> true);
         // Internal production must be able to fill this tank. The combined capability
         // restricts external fills to inputTankA/inputTankB.
-        outputTank = new JDTEFluidTank(getMaxMB());
+        outputTank = new UpgradeableFluidTank(this::getMaxMB);
         fluidData = new FluidContainerData(this);
         fluidMixerData = new ContainerData() {
             private int clientProgress;
