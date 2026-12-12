@@ -5,8 +5,18 @@ navigation:
   position: 15.7
 item_ids:
   - jdte:player_clone_module
+  - jdte:clone_chamber
+  - jdte:clone_life_support
+  - jdte:consciousness_core
+  - jdte:advanced_consciousness_core
 ---
 
 # Player Clones
 
 Use the arrows at the top of the terminal to select a clone. Hover over its number to check deployment and work status. Each clone keeps its own equipment, inventory, accessories and four recordings. Stop affects the selected clone. While in control, select another deployed clone to switch bodies.
+
+## Growth and life support
+
+Right-click air in your original body with a core to sample yourself. Fill the chamber and use the core on it with four ingots in your inventory. A normal core needs 1 B of Life Fluid and four Ashbloom Gold ingots. An advanced core needs 2 B and four Tide-Etched Alloy ingots. The default limits are eight clones and four deployed at once.
+
+Select a clone and use the clone module on a station to link it. Pipe in energy and Life Fluid. Right-click empty-handed to check levels. A station can supply several clones. The first clone runs independently until linked. Each deployed worker uses 200 FE and 5 mB per second by default. Fluid containers in its inventory can refill the station. Supply failure pauses work and triggers recall after 60 seconds. Redstone pauses work and consumption. Link before deployment.

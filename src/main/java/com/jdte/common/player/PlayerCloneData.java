@@ -1,6 +1,7 @@
 package com.jdte.common.player;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,16 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private final List<PlayerCloneData> additional = new ArrayList<>();
     private int selected;
     private CompoundTag recovery;
+    private int coreTier;
+    private GlobalPos station;
+    private int outage;
+
+    public int coreTier() { return coreTier; }
+    public void setCoreTier(int tier) { coreTier = Mth.clamp(tier, 0, 2); }
+    @Nullable public GlobalPos station() { return station; }
+    public void link(GlobalPos location) { station = location; }
+    public int outage() { return outage; }
+    public void setOutage(int seconds) { outage = Math.max(seconds, 0); }
 
     public static PlayerCloneData current(ServerPlayer player) {
         return player.getData(JDTEAttachments.PLAYER_CLONE).selected();
@@ -147,6 +158,9 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     }
 
     public void copyFrom(PlayerCloneData original) {
+        coreTier = original.coreTier;
+        station = original.station;
+        outage = original.outage;
         id = original.id;
         selected = original.selected;
         recovery = original.recovery == null ? null : original.recovery.copy();
@@ -187,6 +201,12 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     private CompoundTag writeBody() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("clone_id", id);
+        tag.putInt("core_tier", coreTier);
+        tag.putInt("outage", outage);
+        if (station != null) {
+            tag.putString("station_level", station.dimension().location().toString());
+            tag.putLong("station_pos", station.pos().asLong());
+        }
         if (recovery != null) tag.put("recovery", recovery.copy());
         if (parkedBody != null) {
             Position pos = parkedBody.position();
@@ -236,6 +256,11 @@ public final class PlayerCloneData implements INBTSerializable<CompoundTag> {
     }
 
     private void readBody(CompoundTag tag) {
+        setCoreTier(tag.getInt("core_tier"));
+        setOutage(tag.getInt("outage"));
+        var dimension = ResourceLocation.tryParse(tag.getString("station_level"));
+        station = dimension != null && tag.contains("station_pos", Tag.TAG_LONG)
+                ? GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), BlockPos.of(tag.getLong("station_pos"))) : null;
         this.id = tag.hasUUID("clone_id") ? tag.getUUID("clone_id") : UUID.randomUUID();
         recovery = tag.contains("recovery") ? tag.getCompound("recovery").copy() : null;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("dimension"));

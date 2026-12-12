@@ -222,6 +222,9 @@ public class JDTE {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, JDTEBlockEntities.CLONE_STATION.get(), (station, side) -> station.tank);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, JDTEBlockEntities.CLONE_STATION.get(),
+                (station, side) -> station.getBlockState().is(JDTEBlocks.CLONE_LIFE_SUPPORT.get()) ? station.energy : null);
         MachineCapabilities.register(event);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, JDTEBlockEntities.LIFE_GOO.get(), (goo, side) -> goo.tank);
         event.registerItem(Capabilities.FluidHandler.ITEM,

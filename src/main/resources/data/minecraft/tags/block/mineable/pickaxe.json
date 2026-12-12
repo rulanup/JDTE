@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "jdte:clone_chamber",
+    "jdte:clone_life_support",
     "jdte:raw_rockvein_iron_cluster",
     "jdte:mineral_mother_rock",
     "jdte:mineral_crystal_cluster",

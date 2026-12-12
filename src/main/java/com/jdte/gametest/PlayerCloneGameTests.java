@@ -11,6 +11,11 @@ import com.jdte.common.player.PlayerCloneRecording;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEEntities;
 import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEFluids;
+import com.jdte.common.blockentities.CloneStationBE;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -248,7 +253,25 @@ public final class PlayerCloneGameTests {
         }
         var data = owner.getData(JDTEAttachments.PLAYER_CLONE);
         data.place(new PlayerCloneData.Position(level.dimension(), position.x(), position.y(), position.z(), 0, 0));
-        var second = data.addClone();
+        var pos = helper.absolutePos(CROP);
+        level.setBlockAndUpdate(pos, JDTEBlocks.CLONE_CHAMBER.get().defaultBlockState());
+        var chamber = (CloneStationBE) level.getBlockEntity(pos);
+        var core = new ItemStack(JDTEItems.CONSCIOUSNESS_CORE.get());
+        owner.getInventory().setItem(1, core);
+        owner.getInventory().setItem(3, new ItemStack(JDTEItems.ASHBLOOM_GOLD_INGOT.get(), 4));
+        chamber.tank.fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(), 1000), FluidAction.EXECUTE);
+        chamber.interact(owner, core);
+        helper.assertTrue(data.size() == 1 && !core.isEmpty(), "Reject unbound core");
+        owner.getInventory().selected = 1;
+        core.use(level, owner, net.minecraft.world.InteractionHand.MAIN_HAND);
+        chamber.interact(owner, core);
+        helper.assertTrue(data.size() == 2 && core.isEmpty() && chamber.tank.isEmpty()
+                && owner.getInventory().getItem(3).isEmpty(), "Consume chamber inputs once");
+        owner.getInventory().selected = 0;
+        var second = data.at(1);
+        level.setBlockAndUpdate(pos, JDTEBlocks.CLONE_LIFE_SUPPORT.get().defaultBlockState());
+        var station = (CloneStationBE) level.getBlockEntity(pos);
+        station.energy.receiveEnergy(200, false);
         second.place(data.parkedBody().position());
         try {
             var first = PlayerCloneManager.parkedShell(owner, data);
@@ -258,13 +281,19 @@ public final class PlayerCloneGameTests {
             var one = PlayerCloneAutomationManager.runtimeInventory(owner);
             one.setItem(2, new ItemStack(Items.DIAMOND));
             helper.assertTrue(PlayerCloneManager.select(owner, 1), "Select second");
+            station.interact(owner, owner.getMainHandItem());
             helper.assertTrue(PlayerCloneAutomationManager.command(owner, PlayerCloneAutomationManager.STANCE + 4), "Second worker");
             var two = PlayerCloneAutomationManager.runtimeInventory(owner);
             helper.assertTrue(!two.player.getUUID().equals(one.player.getUUID()), "Independent profiles");
             two.setItem(2, new ItemStack(Items.GOLD_INGOT));
+            two.setItem(3, new ItemStack(JDTEFluids.LIFE_FLUID_BUCKET.get()));
             PlayerCloneAutomationManager.tickBodies();
             helper.assertTrue(PlayerCloneAutomationManager.status(owner, data) != 0 && PlayerCloneAutomationManager.status(owner, second) != 0, "Concurrent workers");
-            PlayerCloneManager.store(owner);
+            helper.assertTrue(station.energy.getEnergyStored() == 0 && station.tank.getFluidAmount() == 995
+                    && two.getItem(3).is(Items.BUCKET), "Use station power and carried Life Fluid");
+            second.setOutage(59);
+            for (int tick = 0; tick < 20; tick++) PlayerCloneAutomationManager.tickBodies();
+            helper.assertTrue(second.stored(), "Recall after supply failure");
             helper.assertTrue(first.isAlive() && other.isRemoved(), "Store only selected shell");
             PlayerCloneManager.select(owner, 0);
             PlayerCloneManager.store(owner);

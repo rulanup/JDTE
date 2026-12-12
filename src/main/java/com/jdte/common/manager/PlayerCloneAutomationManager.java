@@ -1,6 +1,8 @@
 package com.jdte.common.manager;
 
 import com.jdte.common.entities.PlayerCloneActor;
+import com.jdte.common.blockentities.CloneStationBE;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.common.player.PlayerCloneAccessories;
@@ -49,6 +51,7 @@ public final class PlayerCloneAutomationManager {
     private static final Map<UUID, Recorder> RECORDERS = new HashMap<>();
     private static final Map<PlayerCloneData.Key, Playback> BODIES = new HashMap<>();
     private static int nextRecordingId;
+    private static int firstWorker;
 
     private PlayerCloneAutomationManager() {}
 
@@ -331,12 +334,16 @@ public final class PlayerCloneAutomationManager {
 
     public static void tickBodies() {
         if (BODIES.isEmpty()) return;
-        for (var playback : java.util.List.copyOf(BODIES.values())) {
-            if (BODIES.get(playback.data.key(playback.owner)) == playback) tick(playback);
+        var workers = java.util.List.copyOf(BODIES.values());
+        int budget = Math.min(workers.size(), JDTEConfig.SERVER.actionsPerTick.get());
+        for (int i = 0; i < workers.size(); i++) {
+            var playback = workers.get((firstWorker + i) % workers.size());
+            if (BODIES.get(playback.data.key(playback.owner)) == playback) tick(playback, i < budget);
         }
+        firstWorker = (firstWorker + budget) % workers.size();
     }
 
-    private static void tick(Playback playback) {
+    private static void tick(Playback playback, boolean admitted) {
         ServerPlayer player = playback.owner;
         if (!player.isAlive() || player.isSpectator() || playback.shell.isRemoved()
                 || !playback.data.deployed() || playback.data.controllingClone() || !playback.actor.areaLoaded()) {
@@ -346,11 +353,12 @@ public final class PlayerCloneAutomationManager {
             }
             return;
         }
-        if (!playback.acting && !playback.actor.serverLevel().isPositionEntityTicking(playback.shell.blockPosition())) {
+        if (!playback.actor.serverLevel().isPositionEntityTicking(playback.shell.blockPosition())) {
             releaseBody(player, playback.data);
             return;
         }
         try {
+            if (!playback.supplied() || !admitted) return;
             if (!playback.tick()) {
                 playback.idle();
             }
@@ -496,6 +504,30 @@ public final class PlayerCloneAutomationManager {
                     }
                 }
             }
+        }
+
+        private int supplyCheck;
+        private boolean powered;
+
+        private boolean supplied() {
+            var location = data.station();
+            if (location == null && data.coreTier() == 0) return true;
+            var level = location == null ? null : owner.server.getLevel(location.dimension());
+            if (level != null && !level.hasChunkAt(location.pos())) return false;
+            var station = level != null && level.getBlockEntity(location.pos()) instanceof CloneStationBE support
+                    && support.linkedTo(owner.getUUID()) ? support : null;
+            if (station != null && level.hasNeighborSignal(location.pos())) return false;
+            if (supplyCheck-- <= 0) {
+                supplyCheck = 19;
+                powered = station != null && station.supply(actor.getInventory());
+                saveInventory();
+                data.setOutage(powered ? 0 : data.outage() + 1);
+                if (!powered && data.outage() >= JDTEConfig.SERVER.recallSeconds.get()) {
+                    releaseBody(owner, data);
+                    PlayerCloneManager.recallUnpowered(owner, data);
+                }
+            }
+            return powered && station != null;
         }
 
         private boolean tick() {

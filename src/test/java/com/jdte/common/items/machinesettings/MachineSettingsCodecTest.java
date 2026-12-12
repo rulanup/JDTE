@@ -796,6 +796,7 @@ class MachineSettingsCodecTest {
         expected.remove(typeId(JDTEBlockEntities.BIO_MOTHER_ROCK.get()));
         expected.remove(typeId(JDTEBlockEntities.PARASITIC_GOO.get()));
         expected.remove(typeId(JDTEBlockEntities.LIFE_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.CLONE_STATION.get()));
         expected.remove(typeId(JDTEBlockEntities.TERRAIN_GOO.get()));
         expected.remove(typeId(JDTEBlockEntities.PATTERN_GOO.get()));
         expected.remove(typeId(JDTEBlockEntities.SAMPLED_STAIRS.get()));

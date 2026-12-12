@@ -8,6 +8,7 @@ import com.jdte.common.player.PlayerCloneData.Body;
 import com.jdte.common.player.PlayerCloneData.Position;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEEntities;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -74,6 +75,13 @@ public final class PlayerCloneManager {
                 && PlayerCloneAutomationManager.hurtBody(owner, data, shell, source, amount);
     }
 
+    static void recallUnpowered(ServerPlayer owner, PlayerCloneData data) {
+        if (data.store()) {
+            discardShell(data.key(owner));
+            message(owner, "recalled", false);
+        }
+    }
+
     static void recallDefeatedClone(ServerPlayer owner, PlayerCloneData data) {
         if (data.cloneHealth() <= 0 && data.store()) {
             discardShell(data.key(owner));
@@ -122,6 +130,10 @@ public final class PlayerCloneManager {
         if (!player.isAlive() || player.isSpectator() || player.isSleeping() || player.isPassenger()) {
             return message(player, "unavailable", false);
         }
+        var roster = player.getData(JDTEAttachments.PLAYER_CLONE);
+        int deployed = 0;
+        for (int i = 0; i < roster.size(); i++) if (roster.at(i).deployed()) deployed++;
+        if (deployed >= JDTEConfig.SERVER.maxDeployed.get()) return message(player, "limit", false);
         ServerLevel level = player.serverLevel();
         BlockPos pos = position.blockPos();
         if (!level.dimension().equals(position.dimension()) || !level.isInWorldBounds(pos)
@@ -134,6 +146,7 @@ public final class PlayerCloneManager {
             data.setCloneHealth(cloneMaxHealth(player));
         }
         data.place(position);
+        data.setOutage(0);
         refreshShell(player, data);
         return message(player, "placed", true);
     }

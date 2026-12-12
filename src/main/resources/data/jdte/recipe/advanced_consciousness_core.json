@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "ECE",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "jdte:starprism_ingot"
+    },
+    "C": {
+      "item": "jdte:consciousness_core"
+    },
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:advanced_consciousness_core"
+  }
+}

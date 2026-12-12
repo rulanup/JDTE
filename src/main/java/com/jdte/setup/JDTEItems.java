@@ -25,6 +25,7 @@ import com.jdte.common.items.LargePotionCanisterItem;
 import com.jdte.common.items.LootingUpgradeItem;
 import com.jdte.common.items.MineralSurveyItem;
 import com.jdte.common.items.PlayerCloneModuleItem;
+import com.jdte.common.items.ConsciousnessCoreItem;
 import com.jdte.common.items.RepairTalismanItem;
 import com.jdte.common.items.SharpnessUpgradeItem;
 import com.jdte.common.items.TimeMultitoolItem;
@@ -149,6 +150,12 @@ public class JDTEItems {
     public static final DeferredHolder<Item, LargeFuelCanisterItem> LARGE_FUEL_CANISTER = ITEMS.register("large_fuel_canister", LargeFuelCanisterItem::new);
     public static final DeferredHolder<Item, FactoryPackageItem> FACTORY_PACKAGE = ITEMS.register("factory_package", FactoryPackageItem::new);
     public static final DeferredHolder<Item, MineralSurveyItem> MINERAL_SURVEY = ITEMS.register("mineral_survey", MineralSurveyItem::new);
+    public static final DeferredHolder<Item, BlockItem> CLONE_CHAMBER = blockItem("clone_chamber", JDTEBlocks.CLONE_CHAMBER);
+    public static final DeferredHolder<Item, BlockItem> CLONE_LIFE_SUPPORT = blockItem("clone_life_support", JDTEBlocks.CLONE_LIFE_SUPPORT);
+    public static final DeferredHolder<Item, ConsciousnessCoreItem> CONSCIOUSNESS_CORE = ITEMS.register(
+            "consciousness_core", () -> new ConsciousnessCoreItem(1));
+    public static final DeferredHolder<Item, ConsciousnessCoreItem> ADVANCED_CONSCIOUSNESS_CORE = ITEMS.register(
+            "advanced_consciousness_core", () -> new ConsciousnessCoreItem(2));
     public static final DeferredHolder<Item, PlayerCloneModuleItem> PLAYER_CLONE_MODULE = ITEMS.register(
             "player_clone_module", PlayerCloneModuleItem::new);
 
