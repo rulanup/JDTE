@@ -19,7 +19,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(SectionCompiler.class)
 public abstract class CamouflageSectionMixin {
-    @ModifyExpressionValue(method = "compile", at = @At(value = "INVOKE",
+    @ModifyExpressionValue(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;"
+            + "Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;"
+            + "Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;",
+            require = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;getBlockModel(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/client/resources/model/BakedModel;"))
     private BakedModel jdte$paintedModel(BakedModel model, @Local(argsOnly = true) RenderChunkRegion region,
             @Local(ordinal = 2) BlockPos pos, @Local BlockState state,
