@@ -1,7 +1,10 @@
 package com.jdte.gametest;
 
 import com.jdte.common.blockentities.AdvancedBioExtractorBE;
+import com.jdte.common.blockentities.UltimateTimeWandTargetRuntime;
+import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -54,5 +57,24 @@ public final class BioExtractorGameTests {
                 helper.assertTrue(machine.getEnergyStored() == 7_000, "expected one extraction charge");
             });
         });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void idleCraftingReadBlocksVirtualWork(GameTestHelper helper) {
+        var machine = place(helper);
+        Sheep sheep = spawnSheep(helper, machine);
+        var upgrades = UpgradeHelper.getUpgradeHandler(machine);
+        upgrades.setStackInSlot(0, new ItemStack(JDTEItems.AE_CRAFTING_READ_UPGRADE.get()));
+        var idle = UltimateTimeWandTargetRuntime.executeOrdinary(helper.getLevel(), machine.getBlockPos(), 20, 20);
+        helper.assertTrue(idle.idle() && idle.coalescedTarget() == null, "unbound card must stall virtual work");
+        machine.flushAcceleratedTicks();
+        helper.assertTrue(!sheep.isSheared() && machine.getEnergyStored() == 10_000, "no deferred work or cost");
+
+        upgrades.setStackInSlot(0, ItemStack.EMPTY);
+        var active = UltimateTimeWandTargetRuntime.executeOrdinary(helper.getLevel(), machine.getBlockPos(), 20, 20);
+        helper.assertTrue(active.coalescedTarget() == machine, "machine must resume after card removal");
+        machine.flushAcceleratedTicks();
+        helper.assertTrue(sheep.isSheared() && machine.getEnergyStored() == 7_000, "one extraction after resuming");
+        helper.succeed();
     }
 }
