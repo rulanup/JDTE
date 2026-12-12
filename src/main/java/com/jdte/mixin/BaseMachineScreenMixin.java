@@ -176,12 +176,11 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
         if (jdte$hasFilterUpgrades()) {
             jdte$updateFilterButtonPositions();
-            int slotsPerPage = FilterSlotLayout.PAGE_SIZE;
-            int maxPage = FilterPageWidgetHelper.getMaxFilterPage(container, baseMachineBE, slotsPerPage);
+            int maxPage = ((FilterPageHolder) container).jdte$getLastFilterPage();
             if (jdte$inFilterPrevButton(mouseX, mouseY)) {
                 if (jdte$getFilterPage() > 0) {
                     jdte$filterPressed = -1;
-                    jdte$changeFilterPage(-1, slotsPerPage, maxPage);
+                    jdte$changeFilterPage(-1, maxPage);
                 }
                 cir.setReturnValue(true);
                 return;
@@ -189,7 +188,7 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
             if (jdte$inFilterNextButton(mouseX, mouseY)) {
                 if (jdte$getFilterPage() < maxPage) {
                     jdte$filterPressed = 1;
-                    jdte$changeFilterPage(1, slotsPerPage, maxPage);
+                    jdte$changeFilterPage(1, maxPage);
                 }
                 cir.setReturnValue(true);
                 return;
@@ -295,7 +294,7 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
 
     @Unique
     private boolean jdte$hasFilterUpgrades() {
-        return UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.FILTER) > 0;
+        return container instanceof FilterPageHolder holder && holder.jdte$getLastFilterPage() > 0;
     }
 
     @Unique
@@ -307,7 +306,7 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
     }
 
     @Unique
-    private void jdte$changeFilterPage(int delta, int slotsPerPage, int maxPage) {
+    private void jdte$changeFilterPage(int delta, int maxPage) {
         int newPage = Math.max(0, Math.min(maxPage, jdte$getFilterPage() + delta));
         if (newPage == jdte$getFilterPage()) return;
         if (container instanceof FilterPageHolder holder) {
@@ -332,8 +331,7 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
             }
             return;
         }
-        int slotsPerPage = FilterSlotLayout.PAGE_SIZE;
-        int maxPage = FilterPageWidgetHelper.getMaxFilterPage(container, baseMachineBE, slotsPerPage);
+        int maxPage = ((FilterPageHolder) container).jdte$getLastFilterPage();
         if (holder.jdte$getFilterPage() > maxPage) {
             holder.jdte$setFilterPage(0);
             PacketDistributor.sendToServer(new FilterPagePayload(0));
@@ -356,8 +354,7 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
         if (!jdte$hasFilterUpgrades()) return;
         jdte$updateFilterButtonPositions();
 
-        int slotsPerPage = FilterSlotLayout.PAGE_SIZE;
-        int maxPage = FilterPageWidgetHelper.getMaxFilterPage(container, baseMachineBE, slotsPerPage);
+        int maxPage = ((FilterPageHolder) container).jdte$getLastFilterPage();
         int currentPage = jdte$getFilterPage();
 
         FilterPageWidgetHelper.renderButtons(guiGraphics, font, jdte$filterPrevX, jdte$filterNextX, jdte$filterButtonsY,

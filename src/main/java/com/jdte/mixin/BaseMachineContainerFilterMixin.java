@@ -6,7 +6,7 @@ import com.direwolf20.justdirethings.common.containers.handlers.FilterBasicHandl
 import com.jdte.common.containers.DynamicFilterSlot;
 import com.jdte.common.containers.FilterPageHolder;
 import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.utils.UpgradeSlotStorage;
+import com.jdte.common.containers.FilterMenuData;
 import com.jdte.common.upgrades.FilterSlotLayout;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,6 +24,13 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
     @Unique
     public int jdte$filterPage = 0;
 
+    @Unique private FilterMenuData jdte$filterData;
+
+    @Override
+    public int jdte$getActiveFilterSlots() {
+        return jdte$filterData == null ? 0 : jdte$filterData.get(0);
+    }
+
     @Override
     public int jdte$getFilterPage() {
         return jdte$filterPage;
@@ -31,9 +38,7 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
 
     @Override
     public void jdte$setFilterPage(int page) {
-        int active = baseMachineBE == null || filterHandler == null ? 0 :
-                UpgradeHelper.getActiveFilterSlots(baseMachineBE, UpgradeHelper.getBaseFilterSlots(filterHandler));
-        this.jdte$filterPage = Math.clamp(page, 0, Math.max(0, (active - 1) / FilterSlotLayout.PAGE_SIZE));
+        jdte$filterPage = Math.clamp(page, 0, jdte$getLastFilterPage());
     }
 
     @Inject(method = "addFilterSlots()V", at = @At("HEAD"), cancellable = true)
@@ -46,20 +51,21 @@ public abstract class BaseMachineContainerFilterMixin implements FilterPageHolde
         int totalSlots = UpgradeHelper.getMaxFilterSlots(originalSlots);
         int slotsPerPage = FilterSlotLayout.PAGE_SIZE;
 
-        UpgradeSlotStorage.setBaseFilterSlots((BaseMachineContainer) (Object) this, originalSlots);
+        jdte$filterData = new FilterMenuData(baseMachineBE, filterHandler);
+        ((AbstractContainerMenuInvoker) this).jdte$invokeAddDataSlots(jdte$filterData);
         ((FilterSlotLayout) filterHandler).jdte$resizeFilterSlots(totalSlots);
         UpgradeHelper.trimInactiveFilterSlots(baseMachineBE);
         FILTER_SLOTS = slotsPerPage;
 
         // Add a single row of paged filter slots at the JDT default position (8, 54)
-        jdte$addDynamicFilterSlots(0, 8, 54, slotsPerPage, 18, originalSlots);
+        jdte$addDynamicFilterSlots(0, 8, 54, slotsPerPage, 18);
     }
 
     @Unique
-    private void jdte$addDynamicFilterSlots(int startIndex, int x, int y, int amount, int dx, int baseFilterSlots) {
+    private void jdte$addDynamicFilterSlots(int startIndex, int x, int y, int amount, int dx) {
         for (int i = 0; i < amount; i++) {
             ((AbstractContainerMenuInvoker) this).jdte$invokeAddSlot(
-                    new DynamicFilterSlot(filterHandler, i, x, y, (BaseMachineContainer) (Object) this, baseFilterSlots));
+                    new DynamicFilterSlot(filterHandler, i, x, y, (BaseMachineContainer) (Object) this));
             x += dx;
         }
     }

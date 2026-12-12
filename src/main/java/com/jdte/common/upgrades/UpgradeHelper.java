@@ -281,7 +281,8 @@ public class UpgradeHelper {
     }
 
     public static void trimInactiveFilterSlots(BaseMachineBE machine) {
-        if (!(machine instanceof FilterableBE filterable)) {
+        if (!(machine instanceof FilterableBE filterable)
+                || machine.getLevel() != null && machine.getLevel().isClientSide()) {
             return;
         }
 
