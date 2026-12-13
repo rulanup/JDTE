@@ -8,7 +8,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public record GooRoute(Mode mode, Port input, Port output) {
+public record GooRoute(Mode mode, Port input, Port output, Distribution distribution, int priority, int order) {
+    public enum Distribution { ROUND_ROBIN, EVEN, NEAREST, ORDERED, PRIORITY, BALANCE }
+    public static final int MAX_RANK = 9999;
+
+    public GooRoute(Mode mode, Port input, Port output) {
+        this(mode, input, output, Distribution.ROUND_ROBIN, 0, 0);
+    }
+
+    public boolean valid() {
+        return input.valid() && output.valid() && priority >= -MAX_RANK && priority <= MAX_RANK
+                && order >= 0 && order <= MAX_RANK;
+    }
+
     public enum Mode { MONITOR, LOGISTICS, ACCELERATE, COMBINED }
     public static final int CHANNELS = 8;
     public static final Port OFF = new Port(0, null, null);
@@ -60,13 +72,21 @@ public record GooRoute(Mode mode, Port input, Port output) {
         tag.putString("mode", mode.name());
         tag.put("input", input.save());
         tag.put("output", output.save());
+        tag.putString("distribution", distribution.name());
+        tag.putInt("priority", priority);
+        tag.putInt("order", order);
         return tag;
     }
 
     public static GooRoute load(CompoundTag tag) {
+        Distribution distribution = Distribution.ROUND_ROBIN;
+        for (var value : Distribution.values()) {
+            if (value.name().equals(tag.getString("distribution"))) distribution = value;
+        }
         try {
             return new GooRoute(Mode.valueOf(tag.getString("mode")), Port.load(tag.getCompound("input")),
-                    Port.load(tag.getCompound("output")));
+                    Port.load(tag.getCompound("output")), distribution, Math.clamp(tag.getInt("priority"), -MAX_RANK, MAX_RANK),
+                    Math.clamp(tag.getInt("order"), 0, MAX_RANK));
         } catch (IllegalArgumentException ignored) {
             return DEFAULT;
         }
@@ -76,9 +96,13 @@ public record GooRoute(Mode mode, Port input, Port output) {
         buf.writeEnum(mode);
         input.write(buf);
         output.write(buf);
+        buf.writeEnum(distribution);
+        buf.writeShort(priority);
+        buf.writeShort(order);
     }
 
     public static GooRoute read(FriendlyByteBuf buf) {
-        return new GooRoute(buf.readEnum(Mode.class), Port.read(buf), Port.read(buf));
+        return new GooRoute(buf.readEnum(Mode.class), Port.read(buf), Port.read(buf),
+                buf.readEnum(Distribution.class), buf.readShort(), buf.readShort());
     }
 }

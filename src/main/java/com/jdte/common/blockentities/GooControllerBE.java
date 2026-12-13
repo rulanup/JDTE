@@ -112,7 +112,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
 
     public boolean configure(int expected, List<BlockPos> selection, GooRoute route, boolean inherit) {
         if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)
-                || !route.input().valid() || !route.output().valid()) return false;
+                || !route.valid()) return false;
         Block type = null;
         boolean sameType = true;
         for (var pos : selection) {

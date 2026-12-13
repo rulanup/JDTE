@@ -3,6 +3,7 @@ package com.jdte.gametest;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.GooControllerBE;
 import com.jdte.common.blockentities.GooRoute;
+import com.jdte.common.blockentities.GooRoute.Distribution;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blocks.GooCoating;
 import com.jdte.common.integrations.SophisticatedGooIntegration;
@@ -49,6 +50,62 @@ public final class GooNetworkGameTests {
     private static void set(GameTestHelper helper, GooControllerBE core, int offset, Port in, Port out) {
         var route = new GooRoute(GooRoute.Mode.LOGISTICS, in, out);
         helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route, false), "Rejected valid port");
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 180)
+    public static void distributionPolicies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        for (int i = 1; i <= 4; i++) {
+            var pos = CORE.east(i);
+            helper.setBlock(pos, Blocks.BARREL);
+            var abs = helper.absolutePos(pos);
+            GooCoating.paint(level.getChunkAt(abs), List.of(abs), false);
+        }
+        core.tick(level);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        var near = (Container) helper.getBlockEntity(CORE.east(2));
+        var far = (Container) helper.getBlockEntity(CORE.east(3));
+        var full = (Container) helper.getBlockEntity(CORE.east(4));
+        for (int i = 0; i < full.getContainerSize(); i++) full.setItem(i, new ItemStack(Items.STONE, 64));
+        for (int i = 2; i <= 4; i++) {
+            var input = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, GooRoute.OFF, Distribution.ROUND_ROBIN, i, 5 - i);
+            helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(i))), input, false), "Invalid rank");
+        }
+        var legacy = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, SECOND).save();
+        legacy.remove("distribution");
+        helper.assertTrue(GooRoute.load(legacy).distribution() == Distribution.ROUND_ROBIN, "Old routes lost round robin");
+        for (var policy : Distribution.values()) {
+            int start = 2 + policy.ordinal() * 20;
+            helper.runAfterDelay(start, () -> {
+                near.clearContent();
+                far.clearContent();
+                var route = new GooRoute(GooRoute.Mode.LOGISTICS, GooRoute.OFF, FIRST, policy, -5, 4);
+                helper.assertTrue(route.equals(GooRoute.load(route.save())), "Route failed to round trip");
+                helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east())), route, false), "Route rejected");
+                source.setItem(0, new ItemStack(Items.COAL, 48));
+                if (policy == Distribution.ROUND_ROBIN) source.setItem(1, new ItemStack(Items.COAL, 48));
+                if (policy == Distribution.BALANCE) near.setItem(2, new ItemStack(Items.COAL, 20));
+                if (policy == Distribution.NEAREST) {
+                    for (int i = 0; i < 26; i++) near.setItem(i, new ItemStack(Items.STONE, 64));
+                }
+            });
+            helper.runAfterDelay(start + 18, () -> {
+                int a = near.countItem(Items.COAL);
+                int b = far.countItem(Items.COAL);
+                boolean correct = switch (policy) {
+                    case ROUND_ROBIN -> a == 48 && b == 48;
+                    case EVEN -> a == 24 && b == 24;
+                    case BALANCE -> a == 34 && b == 34;
+                    case NEAREST -> a == 48 && b == 0;
+                    case ORDERED, PRIORITY -> a == 0 && b == 48;
+                };
+                helper.assertTrue(source.isEmpty() && correct,
+                        policy + " totals " + a + "/" + b + " source=" + source.countItem(Items.COAL));
+            });
+        }
+        helper.runAfterDelay(125, helper::succeed);
     }
 
     @GameTest(template = "solar_empty")

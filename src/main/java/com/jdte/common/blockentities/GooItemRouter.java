@@ -1,11 +1,13 @@
 package com.jdte.common.blockentities;
 
+import com.jdte.common.blockentities.GooRoute.Distribution;
 import com.jdte.common.integrations.MekanismGooIntegration;
 import com.jdte.common.integrations.SophisticatedGooIntegration;
 import com.jdte.common.integrations.ae2.GooMEInputHandler;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -57,6 +59,29 @@ final class GooItemRouter {
         final List<Device> devices = new ArrayList<>();
         private Object2IntOpenHashMap<Item> byItem;
         private int cursor;
+        private int remainderCursor;
+        private List<Device> ordered;
+        private List<Device> prioritized;
+        private final Map<Device, List<Device>> nearest = new HashMap<>();
+
+        List<Device> sorted(Device from) {
+            return switch (from.route.distribution()) {
+                case NEAREST -> nearest.computeIfAbsent(from, origin -> devices.stream()
+                        .sorted(Comparator.comparingDouble(to -> origin.pos.distSqr(to.pos))).toList());
+                case ORDERED -> {
+                    if (ordered == null) ordered = devices.stream().sorted(Comparator
+                            .comparingInt((Device to) -> to.route.order() == 0 ? to.number : to.route.order())
+                            .thenComparingInt(to -> to.number)).toList();
+                    yield ordered;
+                }
+                case PRIORITY -> {
+                    if (prioritized == null) prioritized = devices.stream().sorted(Comparator
+                            .comparingInt((Device to) -> to.route.priority()).reversed()).toList();
+                    yield prioritized;
+                }
+                default -> devices;
+            };
+        }
 
         Device next(Item item) {
             int count = devices.size();
@@ -86,6 +111,8 @@ final class GooItemRouter {
         private Direction sourceFace;
         private int nextFace;
         private int repeatSlot;
+        private Dispatch pending;
+        private int priorityCursor;
         private int uniqueFaces;
         private int preferredFace;
         private final int[] nextExtract = new int[SIDES.length];
@@ -113,6 +140,7 @@ final class GooItemRouter {
         }
 
         void resetRouting() {
+            pending = null;
             retryAt = 0;
             misses = 0;
             slotsByItem.clear();
@@ -217,6 +245,7 @@ final class GooItemRouter {
         var side = output.side();
         // Other furnace faces allow extraction of ingredients and fuel.
         if (side == null && from.block instanceof AbstractFurnaceBlock) side = Direction.DOWN;
+        if (from.pending != null && !from.pending.matches(from)) from.pending = null;
         int window = SOURCE_WINDOW;
         int start = side == null ? from.nextFace : side.ordinal();
         for (int f = 0; f < (side == null ? SIDES.length : 1); f++) {
@@ -226,6 +255,7 @@ final class GooItemRouter {
             if (cache == null) continue;
             var source = cache.getCapability();
             if (source == null) continue;
+            if (from.pending != null && (face != from.pending.face || from.pending.slot >= source.getSlots())) from.pending = null;
             from.sourceFace = SIDES[face];
             int size = source.getSlots();
             int remaining = size == 0 ? 0 : size - from.nextExtract[face] % size;
@@ -239,10 +269,22 @@ final class GooItemRouter {
                 from.nextExtract[face] = (slot + 1) % size;
                 if (side == null) from.nextFace = from.nextExtract[face] == 0 ? (face + 1) % SIDES.length : face;
                 var stack = extract(level, from, source, slot, Integer.MAX_VALUE, true);
+                if (from.pending != null && (slot != from.pending.slot || !ItemStack.isSameItemSameComponents(stack, from.pending.item))) {
+                    from.pending = null;
+                }
                 if (!output.accepts(stack)) continue;
                 var exact = channel.filtered.get(stack.getItem());
-                if (exact != null && send(level, from, source, slot, stack, exact)
-                        || send(level, from, source, slot, stack, channel.open)) {
+                boolean sent = exact != null && (from.pending == null || from.pending.targets == exact)
+                        && send(level, from, source, slot, stack, exact);
+                if (!sent && (from.pending == null || from.pending.targets == channel.open)) {
+                    sent = send(level, from, source, slot, stack, channel.open);
+                }
+                if (from.pending != null) {
+                    from.nextExtract[face] = slot;
+                    from.nextFace = face;
+                    return;
+                }
+                if (sent) {
                     // Stack-limited handlers may expose a huge reservoir behind a single slot.
                     // Drain short bursts, then let other item types and other faces take a turn.
                     if (size > 1 && from.repeatSlot < 7 && slot < source.getSlots()
@@ -273,42 +315,229 @@ final class GooItemRouter {
 
     private boolean send(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Targets targets) {
         int count = targets.devices.size();
-        for (int i = 0; i < Math.min(4, count) && probe(); i++) {
-            var to = targets.next(stack.getItem());
-            if (to == from || !to.available(level)) continue;
-            var side = to.route.input().side();
-            int start = side == null ? to.preferredFace : side.ordinal();
-            for (int f = 0; f < (side == null ? SIDES.length : 1); f++) {
-                int face = (start + f) % SIDES.length;
-                if (side == null && (to.uniqueFaces & (1 << face)) == 0) continue;
-                var cache = to.faces.get(SIDES[face]);
-                if (cache == null || !probe()) continue;
-                var dest = cache.getCapability();
-                if (dest == null || dest == source) continue;
-                if (to.meInputs != null) dest = to.meInputs[face];
-                int slots = dest.getSlots();
-                var cursors = to.insertionCursors(stack.getItem(), slots);
-                for (int j = 0; j < Math.min(slots, TARGET_WINDOW); j++) {
-                    if (!probe()) return false;
-                    int index = cursors[face] % slots;
-                    cursors[face] = (index + 1) % slots;
-                    int amount = stack.getCount() - dest.insertItem(index, stack, true).getCount();
-                    if (amount <= 0) continue;
-                    int accepted = commit(level, from, source, slot, stack, dest, index, amount);
-                    if (accepted <= 0) return false;
-                    to.preferredFace = face;
-                    to.nextInsert[face] = cursors[face];
-                    cursors[face] = index;
-                    from.lastTransfer = from.lastSent = to.lastTransfer = level.getGameTime();
-                    to.retryAt = 0;
-                    moved += accepted;
-                    batches++;
-                    return true;
+        if (count == 0) return false;
+        if (count == 1 || from.route.distribution() == Distribution.ROUND_ROBIN) {
+            for (int i = 0; i < Math.min(4, count) && probe(); i++) {
+                var to = targets.next(stack.getItem());
+                if (deliver(level, from, source, slot, stack, to, stack.getCount(), null) > 0) return true;
+            }
+            return false;
+        }
+        var dispatch = from.pending;
+        if (dispatch == null) dispatch = new Dispatch(from, slot, stack, targets);
+        boolean sent = dispatch.run(level, from, source, stack);
+        from.pending = dispatch.finished ? null : dispatch;
+        return sent;
+    }
+
+    /** Resume large groups at their next probe. Never keep a capability or an extracted item between ticks. */
+    private final class Dispatch {
+        final Targets targets;
+        final int face, slot, start;
+        final ItemStack item;
+        final List<Device> candidates;
+        final List<Share> shares;
+        int index, groupStart, groupEnd, stockSlot, delivery;
+        int scannedFaces, scannedSlots;
+        long stock;
+        boolean finished, planned;
+
+        Dispatch(Device from, int slot, ItemStack stack, Targets targets) {
+            this.targets = targets;
+            this.slot = slot;
+            face = from.sourceFace.ordinal();
+            item = stack.copyWithCount(1);
+            candidates = targets.sorted(from);
+            var policy = from.route.distribution();
+            boolean split = policy == Distribution.EVEN || policy == Distribution.BALANCE;
+            shares = split ? new ArrayList<>() : null;
+            start = split ? targets.remainderCursor : 0;
+        }
+
+        boolean matches(Device from) {
+            return from.nextFace == face && from.nextExtract[face] == slot && from.faces.containsKey(SIDES[face]);
+        }
+
+        private Device candidate(Device from) {
+            if (from.route.distribution() != Distribution.PRIORITY) return candidates.get((index + start) % candidates.size());
+            if (index == groupEnd) {
+                groupStart = index;
+                int rank = candidates.get(index).route.priority();
+                while (groupEnd < candidates.size() && candidates.get(groupEnd).route.priority() == rank) groupEnd++;
+            }
+            return candidates.get(groupStart + Math.floorMod(index - groupStart + from.priorityCursor, groupEnd - groupStart));
+        }
+
+        boolean run(ServerLevel level, Device from, IItemHandler source, ItemStack stack) {
+            while (index < candidates.size()) {
+                if (!probe()) return false;
+                var to = candidate(from);
+                if (shares == null) {
+                    if (deliver(level, from, source, slot, stack, to, stack.getCount(), this) > 0) {
+                        if (from.route.distribution() == Distribution.PRIORITY) from.priorityCursor++;
+                        finished = true;
+                        return true;
+                    }
+                } else {
+                    int room = deliver(level, from, source, slot, stack, to, 0, this);
+                    if (room == 0 && probes >= MAX_PROBES) return false;
+                    if (room > 0) {
+                        if (from.route.distribution() == Distribution.BALANCE) {
+                            var handler = to.faces.get(SIDES[to.preferredFace]).getCapability();
+                            if (handler != null) {
+                                int slots = handler.getSlots();
+                                while (stockSlot < slots) {
+                                    if (!probe()) return false;
+                                    var stored = handler.getStackInSlot(stockSlot++);
+                                    if (ItemStack.isSameItemSameComponents(item, stored)) stock += stored.getCount();
+                                }
+                            }
+                        }
+                        shares.add(new Share(to, stock, room));
+                    }
                 }
-                if (to.meInputs != null) break;
+                if (shares == null && probes >= MAX_PROBES) return false;
+                scannedFaces = scannedSlots = 0;
+                stockSlot = 0;
+                stock = 0;
+                index++;
+            }
+            if (shares == null || shares.isEmpty()) {
+                finished = true;
+                return false;
+            }
+            if (!planned) {
+                allocate(shares, stack.getCount());
+                // Rotate past the actual first recipient, including skipped full or disabled devices.
+                for (var share : shares) {
+                    if (share.amount == 0) continue;
+                    targets.remainderCursor = (candidates.indexOf(share.target) + 1) % candidates.size();
+                    break;
+                }
+                planned = true;
+            }
+            boolean sent = false;
+            while (delivery < shares.size()) {
+                var share = shares.get(delivery);
+                if (share.amount > 0) {
+                    if (batches >= MAX_BATCHES || !probe()) return sent;
+                    if (slot >= source.getSlots()) break;
+                    var available = extract(level, from, source, slot, share.amount, true);
+                    if (!ItemStack.isSameItemSameComponents(item, available)) break;
+                    int accepted = deliver(level, from, source, slot, available, share.target, share.amount, this);
+                    if (accepted == 0 && probes >= MAX_PROBES) return sent;
+                    scannedFaces = scannedSlots = 0;
+                    sent |= accepted > 0;
+                    if (accepted > 0 && accepted < share.amount) {
+                        share.amount -= accepted;
+                        continue;
+                    }
+                }
+                delivery++;
+            }
+            finished = true;
+            return sent;
+        }
+    }
+
+    private static final class Share {
+        final Device target;
+        final long stock;
+        final int room;
+        int amount;
+
+        Share(Device target, long stock, int room) {
+            this.target = target;
+            this.stock = stock;
+            this.room = room;
+        }
+
+        int needed(long level) {
+            return Math.clamp(level - stock, 0, room);
+        }
+    }
+
+    // Find a common fill level, saturating smaller inventories first. Equal split uses zero starting stock.
+    private static void allocate(List<Share> shares, int count) {
+        long low = Long.MAX_VALUE;
+        for (var share : shares) low = Math.min(low, share.stock);
+        long high = 0;
+        for (var share : shares) high = Math.max(high, share.stock + Math.min(count, share.room));
+        while (low < high) {
+            long mid = (low + high + 1) >>> 1;
+            long needed = 0;
+            for (var share : shares) {
+                needed += share.needed(mid);
+                if (needed > count) break;
+            }
+            if (needed <= count) low = mid;
+            else high = mid - 1;
+        }
+        for (var share : shares) {
+            share.amount = share.needed(low);
+            count -= share.amount;
+        }
+        for (var share : shares) {
+            if (count == 0) break;
+            if (share.stock <= low && share.amount < share.room) {
+                share.amount++;
+                count--;
             }
         }
-        return false;
+    }
+
+    // A zero limit queries capacity only. Actual delivery always validates the current face and slot again.
+    private int deliver(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Device to, int limit, Dispatch scan) {
+        if (to == from || !to.available(level)) return 0;
+        var side = to.route.input().side();
+        int start = side == null ? to.preferredFace : side.ordinal();
+        // Ranked strategies must exhaust a candidate before advancing to a lower-ranked one.
+        for (int f = scan == null ? 0 : scan.scannedFaces; f < (side == null ? SIDES.length : 1); f++) {
+            if (scan != null && scan.scannedFaces != f) {
+                scan.scannedFaces = f;
+                scan.scannedSlots = 0;
+            }
+            int face = (start + f) % SIDES.length;
+            if (side == null && (to.uniqueFaces & (1 << face)) == 0) continue;
+            var cache = to.faces.get(SIDES[face]);
+            if (cache == null) continue;
+            if (!probe()) return 0;
+            var dest = cache.getCapability();
+            if (dest == null || dest == source) continue;
+            if (to.meInputs != null) dest = to.meInputs[face];
+            int slots = dest.getSlots();
+            var cursors = to.insertionCursors(stack.getItem(), slots);
+            int remaining = scan == null ? Math.min(slots, TARGET_WINDOW) : slots - scan.scannedSlots;
+            for (int j = 0; j < remaining; j++) {
+                if (!probe()) return 0;
+                if (scan != null) scan.scannedSlots++;
+                int index = cursors[face] % slots;
+                cursors[face] = (index + 1) % slots;
+                int amount = stack.getCount() - dest.insertItem(index, stack, true).getCount();
+                if (amount <= 0) continue;
+                if (scan != null) scan.scannedFaces = scan.scannedSlots = 0;
+                to.preferredFace = face;
+                to.nextInsert[face] = cursors[face];
+                cursors[face] = index;
+                if (limit == 0) {
+                    // A partial first slot may have more room in adjacent slots. Execution rechecks each batch.
+                    for (int k = 1; amount < stack.getCount() && k < Math.min(slots, TARGET_WINDOW) && probe(); k++) {
+                        var rest = stack.copyWithCount(stack.getCount() - amount);
+                        amount += rest.getCount() - dest.insertItem((index + k) % slots, rest, true).getCount();
+                    }
+                    return amount;
+                }
+                int accepted = commit(level, from, source, slot, stack, dest, index, Math.min(limit, amount));
+                if (accepted <= 0) return 0;
+                from.lastTransfer = from.lastSent = to.lastTransfer = level.getGameTime();
+                to.retryAt = 0;
+                moved += accepted;
+                batches++;
+                return accepted;
+            }
+            if (to.meInputs != null) break;
+        }
+        return 0;
     }
 
     private static ItemStack extract(ServerLevel level, Device from, IItemHandler source, int slot, int amount, boolean simulate) {
