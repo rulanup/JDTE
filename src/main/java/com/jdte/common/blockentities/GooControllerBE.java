@@ -42,6 +42,14 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private Status status = Status.ONLINE;
     private long lastTick = Long.MIN_VALUE;
     private int revision;
+    private final long[] traffic = new long[20];
+    private int sample;
+
+    public long peakPerTick() {
+        long peak = 0;
+        for (long count : traffic) peak = Math.max(peak, count);
+        return peak;
+    }
 
     public GooControllerBE(BlockPos pos, BlockState state) {
         super(JDTEBlockEntities.GOO_CONTROLLER.get(), pos, state);
@@ -114,7 +122,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public void tick(ServerLevel server) {
         long now = server.getGameTime();
         if (lastTick == now || !JDTEContentControl.current().isBlockEnabled(getBlockState().getBlock())) return;
+        if (lastTick != Long.MIN_VALUE && now != lastTick + 1) java.util.Arrays.fill(traffic, 0);
         lastTick = now;
+        sample = (sample + 1) % traffic.length;
+        traffic[sample] = 0;
         if (network == null || !network.valid(server)) rebuild(server);
         if (status == Status.CONFLICT || status == Status.OVERFLOW) return;
         if (!dirtyFaces.isEmpty()) refreshDevices(server);
@@ -123,7 +134,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         if (!boosted.isEmpty() || !suppressed.isEmpty()) {
             ExtendedTimeAccelerationManager.controlGoo(server, this, boosted, suppressed);
         }
-        if ((now + worldPosition.asLong()) % 5 == 0) router.pulse(server);
+        traffic[sample] = router.pulse(server);
     }
 
     // Capability notifications can arrive during a transfer. Recheck at most eight positions next tick.
@@ -194,7 +205,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         suppressed.clear();
         router = new GooItemRouter();
         for (var device : devices.values()) {
-            device.nextTarget = 0;
+            device.resetRouting();
             var route = device.route;
             var pos = device.pos;
             router.add(device);

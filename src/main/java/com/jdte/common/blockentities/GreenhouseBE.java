@@ -129,7 +129,7 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
             if (!batchingOutputChanges || slot < OUTPUT_START_SLOT) setChanged();
         }
     };
-    private final IItemHandler automationItemHandler = new IItemHandler() {
+    private final IItemHandler automationItemHandler = new GooBulkOutputHandler(itemHandler, OUTPUT_START_SLOT, OUTPUT_START_SLOT) {
         @Override public int getSlots() { return INPUT_SLOTS + getActiveOutputSlots(); }
         @Override public ItemStack getStackInSlot(int slot) { return valid(slot) ? itemHandler.getStackInSlot(slot) : ItemStack.EMPTY; }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {

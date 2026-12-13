@@ -33,6 +33,6 @@ Click a device or Ctrl/Shift-click several. Similar selects the same block type 
 
 Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients.
 
-Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Every five ticks up to eight outputs take turns moving one stack each. Green text marks recent transfers. Items require an external item handler.
+Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Batches run each tick, preferring item-specific inputs. The 8 billion items/tick ceiling per controller is subject to port limits and scheduling time. Greenhouses, Bio Factories and Mineral Extractors support bulk output into AE2 ME Interfaces.
 
 <RecipeFor id="jdte:goo_controller" />

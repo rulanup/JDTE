@@ -118,7 +118,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
             clientSyncPending = true;
         }
     };
-    private final IItemHandler automationItemHandler = new IItemHandler() {
+    private final IItemHandler automationItemHandler = new GooBulkOutputHandler(itemHandler, 1 + INPUT_SLOTS, OUTPUT_START_SLOT) {
         @Override public int getSlots() { return 1 + INPUT_SLOTS + getActiveOutputSlots(); }
         @Override public ItemStack getStackInSlot(int slot) {
             int storageSlot = toStorageSlot(slot);

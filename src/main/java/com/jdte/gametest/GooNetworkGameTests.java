@@ -9,6 +9,7 @@ import com.jdte.setup.JDTEBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -45,6 +47,59 @@ public final class GooNetworkGameTests {
     private static void set(GameTestHelper helper, GooControllerBE core, int offset, Port in, Port out) {
         var route = new GooRoute(GooRoute.Mode.LOGISTICS, in, out);
         helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route, false), "Rejected valid port");
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void externalBulkBins(GameTestHelper helper) {
+        var id = ResourceLocation.parse("mekanism:ultimate_bin");
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+            helper.succeed();
+            return;
+        }
+        var level = helper.getLevel();
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        for (int i = 1; i <= 2; i++) {
+            helper.setBlock(CORE.east(i), BuiltInRegistries.BLOCK.get(id));
+            var pos = helper.absolutePos(CORE.east(i));
+            GooCoating.paint(level.getChunkAt(pos), List.of(pos), false);
+        }
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        core.tick(level);
+        var source = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(CORE.east()), Direction.DOWN);
+        var target = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(CORE.east(2)), Direction.DOWN);
+        int count = Math.min(262144, source.getSlotLimit(0));
+        helper.assertTrue(source.insertItem(0, new ItemStack(Items.DIRT, count), false).isEmpty(), "Unable to preload bin");
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        set(helper, core, 2, FIRST, GooRoute.OFF);
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(source.getStackInSlot(0).isEmpty() && target.getStackInSlot(0).getCount() == count
+                    && core.peakPerTick() == count, "External bin did not transfer in a single batch");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void manyItemsAndDedicatedFilters(GameTestHelper helper) {
+        var core = setup(helper);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        var furnace = (Container) helper.getBlockEntity(CORE.east(3));
+        var chest = (Container) helper.getBlockEntity(CORE.east(4));
+        var items = List.of(Items.SAND, Items.COAL, Items.GOLD_INGOT, Items.DIAMOND, Items.IRON_INGOT,
+                Items.GLOWSTONE, Items.OAK_LOG, Items.COPPER_BLOCK, Items.DIRT, Items.STICK, Items.APPLE,
+                Items.GOLD_BLOCK, Items.STONE, Items.REDSTONE, Items.GRAVEL, Items.GLASS, Items.BONE,
+                Items.PAPER, Items.STRING, Items.OBSIDIAN, Items.EMERALD, Items.SNOW_BLOCK, Items.EGG);
+        for (int i = 0; i < items.size(); i++) source.setItem(i, new ItemStack(items.get(i), 16));
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        set(helper, core, 4, FIRST, GooRoute.OFF);
+        set(helper, core, 3, new Port(1, Direction.UP, ResourceLocation.withDefaultNamespace("sand")), GooRoute.OFF);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(source.isEmpty() && furnace.getItem(0).getCount() == 16, "Dedicated input missed sand");
+            for (int i = 1; i < items.size(); i++) {
+                helper.assertTrue(chest.countItem(items.get(i)) == 16, "Missing item " + items.get(i));
+            }
+            helper.assertTrue(core.peakPerTick() > 64, "The router still moves only one stack per pulse");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "solar_empty")

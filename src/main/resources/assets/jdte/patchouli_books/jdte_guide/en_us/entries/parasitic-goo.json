@@ -38,7 +38,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Every five ticks up to eight outputs take turns moving one stack each. Green text marks recent transfers. Items require an external item handler."
+      "text": "Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Batches run each tick, preferring item-specific inputs. The 8 billion items/tick ceiling per controller is subject to port limits and scheduling time. Greenhouses, Bio Factories and Mineral Extractors support bulk output into AE2 ME Interfaces."
     },
     {
       "type": "patchouli:crafting",

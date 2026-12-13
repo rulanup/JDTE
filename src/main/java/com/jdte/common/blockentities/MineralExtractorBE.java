@@ -105,7 +105,7 @@ public class MineralExtractorBE extends BaseMachineBE implements PoweredMachineB
             setChanged();
         }
     };
-    private final IItemHandler automationItemHandler = new IItemHandler() {
+    private final IItemHandler automationItemHandler = new GooBulkOutputHandler(itemHandler, outputStartSlot(), outputStartSlot()) {
         @Override public int getSlots() { return outputStartSlot() + getActiveOutputSlots(); }
         @Override public ItemStack getStackInSlot(int slot) { return valid(slot) ? itemHandler.getStackInSlot(slot) : ItemStack.EMPTY; }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
