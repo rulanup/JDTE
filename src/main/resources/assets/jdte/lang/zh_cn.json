@@ -1486,6 +1486,7 @@
   "config.jdte.jdte.solarPanel.stellarFusionCapacity": "恒星聚变太阳能板容量",
   "config.jdte.jdte.solarPanel.dimensionalCollapseGeneration": "维度坍缩太阳能板发电量",
   "config.jdte.jdte.solarPanel.dimensionalCollapseCapacity": "维度坍缩太阳能板容量",
+  "jdte.screen.bio_extractor.recipes": "点击查看提取配方",
   "jdte.screen.bio_extractor.targets": "范围内可提取生物：%s",
   "jdte.screen.bio_extractor.no_targets": "范围内没有可提取的生物",
   "jei.jdte.bio_extractor.cooldown": "冷却：%s 秒",

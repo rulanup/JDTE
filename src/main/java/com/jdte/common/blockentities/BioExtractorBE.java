@@ -378,6 +378,23 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
         return true;
     }
 
+    // Called only by open menus. Count eligible types even when production is on cooldown.
+    public java.util.Map<Integer, Integer> previewCounts() {
+        var counts = new java.util.LinkedHashMap<Integer, Integer>();
+        if (!(level instanceof ServerLevel server)) return counts;
+        boolean filtered = UpgradeHelper.countUpgrades(this, UpgradeType.FILTER) > 0;
+        var types = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
+        var eligible = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
+        for (var recipe : server.getRecipeManager().getAllRecipesFor(JDTERecipes.BIO_EXTRACTOR_RECIPE_TYPE.get()))
+            eligible.add(recipe.value().entityType());
+        for (var entity : server.getEntitiesOfClass(LivingEntity.class, getAABB(getBlockPos()),
+                e -> isValidTarget(e, filtered) && eligible.contains(types.getKey(e.getType())))) {
+            int id = types.getId(entity.getType());
+            if (counts.size() < 256 || counts.containsKey(id)) counts.merge(id, 1, Integer::sum);
+        }
+        return counts;
+    }
+
     public BioExtractorRecipe findRecipe(LivingEntity entity) {
         if (level == null) return null;
         for (RecipeHolder<BioExtractorRecipe> holder : level.getRecipeManager().getAllRecipesFor(JDTERecipes.BIO_EXTRACTOR_RECIPE_TYPE.get())) {

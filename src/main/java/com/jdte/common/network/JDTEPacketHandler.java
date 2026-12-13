@@ -95,6 +95,8 @@ public class JDTEPacketHandler {
         registrar.playToServer(GooNetworkPayload.Connect.TYPE, GooNetworkPayload.Connect.CODEC, GooNetworkPayload.Connect::handle);
         registrar.playToServer(GooNetworkPayload.Channel.TYPE, GooNetworkPayload.Channel.CODEC, GooNetworkPayload.Channel::handle);
         registrar.playToServer(GooNetworkPayload.Apply.TYPE, GooNetworkPayload.Apply.CODEC, GooNetworkPayload.Apply::handle);
+        registrar.playToClient(com.jdte.common.network.data.BioPreviewPayload.TYPE,
+                com.jdte.common.network.data.BioPreviewPayload.CODEC, com.jdte.common.network.data.BioPreviewPayload::handle);
         registrar.playToClient(GooNetworkPayload.View.TYPE, GooNetworkPayload.View.CODEC, GooNetworkPayload.View::handle);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.WarmLightClient.apply(payload)));

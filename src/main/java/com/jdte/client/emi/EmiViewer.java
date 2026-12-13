@@ -9,6 +9,17 @@ public final class EmiViewer {
     private EmiViewer() {
     }
 
+    public static boolean showExtractor() {
+        var id = com.jdte.client.jei.JeiIdHelper.displayId("bio_extractor");
+        for (var category : EmiApi.getRecipeManager().getCategories()) {
+            if (id.equals(category.getId())) {
+                EmiApi.displayRecipeCategory(category);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void show(ItemStack stack, boolean uses) {
         EmiStack emiStack = EmiStack.of(stack);
         if (uses) {

@@ -15,11 +15,29 @@ import javax.annotation.Nullable;
 
 public abstract class BioExtractorContainer extends BaseMachineContainer {
     private final Block machineBlock;
+    private final Player viewer;
+    private long nextPreview;
+    public java.util.Map<Integer, Integer> preview = java.util.Map.of();
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!(viewer instanceof net.minecraft.server.level.ServerPlayer player)
+                || !(baseMachineBE instanceof com.jdte.common.blockentities.BioExtractorBE extractor)
+                || player.level().getGameTime() < nextPreview || !stillValid(player)) return;
+        nextPreview = player.level().getGameTime() + 10;
+        var current = extractor.previewCounts();
+        if (current.equals(preview)) return;
+        preview = current;
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                new com.jdte.common.network.data.BioPreviewPayload(containerId, current));
+    }
 
     protected BioExtractorContainer(@Nullable MenuType<?> menuType, int windowId, Inventory playerInventory,
                                     BlockPos blockPos, Block machineBlock) {
         super(menuType, windowId, playerInventory, blockPos);
         this.machineBlock = machineBlock;
+        viewer = playerInventory.player;
         addPlayerSlots(playerInventory);
     }
 

@@ -1486,6 +1486,7 @@
   "config.jdte.jdte.solarPanel.stellarFusionCapacity": "Stellar Fusion Capacity",
   "config.jdte.jdte.solarPanel.dimensionalCollapseGeneration": "Dimensional Collapse Generation",
   "config.jdte.jdte.solarPanel.dimensionalCollapseCapacity": "Dimensional Collapse Capacity",
+  "jdte.screen.bio_extractor.recipes": "Click to view extraction recipes",
   "jdte.screen.bio_extractor.targets": "Harvestable creatures in range: %s",
   "jdte.screen.bio_extractor.no_targets": "No harvestable creatures in range",
   "jei.jdte.bio_extractor.cooldown": "Cooldown: %ss",

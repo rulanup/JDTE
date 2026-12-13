@@ -60,6 +60,12 @@ import java.util.Set;
 public class JDTEJeiPlugin implements IModPlugin {
     private static final ResourceLocation PLUGIN_ID = JeiIdHelper.displayId("jei_plugin");
     private static IJeiRuntime runtime;
+
+    public static boolean showExtractor() {
+        if (runtime == null) return false;
+        runtime.getRecipesGui().showTypes(java.util.List.of(BioExtractorRecipeCategory.RECIPE_TYPE));
+        return true;
+    }
     private static java.util.List<InfusionJeiRecipe> visibleSpawnEggRecipes = java.util.List.of();
     private static boolean infusionRecipesRegistered;
     private static java.util.List<LootFabricatorJeiRecipe> visibleLootFabricatorRecipes = java.util.List.of();

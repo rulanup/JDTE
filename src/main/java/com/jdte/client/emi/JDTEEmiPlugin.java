@@ -25,6 +25,7 @@ public final class JDTEEmiPlugin implements EmiPlugin {
             return false;
         });
         if (!ModList.get().isLoaded("jei")) {
+            BioExtractorEmiRecipe.register(registry);
             GooEmiRecipe.register(registry);
             GooMixingEmiRecipe.register(registry);
         }
