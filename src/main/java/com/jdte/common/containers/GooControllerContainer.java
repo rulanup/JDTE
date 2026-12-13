@@ -6,6 +6,9 @@ import com.jdte.common.blockentities.GooControllerBE.Status;
 import com.jdte.common.network.data.GooNetworkPayload.Apply;
 import com.jdte.common.network.data.GooNetworkPayload.View;
 import com.jdte.setup.JDTEMenus;
+import com.jdte.setup.JDTEItems;
+import com.jdte.setup.JDTEDataComponents;
+import net.minecraft.world.InteractionHand;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class GooControllerContainer extends AbstractContainerMenu {
     private final Player owner;
+    private final InteractionHand terminal;
     private final BlockPos origin;
     private final GooControllerBE controller;
     private final Map<BlockPos, Row> devices = new LinkedHashMap<>();
@@ -34,16 +38,21 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private Status status = Status.ONLINE;
 
     public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(id, inventory, null, data.readBlockPos());
+        this(id, inventory, null, data.readBlockPos(), null);
     }
 
     public GooControllerContainer(int id, Inventory inventory, GooControllerBE controller) {
-        this(id, inventory, controller, controller.getBlockPos());
+        this(id, inventory, controller, controller.getBlockPos(), null);
     }
 
-    private GooControllerContainer(int id, Inventory inventory, GooControllerBE controller, BlockPos origin) {
+    public GooControllerContainer(int id, Inventory inventory, GooControllerBE controller, InteractionHand terminal) {
+        this(id, inventory, controller, controller.getBlockPos(), terminal);
+    }
+
+    private GooControllerContainer(int id, Inventory inventory, GooControllerBE controller, BlockPos origin, InteractionHand terminal) {
         super(JDTEMenus.GOO_CONTROLLER.get(), id);
         this.origin = origin;
+        this.terminal = terminal;
         this.owner = inventory.player;
         this.controller = controller;
     }
@@ -63,7 +72,15 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         if (player.level().isClientSide) return true;
         if (controller == null || controller.isRemoved() || controller.getLevel() != player.level()) return false;
         var pos = controller.getBlockPos();
-        return player.canInteractWithBlock(pos, 1) && player.level().hasChunkAt(pos)
+        if (terminal == null) {
+            if (!player.canInteractWithBlock(pos, 1)) return false;
+        } else {
+            var held = player.getItemInHand(terminal);
+            var target = held.get(JDTEDataComponents.GOO_TERMINAL_TARGET.get());
+            if (!held.is(JDTEItems.GOO_TERMINAL.get()) || target == null || !target.pos().equals(pos)
+                    || !target.dimension().equals(player.level().dimension())) return false;
+        }
+        return player.level().hasChunkAt(pos)
                 && player.level().getBlockEntity(pos) == controller && player.level().mayInteract(player, pos);
     }
 

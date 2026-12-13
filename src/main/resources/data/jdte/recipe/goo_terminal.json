@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "RER",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "G": {
+      "item": "jdte:parasitic_goo"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "P": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "jdte:goo_terminal"
+  }
+}
