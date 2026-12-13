@@ -37,7 +37,11 @@ public class PhaseBlock extends TransparentBlock {
     private static final Direction[] SIDES = Direction.values();
 
     public PhaseBlock() {
-        super(Properties.ofFullCopy(Blocks.GLASS).strength(1.5F, 6).isRedstoneConductor((s, l, p) -> false));
+        this(Properties.ofFullCopy(Blocks.GLASS));
+    }
+
+    protected PhaseBlock(Properties properties) {
+        super(properties.strength(1.5F, 6).isRedstoneConductor((s, l, p) -> false));
         registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(POWERED, false).setValue(CLOSING, false));
     }
 

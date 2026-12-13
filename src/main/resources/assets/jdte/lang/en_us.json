@@ -228,7 +228,7 @@
   "jdte.screen.player_clone.controlled_hint": "Playing as the clone. Menus pause playback.",
   "jdte.screen.player_clone.playback_hud": "Clone playback · Shift + %s to stop",
   "block.jdte.tide_gate": "Tide Gate",
-  "block.jdte.tide_gate.tooltip": "Always passable. Right-click to toggle all connected gates. Power any gate to pass water.",
+  "block.jdte.tide_gate.tooltip": "Always passable. Right-click to toggle all connected gates. Power to pass flowing fluids. Closed gates block all fluids.",
   "fluid_type.jdte.glow_goo_fluid_type": "Glow Goo Fluid",
   "block.jdte.glow_goo_fluid_block": "Glow Goo Fluid",
   "item.jdte.glow_goo_fluid_bucket": "Glow Goo Fluid Bucket",

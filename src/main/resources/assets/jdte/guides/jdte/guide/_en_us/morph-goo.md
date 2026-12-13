@@ -24,4 +24,4 @@ Phase Blocks and Tide Gates form separate groups through touching faces. Right-c
 
 ## Tide Gate
 
-Place a bucket of JDT Portal Fluid beside the goo. After eight seconds the source becomes a Tide Gate. Power it to let water flow through. Cut power to stop the flow. Entities can always pass. Seal an underwater entrance with gates and use sponges to drain existing water inside.
+Place a bucket of JDT Portal Fluid beside the goo. After eight seconds the source becomes a Tide Gate. Power it to pass water, lava and modded flowing fluids. Cut power to block all fluids. Entities can always pass. Seal an underwater entrance with gates and use sponges to drain existing water inside.

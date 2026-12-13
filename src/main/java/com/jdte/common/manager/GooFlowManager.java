@@ -149,13 +149,19 @@ public final class GooFlowManager {
         return result;
     }
 
+    private static net.minecraft.world.level.material.FluidState upstreamFluid(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.getBlock() instanceof com.jdte.common.blocks.TideGateBlock
+                ? com.jdte.common.blocks.TideGateBlock.stream(level, pos, state) : state.getFluidState();
+    }
+
     @Nullable
     static BlockPos upstream(ServerLevel level, BlockPos start, GooFluid kind) {
         var pos = start;
         var state = level.getFluidState(pos);
         while (!state.isSource()) {
             var above = pos.above();
-            var top = level.getFluidState(above);
+            var top = upstreamFluid(level, above);
             if (top.getType().isSame(kind.source.get())) {
                 pos = above;
                 state = top;
@@ -165,7 +171,7 @@ public final class GooFlowManager {
             for (var direction : Direction.Plane.HORIZONTAL) {
                 var neighbor = pos.relative(direction);
                 if (!level.hasChunkAt(neighbor)) continue;
-                var fluid = level.getFluidState(neighbor);
+                var fluid = upstreamFluid(level, neighbor);
                 if (fluid.getAmount() > state.getAmount() && fluid.getType().isSame(kind.source.get())) {
                     next = neighbor;
                     state = fluid;

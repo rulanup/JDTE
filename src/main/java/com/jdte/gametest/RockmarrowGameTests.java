@@ -97,6 +97,56 @@ public final class RockmarrowGameTests {
                 }).thenSucceed();
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 240)
+    public static void tideGateControlsLavaAndModdedFlow(GameTestHelper h) {
+        var level = h.getLevel();
+        var gate = JDTEBlocks.TIDE_GATE.get();
+        var fluids = List.of(Blocks.LAVA, com.jdte.common.fluid.GooFluid.GLOW.block.get());
+        var closed = gate.defaultBlockState();
+        for (var fluid : BuiltInRegistries.FLUID) {
+            h.assertTrue(!closed.canBeReplaced(fluid) && !gate.canPlaceLiquid(null, level, h.absolutePos(GOO), closed, fluid),
+                    "Closed gate accepts " + fluid);
+        }
+        for (int i = 0; i < 2; i++) {
+            int z = 2 + 3 * i;
+            for (int x = 0; x < 7; x++) {
+                h.setBlock(x, 0, z, Blocks.STONE);
+                h.setBlock(x, 1, z - 1, Blocks.STONE);
+                h.setBlock(x, 1, z + 1, Blocks.STONE);
+            }
+            h.setBlock(0, 1, z, Blocks.STONE);
+            h.setBlock(6, 1, z, Blocks.STONE);
+            h.setBlock(2, 1, z, gate);
+            h.setBlock(1, 1, z, fluids.get(i));
+        }
+        h.startSequence().thenIdle(42).thenExecute(() -> {
+            for (int z : new int[]{2, 5}) {
+                h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, z));
+                h.setBlock(2, 2, z, Blocks.REDSTONE_BLOCK);
+            }
+        }).thenIdle(75).thenExecute(() -> {
+            for (int i = 0; i < 2; i++) {
+                int z = 2 + 3 * i;
+                h.assertBlockPresent(gate, new BlockPos(2, 1, z));
+                h.assertBlockPresent(fluids.get(i), new BlockPos(3, 1, z));
+                h.assertTrue(!h.getBlockState(new BlockPos(3, 1, z)).getFluidState().isSource(), "Duplicated source");
+                if (i == 1) {
+                    var host = h.absolutePos(new BlockPos(3, 0, z));
+                    h.assertTrue(com.jdte.common.blocks.GlowCoating.at(level.getChunkAt(host), host) == 15,
+                            "Glow effect lost through open gate");
+                    h.setBlock(1, 1, z, Blocks.AIR);
+                } else h.setBlock(2, 2, z, Blocks.AIR);
+            }
+        }).thenIdle(90).thenExecute(() -> {
+            var host = h.absolutePos(new BlockPos(3, 0, 5));
+            h.assertTrue(com.jdte.common.blocks.GlowCoating.at(level.getChunkAt(host), host) == 0, "Orphan downstream light");
+            for (int z : new int[]{2, 5}) {
+                h.assertBlockPresent(gate, new BlockPos(2, 1, z));
+                h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, z));
+            }
+        }).thenSucceed();
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 340)
     public static void tideGatePassesFlowAndDrainsWithoutLosingFrame(GameTestHelper helper) {
         var level = helper.getLevel();

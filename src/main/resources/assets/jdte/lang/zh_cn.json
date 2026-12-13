@@ -228,7 +228,7 @@
   "jdte.screen.player_clone.controlled_hint": "接管中 · 播放时使用当前身体，打开面板暂停。",
   "jdte.screen.player_clone.playback_hud": "克隆体动作运行中 · Shift + %s 停止",
   "block.jdte.tide_gate": "潮幕水闸",
-  "block.jdte.tide_gate.tooltip": "始终可穿行。右键整组切换，任一水闸通电放水，全部断电隔水。",
+  "block.jdte.tide_gate.tooltip": "始终可穿行。右键整组切换，通电放行流体，断电阻隔所有流体。",
   "fluid_type.jdte.glow_goo_fluid_type": "荧光凝胶流体",
   "block.jdte.glow_goo_fluid_block": "荧光凝胶流体",
   "item.jdte.glow_goo_fluid_bucket": "荧光凝胶流体桶",
