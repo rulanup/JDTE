@@ -5,6 +5,8 @@ import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
 
 public class JDTEKeyMappings {
+    public static final KeyMapping JOURNAL = new KeyMapping(
+            "key.jdte.journal", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.jdte");
     public static final KeyMapping WRENCH_AREA_MODIFIER = new KeyMapping(
             "key.jdte.wrench_area_modifier",
             InputConstants.Type.KEYSYM,

@@ -13,6 +13,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 final class JournalLibrary {
     record Article(String id, String title, String icon, int chapter, List<String> items, String body, String keywords) {}
     final Map<String, Article> articles = new LinkedHashMap<>();
+    private final Map<String, String> aliases = new HashMap<>();
     final Map<String, String> byItem = new HashMap<>();
     final List<List<Article>> chapters = new ArrayList<>();
     private static JournalLibrary cached;
@@ -39,6 +40,8 @@ final class JournalLibrary {
     private JournalLibrary(ResourceManager resources, boolean chinese) {
         for (int i = 0; i < 9; i++) chapters.add(new ArrayList<>());
         try {
+            var pinyin = JsonParser.parseString(read(resources, JDTE.id("journal/pinyin.json"))).getAsJsonObject();
+            pinyin.entrySet().forEach(e -> aliases.put(e.getKey(), e.getValue().getAsString()));
             var sections = JsonParser.parseString(read(resources, JDTE.id("journal/chapters.json"))).getAsJsonArray();
             for (int i = 0; i < Math.min(9, sections.size()); i++) {
                 for (var element : sections.get(i).getAsJsonArray()) {
@@ -61,6 +64,19 @@ final class JournalLibrary {
         } catch (IOException | RuntimeException ex) {
             LogUtils.getLogger().warn("Cannot load journal chapters", ex);
         }
+    }
+
+    List<Article> search(String query) {
+        String q = query.strip().toLowerCase(Locale.ROOT);
+        var result = new ArrayList<Article>();
+        var others = new ArrayList<Article>();
+        for (var entry : articles.values()) {
+            if (q.isEmpty() || entry.title().toLowerCase(Locale.ROOT).contains(q)
+                    || aliases.getOrDefault(entry.id(), "").contains(q) || entry.items().contains(q)) result.add(entry);
+            else if (entry.keywords().contains(q)) others.add(entry);
+        }
+        result.addAll(others);
+        return result;
     }
 
     static Article parse(String id, int chapter, String input, String alternate) {

@@ -255,6 +255,7 @@ public class JDTEClientSetup {
         event.register(JDTEKeyMappings.LARGE_POTION_CANISTER);
         event.register(JDTEKeyMappings.LARGE_FUEL_CANISTER);
         event.register(JDTEKeyMappings.PLAYER_CLONE);
+        event.register(JDTEKeyMappings.JOURNAL);
     }
 
     @SubscribeEvent

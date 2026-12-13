@@ -34,6 +34,150 @@ public final class JournalScreen extends Screen {
     private net.minecraft.world.item.ItemStack hovered;
     private long turn;
     private int direction;
+    private JournalData data;
+    private enum Panel { READ, SEARCH, BOOKMARKS, HISTORY, NOTES, EDIT }
+    private Panel panel = Panel.READ;
+    private net.minecraft.client.gui.components.EditBox search;
+    private net.minecraft.client.gui.components.MultiLineEditBox editor;
+    private List<String> results = List.of();
+    private int offset;
+    private String editing;
+    private boolean saveFailed;
+
+    static void lookup(String item) {
+        var mc = Minecraft.getInstance();
+        var page = JournalLibrary.get().byItem.get(item);
+        var screen = new JournalScreen();
+        mc.pushGuiLayer(screen);
+        if (page != null) screen.read(page, 0);
+    }
+
+    private String key(int n) { return JournalData.key(article.id(), n); }
+
+    private void save() {
+        saveFailed = !data.save();
+    }
+
+    @Override public void removed() {
+        if (data != null) {
+            if (panel == Panel.EDIT && editor != null) data.note(editing, editor.getValue());
+            save();
+        }
+        super.removed();
+    }
+
+    @Override public void onClose() {
+        if (panel != Panel.READ) { show(Panel.READ); return; }
+        minecraft.popGuiLayer();
+    }
+
+    private void show(Panel target) {
+        if (panel == Panel.EDIT && editor != null) {
+            data.note(editing, editor.getValue());
+            save();
+        }
+        clearWidgets();
+        setFocused(null);
+        panel = target;
+        hits.clear();
+        offset = 0;
+        int x = left + Math.round((single ? 22 : PAGE+24) * scale);
+        int y = top + Math.round(38 * scale);
+        int w = Math.round(190 * scale);
+        switch (target) {
+            case EDIT -> {
+                editor = addWidget(new net.minecraft.client.gui.components.MultiLineEditBox(font, x, y, w,
+                        Math.round(153 * scale), Component.literal(tr("write")), Component.literal(tr("notes"))) {
+                    @Override protected void renderBackground(GuiGraphics g) {
+                        int l = getX(), t = getY();
+                        g.fill(l, t, l + getWidth(), t + getHeight(), 0xff234653);
+                        for (int row = t + 13; row < t + getHeight(); row += 9)
+                            g.fill(l + 3, row, l + getWidth() - 3, row + 1, 0x227db4be);
+                    }
+                });
+                editor.setCharacterLimit(2048);
+                editor.setValue(data.notes.getOrDefault(editing, ""));
+                setFocused(editor);
+            }
+            case SEARCH -> {
+                search = addWidget(new net.minecraft.client.gui.components.EditBox(font, x, y, w, 17, Component.literal(tr("search"))));
+                search.setBordered(false);
+                search.setY(y+4);
+                search.setTextColor(INK);
+                search.setMaxLength(100);
+                search.setHint(Component.literal(tr("hint")));
+                search.setResponder(this::filter);
+                setFocused(search);
+                filter("");
+            }
+            case BOOKMARKS -> list(data.bookmarks);
+            case HISTORY -> list(data.history);
+            case NOTES -> list(data.notes.keySet());
+            default -> {}
+        }
+    }
+
+    private void list(java.util.Collection<String> keys) {
+        results = keys.stream().filter(k -> k != null && k.matches("[a-z0-9_-]+/[0-9]{1,6}")
+                && library.articles.containsKey(k.substring(0, k.lastIndexOf('/')))).toList();
+    }
+
+    private void filter(String query) {
+        offset = 0;
+        results = library.search(query).stream().map(a -> JournalData.key(a.id(), 0)).toList();
+    }
+
+    private void jump(String key) {
+        int slash = key.lastIndexOf('/');
+        show(Panel.READ);
+        read(key.substring(0, slash), Integer.parseInt(key.substring(slash+1)));
+    }
+
+    private void note(String key) {
+        editing = key;
+        show(Panel.EDIT);
+    }
+
+    private void drawPanel(GuiGraphics g) {
+        int x = single ? 22 : PAGE + 24;
+        if (!single) {
+            if (article != null) leaf(g, 21, page);
+            else cover(g);
+        }
+        String name = panel == Panel.EDIT ? "notes" : panel.name().toLowerCase(java.util.Locale.ROOT);
+        String heading = tr(name);
+        if (panel == Panel.EDIT) heading += "  ·  " + library.articles.get(editing.split("/")[0]).title();
+        label(g, fit(heading, 189), x, 20, RED);
+        if (panel == Panel.EDIT) {
+            boolean over = hit(x, 210, 190, 21, () -> show(Panel.READ));
+            g.fill(x, 210, x + 190, 231, over ? 0xffecd080 : 0xfff3dfa8);
+            centered(g, tr("save"), x+95, 216, INK);
+            return;
+        }
+        if (panel == Panel.SEARCH) {
+            g.fill(x-2, 36, x + 191, 59, 0x4beac982);
+            g.fill(x-2, 58, x + 191, 59, 0xffb49b71);
+        }
+        if (results.isEmpty()) label(g, tr("empty"), x, 82, FADED);
+        for (int i = 0; i < 8 && offset + i < results.size(); i++) {
+            var value = results.get(offset + i);
+            int slash = value.lastIndexOf('/');
+            var entry = library.articles.get(value.substring(0, slash));
+            int n = Integer.parseInt(value.substring(slash + 1));
+            int y = 67 + i * 20;
+            if (hit(x, y, 190, 19, () -> {
+                boolean edit = panel == Panel.NOTES;
+                jump(value);
+                if (edit) note(value);
+            }))
+                g.fill(x, y, x+190, y+18, 0x60e3c17c);
+            g.renderItem(JournalLayout.item(entry.icon()), x+1, y+1);
+            String suffix = panel == Panel.SEARCH ? "" : "  · " + (n+1);
+            label(g, fit(entry.title() + suffix, 162), x+22, y+5, INK);
+        }
+        if (!results.isEmpty()) centered(g, (offset+1) + "–" + Math.min(results.size(), offset+8)
+                + " / " + results.size(), x+95, 235, FADED);
+    }
 
     public static void invalidate() { JournalLibrary.invalidate(); }
 
@@ -48,6 +192,10 @@ public final class JournalScreen extends Screen {
     private boolean chinese() { return minecraft.options.languageCode.startsWith("zh"); }
 
     @Override protected void init() {
+        if (data == null) data = JournalData.load(minecraft.gameDirectory.toPath().resolve("jdte/journal")
+                .resolve(minecraft.player.getUUID() + ".json"));
+        var previous = panel;
+        if (previous != Panel.READ) show(Panel.READ);
         library = JournalLibrary.get();
         single = width < 390 || width < height * 1.37;
         if (article != null) read(article.id(), page);
@@ -55,6 +203,7 @@ public final class JournalScreen extends Screen {
         scale = Math.min(1.8f, Math.min((width - 12f) / (bookWidth + 30), (height - 8f) / (HEIGHT + 46)));
         left = Math.round((width - (bookWidth + 14) * scale) / 2);
         top = Math.round((height - HEIGHT * scale) / 2);
+        if (previous != Panel.READ) show(previous);
         hits.clear();
     }
 
@@ -70,6 +219,7 @@ public final class JournalScreen extends Screen {
 
     private void visit(int next) {
         if (next < -1 || next >= COLORS.length) return;
+        show(Panel.READ);
         turn(Integer.compare(next, chapter));
         chapter = next;
         article = null;
@@ -79,15 +229,22 @@ public final class JournalScreen extends Screen {
     private void read(String id, int number) {
         var next = library.articles.get(id);
         if (next == null) return;
+        if (panel != Panel.READ) show(Panel.READ);
         article = next;
         chapter = next.chapter();
         layout = new JournalLayout(font, next);
         page = Math.clamp(number, 0, layout.pages.size() - 1);
         if (!single) page -= page % 2;
+        data.remember(key(page));
         turn(1);
     }
 
     private void step(int sign) {
+        if (panel == Panel.EDIT) return;
+        if (panel != Panel.READ) {
+            offset = Math.clamp(offset + sign * 8, 0, Math.max(0, (results.size()-1)/8*8));
+            return;
+        }
         if (article == null) {
             if (chapter >= 0 && sign > 0 && !library.chapters.get(chapter).isEmpty()) {
                 read(library.chapters.get(chapter).getFirst().id(), 0);
@@ -97,6 +254,7 @@ public final class JournalScreen extends Screen {
         int next = page + sign * (single ? 1 : 2);
         if (next >= 0 && next < layout.pages.size()) {
             page = next;
+            data.remember(key(page));
             turn(sign);
         } else {
             var list = library.chapters.get(chapter);
@@ -245,11 +403,21 @@ public final class JournalScreen extends Screen {
                 }
             }
         }
+        if (panel == Panel.READ) {
+            String k = key(n);
+            String mark = data.bookmarks.contains(k) ? tr("unmark") : tr("mark");
+            boolean over = hit(x, 231, 65, 15, () -> { data.toggle(k); save(); });
+            label(g, mark, x, 235, over || data.bookmarks.contains(k) ? RED : FADED);
+            String title = data.notes.containsKey(k) ? tr("view_note") : tr("note");
+            boolean edit = hit(x+124, 231, 66, 15, () -> note(k));
+            label(g, title, x + 190 - font.width(title), 235, edit || data.notes.containsKey(k) ? RED : FADED);
+        }
         centered(g, (n+1) + " / " + layout.pages.size(), x + 94, 235, FADED);
     }
 
     private void content(GuiGraphics g) {
         hovered = null;
+        if (panel != Panel.READ) { drawPanel(g); return; }
         if (article != null) {
             leaf(g, 21, page);
             if (!single) leaf(g, PAGE + 25, page + 1);
@@ -290,13 +458,22 @@ public final class JournalScreen extends Screen {
             int crease = direction > 0 ? x : x + fold;
             g.fill(crease, 8, crease + 1, HEIGHT - 12, 0x5095825d);
         }
-        button(g, tr("home"), 19, -15, () -> visit(-1));
-        if (article != null) button(g, tr("chapter." + chapter), 94, -15, () -> visit(chapter));
+        button(g, tr("home"), 16, -15, () -> visit(-1));
+        if (article != null && !single) button(g, tr("chapter." + chapter), 94, -15, () -> visit(chapter));
+        int stride = single ? 43 : 56;
+        int start = bookWidth - (single ? 187 : 223);
+        button(g, tr("search"), start, -15, () -> show(Panel.SEARCH));
+        button(g, tr("bookmarks"), start+stride, -15, () -> show(Panel.BOOKMARKS));
+        button(g, tr("notes"), start+stride*2, -15, () -> show(Panel.NOTES));
+        button(g, tr("history"), start+stride*3, -15, () -> show(Panel.HISTORY));
         button(g, "×", bookWidth - 8, -15, this::onClose);
         button(g, "<  " + tr("prev"), bookWidth / 2 - 68, HEIGHT + 5, () -> step(-1));
         centered(g, chapter < 0 ? "JDTE" : "0" + (chapter+1) + " / 09", bookWidth / 2, HEIGHT + 5, 0xffffdc84);
         button(g, tr("next") + "  >", bookWidth / 2 + 68, HEIGHT + 5, () -> step(1));
+        if (saveFailed) centered(g, tr("failed"), bookWidth/2, 247, RED);
         pose.popPose();
+        if (panel == Panel.SEARCH) search.render(g, mx, my, partial);
+        if (panel == Panel.EDIT) editor.render(g, mx, my, partial);
         if (hovered != null) g.renderTooltip(font, hovered, mx, my);
     }
 
@@ -308,11 +485,22 @@ public final class JournalScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (panel == Panel.EDIT) return editor.mouseScrolled(x, y, dx, dy);
         if (dy != 0) step(dy < 0 ? 1 : -1);
         return true;
     }
 
     @Override public boolean keyPressed(int key, int scan, int mods) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+        if (panel == Panel.EDIT) {
+            if (hasControlDown() && key == GLFW.GLFW_KEY_ENTER) { show(Panel.READ); return true; }
+            return super.keyPressed(key, scan, mods);
+        }
+        if (key == GLFW.GLFW_KEY_F && hasControlDown()) { show(Panel.SEARCH); return true; }
+        if (panel == Panel.SEARCH) {
+            if (key == GLFW.GLFW_KEY_ENTER && !results.isEmpty()) { jump(results.get(offset)); return true; }
+            if (key != GLFW.GLFW_KEY_PAGE_DOWN && key != GLFW.GLFW_KEY_PAGE_UP) return super.keyPressed(key, scan, mods);
+        }
         switch (key) {
             case GLFW.GLFW_KEY_HOME -> visit(-1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> step(-1);
