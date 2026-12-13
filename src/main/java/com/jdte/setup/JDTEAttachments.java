@@ -3,6 +3,8 @@ package com.jdte.setup;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.jdte.JDTE;
 import com.jdte.common.blocks.CamouflageData;
+import com.jdte.common.blocks.GooCoating;
+import com.jdte.common.manager.GooLinkManager;
 import com.jdte.common.autoioconfig.AutoIoConfigData;
 import com.jdte.common.player.LifeAppleData;
 import com.jdte.common.player.PlayerCloneData;
@@ -22,6 +24,11 @@ public class JDTEAttachments {
             "goo_flows", () -> AttachmentType.serializable(com.jdte.common.fluid.GooChunkData::new).build());
     public static final Supplier<AttachmentType<com.jdte.common.manager.GooFlowManager>> GOO_RUNTIME = ATTACHMENT_TYPES.register(
             "goo_runtime", () -> AttachmentType.builder(com.jdte.common.manager.GooFlowManager::new).build());
+
+    public static final Supplier<AttachmentType<GooCoating>> GOO_COATING = ATTACHMENT_TYPES.register(
+            "goo_coating", () -> AttachmentType.serializable(GooCoating::new).sync(GooCoating.STREAM_CODEC).build());
+    public static final Supplier<AttachmentType<GooLinkManager>> GOO_LINKS = ATTACHMENT_TYPES.register(
+            "goo_links", () -> AttachmentType.builder(GooLinkManager::new).build());
 
     public static final Supplier<AttachmentType<CamouflageData>> CAMOUFLAGE = ATTACHMENT_TYPES.register(
             "camouflage", () -> AttachmentType.serializable(CamouflageData::new).sync(new CamouflageData.Sync()).build());

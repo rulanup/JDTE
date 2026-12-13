@@ -5,6 +5,7 @@ navigation:
   position: 18.6
 item_ids:
   - jdte:parasitic_goo
+  - jdte:goo_brush
 ---
 
 # Parasitic Goo
@@ -16,3 +17,7 @@ Use an empty hand to show the boundary. Sneak-use to toggle the colony or apply 
 Goo spreads across each new host. Pulsing edges mark active hosts and disappear when the last colony pauses or loses contact.
 
 <RecipeFor id="jdte:parasitic_goo" />
+
+Sneak-use Parasitic Goo to coat one ordinary block. Click two corners with the brush to coat a box, sneaking on the second click to erase. Use in air to cancel. Limit 512 blocks, 64 per side. Hold the brush to see cyan links. Coatings connect face to face and disappear on block removal.
+
+<RecipeFor id="jdte:goo_brush" />

@@ -11,9 +11,18 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:parasitic_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak-use Parasitic Goo to coat one ordinary block. Click two corners with the brush to coat a box, sneaking on the second click to erase. Use in air to cancel. Limit 512 blocks, 64 per side. Hold the brush to see cyan links. Coatings connect face to face and disappear on block removal."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:goo_brush"
     }
   ],
   "extra_recipe_mappings": {
-    "jdte:parasitic_goo": 0
+    "jdte:parasitic_goo": 0,
+    "jdte:goo_brush": 2
   }
 }

@@ -6,6 +6,7 @@ import com.jdte.JDTE;
 import com.jdte.common.blockentities.BasicTimeAcceleratorBE;
 import com.jdte.common.blockentities.ParasiticGooBE;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
+import com.jdte.common.manager.GooLinkManager;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,37 @@ public final class ParasiticGooGameTests {
         var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
         item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
         helper.assertBlockPresent(JDTEBlocks.PARASITIC_GOO.get(), host.above());
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void brushLinksSurfacesAndPreservesContainers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var brush = JDTEItems.GOO_BRUSH.get().getDefaultInstance();
+        player.setItemInHand(InteractionHand.MAIN_HAND, brush);
+        var start = helper.absolutePos(HOST);
+        helper.setBlock(HOST, Blocks.STONE);
+        helper.setBlock(HOST.east(), Blocks.GLASS);
+        helper.setBlock(HOST.east(2), Blocks.BARREL);
+        var barrel = (net.minecraft.world.Container) helper.getBlockEntity(HOST.east(2));
+        barrel.setItem(0, new ItemStack(Items.IRON_INGOT, 17));
+        for (var pos : java.util.List.of(start, start.east(2))) {
+            var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+            brush.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        }
+        var graph = GooLinkManager.discover(level, start, state -> false);
+        helper.assertTrue(graph.links().size() == 3 && graph.valid(level), "Coatings must form a face-connected path");
+        helper.assertTrue(barrel == helper.getBlockEntity(HOST.east(2)) && barrel.getItem(0).getCount() == 17, "Container changed");
+        helper.setBlock(HOST.east(), Blocks.STONE);
+        helper.assertTrue(!graph.valid(level) && GooLinkManager.discover(level, start, state -> false).links().size() == 1,
+                "Replacing a bridge must break the network");
+        var goo = JDTEItems.PARASITIC_GOO.get().getDefaultInstance();
+        player.setItemInHand(InteractionHand.MAIN_HAND, goo);
+        var hit = new BlockHitResult(Vec3.atCenterOf(start.east()), Direction.UP, start.east(), false);
+        goo.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        helper.assertTrue(goo.isEmpty() && GooLinkManager.discover(level, start, state -> false).links().size() == 3,
+                "Single goo application did not reconnect the network");
+        helper.succeed();
     }
 
     private static void fuel(GameTestHelper helper, BlockPos pos) {

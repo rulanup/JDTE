@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    " I ",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "jdte:parasitic_goo"
+    },
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "jdte:goo_brush"
+  }
+}

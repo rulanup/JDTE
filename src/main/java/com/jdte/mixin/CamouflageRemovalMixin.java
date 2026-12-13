@@ -16,6 +16,7 @@ public abstract class CamouflageRemovalMixin {
         var chunk = (LevelChunk)(Object)this;
         if (!chunk.getLevel().isClientSide && ci.getReturnValue() != null && !ci.getReturnValue().is(state.getBlock())) {
             CamouflageData.paint(chunk, pos, null);
+            com.jdte.common.blocks.GooCoating.clear(chunk, pos);
         }
     }
 }

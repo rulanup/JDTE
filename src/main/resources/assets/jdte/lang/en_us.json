@@ -1,4 +1,9 @@
 {
+  "item.jdte.goo_brush": "Parasitic Goo Brush",
+  "jdte.goo.painted": "Coated %s blocks. Hold the brush to inspect links.",
+  "jdte.goo.erased": "Removed %s coatings",
+  "jdte.goo.limit": "Select up to 512 loaded, editable blocks, at most 64 per side",
+  "jdte.goo.brush_help": "Click two corners to coat. Sneak on the second click to erase. Use in air to cancel.",
   "fluid_type.jdte.unrefined_flintvein_fuel_type": "Unrefined Flintvein Fuel",
   "block.jdte.unrefined_flintvein_fuel_block": "Unrefined Flintvein Fuel",
   "item.jdte.unrefined_flintvein_fuel_bucket": "Unrefined Flintvein Fuel Bucket",

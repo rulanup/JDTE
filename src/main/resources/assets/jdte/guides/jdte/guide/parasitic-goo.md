@@ -5,6 +5,7 @@ navigation:
   position: 18.6
 item_ids:
   - jdte:parasitic_goo
+  - jdte:goo_brush
 ---
 
 # 寄生凝胶
@@ -16,3 +17,7 @@ item_ids:
 凝胶纹路会爬上每台新宿主的表面，生效期间边缘持续发亮。暂停或脱离最后一团寄生凝胶时，纹路消失。
 
 <RecipeFor id="jdte:parasitic_goo" />
+
+潜行使用寄生凝胶可给普通方块单格涂覆。用寄生凝胶刷右键两个角，批量涂覆其间的方块，第二次点击时潜行可擦除。对空右键取消。每次最多 512 格，单边最多 64 格。手持刷子查看青色线路。涂层沿六面相连，拆掉方块会移除涂层。
+
+<RecipeFor id="jdte:goo_brush" />

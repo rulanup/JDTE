@@ -1035,12 +1035,14 @@ public final class ExtendedTimeAccelerationManager {
             for (var target : previousHosts) {
                 if (current.contains(target)) continue;
                 long section = SectionPos.asLong(target.pos());
+                GooLinkManager.infection(level, target.pos(), false);
                 hostSections.get(section).remove(target.pos());
                 changed.add(section);
             }
             for (var target : current) {
                 if (previousHosts.contains(target)) continue;
                 long section = SectionPos.asLong(target.pos());
+                GooLinkManager.infection(level, target.pos(), true);
                 hostSections.computeIfAbsent(section, ignored -> new LinkedHashSet<>()).add(target.pos());
                 changed.add(section);
             }

@@ -1,6 +1,8 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.setup.JDTEAttachments;
+import com.jdte.setup.JDTEItems;
 import com.jdte.common.network.data.ParasiteHostsPayload;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -68,8 +70,11 @@ public final class GooSpreadRenderer {
     }
 
     static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || BLOOMS.isEmpty() && HOSTS.isEmpty()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         var mc = Minecraft.getInstance();
+        boolean inspect = mc.player != null && (mc.player.isHolding(JDTEItems.GOO_BRUSH.get())
+                || mc.player.isHolding(JDTEItems.PARASITIC_GOO.get()));
+        if (!inspect && BLOOMS.isEmpty() && HOSTS.isEmpty()) return;
         var level = mc.level;
         if (level == null) return;
         var buffers = mc.renderBuffers().bufferSource();
@@ -92,6 +97,28 @@ public final class GooSpreadRenderer {
             int tint = FastColor.ARGB32.lerp(Math.min(1f, age / 16f), 0xffffffff, bloom.tint());
             face(vertices, pose, bloom.surface(), Direction.UP, bloom.rotation(), Math.min(14, age),
                     FastColor.ARGB32.color(alpha, tint));
+        }
+        if (inspect) {
+            var center = mc.player.chunkPosition();
+            int budget = 512;
+            chunks: for (int x = center.x - 2; x <= center.x + 2; x++) {
+                for (int z = center.z - 2; z <= center.z + 2; z++) {
+                    var chunk = level.getChunkSource().getChunkNow(x, z);
+                    if (chunk == null) continue;
+                    var coating = chunk.getExistingDataOrNull(JDTEAttachments.GOO_COATING.get());
+                    if (coating == null) continue;
+                    var points = coating.iterator();
+                    while (points.hasNext()) {
+                        var pos = BlockPos.of(points.nextLong());
+                        var box = new AABB(pos);
+                        if (!event.getFrustum().isVisible(box)) continue;
+                        var shape = chunk.getBlockState(pos).getShape(level, pos);
+                        if (!shape.isEmpty()) box = shape.bounds().move(pos);
+                        for (var side : SIDES) face(vertices, pose, box, side, 0, 15, 0xd042ffee);
+                        if (--budget == 0) break chunks;
+                    }
+                }
+            }
         }
         int remaining = 512;
         for (var hosts : HOSTS.values()) {

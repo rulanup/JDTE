@@ -138,7 +138,9 @@ public class JDTEItems {
     public static final DeferredHolder<Item, TerrainGooItem> TERRAIN_GOO =
             ITEMS.register("terrain_goo", () -> new TerrainGooItem(JDTEBlocks.TERRAIN_GOO.get()));
     public static final DeferredHolder<Item, BlockItem> PARASITIC_GOO =
-            blockItem("parasitic_goo", JDTEBlocks.PARASITIC_GOO);
+            ITEMS.register("parasitic_goo", com.jdte.common.items.ParasiticGooItem::new);
+    public static final DeferredHolder<Item, com.jdte.common.items.GooBrushItem> GOO_BRUSH =
+            ITEMS.register("goo_brush", com.jdte.common.items.GooBrushItem::new);
     public static final DeferredHolder<Item, BlockItem> PATTERN_GOO =
             blockItem("pattern_goo", JDTEBlocks.PATTERN_GOO);
     public static final DeferredHolder<Item, BlockItem> SAMPLED_STAIRS =
