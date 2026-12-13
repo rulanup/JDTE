@@ -144,7 +144,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     }
 
     public boolean wire(int expected, List<GooWire> changes, boolean remove) {
-        if (!(level instanceof ServerLevel server) || changes.isEmpty() || changes.size() > GooLinkManager.MAX_LINKS) return false;
+        if (!(level instanceof ServerLevel server) || changes.isEmpty() || changes.size() > (remove ? GooWire.LIMIT : GooLinkManager.MAX_LINKS)) return false;
         var positions = new LinkedHashSet<BlockPos>();
         record Pair(BlockPos from, BlockPos to, GooRoute.Medium type) {}
         var keys = new java.util.HashSet<Pair>();

@@ -82,7 +82,7 @@ public final class GooNetworkPayload {
             int revision = buf.readVarInt();
             boolean remove = buf.readBoolean();
             int size = buf.readVarInt();
-            if (size < 1 || size > GooLinkManager.MAX_LINKS) throw new IllegalArgumentException("Invalid link count");
+            if (size < 1 || size > (remove ? GooWire.LIMIT : GooLinkManager.MAX_LINKS)) throw new IllegalArgumentException("Invalid link count");
             var first = GooWire.read(buf);
             var changes = new java.util.ArrayList<GooWire>(size);
             changes.add(first);

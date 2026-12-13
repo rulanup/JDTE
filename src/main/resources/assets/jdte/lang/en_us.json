@@ -67,6 +67,7 @@
   "jdte.screen.goo.copy_hint": "Ctrl+C · Copy settings and direct links",
   "jdte.screen.goo.paste_hint": "Ctrl+V · Replace settings and direct links",
   "jdte.screen.goo.copy_changed": "Source changed. Copy again.",
+  "jdte.screen.goo.cut_hint": "Delete / Backspace · Disconnect selected wires",
   "jdte.screen.goo.overview": "Wiring",
   "jdte.screen.goo.overview_hint": "Drag ports to connect devices · Box select for groups",
   "jdte.screen.goo.space": "Node editor",
