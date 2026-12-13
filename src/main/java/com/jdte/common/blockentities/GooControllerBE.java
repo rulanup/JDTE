@@ -310,6 +310,30 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         return true;
     }
 
+    public boolean changeChannel(int expected, List<BlockPos> selection, GooRoute.Medium medium, boolean outgoing, int number) {
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)
+                || number < 0 || number > GooRoute.CHANNELS) return false;
+        var updated = new HashMap<>(rules);
+        for (var pos : selection) {
+            var device = devices.get(pos);
+            if (device == null || !device.available(server) || removedNodes.contains(pos)) return false;
+            var route = device.route.withChannel(medium, outgoing, number);
+            if (!route.valid() || !device.supports(route)) return false;
+            updated.put(pos, new Rule(device.block, route));
+        }
+        if (updated.size() > GooLinkManager.MAX_LINKS) {
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            if (updated.size() > GooLinkManager.MAX_LINKS) return false;
+        }
+        rules.clear();
+        rules.putAll(updated);
+        for (var pos : selection) devices.get(pos).route = rules.get(pos).route;
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
+    }
+
     public boolean configure(int expected, List<BlockPos> selection, GooRoute route, boolean inherit) {
         if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)
                 || !route.valid()) return false;

@@ -93,6 +93,7 @@ public class JDTEPacketHandler {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
         registrar.playToServer(GooNetworkPayload.Nodes.TYPE, GooNetworkPayload.Nodes.CODEC, GooNetworkPayload.Nodes::handle);
         registrar.playToServer(GooNetworkPayload.Connect.TYPE, GooNetworkPayload.Connect.CODEC, GooNetworkPayload.Connect::handle);
+        registrar.playToServer(GooNetworkPayload.Channel.TYPE, GooNetworkPayload.Channel.CODEC, GooNetworkPayload.Channel::handle);
         registrar.playToServer(GooNetworkPayload.Apply.TYPE, GooNetworkPayload.Apply.CODEC, GooNetworkPayload.Apply::handle);
         registrar.playToClient(GooNetworkPayload.View.TYPE, GooNetworkPayload.View.CODEC, GooNetworkPayload.View::handle);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,

@@ -131,6 +131,29 @@ public final class GooNetworkPayload {
         }
     }
 
+    public record Channel(int menuId, int revision, List<BlockPos> selection, GooRoute.Medium medium,
+                          boolean outgoing, int number) implements CustomPacketPayload {
+        public static final Type<Channel> TYPE = new Type<>(JDTE.id("goo_channel"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Channel> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.menuId);
+            buf.writeVarInt(p.revision);
+            POSITIONS.encode(buf, p.selection);
+            buf.writeEnum(p.medium);
+            buf.writeBoolean(p.outgoing);
+            buf.writeByte(p.number);
+        }, buf -> new Channel(buf.readVarInt(), buf.readVarInt(), POSITIONS.decode(buf),
+                buf.readEnum(GooRoute.Medium.class), buf.readBoolean(), buf.readUnsignedByte()));
+
+        @Override public Type<Channel> type() { return TYPE; }
+
+        public static void handle(Channel change, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
+                        && menu.containerId == change.menuId && menu.stillValid(player)) menu.channel(player, change);
+            });
+        }
+    }
+
     public record Apply(int menuId, int revision, List<BlockPos> selection, GooRoute route, boolean inherit,
                         String alias, int color) implements CustomPacketPayload {
         public Apply(int menuId, int revision, List<BlockPos> selection, GooRoute route, boolean inherit) {

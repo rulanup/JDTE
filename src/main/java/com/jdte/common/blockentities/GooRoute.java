@@ -148,6 +148,16 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
     public static final Ports CLOSED = new Ports(OFF, OFF);
     public static final GooRoute DEFAULT = new GooRoute(Mode.MONITOR, OFF, OFF);
 
+    public GooRoute withChannel(Medium medium, boolean outgoing, int number) {
+        Port old = outgoing ? output(medium) : input(medium);
+        Port port = new Port(number, old.side, old.filter, old.rules);
+        Ports pair = outgoing ? new Ports(input(medium), port) : new Ports(port, output(medium));
+        Mode next = number == 0 || logistics() ? mode : accelerates() ? Mode.COMBINED : Mode.LOGISTICS;
+        return new GooRoute(next, medium == Medium.ITEM ? pair.input : input, medium == Medium.ITEM ? pair.output : output,
+                distribution, priority, order, medium == Medium.ENERGY ? pair : energy,
+                medium == Medium.FLUID ? pair : fluid, medium == Medium.CHEMICAL ? pair : chemical, stock);
+    }
+
     public boolean logistics() { return mode == Mode.LOGISTICS || mode == Mode.COMBINED; }
     public boolean accelerates() { return mode == Mode.ACCELERATE || mode == Mode.COMBINED; }
 
