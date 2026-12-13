@@ -115,6 +115,20 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private List<GooWire> wires = List.of();
     public List<GooWire> wires() { return wires; }
 
+    private List<BlockPos> removed = List.of();
+    public List<BlockPos> removedNodes() { return removed; }
+
+    public void nodes(ServerPlayer player, com.jdte.common.network.data.GooNetworkPayload.Nodes packet) {
+        if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
+                || !packet.selection().stream().allMatch(pos -> (packet.restore() ? removed.contains(pos) : devices.containsKey(pos))
+                    && player.level().hasChunkAt(pos) && player.level().mayInteract(player, pos))
+                || !controller.toggleNodes(revision, packet.selection(), packet.restore())) {
+            player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
+        }
+        revision = -1;
+        broadcastChanges();
+    }
+
     public void connect(ServerPlayer player, Connect packet) {
         if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
                 || !packet.changes().stream().allMatch(w -> devices.containsKey(w.from()) && devices.containsKey(w.to())
@@ -151,7 +165,8 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         }
         long currentPeak = controller.peakPerTick();
         if (!full && changed.isEmpty() && status == controller.status() && peak == currentPeak) return;
-        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed, full ? controller.wires() : List.of());
+        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed, full ? controller.wires() : List.of(),
+                full ? controller.removedNodes() : List.of());
         receive(view);
         PacketDistributor.sendToPlayer(player, view);
     }
@@ -161,6 +176,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         if (view.full()) {
             devices.clear();
             wires = view.wires();
+            removed = view.removed();
             snapshots++;
         }
         for (var row : view.rows()) devices.put(row.pos(), row);

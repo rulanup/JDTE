@@ -43,6 +43,26 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     }
     private record Identity(Block block, Label label) {}
     private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
+    private final Set<BlockPos> removedNodes = new LinkedHashSet<>();
+
+    public List<BlockPos> removedNodes() {
+        return removedNodes.stream().filter(devices::containsKey).toList();
+    }
+
+    public boolean toggleNodes(int expected, List<BlockPos> selection, boolean restore) {
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)) return false;
+        for (var pos : selection) {
+            var device = devices.get(pos);
+            if (device == null || !device.available(server) || removedNodes.contains(pos) != restore) return false;
+        }
+        if (restore) selection.forEach(removedNodes::remove);
+        else removedNodes.addAll(selection);
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
+    }
+
     private final BitSet numbers = new BitSet();
     private record Rule(Block block, GooRoute route) {}
     private final Map<Block, GooRoute> templates = new HashMap<>();
@@ -58,7 +78,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private GooLinkManager.Network network;
     private final List<GooWire> wires = new ArrayList<>();
 
-    public List<GooWire> wires() { return List.copyOf(wires); }
+    public List<GooWire> wires() {
+        if (removedNodes.isEmpty()) return List.copyOf(wires);
+        return wires.stream().filter(w -> !removedNodes.contains(w.from()) && !removedNodes.contains(w.to())).toList();
+    }
 
     private boolean supports(GooItemRouter.Device device, GooRoute.Medium medium, net.minecraft.core.Direction side) {
         int mask = medium.faces(device.faceMask);
@@ -156,6 +179,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         lastMonitor = now;
         int index = 0;
         for (var device : devices.values()) {
+            if (removedNodes.contains(device.pos)) continue;
             boolean sampleEnergy = Math.floorMod(index++ - monitorCursor, devices.size()) < window;
             int faces = device.faceMask;
             int activity = device.activity(now);
@@ -312,11 +336,13 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                 while (it.hasNext()) {
                     var entry = it.next();
                     if (network.links().contains(entry.getKey())) continue;
+                    removedNodes.remove(entry.getKey());
                     numbers.clear(entry.getValue().label.number);
                     it.remove();
                     break;
                 }
             }
+            removedNodes.remove(pos);
             if (old != null) wires.removeIf(w -> w.from().equals(pos) || w.to().equals(pos));
             int number = old == null ? numbers.nextClearBit(1) : old.label.number;
             numbers.set(number);
@@ -397,6 +423,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         router = new GooItemRouter(this);
         for (var device : devices.values()) {
             device.resetRouting();
+            if (removedNodes.contains(device.pos)) continue;
             var route = device.route;
             var pos = device.pos;
             router.add(device);
@@ -409,6 +436,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         }
         if (!(level instanceof ServerLevel server) || status == Status.CONFLICT) return;
         for (var wire : wires) {
+            if (removedNodes.contains(wire.from()) || removedNodes.contains(wire.to())) continue;
             var from = devices.get(wire.from());
             var to = devices.get(wire.to());
             if (from == null || to == null || !supports(from, wire.medium(), wire.exit())
@@ -449,6 +477,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             entry.putLong("offset", pos.subtract(worldPosition).asLong());
             entry.putString("block", BuiltInRegistries.BLOCK.getKey(identity.block).toString());
             entry.putInt("number", identity.label.number);
+            if (removedNodes.contains(pos)) entry.putBoolean("removed", true);
             if (!identity.label.alias.isEmpty()) entry.putString("alias", identity.label.alias);
             if (identity.label.color != 0) entry.putByte("color", (byte) identity.label.color);
             labels.add(entry);
@@ -479,6 +508,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         rules.clear();
         devices.clear();
         identities.clear();
+        removedNodes.clear();
         numbers.clear();
         for (Tag value : tag.getList("labels", Tag.TAG_COMPOUND)) {
             if (identities.size() >= MAX_LABELS) break;
@@ -492,6 +522,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             String alias = entry.getString("alias");
             var label = new Label(number, validAlias(alias) ? alias : "", Math.clamp(entry.getByte("color"), 0, 16));
             identities.put(pos, new Identity(BuiltInRegistries.BLOCK.get(id), label));
+            if (entry.getBoolean("removed")) removedNodes.add(pos);
         }
         wires.clear();
         for (var tagWire : tag.getList("wires", Tag.TAG_COMPOUND)) {

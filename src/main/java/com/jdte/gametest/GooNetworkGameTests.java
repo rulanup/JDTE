@@ -105,6 +105,28 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty")
+    public static void removeAndRestoreNode(GameTestHelper helper) {
+        var core = setup(helper);
+        var pos = helper.absolutePos(CORE.east());
+        var target = helper.absolutePos(CORE.east(4));
+        var wire = new GooWire(pos, target, GooRoute.Medium.ITEM, null, null, List.of());
+        helper.assertTrue(core.wire(core.revision(), List.of(wire), false), "Link failed");
+        helper.assertTrue(core.toggleNodes(core.revision(), List.of(pos), false), "Remove failed");
+        var barrel = (Container) helper.getBlockEntity(CORE.east());
+        barrel.setItem(0, new ItemStack(Items.COAL, 16));
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(core.rows().size() == 2 && core.wires().isEmpty()
+                    && barrel.countItem(Items.COAL) == 16, "Removed node still active");
+            helper.assertTrue(core.toggleNodes(core.revision(), List.of(pos), true), "Restore failed");
+        });
+        helper.runAfterDelay(12, () -> {
+            var chest = (Container) helper.getBlockEntity(CORE.east(4));
+            helper.assertTrue(core.wires().equals(List.of(wire)) && chest.countItem(Items.COAL) == 16, "Link not restored");
+            helper.succeed();
+        });
+    }
+
     private static final BlockPos CORE = new BlockPos(1, 1, 1);
     private static final Port FIRST = new Port(1, null, null);
     private static final Port SECOND = new Port(2, null, null);

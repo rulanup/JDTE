@@ -43,6 +43,22 @@ public final class GooNetworkPayload {
             StreamCodec.of((buf, wire) -> wire.write(buf), GooWire::read);
     private static final StreamCodec<RegistryFriendlyByteBuf, List<GooWire>> WIRES = WIRE.apply(ByteBufCodecs.list(GooWire.LIMIT));
 
+    public record Nodes(int menuId, int revision, List<BlockPos> selection, boolean restore) implements CustomPacketPayload {
+        public static final Type<Nodes> TYPE = new Type<>(JDTE.id("goo_nodes"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Nodes> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Nodes::menuId, ByteBufCodecs.VAR_INT, Nodes::revision,
+                POSITIONS, Nodes::selection, ByteBufCodecs.BOOL, Nodes::restore, Nodes::new);
+
+        @Override public Type<Nodes> type() { return TYPE; }
+
+        public static void handle(Nodes packet, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
+                        && menu.containerId == packet.menuId && menu.stillValid(player)) menu.nodes(player, packet);
+            });
+        }
+    }
+
     public record Connect(int menuId, int revision, List<GooWire> changes, boolean remove) implements CustomPacketPayload {
         public static final Type<Connect> TYPE = new Type<>(JDTE.id("goo_connect"));
         // A drag operation applies the same filter and faces to every selected pair.
@@ -83,7 +99,7 @@ public final class GooNetworkPayload {
     }
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
-    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires) implements CustomPacketPayload {
+    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires, List<BlockPos> removed) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(JDTE.id("goo_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of((buf, view) -> {
             buf.writeVarInt(view.menuId);
@@ -94,8 +110,9 @@ public final class GooNetworkPayload {
             buf.writeBoolean(view.full);
             ROWS.encode(buf, view.rows);
             WIRES.encode(buf, view.wires);
+            POSITIONS.encode(buf, view.removed);
         }, buf -> new View(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Status.class), buf.readVarInt(),
-                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf)));
+                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf), POSITIONS.decode(buf)));
 
         @Override public Type<View> type() { return TYPE; }
 
