@@ -67,6 +67,7 @@ public class JDTEClientSetup {
     @SubscribeEvent
     public static void installSampledStairsModel(ModelEvent.ModifyBakingResult event) {
         SampledStairsModel.install(event);
+        com.jdte.client.renderers.ConnectedPhaseModel.install(event);
     }
 
     @SubscribeEvent
