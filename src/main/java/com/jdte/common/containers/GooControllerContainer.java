@@ -27,7 +27,9 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private int revision = -1;
     private int links;
     private int updates;
+    private int snapshots;
     private long nextSync;
+    private long peak;
     private Status status = Status.ONLINE;
 
     public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
@@ -41,7 +43,9 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     }
 
     public int revision() { return revision; }
+    public long peak() { return peak; }
     public int links() { return links; }
+    public int snapshots() { return snapshots; }
     public int updates() { return updates; }
     public Status status() { return status; }
     public Collection<Row> rows() { return devices.values(); }
@@ -79,19 +83,24 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         for (var row : controller.rows()) {
             if (full || !row.equals(devices.get(row.pos()))) changed.add(row);
         }
-        if (!full && changed.isEmpty() && status == controller.status()) return;
-        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), full, changed);
+        long currentPeak = controller.peakPerTick();
+        if (!full && changed.isEmpty() && status == controller.status() && peak == currentPeak) return;
+        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed);
         receive(view);
         PacketDistributor.sendToPlayer(player, view);
     }
 
     public void receive(View view) {
         if (!view.full() && view.revision() != revision) return;
-        if (view.full()) devices.clear();
+        if (view.full()) {
+            devices.clear();
+            snapshots++;
+        }
         for (var row : view.rows()) devices.put(row.pos(), row);
         revision = view.revision();
         status = view.status();
         links = view.links();
-        updates++;
+        peak = view.peak();
+        if (view.full() || !view.rows().isEmpty()) updates++;
     }
 }

@@ -32,17 +32,18 @@ public final class GooNetworkPayload {
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
-    public record View(int menuId, int revision, Status status, int links, boolean full, List<Row> rows) implements CustomPacketPayload {
+    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(JDTE.id("goo_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of((buf, view) -> {
             buf.writeVarInt(view.menuId);
             buf.writeVarInt(view.revision);
             buf.writeEnum(view.status);
             buf.writeVarInt(view.links);
+            buf.writeVarLong(view.peak);
             buf.writeBoolean(view.full);
             ROWS.encode(buf, view.rows);
         }, buf -> new View(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Status.class), buf.readVarInt(),
-                buf.readBoolean(), ROWS.decode(buf)));
+                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf)));
 
         @Override public Type<View> type() { return TYPE; }
 

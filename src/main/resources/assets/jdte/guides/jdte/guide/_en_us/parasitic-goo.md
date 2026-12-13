@@ -29,10 +29,10 @@ Sneak-use in air to cycle modes. Hold use in Stroke mode to paint along the cros
 
 Place one controller next to a coated block or active host. Coat your source chest, furnaces and output chest and connect them along the floor. The network visits loaded chunks and supports 1024 blocks including the controller. Multiple controllers pause the network.
 
-Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Enable Inherit before applying to set the default for future blocks of that type. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling.
+Ctrl+F searches. Ctrl-click to toggle, Shift-click for a range, Ctrl+A for all matches. Same selects matching blocks. Click a number to route, × to disable. Enter applies. Inherit sets defaults for new blocks of this type. Watch keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling.
 
 Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients.
 
-Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Batches run each tick, preferring item-specific inputs. The 8 billion items/tick ceiling per controller is subject to port limits and scheduling time. Greenhouses, Bio Factories and Mineral Extractors support bulk output into AE2 ME Interfaces.
+Click + to filter, right-click to clear. Filtered inputs take priority. Peak shows the best tick in the last 20. Each controller moves up to 8G items/t, subject to time and port limits. Mekanism bins, Greenhouses, Bio Factories and Mineral Extractors can send bulk items to AE2 ME Interfaces.
 
 <RecipeFor id="jdte:goo_controller" />
