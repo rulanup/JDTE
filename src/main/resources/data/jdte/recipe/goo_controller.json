@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "RHR",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "G": {
+      "item": "jdte:parasitic_goo"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "id": "jdte:goo_controller"
+  }
+}

@@ -90,6 +90,12 @@ public final class ExtendedTimeAccelerationManager {
         }
     }
 
+    public static void controlGoo(ServerLevel level, GooContributor controller, Set<BlockPos> boosted, Set<BlockPos> suppressed) {
+        var state = LEVELS.computeIfAbsent(level, ignored -> new LevelState());
+        if (!boosted.isEmpty()) state.submittedGoos.put(controller, boosted);
+        state.suppressed.addAll(suppressed);
+    }
+
     public static void submit(TimeAcceleratorBE accelerator) {
         if (accelerator.getLevel() instanceof ServerLevel level && !accelerator.isRemoved()
                 && JDTEContentControl.current().isBlockEnabled(accelerator.getBlockState().getBlock())) {
@@ -861,7 +867,7 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean hasWork() {
-            return !submitted.isEmpty() || !hostSections.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
+            return !infections.isEmpty() || !suppressed.isEmpty() || !submitted.isEmpty() || !hostSections.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
         }
 
         private void deactivate(TimeAcceleratorBE accelerator) {
@@ -1025,6 +1031,8 @@ public final class ExtendedTimeAccelerationManager {
             submittedWands.clear();
         }
 
+        private final Set<BlockPos> suppressed = new LinkedHashSet<>();
+        private Set<TargetKey> infections = Set.of();
         private Set<TargetKey> previousHosts = Set.of();
         private final Map<Long, Set<BlockPos>> hostSections = new LinkedHashMap<>();
 
@@ -1035,14 +1043,12 @@ public final class ExtendedTimeAccelerationManager {
             for (var target : previousHosts) {
                 if (current.contains(target)) continue;
                 long section = SectionPos.asLong(target.pos());
-                GooLinkManager.infection(level, target.pos(), false);
                 hostSections.get(section).remove(target.pos());
                 changed.add(section);
             }
             for (var target : current) {
                 if (previousHosts.contains(target)) continue;
                 long section = SectionPos.asLong(target.pos());
-                GooLinkManager.infection(level, target.pos(), true);
                 hostSections.computeIfAbsent(section, ignored -> new LinkedHashSet<>()).add(target.pos());
                 changed.add(section);
             }
@@ -1056,16 +1062,26 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private void prepareGooWork(ServerLevel level) {
-            if (submittedGoos.isEmpty() && previousHosts.isEmpty()) return;
+            if (submittedGoos.isEmpty() && previousHosts.isEmpty() && infections.isEmpty() && suppressed.isEmpty()) return;
+            Set<TargetKey> physical = new LinkedHashSet<>();
             Map<TargetKey, GooContributor> owners = new LinkedHashMap<>();
             for (var entry : submittedGoos.entrySet()) {
                 var source = entry.getKey();
                 if (!source.isActive()) continue;
                 for (BlockPos pos : entry.getValue()) {
                     if (source.hasHost(level, pos)) {
-                        owners.putIfAbsent(new TargetKey(level, pos, TargetKind.BLOCK_ENTITY), source);
+                        var target = new TargetKey(level, pos, TargetKind.BLOCK_ENTITY);
+                        if (!(source instanceof com.jdte.common.blockentities.GooControllerBE)) physical.add(target);
+                        if (!suppressed.contains(pos)) owners.putIfAbsent(target, source);
                     }
                 }
+            }
+            // Physical infections stay connected even when a logistics rule disables their bonus tick.
+            suppressed.clear();
+            if (!physical.equals(infections)) {
+                for (var old : infections) if (!physical.contains(old)) GooLinkManager.infection(level, old.pos(), false);
+                for (var target : physical) if (!infections.contains(target)) GooLinkManager.infection(level, target.pos(), true);
+                infections = physical;
             }
             syncHosts(level, owners.keySet());
             // Reassign pending work when overlapping colonies change owners under a saturated budget.

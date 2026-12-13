@@ -1,0 +1,84 @@
+package com.jdte.common.blockentities;
+
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+public record GooRoute(Mode mode, Port input, Port output) {
+    public enum Mode { MONITOR, LOGISTICS, ACCELERATE, COMBINED }
+    public static final int CHANNELS = 8;
+    public static final Port OFF = new Port(0, null, null);
+    public static final GooRoute DEFAULT = new GooRoute(Mode.MONITOR, OFF, OFF);
+
+    public boolean logistics() { return mode == Mode.LOGISTICS || mode == Mode.COMBINED; }
+    public boolean accelerates() { return mode == Mode.ACCELERATE || mode == Mode.COMBINED; }
+
+    // Channel zero closes the port. A null side tries the six external faces, never internal access.
+    public record Port(int channel, @Nullable Direction side, @Nullable ResourceLocation filter) {
+        public boolean valid() {
+            return channel >= 0 && channel <= CHANNELS && (filter == null || BuiltInRegistries.ITEM.containsKey(filter));
+        }
+
+        boolean accepts(ItemStack stack) {
+            return !stack.isEmpty() && (filter == null || filter.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+        }
+
+        private CompoundTag save() {
+            var tag = new CompoundTag();
+            tag.putInt("channel", channel);
+            if (side != null) tag.putString("face", side.getName());
+            if (filter != null) tag.putString("item", filter.toString());
+            return tag;
+        }
+
+        private static Port load(CompoundTag tag) {
+            var side = Direction.byName(tag.getString("face"));
+            var filter = tag.contains("item") ? ResourceLocation.tryParse(tag.getString("item")) : null;
+            if (tag.contains("face") && side == null || tag.contains("item") && filter == null) return OFF;
+            var port = new Port(tag.getInt("channel"), side, filter);
+            return port.valid() ? port : OFF;
+        }
+
+        private void write(FriendlyByteBuf buf) {
+            buf.writeByte(channel);
+            buf.writeNullable(side, FriendlyByteBuf::writeEnum);
+            buf.writeNullable(filter, FriendlyByteBuf::writeResourceLocation);
+        }
+
+        private static Port read(FriendlyByteBuf buf) {
+            return new Port(buf.readUnsignedByte(), buf.readNullable(b -> b.readEnum(Direction.class)),
+                    buf.readNullable(FriendlyByteBuf::readResourceLocation));
+        }
+    }
+
+    public CompoundTag save() {
+        var tag = new CompoundTag();
+        tag.putString("mode", mode.name());
+        tag.put("input", input.save());
+        tag.put("output", output.save());
+        return tag;
+    }
+
+    public static GooRoute load(CompoundTag tag) {
+        try {
+            return new GooRoute(Mode.valueOf(tag.getString("mode")), Port.load(tag.getCompound("input")),
+                    Port.load(tag.getCompound("output")));
+        } catch (IllegalArgumentException ignored) {
+            return DEFAULT;
+        }
+    }
+
+    public void write(FriendlyByteBuf buf) {
+        buf.writeEnum(mode);
+        input.write(buf);
+        output.write(buf);
+    }
+
+    public static GooRoute read(FriendlyByteBuf buf) {
+        return new GooRoute(buf.readEnum(Mode.class), Port.read(buf), Port.read(buf));
+    }
+}

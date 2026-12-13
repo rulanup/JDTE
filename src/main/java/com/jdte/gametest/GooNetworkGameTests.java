@@ -1,0 +1,137 @@
+package com.jdte.gametest;
+
+import com.jdte.JDTE;
+import com.jdte.common.blockentities.GooControllerBE;
+import com.jdte.common.blockentities.GooRoute;
+import com.jdte.common.blockentities.GooRoute.Port;
+import com.jdte.common.blocks.GooCoating;
+import com.jdte.setup.JDTEBlocks;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(JDTE.MODID)
+@PrefixGameTestTemplate(false)
+public final class GooNetworkGameTests {
+    private static final BlockPos CORE = new BlockPos(1, 1, 1);
+    private static final Port FIRST = new Port(1, null, null);
+    private static final Port SECOND = new Port(2, null, null);
+
+    private static GooControllerBE setup(GameTestHelper helper) {
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        helper.setBlock(CORE.east(), Blocks.BARREL);
+        helper.setBlock(CORE.east(2), Blocks.STONE);
+        helper.setBlock(CORE.east(3), Blocks.FURNACE);
+        helper.setBlock(CORE.east(4), Blocks.CHEST);
+        for (int i = 1; i <= 4; i++) {
+            var pos = helper.absolutePos(CORE.east(i));
+            GooCoating.paint(helper.getLevel().getChunkAt(pos), List.of(pos), false);
+        }
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        core.tick(helper.getLevel());
+        helper.assertTrue(core.rows().size() == 3 && core.size() == 5, "Expected three devices and a bridge");
+        return core;
+    }
+
+    private static void set(GameTestHelper helper, GooControllerBE core, int offset, Port in, Port out) {
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, in, out);
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route), "Rejected valid port");
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void sidedFurnaceAndFilters(GameTestHelper helper) {
+        var core = setup(helper);
+        var barrel = (Container) helper.getBlockEntity(CORE.east());
+        var furnace = (Container) helper.getBlockEntity(CORE.east(3));
+        var chest = (Container) helper.getBlockEntity(CORE.east(4));
+        barrel.setItem(0, new ItemStack(Items.COAL, 2));
+        barrel.setItem(1, new ItemStack(Items.SAND, 7));
+        furnace.setItem(2, new ItemStack(Items.GLASS, 11));
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        set(helper, core, 3, new Port(1, Direction.UP, ResourceLocation.withDefaultNamespace("sand")), new Port(2, Direction.DOWN, null));
+        set(helper, core, 4, SECOND, GooRoute.OFF);
+        var saved = core.saveWithoutMetadata(helper.getLevel().registryAccess());
+        core.loadWithComponents(saved, helper.getLevel().registryAccess());
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(furnace.getItem(0).getCount() == 7 && barrel.getItem(0).getCount() == 2,
+                    "Filter or top insertion failed after restoring routes " + core.rows() + " " + furnace.getItem(0));
+            helper.assertTrue(chest.getItem(0).getCount() == 11 && furnace.getItem(2).isEmpty(), "Bottom extraction failed");
+            set(helper, core, 3, new Port(1, Direction.WEST, null), GooRoute.OFF);
+        });
+        helper.runAfterDelay(24, () -> {
+            helper.assertTrue(furnace.getItem(1).is(Items.COAL) && barrel.isEmpty(), "Side fuel insertion failed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void acceleratedColonyRemainsConnectedInLogisticsMode(GameTestHelper helper) {
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        helper.setBlock(CORE.east(), Blocks.FURNACE);
+        helper.setBlock(CORE.east(2), Blocks.FURNACE);
+        helper.setBlock(CORE.east().above(), JDTEBlocks.PARASITIC_GOO.get());
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        var a = (Container) helper.getBlockEntity(CORE.east());
+        var b = (Container) helper.getBlockEntity(CORE.east(2));
+        for (var furnace : List.of(a, b)) {
+            furnace.setItem(0, new ItemStack(Items.SAND, 16));
+            furnace.setItem(1, new ItemStack(Items.COAL, 4));
+        }
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(core.rows().size() == 2, "Colony missing from network");
+            var selection = List.of(helper.absolutePos(CORE.east()), helper.absolutePos(CORE.east(2)));
+            var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, SECOND);
+            helper.assertTrue(core.configure(core.revision(), selection, route), "Batch rejected");
+        });
+        helper.runAfterDelay(48, () -> {
+            helper.assertTrue(core.rows().size() == 2 && core.rows().stream().allMatch(row -> row.route().input().equals(FIRST)),
+                    "Disabling acceleration disconnected the colony");
+            var route = new GooRoute(GooRoute.Mode.COMBINED, FIRST, SECOND);
+            helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(2))), route), "Combined mode rejected");
+        });
+        helper.runAfterDelay(92, () -> {
+            var registries = helper.getLevel().registryAccess();
+            int first = helper.getBlockEntity(CORE.east()).saveWithoutMetadata(registries).getInt("BurnTime");
+            int second = helper.getBlockEntity(CORE.east(2)).saveWithoutMetadata(registries).getInt("BurnTime");
+            helper.assertTrue(first - second >= 20 && first - second <= 27, "Expected one bonus tick after resuming, difference " + (first - second));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void splitConflictAndBackpressure(GameTestHelper helper) {
+        var core = setup(helper);
+        var barrel = (Container) helper.getBlockEntity(CORE.east());
+        var chest = (Container) helper.getBlockEntity(CORE.east(4));
+        barrel.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.STONE, 64));
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 61));
+        int old = core.revision();
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        set(helper, core, 4, FIRST, GooRoute.OFF);
+        helper.assertTrue(!core.configure(old, List.of(helper.absolutePos(CORE.east())), GooRoute.DEFAULT), "Accepted stale update");
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(chest.getItem(0).getCount() == 64 && barrel.getItem(0).getCount() == 61, "Partial fill lost items");
+            helper.setBlock(CORE.south(), JDTEBlocks.GOO_CONTROLLER.get());
+            chest.clearContent();
+        });
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(core.status() == GooControllerBE.Status.CONFLICT && chest.isEmpty(), "Two controllers ran together");
+            helper.setBlock(CORE.east(2), Blocks.AIR);
+            helper.setBlock(CORE.south(), Blocks.AIR);
+        });
+        helper.runAfterDelay(32, () -> {
+            helper.assertTrue(core.rows().size() == 1 && chest.isEmpty(), "Routed through a broken link");
+            helper.succeed();
+        });
+    }
+}

@@ -21,6 +21,11 @@ public final class GooLinkManager {
     private final Set<BlockPos> infected = new HashSet<>();
     private long revision;
 
+    public static void invalidate(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk != null) chunk.getData(JDTEAttachments.GOO_LINKS).changed();
+    }
+
     public void changed() { revision++; }
 
     static void infection(ServerLevel level, BlockPos pos, boolean active) {

@@ -1,4 +1,5 @@
 {
+  "block.jdte.goo_controller": "Goo Network Controller",
   "item.jdte.goo_brush": "Parasitic Goo Brush",
   "jdte.goo.painted": "Coated %s blocks. Hold the brush to inspect links.",
   "jdte.goo.erased": "Removed %s coatings",
