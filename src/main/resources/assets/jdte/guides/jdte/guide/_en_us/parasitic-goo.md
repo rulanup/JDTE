@@ -65,9 +65,9 @@ Send logs on item 1. Configure the factory to receive on 1 and send on 2. Collec
 
 Enable item input, then use Stock in to select up to four items. Three iron and two coal per set with four sets keeps twelve iron and eight coal. Each item ID is counted and refilled independently on the chosen face. A single input filter replaces the ingredient list.
 
-## Floor map
+## Node editor
 
-Open Overview. Click or box-select devices. Right-click to locate, right-drag to pan, scroll to zoom and Shift-scroll to change floors. Choose a resource and hover a device for same-floor paths. World view uses the resource selected in the editor.
+Pick a resource and drag an output to a device. Box select first for groups. Pick items from inventory or leave empty for all. Click a link icon to edit or unlink. Channels still run independently. Redstone dust cycles run conditions.
 
 ## Production and faults
 

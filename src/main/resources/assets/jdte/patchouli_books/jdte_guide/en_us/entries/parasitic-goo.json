@@ -81,8 +81,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Floor map",
-      "text": "Open Overview. Click or box-select devices. Right-click to locate, right-drag to pan, scroll to zoom and Shift-scroll to change floors. Choose a resource and hover a device for same-floor paths. World view uses the resource selected in the editor."
+      "title": "Node editor",
+      "text": "Pick a resource and drag an output to a device. Box select first for groups. Pick items from inventory or leave empty for all. Click a link icon to edit or unlink. Channels still run independently. Redstone dust cycles run conditions."
     },
     {
       "type": "patchouli:text",
