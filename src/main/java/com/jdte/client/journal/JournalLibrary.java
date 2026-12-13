@@ -12,6 +12,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 final class JournalLibrary {
     record Article(String id, String title, String icon, int chapter, List<String> items, String body, String keywords) {}
+    final Map<String, JournalLesson> lessons = new HashMap<>();
+
     record Step(String icon, String text) {}
     final Map<String, List<Step>> steps = new HashMap<>();
     final Map<String, Article> articles = new LinkedHashMap<>();
@@ -54,6 +56,18 @@ final class JournalLibrary {
                 }
             } catch (IOException | RuntimeException ex) {
                 LogUtils.getLogger().warn("Incomplete journal quick starts", ex);
+            }
+            try {
+                var scripts = JsonParser.parseString(read(resources, JDTE.id("journal/lessons.json"))).getAsJsonObject();
+                for (var script : scripts.entrySet()) {
+                    try {
+                        lessons.put(script.getKey(), JournalLesson.parse(script.getValue().getAsJsonArray(), chinese));
+                    } catch (RuntimeException ex) {
+                        LogUtils.getLogger().warn("Skipping lesson {}", script.getKey(), ex);
+                    }
+                }
+            } catch (IOException | RuntimeException ex) {
+                LogUtils.getLogger().warn("Cannot read journal lessons", ex);
             }
             var pinyin = JsonParser.parseString(read(resources, JDTE.id("journal/pinyin.json"))).getAsJsonObject();
             pinyin.entrySet().forEach(e -> aliases.put(e.getKey(), e.getValue().getAsString()));

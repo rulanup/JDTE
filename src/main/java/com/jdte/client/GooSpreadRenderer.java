@@ -175,6 +175,12 @@ public final class GooSpreadRenderer {
     }
 
     // One 16-frame strip keeps all visible surfaces in the same draw call.
+    public static void drawSample(net.minecraft.client.gui.GuiGraphics graphics, BlockPos pos, int frame) {
+        var out = graphics.bufferSource().getBuffer(LAYER);
+        var box = new AABB(pos);
+        for (var side : SIDES) face(out, graphics.pose(), box, side, 0, frame, 0xf0ffae28);
+    }
+
     private static void face(VertexConsumer out, PoseStack poses, AABB box, Direction side, int rotation, int frame, int tint) {
         poses.pushPose();
         poses.translate(box.minX + box.getXsize() / 2, box.minY + box.getYsize() / 2, box.minZ + box.getZsize() / 2);

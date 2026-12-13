@@ -58,4 +58,18 @@ class JournalDataTest {
             assertEquals(bad, JournalFormula.layout(bad, String::length).parts().getFirst().text());
         }
     }
+
+    @Test void scriptsRequireMatchingControls() {
+        var script = com.google.gson.JsonParser.parseString("""
+                [["brush","打开","Open"],["dim","减一","Dim"],["save","确认","Save"]]
+                """).getAsJsonArray();
+        assertEquals("减一", JournalLesson.parse(script, true).steps().get(1).caption());
+        assertEquals("Dim", JournalLesson.parse(script, false).steps().get(1).caption());
+        script.remove(0);
+        assertThrows(IllegalArgumentException.class, () -> JournalLesson.parse(script, true));
+        var invalid = com.google.gson.JsonParser.parseString("""
+                [["open","打开","Open"],["save","完成","Done"]]
+                """).getAsJsonArray();
+        assertThrows(IllegalArgumentException.class, () -> JournalLesson.parse(invalid, true));
+    }
 }

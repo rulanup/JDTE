@@ -36,6 +36,7 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
     private static final int STAGE_Y1 = 45;
 
     private final CreativeEnergyCellContainer cellContainer;
+    private boolean preview;
     private boolean instant;
     private boolean ignoreLimit;
     private GrayscaleButton instantButton;
@@ -101,7 +102,35 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
         addRenderableWidget(limitButton);
     }
 
+    /** Uses an unplaced cell and the demonstration actor's inventory. Never install this menu on a player. */
+    public static CreativeEnergyCellScreen preview(Inventory inventory) {
+        var block = com.jdte.setup.JDTEBlocks.CREATIVE_ENERGY_CELL.get();
+        var pos = new net.minecraft.core.BlockPos(0, inventory.player.level().getMinBuildHeight() - 1, 0);
+        var menu = new CreativeEnergyCellContainer(-1, inventory, pos);
+        menu.baseMachineBE = new com.jdte.common.blockentities.CreativeEnergyCellBE(pos, block.defaultBlockState());
+        var screen = new CreativeEnergyCellScreen(menu, inventory, block.getName());
+        screen.preview = true;
+        return screen;
+    }
+
+    public GrayscaleButton previewTarget(boolean limit) {
+        return preview ? (limit ? limitButton : instantButton) : null;
+    }
+
+    public void renderPreview(GuiGraphics graphics, float partial) {
+        if (!preview) return;
+        renderBg(graphics, partial, -999, -999);
+        instantButton.render(graphics, -999, -999, partial);
+        limitButton.render(graphics, -999, -999, partial);
+    }
+
     private void sendOptions() {
+        if (preview) {
+            var data = cellContainer.getCell().getCellData();
+            data.set(0, instant ? 1 : 0);
+            data.set(1, ignoreLimit ? 1 : 0);
+            return;
+        }
         PacketDistributor.sendToServer(new CreativeEnergyCellPayload(instant, ignoreLimit));
     }
 

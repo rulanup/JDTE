@@ -20,6 +20,23 @@ public final class GlowGooScreen extends Screen {
     private final net.minecraft.world.item.Item icon;
     private final int initial;
     private int value;
+    private boolean preview;
+    private Button decrease;
+    private Button done;
+
+    public static GlowGooScreen preview(java.util.function.IntConsumer localSave) {
+        var screen = new GlowGooScreen(JDTEItems.GLOW_GOO_BRUSH.get(), 15, localSave);
+        screen.preview = true;
+        return screen;
+    }
+
+    public Button previewTarget(boolean confirm) {
+        return preview ? (confirm ? done : decrease) : null;
+    }
+
+    @Override public void onClose() {
+        if (!preview) super.onClose();
+    }
     private int x, y;
 
     public static void open(BlockPos pos, int value) {
@@ -51,13 +68,13 @@ public final class GlowGooScreen extends Screen {
     @Override protected void init() {
         x = width / 2 - 105;
         y = height / 2 - 56;
-        addRenderableWidget(Button.builder(Component.literal("−"), b -> value = Math.max(0, value - 1))
+        decrease = addRenderableWidget(Button.builder(Component.literal("−"), b -> value = Math.max(0, value - 1))
                 .bounds(x + 85, y + 31, 20, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> value = Math.min(15, value + 1))
                 .bounds(x + 178, y + 31, 20, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jdte.warm_light.reset"), b -> value = 15)
                 .bounds(x + 12, y + 80, 90, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> {
+        done = addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> {
             if (initial != value) save.accept(value);
             onClose();
         }).bounds(x + 108, y + 80, 90, 20).build());
@@ -74,7 +91,7 @@ public final class GlowGooScreen extends Screen {
     }
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        super.renderBackground(g, mx, my, delta);
+        if (!preview) super.renderBackground(g, mx, my, delta);
         g.blitSprite(ResourceLocation.fromNamespaceAndPath("justdirethings", "background"), x, y, 210, 112);
         g.renderItem(icon.getDefaultInstance(), x + 11, y + 8);
         g.drawString(font, title, x + 32, y + 12, 0x404040, false);

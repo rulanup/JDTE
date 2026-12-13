@@ -467,6 +467,12 @@ public final class JournalScreen extends Screen {
             g.renderItem(JournalLayout.item(article.icon()), 0, 0);
             pose.popPose();
         }
+        var lesson = library.lessons.get(article.id());
+        if (lesson != null) {
+            boolean over = hit(x, 201, 190, 21, () -> minecraft.pushGuiLayer(new JournalLessonScreen(article.title(), lesson)));
+            g.fill(x, 201, x+190, 222, over ? 0xff347d72 : 0xff295864);
+            centered(g, "▶  " + tr("watch"), x+95, 207, 0xffffe7a9);
+        }
         int y = 157;
         jumpButton(g, tr("details") + "  →", x, y, 190, 2);
         int dx = 0;
