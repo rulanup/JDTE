@@ -32,6 +32,7 @@
     "HelpersRemoveBlockMixin",
     "LevelTicksAccessor",
     "LightningBoltEffectsMixin",
+    "MekanismGooEjectorMixin",
     "MekanismMagneticAttractionMixin",
     "MotherRockAccelerationMixin",
     "ParadoxEnergyCostMixin",

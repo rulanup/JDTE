@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
+import net.neoforged.neoforge.items.IItemHandler;
 
 public final class GooControllerBE extends BlockEntity implements TimeAcceleratorMachine, GooContributor {
     public enum Status { ONLINE, PAUSED, CONFLICT, OVERFLOW }
@@ -468,6 +470,21 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     @Override public void setRemoved() {
         detachRoutes();
         super.setRemoved();
+    }
+
+    public IItemHandler ejectionTarget(ServerLevel server, BlockPos pos, Direction exit) {
+        if (server != level || !isActive() || lastTick != server.getGameTime() || !router.hasBudget()) return null;
+        var device = devices.get(pos);
+        return device == null ? null : router.ejectionTarget(device, exit);
+    }
+
+    boolean canEject(ServerLevel server, GooItemRouter source, GooItemRouter.Device machine) {
+        return source == router && isActive() && lastTick == server.getGameTime() && enabled(server)
+                && network != null && network.valid(server) && machine.available(server);
+    }
+
+    void recordEjection(int accepted) {
+        traffic[sample] += accepted;
     }
 
     void accelerated(ServerLevel server, BlockPos pos, int ticks) {

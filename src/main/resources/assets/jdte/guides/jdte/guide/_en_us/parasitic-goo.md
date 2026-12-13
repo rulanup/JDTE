@@ -59,7 +59,7 @@ Items, FE, fluids and Mekanism chemicals each have eight channels. Enable the ma
 
 ## Fast sawing
 
-Send logs on item 1. Configure the factory to receive on 1 and send on 2. Collect planks and sawdust on 2. Connect power supply and factory on FE 1. JDTE attempts extra transfers every 128 accelerated machine ticks within the same controller budget.
+Send logs on item 1. Configure the factory to receive on 1 and send on 2. Collect planks and sawdust on 2. Connect power supply and factory on FE 1. Enable Mekanism item auto-eject. Point an output into air and use Auto or that face on the goo route. Existing adjacent inventories take precedence for ejection. Normal pulls continue. Full storage or an exhausted tick budget can leave items in the machine.
 
 ## Stock targets
 
@@ -67,7 +67,7 @@ Enable item input, then use Stock in to select up to four items. Three iron and 
 
 ## Node editor
 
-Drag to connect. Shift-drag to set filters first. Click a link to edit. Ctrl+C copies a node. Box select and Ctrl+V to replace channels and links. Delete removes nodes. Restore brings them all back. Right-drag to pan and scroll to zoom.
+Box-select nodes and drag a link to share a filter. Click the ×N badge to edit. Separate drags keep separate filters. Click a line, Ctrl-click more or box-select segments from empty space. Node centers take precedence. Backspace, Delete or Disconnect cuts selected lines. Ctrl+C / Ctrl+V copies settings. Delete removes selected nodes.
 
 ## Production and faults
 

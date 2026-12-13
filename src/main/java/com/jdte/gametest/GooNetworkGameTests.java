@@ -170,6 +170,39 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty")
+    public static void ejectedItems(GameTestHelper helper) {
+        var core = setup(helper);
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(CORE.east());
+        var chest = (Container) helper.getBlockEntity(CORE.east(4));
+        var wire = new GooWire(pos, helper.absolutePos(CORE.east(4)), GooRoute.Medium.ITEM,
+                Direction.UP, null, List.of(BuiltInRegistries.ITEM.getKey(Items.OAK_PLANKS)));
+        helper.assertTrue(core.wire(core.revision(), List.of(wire), false), "Missing ejection route");
+        helper.runAfterDelay(5, () -> {
+            core.tick(level);
+            helper.assertTrue(core.ejectionTarget(level, pos, Direction.DOWN) == null, "Wrong exit");
+            var port = core.ejectionTarget(level, pos, Direction.UP);
+            helper.assertTrue(port != null, "No ejection port");
+            var offered = new ItemStack(Items.OAK_PLANKS, 16);
+            for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.STONE, 64));
+            chest.setItem(0, new ItemStack(Items.OAK_PLANKS, 60));
+            helper.assertTrue(port.insertItem(0, new ItemStack(Items.COAL), false).is(Items.COAL), "Ignored filter");
+            port.insertItem(0, offered, true);
+            helper.assertTrue(chest.countItem(Items.OAK_PLANKS) == 60, "Simulated insertion mutated stock");
+            helper.assertTrue(port.insertItem(0, offered, false).getCount() == 12 && offered.getCount() == 16
+                    && chest.countItem(Items.OAK_PLANKS) == 64, "Wrong ejection remainder");
+            helper.assertTrue(port.insertItem(0, offered, false).getCount() == 16, "Full destination accepted items");
+            chest.clearContent();
+            core.signal(GooControllerBE.Signal.STOP);
+            helper.assertTrue(port.insertItem(0, offered, false).getCount() == 16 && chest.isEmpty(), "Ignored redstone");
+            core.signal(GooControllerBE.Signal.IGNORE);
+            helper.assertTrue(core.wire(core.revision(), List.of(wire), true), "Failed to disconnect");
+            helper.assertTrue(port.insertItem(0, offered, false).getCount() == 16 && chest.isEmpty(), "Stale route");
+            helper.succeed();
+        });
+    }
+
     private static final BlockPos CORE = new BlockPos(1, 1, 1);
     private static final Port FIRST = new Port(1, null, null);
     private static final Port SECOND = new Port(2, null, null);

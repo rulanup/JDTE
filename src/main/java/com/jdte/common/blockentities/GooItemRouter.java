@@ -162,6 +162,7 @@ final class GooItemRouter {
         private final boolean mekanismBin;
         private final boolean sophisticatedStorage;
         private Direction sourceFace;
+        private EjectionHandler[] ejectors;
         private int nextFace;
         private int repeatSlot;
         private Dispatch pending;
@@ -230,6 +231,7 @@ final class GooItemRouter {
         }
 
         void resetRouting() {
+            ejectors = null;
             pending = null;
             supplierCursor = 0;
             productiveFace = -1;
@@ -380,7 +382,7 @@ final class GooItemRouter {
             var channel = destinations.get(from.route.output().channel());
             if (channel == null || !from.available(level)) continue;
             long before = moved;
-            transfer(level, from, channel);
+            transfer(level, from, channel, false);
             if (moved != before) {
                 idle = 0;
                 from.misses = 0;
@@ -393,10 +395,82 @@ final class GooItemRouter {
         return moved;
     }
 
+    boolean hasBudget() {
+        return remainingNanos > 0 && probes < MAX_PROBES && batches < MAX_BATCHES;
+    }
+
+    IItemHandler ejectionTarget(Device machine, Direction exit) {
+        if (machine.ejectors == null) machine.ejectors = new EjectionHandler[SIDES.length];
+        var handler = machine.ejectors[exit.ordinal()];
+        if (handler == null) {
+            handler = new EjectionHandler(machine, exit);
+            handler.addOutput(machine);
+            var extra = linked.get(machine);
+            if (extra != null) for (var endpoint : extra) handler.addOutput(endpoint);
+            machine.ejectors[exit.ordinal()] = handler;
+        }
+        return handler.outputs.isEmpty() ? null : handler;
+    }
+
+    // Only the ejector sees this sink. Mekanism owns the
+    // source slots and removes exactly the accepted count after insertItem returns.
+    private final class EjectionHandler implements IItemHandler {
+        final Device machine;
+        final Direction exit;
+        final List<Device> outputs = new ArrayList<>(2);
+
+        EjectionHandler(Device machine, Direction exit) {
+            this.machine = machine;
+            this.exit = exit;
+        }
+
+        void addOutput(Device device) {
+            var port = device.route.output();
+            if (device.route.logistics() && destinations.containsKey(port.channel())
+                    && (port.side() == null || port.side() == exit)) outputs.add(device);
+        }
+
+        @Override public int getSlots() { return 1; }
+        @Override public int getSlotLimit(int slot) { return Integer.MAX_VALUE; }
+        @Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return slot == 0 && !stack.isEmpty(); }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (simulate || !isItemValid(slot, stack) || !hasBudget()
+                    || !(controller.getLevel() instanceof ServerLevel level)) return stack;
+            deadline = System.nanoTime() + remainingNanos;
+            remainingNanos = 0; // No nested transfers via another capability.
+            moved = 0;
+            try {
+                if (!controller.canEject(level, GooItemRouter.this, machine)) return stack;
+                for (var from : outputs) {
+                    var output = from.route.output();
+                    var channel = destinations.get(output.channel());
+                    if (channel == null || !output.accepts(stack)) continue;
+                    from.offer(GooRoute.Medium.ITEM, level.getGameTime());
+                    var exact = channel.resolve(stack.getItem());
+                    if ((exact != null && send(level, from, null, -1, stack, exact))
+                            || send(level, from, null, -1, stack, channel.open)) {
+                        from.productiveFace = exit.ordinal();
+                        break;
+                    }
+                }
+                if (moved == 0) return stack;
+                controller.recordEjection((int) moved);
+                return moved == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - (int) moved);
+            } finally {
+                remainingNanos = deadline - System.nanoTime();
+            }
+        }
+    }
+
     // Share the native tick's time, probes and commit budget. Visit only this machine and its supply line.
     long service(ServerLevel level, Device machine) {
-        if (remainingNanos <= 0 || probes >= MAX_PROBES || batches >= MAX_BATCHES) return 0;
+        if (!hasBudget()) return 0;
         deadline = System.nanoTime() + remainingNanos;
+        remainingNanos = 0;
         moved = 0;
         servicePorts(level, machine);
         var extra = linked.get(machine);
@@ -442,15 +516,15 @@ final class GooItemRouter {
             long before = moved;
             // The regular pulse still rotates across all faces. In a short production
             // burst, resume at the face that actually yielded output.
-            if (i == 0 && source.productiveFace >= 0 && source.pending == null) source.nextFace = source.productiveFace;
-            transfer(level, source, channel);
+            if (source.productiveFace >= 0 && source.pending == null) source.nextFace = source.productiveFace;
+            transfer(level, source, channel, true);
             if (moved == before) break;
             source.misses = 0;
             source.retryAt = 0;
         }
     }
 
-    private void transfer(ServerLevel level, Device from, Channel channel) {
+    private void transfer(ServerLevel level, Device from, Channel channel, boolean burst) {
         var output = from.route.output();
         var side = output.side();
         // Other furnace faces allow extraction of ingredients and fuel.
@@ -468,7 +542,10 @@ final class GooItemRouter {
             if (from.pending != null && (face != from.pending.face || from.pending.slot >= source.getSlots())) from.pending = null;
             from.sourceFace = SIDES[face];
             int size = source.getSlots();
-            int remaining = size == 0 ? 0 : size - from.nextExtract[face] % size;
+            // A new batch can fill earlier slots while the cursor still points near
+            // the end. Wrap once on the productive face within the same probe window.
+            int remaining = size;
+            if (size > 0 && !(burst && face == from.productiveFace)) remaining -= from.nextExtract[face] % size;
             int scan = Math.min(remaining, window);
             for (int i = 0; i < scan; i++) {
                 if (!probe()) {
@@ -535,6 +612,8 @@ final class GooItemRouter {
             }
             return false;
         }
+        // A pushed stack is valid for this call only. Do not overwrite a suspended pull.
+        if (source == null) return new Dispatch(from, slot, stack, targets).run(level, from, null, stack);
         var dispatch = from.pending;
         if (dispatch == null) dispatch = new Dispatch(from, slot, stack, targets);
         boolean sent = dispatch.run(level, from, source, stack);
@@ -557,7 +636,7 @@ final class GooItemRouter {
         Dispatch(Device from, int slot, ItemStack stack, Targets targets) {
             this.targets = targets;
             this.slot = slot;
-            face = from.sourceFace.ordinal();
+            face = slot < 0 ? -1 : from.sourceFace.ordinal();
             item = stack.copyWithCount(1);
             candidates = targets.sorted(from);
             var policy = from.route.distribution();
@@ -633,8 +712,9 @@ final class GooItemRouter {
                 var share = shares.get(delivery);
                 if (share.amount > 0) {
                     if (batches >= MAX_BATCHES || !probe()) return sent;
-                    if (slot >= source.getSlots()) break;
-                    var available = extract(level, from, source, slot, (int) share.amount, true);
+                    if (source != null && slot >= source.getSlots()) break;
+                    var available = source == null ? stack.copyWithCount((int) share.amount)
+                            : extract(level, from, source, slot, (int) share.amount, true);
                     if (!ItemStack.isSameItemSameComponents(item, available)) break;
                     int accepted = deliver(level, from, source, slot, available, share.target, (int) share.amount, this);
                     if (accepted == 0 && probes >= MAX_PROBES) return sent;
@@ -704,7 +784,7 @@ final class GooItemRouter {
 
     // A zero limit queries capacity only. Actual delivery always validates the current face and slot again.
     private int deliver(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Device to, int limit, Dispatch scan) {
-        if (to == from || !to.available(level)) return 0;
+        if (to.owner == from.owner || !to.available(level)) return 0;
         var side = to.route.input().side();
         int start = side == null ? to.preferredFace : side.ordinal();
         // Ranked strategies must exhaust a candidate before advancing to a lower-ranked one.
@@ -785,6 +865,9 @@ final class GooItemRouter {
 
     private static int commit(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack,
                               IItemHandler dest, int index, int amount) {
+        if (source == null) {
+            return amount - dest.insertItem(index, stack.copyWithCount(amount), false).getCount();
+        }
         var actual = extract(level, from, source, slot, amount, false);
         if (actual.isEmpty()) return 0;
         int count = actual.getCount();
