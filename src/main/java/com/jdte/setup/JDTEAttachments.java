@@ -4,6 +4,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.jdte.JDTE;
 import com.jdte.common.blocks.CamouflageData;
 import com.jdte.common.blocks.GooCoating;
+import com.jdte.common.blocks.GlowCoating;
 import com.jdte.common.manager.GooLinkManager;
 import com.jdte.common.autoioconfig.AutoIoConfigData;
 import com.jdte.common.player.LifeAppleData;
@@ -25,6 +26,9 @@ public class JDTEAttachments {
     public static final Supplier<AttachmentType<com.jdte.common.manager.GooFlowManager>> GOO_RUNTIME = ATTACHMENT_TYPES.register(
             "goo_runtime", () -> AttachmentType.builder(com.jdte.common.manager.GooFlowManager::new).build());
 
+    public static final Supplier<AttachmentType<GlowCoating>> GLOW_COATING = ATTACHMENT_TYPES.register(
+            "glow_coating", () -> AttachmentType.serializable(GlowCoating::new)
+                    .sync(new GlowCoating.Sync()).build());
     public static final Supplier<AttachmentType<GooCoating>> GOO_COATING = ATTACHMENT_TYPES.register(
             "goo_coating", () -> AttachmentType.serializable(GooCoating::new).sync(GooCoating.STREAM_CODEC).build());
     public static final Supplier<AttachmentType<GooLinkManager>> GOO_LINKS = ATTACHMENT_TYPES.register(

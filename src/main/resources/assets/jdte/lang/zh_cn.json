@@ -222,6 +222,8 @@
   "jdte.screen.player_clone.playback_hud": "克隆体动作运行中 · Shift + %s 停止",
   "block.jdte.tide_gate": "潮幕水闸",
   "block.jdte.tide_gate.tooltip": "始终可穿行。右键整组切换，任一水闸通电放水，全部断电隔水。",
+  "block.jdte.glow_goo": "荧光凝胶",
+  "jdte.glow.help": "贴在方块表面，沿同种方块蔓延至多 4 格，最多 32 块。右键调节亮度。",
   "block.jdte.morph_goo": "形态凝胶",
   "jdte.tooltip.morph_goo": "喂食幽匿块或幽匿催发体，催化遮光玻璃和传送流体源。",
   "block.jdte.phase_block": "折相方块",

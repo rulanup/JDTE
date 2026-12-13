@@ -19,7 +19,11 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = JDTE.MODID)
 public final class GooFlowEvents {
     @SubscribeEvent
-    public static void load(ChunkEvent.Load event) { onChunk(event); }
+    public static void load(ChunkEvent.Load event) {
+        onChunk(event);
+        if (event.getLevel() instanceof ServerLevel && event.getChunk() instanceof LevelChunk chunk)
+            com.jdte.common.blocks.GlowCoating.restore(chunk);
+    }
 
     @SubscribeEvent
     public static void unload(ChunkEvent.Unload event) { onChunk(event); }

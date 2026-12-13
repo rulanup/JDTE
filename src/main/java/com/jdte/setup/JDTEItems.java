@@ -138,6 +138,7 @@ public class JDTEItems {
     public static final DeferredHolder<Item, TerrainGooItem> TERRAIN_GOO =
             ITEMS.register("terrain_goo", () -> new TerrainGooItem(JDTEBlocks.TERRAIN_GOO.get()));
     public static final DeferredHolder<Item, BlockItem> GOO_CONTROLLER = blockItem("goo_controller", JDTEBlocks.GOO_CONTROLLER);
+    public static final DeferredHolder<Item, BlockItem> GLOW_GOO = blockItem("glow_goo", JDTEBlocks.GLOW_GOO);
     public static final DeferredHolder<Item, BlockItem> PARASITIC_GOO =
             ITEMS.register("parasitic_goo", com.jdte.common.items.ParasiticGooItem::new);
     public static final DeferredHolder<Item, com.jdte.common.items.GooTerminalItem> GOO_TERMINAL =

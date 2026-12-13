@@ -93,6 +93,7 @@ public class JDTEBlocks {
             BLOCKS.register("terrain_goo", TerrainGooBlock::new);
     public static final DeferredHolder<Block, GooControllerBlock> GOO_CONTROLLER =
             BLOCKS.register("goo_controller", GooControllerBlock::new);
+    public static final DeferredHolder<Block, GlowGooBlock> GLOW_GOO = BLOCKS.register("glow_goo", GlowGooBlock::new);
     public static final DeferredHolder<Block, ParasiticGooBlock> PARASITIC_GOO =
             BLOCKS.register("parasitic_goo", ParasiticGooBlock::new);
     public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =

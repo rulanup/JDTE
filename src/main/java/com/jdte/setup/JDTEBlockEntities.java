@@ -32,6 +32,8 @@ public class JDTEBlockEntities {
             BLOCK_ENTITIES.register("terrain_goo", () -> BlockEntityType.Builder.of(TerrainGooBE::new, JDTEBlocks.TERRAIN_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GooControllerBE>> GOO_CONTROLLER =
             BLOCK_ENTITIES.register("goo_controller", () -> BlockEntityType.Builder.of(GooControllerBE::new, JDTEBlocks.GOO_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlowGooBE>> GLOW_GOO =
+            BLOCK_ENTITIES.register("glow_goo", () -> BlockEntityType.Builder.of(GlowGooBE::new, JDTEBlocks.GLOW_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParasiticGooBE>> PARASITIC_GOO =
             BLOCK_ENTITIES.register("parasitic_goo", () -> BlockEntityType.Builder.of(ParasiticGooBE::new, JDTEBlocks.PARASITIC_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "jdte:block/glow_goo",
+      "x": 0,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "jdte:block/glow_goo",
+      "x": 180,
+      "y": 0
+    },
+    "facing=north": {
+      "model": "jdte:block/glow_goo",
+      "x": 90,
+      "y": 0
+    },
+    "facing=south": {
+      "model": "jdte:block/glow_goo",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jdte:block/glow_goo",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "jdte:block/glow_goo",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

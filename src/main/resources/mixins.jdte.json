@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "WarmLightMixin",
+    "GlowEmissionMixin",
     "TideGateFlowMixin",
     "GooPlacementMixin",
     "GooPickupMixin",

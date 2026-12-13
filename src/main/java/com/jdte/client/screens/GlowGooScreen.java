@@ -1,0 +1,69 @@
+package com.jdte.client.screens;
+
+import com.jdte.common.network.data.GlowSettingsPayload;
+import com.jdte.setup.JDTEItems;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public final class GlowGooScreen extends Screen {
+    private final BlockPos pos;
+    private final int initial;
+    private int value;
+    private int x, y;
+
+    public static void open(BlockPos pos, int value) {
+        Minecraft.getInstance().setScreen(new GlowGooScreen(pos, value));
+    }
+
+    private GlowGooScreen(BlockPos pos, int value) {
+        super(JDTEItems.GLOW_GOO.get().getDescription());
+        this.pos = pos.immutable();
+        initial = this.value = value;
+    }
+
+    @Override protected void init() {
+        x = width / 2 - 105;
+        y = height / 2 - 56;
+        addRenderableWidget(Button.builder(Component.literal("−"), b -> value = Math.max(0, value - 1))
+                .bounds(x + 85, y + 31, 20, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("+"), b -> value = Math.min(15, value + 1))
+                .bounds(x + 178, y + 31, 20, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("jdte.warm_light.reset"), b -> value = 15)
+                .bounds(x + 12, y + 80, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> {
+            if (initial != value) PacketDistributor.sendToServer(new GlowSettingsPayload(pos, initial, value));
+            onClose();
+        }).bounds(x + 108, y + 80, 90, 20).build());
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && mx >= x + 15 && mx < x + 195 && my >= y + 54 && my < y + 73) {
+            value = 1 + (int) (mx - x - 15) / 12;
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    @Override public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
+        super.renderBackground(g, mx, my, delta);
+        g.blitSprite(ResourceLocation.fromNamespaceAndPath("justdirethings", "background"), x, y, 210, 112);
+        g.renderItem(JDTEItems.GLOW_GOO.get().getDefaultInstance(), x + 11, y + 8);
+        g.drawString(font, title, x + 32, y + 12, 0x404040, false);
+        g.drawString(font, Component.translatable("jdte.warm_light.intensity"), x + 13, y + 37, 0x404040, false);
+        g.fill(x + 108, y + 32, x + 175, y + 50, 0xff383838);
+        g.drawCenteredString(font, value + " / 15", x + 142, y + 37, 0xffffeb91);
+        for (int i = 0; i < 15; i++) {
+            int left = x + 15 + 12 * i;
+            g.fill(left, y + 57, left + 11, y + 70, 0xff494844);
+            if (i < value) g.fill(left + 1, y + 58, left + 10, y + 69, 0xffff9900 + 0x604 * i);
+        }
+    }
+}

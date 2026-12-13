@@ -222,6 +222,8 @@
   "jdte.screen.player_clone.playback_hud": "Clone playback · Shift + %s to stop",
   "block.jdte.tide_gate": "Tide Gate",
   "block.jdte.tide_gate.tooltip": "Always passable. Right-click to toggle all connected gates. Power any gate to pass water.",
+  "block.jdte.glow_goo": "Glow Goo",
+  "jdte.glow.help": "Attach to a surface to light up to 32 matching blocks within 4 steps. Right-click to adjust brightness.",
   "block.jdte.morph_goo": "Morph Goo",
   "jdte.tooltip.morph_goo": "Feed sculk or a sculk catalyst to transform tinted glass and Portal Fluid sources.",
   "block.jdte.phase_block": "Phase Block",

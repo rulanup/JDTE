@@ -100,6 +100,8 @@ public class JDTEPacketHandler {
         registrar.playToClient(GooNetworkPayload.View.TYPE, GooNetworkPayload.View.CODEC, GooNetworkPayload.View::handle);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.WarmLightClient.apply(payload)));
+        registrar.playToServer(com.jdte.common.network.data.GlowSettingsPayload.TYPE,
+                com.jdte.common.network.data.GlowSettingsPayload.CODEC, com.jdte.common.network.data.GlowSettingsPayload::handle);
         registrar.playToServer(com.jdte.common.network.data.WarmLightSettingsPayload.TYPE, com.jdte.common.network.data.WarmLightSettingsPayload.CODEC,
                 com.jdte.common.network.data.WarmLightSettingsPayload::handle);
         registrar.playToServer(com.jdte.common.network.data.WarmLightRangePayload.TYPE, com.jdte.common.network.data.WarmLightRangePayload.CODEC,
