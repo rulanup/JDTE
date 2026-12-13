@@ -22,6 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class GooControllerContainer extends AbstractContainerMenu {
     private final Player owner;
+    private final BlockPos origin;
     private final GooControllerBE controller;
     private final Map<BlockPos, Row> devices = new LinkedHashMap<>();
     private int revision = -1;
@@ -33,15 +34,21 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private Status status = Status.ONLINE;
 
     public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(id, inventory, (GooControllerBE) null);
+        this(id, inventory, null, data.readBlockPos());
     }
 
     public GooControllerContainer(int id, Inventory inventory, GooControllerBE controller) {
+        this(id, inventory, controller, controller.getBlockPos());
+    }
+
+    private GooControllerContainer(int id, Inventory inventory, GooControllerBE controller, BlockPos origin) {
         super(JDTEMenus.GOO_CONTROLLER.get(), id);
+        this.origin = origin;
         this.owner = inventory.player;
         this.controller = controller;
     }
 
+    public BlockPos origin() { return origin; }
     public int revision() { return revision; }
     public long peak() { return peak; }
     public int links() { return links; }
@@ -65,7 +72,9 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     public void apply(ServerPlayer player, Apply apply) {
         if (player.isSpectator() || !player.mayBuild() || apply.revision() != revision
                 || !apply.selection().stream().allMatch(pos -> devices.containsKey(pos) && player.level().mayInteract(player, pos))
-                || !controller.configure(apply.revision(), apply.selection(), apply.route(), apply.inherit())) {
+                || !(apply.route() == null
+                    ? controller.label(apply.revision(), apply.selection(), apply.alias(), apply.color())
+                    : controller.configure(apply.revision(), apply.selection(), apply.route(), apply.inherit()))) {
             player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
         }
         revision = -1;

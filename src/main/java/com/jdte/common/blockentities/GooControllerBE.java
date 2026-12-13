@@ -7,6 +7,7 @@ import com.jdte.common.manager.GooLinkManager;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,7 +29,16 @@ import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 
 public final class GooControllerBE extends BlockEntity implements TimeAcceleratorMachine, GooContributor {
     public enum Status { ONLINE, PAUSED, CONFLICT, OVERFLOW }
-    public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving, boolean inherit) {}
+    public static final int NAME_LENGTH = 32;
+    private static final int MAX_LABELS = GooLinkManager.MAX_LINKS * 2;
+    public record Label(int number, String alias, int color) {
+        public String code() { return number < 10 ? "#0" + number : "#" + number; }
+    }
+    public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
+                      boolean inherit, Label label) {}
+    private record Identity(Block block, Label label) {}
+    private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
+    private final BitSet numbers = new BitSet();
     private record Rule(Block block, GooRoute route) {}
     private final Map<Block, GooRoute> templates = new HashMap<>();
     private final Map<BlockPos, Rule> rules = new HashMap<>();
@@ -65,16 +75,44 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             int faces = 0;
             for (var face : device.faces.keySet()) faces |= 1 << face.ordinal();
             rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
-                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block)));
+                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label));
         }
         return rows;
     }
 
+    private boolean validSelection(int expected, List<BlockPos> selection) {
+        return level instanceof ServerLevel server && network != null && network.valid(server) && expected == revision
+                && !selection.isEmpty() && selection.size() <= GooLinkManager.MAX_LINKS
+                && status != Status.CONFLICT && status != Status.OVERFLOW
+                && new java.util.HashSet<>(selection).size() == selection.size();
+    }
+
+    private static boolean validAlias(String alias) {
+        return alias.length() <= NAME_LENGTH && alias.codePoints().allMatch(c -> c != 0xa7
+                && !Character.isISOControl(c) && Character.getType(c) != Character.FORMAT);
+    }
+
+    // Labels belong to individual positions, never to the inherited machine template.
+    public boolean label(int expected, List<BlockPos> selection, String alias, int color) {
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection) || color < 0 || color > 16
+                || alias != null && (selection.size() != 1 || !validAlias(alias))) return false;
+        for (var pos : selection) {
+            var device = devices.get(pos);
+            if (device == null || !device.available(server)) return false;
+        }
+        for (var pos : selection) {
+            var old = identities.get(pos);
+            var label = new Label(old.label.number, alias == null ? old.label.alias : alias.strip(), color);
+            identities.put(pos, new Identity(old.block, label));
+        }
+        revision++;
+        setChanged();
+        return true;
+    }
+
     public boolean configure(int expected, List<BlockPos> selection, GooRoute route, boolean inherit) {
-        if (!(level instanceof ServerLevel server) || network == null || !network.valid(server) || expected != revision
-                || selection.isEmpty() || selection.size() > GooLinkManager.MAX_LINKS || !route.input().valid()
-                || !route.output().valid() || status == Status.CONFLICT || status == Status.OVERFLOW) return false;
-        if (new java.util.HashSet<>(selection).size() != selection.size()) return false;
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)
+                || !route.input().valid() || !route.output().valid()) return false;
         Block type = null;
         boolean sameType = true;
         for (var pos : selection) {
@@ -163,6 +201,25 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         var route = rule != null && rule.block == block ? rule.route : templates.getOrDefault(block, GooRoute.DEFAULT);
         var device = new GooItemRouter.Device(server, pos, route);
         if (device.faces.isEmpty() && !device.canAccelerate) return false;
+        var old = identities.get(pos);
+        if (old == null || old.block != block) {
+            // Reserve numbers across unloaded chunks. Reclaim only inactive entries at the history bound.
+            if (old == null && identities.size() >= MAX_LABELS) {
+                var it = identities.entrySet().iterator();
+                while (it.hasNext()) {
+                    var entry = it.next();
+                    if (network.links().contains(entry.getKey())) continue;
+                    numbers.clear(entry.getValue().label.number);
+                    it.remove();
+                    break;
+                }
+            }
+            int number = old == null ? numbers.nextClearBit(1) : old.label.number;
+            numbers.set(number);
+            identities.put(pos, new Identity(block, new Label(number, "", 0)));
+            setChanged();
+        }
+        device.number = identities.get(pos).label.number;
         devices.put(pos, device);
         return true;
     }
@@ -225,6 +282,17 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             entries.add(entry);
         });
         tag.put("routes", entries);
+        var labels = new ListTag();
+        identities.forEach((pos, identity) -> {
+            var entry = new CompoundTag();
+            entry.putLong("offset", pos.subtract(worldPosition).asLong());
+            entry.putString("block", BuiltInRegistries.BLOCK.getKey(identity.block).toString());
+            entry.putInt("number", identity.label.number);
+            if (!identity.label.alias.isEmpty()) entry.putString("alias", identity.label.alias);
+            if (identity.label.color != 0) entry.putByte("color", (byte) identity.label.color);
+            labels.add(entry);
+        });
+        tag.put("labels", labels);
         var defaults = new CompoundTag();
         templates.forEach((block, route) -> defaults.put(BuiltInRegistries.BLOCK.getKey(block).toString(), route.save()));
         tag.put("templates", defaults);
@@ -235,6 +303,22 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         super.loadAdditional(tag, registries);
         network = null;
         rules.clear();
+        devices.clear();
+        identities.clear();
+        numbers.clear();
+        for (Tag value : tag.getList("labels", Tag.TAG_COMPOUND)) {
+            if (identities.size() >= MAX_LABELS) break;
+            var entry = (CompoundTag) value;
+            var id = ResourceLocation.tryParse(entry.getString("block"));
+            var pos = worldPosition.offset(BlockPos.of(entry.getLong("offset")));
+            int number = entry.getInt("number");
+            if (id == null || !BuiltInRegistries.BLOCK.containsKey(id) || identities.containsKey(pos)
+                    || number <= 0 || number > MAX_LABELS || numbers.get(number)) continue;
+            numbers.set(number);
+            String alias = entry.getString("alias");
+            var label = new Label(number, validAlias(alias) ? alias : "", Math.clamp(entry.getByte("color"), 0, 16));
+            identities.put(pos, new Identity(BuiltInRegistries.BLOCK.get(id), label));
+        }
         templates.clear();
         var defaults = tag.getCompound("templates");
         for (String key : defaults.getAllKeys()) {

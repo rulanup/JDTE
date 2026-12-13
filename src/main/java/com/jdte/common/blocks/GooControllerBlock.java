@@ -37,7 +37,7 @@ public final class GooControllerBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.mayInteract(player, pos) && level.getBlockEntity(pos) instanceof GooControllerBE core) {
             player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
-                    new GooControllerContainer(id, inventory, core), getName()), buf -> {});
+                    new GooControllerContainer(id, inventory, core), getName()), buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

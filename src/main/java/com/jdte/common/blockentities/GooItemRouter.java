@@ -77,6 +77,7 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
+        int number;
         GooRoute route;
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
         private final IItemHandler[] meInputs;

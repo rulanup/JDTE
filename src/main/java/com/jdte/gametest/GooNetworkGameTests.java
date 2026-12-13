@@ -52,6 +52,31 @@ public final class GooNetworkGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void deviceLabelsSurviveReload(GameTestHelper helper) {
+        var core = setup(helper);
+        var first = helper.absolutePos(CORE.east());
+        var last = helper.absolutePos(CORE.east(4));
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        int old = core.revision();
+        helper.assertTrue(core.label(old, List.of(first), "  Ore  ", 4), "Rename rejected");
+        helper.assertTrue(!core.label(old, List.of(first), "stale", 1), "Stale rename accepted");
+        helper.assertTrue(!core.label(core.revision(), List.of(first, last), "shared", 3), "Shared rename accepted");
+        helper.assertTrue(!core.label(core.revision(), List.of(first), "bad\nname", 1), "Control character accepted");
+        helper.assertTrue(core.label(core.revision(), List.of(first, last), null, 16), "Bulk color rejected");
+        var before = core.rows();
+        helper.assertTrue(before.stream().map(row -> row.label().number()).distinct().count() == 3, "Duplicate codes");
+        var registries = helper.getLevel().registryAccess();
+        core.loadWithComponents(core.saveWithoutMetadata(registries), registries);
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(before.equals(core.rows()), "Labels changed on reload");
+            var row = core.rows().stream().filter(device -> device.pos().equals(first)).findFirst().orElseThrow();
+            helper.assertTrue(row.label().alias().equals("Ore") && row.label().color() == 16
+                    && row.route().output().equals(FIRST), "Bulk label edit changed routing or name");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void alternatingItemsReachDifferentTargets(GameTestHelper helper) {
         var level = helper.getLevel();
         helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
