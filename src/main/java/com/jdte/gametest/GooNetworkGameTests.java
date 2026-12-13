@@ -50,6 +50,40 @@ public final class GooNetworkGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void alternatingItemsReachDifferentTargets(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        for (int i = 0; i < 9; i++) {
+            var relative = CORE.east(1 + i % 3).south(i / 3);
+            helper.setBlock(relative, Blocks.BARREL);
+            var pos = helper.absolutePos(relative);
+            GooCoating.paint(level.getChunkAt(pos), List.of(pos), false);
+        }
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        core.tick(level);
+        var start = helper.absolutePos(CORE.east());
+        var targets = core.rows().stream().map(GooControllerBE.Row::pos).filter(pos -> !pos.equals(start)).toList();
+        var source = (Container) level.getBlockEntity(start);
+        source.setItem(0, new ItemStack(Items.COAL));
+        source.setItem(1, new ItemStack(Items.IRON_INGOT));
+        // Only the second group accepts coal. A shared four-target cursor misses both items forever.
+        for (int i = 0; i < targets.size(); i++) {
+            var dest = (Container) level.getBlockEntity(targets.get(i));
+            dest.setItem(0, new ItemStack(i < 4 ? Items.IRON_INGOT : Items.COAL, 63));
+            for (int j = 1; j < dest.getContainerSize(); j++) dest.setItem(j, new ItemStack(Items.STONE, 64));
+        }
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, GooRoute.OFF);
+        helper.assertTrue(core.configure(core.revision(), targets, route, false), "Cannot set up shared channel");
+        helper.runAfterDelay(15, () -> {
+            int total = 0;
+            for (var pos : targets) total += ((Container) level.getBlockEntity(pos)).getItem(0).getCount();
+            helper.assertTrue(source.isEmpty() && total == 8 * 63 + 2, "Alternating items starved or were lost");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void externalBulkBins(GameTestHelper helper) {
         var id = ResourceLocation.parse("mekanism:ultimate_bin");
         if (!BuiltInRegistries.BLOCK.containsKey(id)) {

@@ -3,6 +3,7 @@ package com.jdte.common.blockentities;
 import com.jdte.common.integrations.MekanismGooIntegration;
 import com.jdte.common.integrations.ae2.GooMEInputHandler;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -54,7 +55,22 @@ final class GooItemRouter {
 
     private static final class Targets {
         final List<Device> devices = new ArrayList<>();
-        int cursor;
+        private Object2IntOpenHashMap<Item> byItem;
+        private int cursor;
+
+        Device next(Item item) {
+            int count = devices.size();
+            if (count <= 4) {
+                var target = devices.get(cursor);
+                cursor = (cursor + 1) % count;
+                return target;
+            }
+            // Independent cursors prevent alternating items from always testing the same four machines.
+            if (byItem == null) byItem = new Object2IntOpenHashMap<>();
+            int index = byItem.getInt(item);
+            byItem.put(item, (index + 1) % count);
+            return devices.get(index);
+        }
     }
 
     static final class Device {
@@ -198,10 +214,11 @@ final class GooItemRouter {
         var side = output.side();
         // Other furnace faces allow extraction of ingredients and fuel.
         if (side == null && from.block instanceof AbstractFurnaceBlock) side = Direction.DOWN;
-        for (int f = 0; f < SIDES.length; f++) {
-            int face = from.nextFace;
-            from.nextFace = (face + 1) % SIDES.length;
-            if (side == null ? (from.uniqueFaces & (1 << face)) == 0 : side != SIDES[face]) continue;
+        int window = SOURCE_WINDOW;
+        int start = side == null ? from.nextFace : side.ordinal();
+        for (int f = 0; f < (side == null ? SIDES.length : 1); f++) {
+            int face = (start + f) % SIDES.length;
+            if (side == null && (from.uniqueFaces & (1 << face)) == 0) continue;
             var cache = from.faces.get(SIDES[face]);
             if (cache == null) continue;
             var source = cache.getCapability();
@@ -209,7 +226,8 @@ final class GooItemRouter {
             from.sourceFace = SIDES[face];
             int size = source.getSlots();
             int remaining = size == 0 ? 0 : size - from.nextExtract[face] % size;
-            for (int i = 0; i < Math.min(remaining, SOURCE_WINDOW); i++) {
+            int scan = Math.min(remaining, window);
+            for (int i = 0; i < scan; i++) {
                 if (!probe()) {
                     from.nextFace = face;
                     return;
@@ -240,17 +258,21 @@ final class GooItemRouter {
                     return;
                 }
             }
-            // Keep scanning sparse inventories next tick. Back off only after a complete pass.
-            if (size > SOURCE_WINDOW && from.nextExtract[face] != 0) from.misses = 0;
-            return;
+            // Small sided inventories can try every distinct face in one turn. A large face
+            // shares the same probe allowance and resumes at its own cursor on the next turn.
+            window -= scan;
+            if (window == 0) {
+                from.nextFace = (face + 1) % SIDES.length;
+                if (from.nextExtract[face] != 0 || Integer.bitCount(from.uniqueFaces) > 1) from.misses = 0;
+                return;
+            }
         }
     }
 
     private boolean send(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Targets targets) {
         int count = targets.devices.size();
         for (int i = 0; i < Math.min(4, count) && probe(); i++) {
-            var to = targets.devices.get(targets.cursor);
-            targets.cursor = (targets.cursor + 1) % count;
+            var to = targets.next(stack.getItem());
             if (to == from || !to.available(level)) continue;
             var side = to.route.input().side();
             int start = side == null ? to.preferredFace : side.ordinal();
