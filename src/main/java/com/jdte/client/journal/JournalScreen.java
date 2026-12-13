@@ -254,6 +254,7 @@ public final class JournalScreen extends Screen {
             return;
         }
         int next = page + sign * (single ? 1 : 2);
+        if (layout.illustrated && page < 2 && next >= 2) next = layout.pages.size();
         if (next >= 0 && next < layout.pages.size()) {
             page = next;
             data.remember(key(page));
@@ -261,7 +262,7 @@ public final class JournalScreen extends Screen {
         } else {
             var list = library.chapters.get(chapter);
             int n = list.indexOf(article) + sign;
-            if (n >= 0 && n < list.size()) read(list.get(n).id(), sign > 0 ? 0 : Integer.MAX_VALUE);
+            if (n >= 0 && n < list.size()) read(list.get(n).id(), sign > 0 ? 0 : 1);
             else visit(sign < 0 ? chapter : chapter == 8 ? -1 : chapter + 1);
         }
     }
@@ -399,13 +400,69 @@ public final class JournalScreen extends Screen {
         }
     }
 
+    private void guideStep(GuiGraphics g, JournalLayout.Row row, int x) {
+        int y = row.y(), number = (y-40)/58;
+        int tint = COLORS[(chapter + number) % COLORS.length];
+        g.fill(x+1, y+7, x+35, y+41, tint);
+        g.fill(x+3, y+9, x+33, y+39, 0xfffaf5df);
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x+6, y+12, 0);
+        pose.scale(1.5f, 1.5f, 1);
+        g.renderItem(row.stack(), 0, 0);
+        pose.popPose();
+        if (mouseX >= x && mouseX < x+36 && mouseY >= y && mouseY < y+44) hovered = row.stack();
+        if (number < 2) centered(g, "↓", x+18, y+44, FADED);
+        label(g, "0" + (number+1), x+44, y+4, RED);
+        g.fill(x+61, y+8, x+189, y+9, 0x55988663);
+        var text = font.split(Component.literal(row.text()), 145);
+        for (int i = 0; i < Math.min(3, text.size()); i++)
+            g.drawString(font, text.get(i), x+44, y+17+i*12, INK, false);
+    }
+
+    private void jumpButton(GuiGraphics g, String title, int x, int y, int w, int target) {
+        boolean over = hit(x, y, w, 18, () -> read(article.id(), target));
+        g.fill(x, y, x+w, y+17, over ? 0x99f2c461 : 0x469ac7bd);
+        centered(g, fit(title, w-4), x+w/2, y+4, over ? RED : INK);
+    }
+
+    private void overview(GuiGraphics g, int x) {
+        var first = layout.locations.get(JournalLayout.Kind.RECIPE);
+        if (first != null) {
+            var row = layout.pages.get(first).stream().filter(t -> t.kind() == JournalLayout.Kind.RECIPE).findFirst().orElseThrow();
+            recipe(g, new JournalLayout.Row(row.kind(), 55, row.text(), row.target(), row.stack()), x);
+        } else {
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x+63, 52, 0);
+            pose.scale(4, 4, 1);
+            g.renderItem(JournalLayout.item(article.icon()), 0, 0);
+            pose.popPose();
+        }
+        int y = 157;
+        jumpButton(g, tr("details") + "  →", x, y, 190, 2);
+        int dx = 0;
+        for (var kind : List.of(JournalLayout.Kind.RECIPE, JournalLayout.Kind.CODE, JournalLayout.Kind.FORMULA)) {
+            Integer at = layout.locations.get(kind);
+            if (at == null) continue;
+            jumpButton(g, tr(kind.name().toLowerCase(java.util.Locale.ROOT)), x+dx, y+22, 61, at);
+            dx += 64;
+        }
+    }
+
     private void leaf(GuiGraphics g, int x, int n) {
         if (n >= layout.pages.size()) { contents(g, x); return; }
-        label(g, fit(article.title(), 187), x, 19, RED);
+        label(g, fit((layout.illustrated && n >= 2 ? "‹ " : "") + (layout.illustrated && n == 1 ? tr("reference") : article.title()), 187), x, 19, RED);
         g.fill(x, 32, x + 190, 33, 0xffc5ae87);
+        if (layout.illustrated && n == 1) overview(g, x);
+        if (layout.illustrated && n >= 2) {
+            boolean over = hit(x, 14, 190, 18, () -> read(article.id(), 0));
+            if (over) g.fill(x, 29, x+190, 31, 0x99f2c461);
+        }
         for (var row : layout.pages.get(n)) {
             int y = row.y();
             switch (row.kind()) {
+                case STEP -> guideStep(g, row, x);
                 case CODE, FORMULA -> source(g, row, x);
                 case RECIPE -> recipe(g, row, x);
                 case FIGURE -> {
@@ -441,7 +498,7 @@ public final class JournalScreen extends Screen {
             boolean edit = hit(x+124, 231, 66, 15, () -> note(k));
             label(g, title, x + 190 - font.width(title), 235, edit || data.notes.containsKey(k) ? RED : FADED);
         }
-        centered(g, (n+1) + " / " + layout.pages.size(), x + 94, 235, FADED);
+        centered(g, (n+1) + " / " + (layout.illustrated && n < 2 ? 2 : layout.pages.size()), x + 94, 235, FADED);
     }
 
     private void content(GuiGraphics g) {

@@ -179,6 +179,14 @@ def main():
     for page in mismatched_localized_item_ids(GUIDE_DIR):
         errors.append(f"localized guide item_ids differ: {page}")
 
+    steps = json.loads((GUIDE_DIR / "steps.json").read_text(encoding="utf-8"))
+    if set(steps) != {path.stem for path in GUIDE_DIR.glob("*.md") if path.stem != "index"}:
+        errors.append("illustrated steps must cover every article")
+    for slug, card in steps.items():
+        for key in ("icons", "zh", "en"):
+            if len(card.get(key, [])) != 3 or not all(card[key]):
+                errors.append(f"{slug} requires three non-empty {key} steps")
+
     mapped = guide_item_ids(GUIDE_DIR)
     for block in blocks:
         if block in NON_GUIDE_BLOCKS or block in mapped:

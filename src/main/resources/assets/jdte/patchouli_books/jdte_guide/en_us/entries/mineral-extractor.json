@@ -11,11 +11,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The Mineral Extractor produces ore blocks from normalized estimated weights derived from a biome's standard ore world-generation settings. It only queries the server mineral index built during data-pack loading; it does not scan chunks or generate new ones.$(br2)$(bold)Mineral Surveys$()$(br2)1. Hold a blank Mineral Survey and right-click in a target biome to record its mineral distribution.$(br)2. Right-click a recorded survey to inspect minerals, estimated probabilities, heights, vein sizes, and recognition confidence.$(br)3. Insert it into the left machine slot to use its recorded biome. Without a recorded survey, the machine uses its current biome."
+      "text": "The Mineral Extractor produces ore blocks from normalized estimated weights derived from a biome's standard ore world-generation settings. It only queries the server mineral index built during data-pack loading; it does not scan chunks or generate new ones.$(br2)$(bold)Base batches per second at 20 TPS$()$(br2)$$ B = \\frac{64 \\times 20}{20} = 64 $$$(br2)$(bold)Mineral Surveys$()"
     },
     {
       "type": "patchouli:text",
-      "text": "A data-pack reload that changes the mineral index makes old surveys stale and stops production. Record the target biome again so changed generation settings cannot continue using outdated weights.$(br2)$(bold)Large Mineral Extractor$()"
+      "text": "1. Hold a blank Mineral Survey and right-click in a target biome to record its mineral distribution.$(br)2. Right-click a recorded survey to inspect minerals, estimated probabilities, heights, vein sizes, and recognition confidence.$(br)3. Insert it into the left machine slot to use its recorded biome. Without a recorded survey, the machine uses its current biome.$(br2)A data-pack reload that changes the mineral index makes old surveys stale and stops production. Record the target biome again so changed generation settings cannot continue using outdated weights.$(br2)$(bold)Large Mineral Extractor$()"
     },
     {
       "type": "patchouli:spotlight",
@@ -28,11 +28,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.$(li)The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.$(li)Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and output-store rules are otherwise shared.$(li)FE, fluid, and item capabilities are available from the controller and every structure part; auto I/O still operates only across the outer boundary.$(li)Breaking the controller or any structure part dismantles the whole machine and"
+      "text": "$(li)It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.$(li)The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.$(li)Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and output-store rules are otherwise shared.$(li)Connect power, fluids and items at the outer faces of structure parts. The controller has no external ports.$(li)Breaking the controller or any structure part dismantles the whole machine and returns one Large Mineral Extractor."
     },
     {
       "type": "patchouli:text",
-      "text": "returns one Large Mineral Extractor.$(br2)$(bold)Production and Resources$()$(br2)Base 1x production needs only FE; both fluids are optional. Without fortune fluid (Experience Fluid by default), yield stays normal. Without acceleration fluid (Time Fluid by default), production stays at base 1x. Creative upgrades and zero-cost fluid settings waive the corresponding costs. These rules apply to both extractor sizes."
+      "text": "$(bold)Production and Resources$()$(br2)Base 1x production needs only FE; both fluids are optional. Without fortune fluid (Experience Fluid by default), yield stays normal. Without acceleration fluid (Time Fluid by default), production stays at base 1x. Creative upgrades and zero-cost fluid settings waive the corresponding costs. These rules apply to both extractor sizes."
     },
     {
       "type": "patchouli:text",

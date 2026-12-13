@@ -12,6 +12,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 final class JournalLibrary {
     record Article(String id, String title, String icon, int chapter, List<String> items, String body, String keywords) {}
+    record Step(String icon, String text) {}
+    final Map<String, List<Step>> steps = new HashMap<>();
     final Map<String, Article> articles = new LinkedHashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
     final Map<String, String> byItem = new HashMap<>();
@@ -40,6 +42,19 @@ final class JournalLibrary {
     private JournalLibrary(ResourceManager resources, boolean chinese) {
         for (int i = 0; i < 9; i++) chapters.add(new ArrayList<>());
         try {
+            try {
+                var all = JsonParser.parseString(read(resources, JDTE.id("journal/steps.json"))).getAsJsonObject();
+                for (var entry : all.entrySet()) {
+                    var card = entry.getValue().getAsJsonObject();
+                    var icons = card.getAsJsonArray("icons");
+                    var labels = card.getAsJsonArray(chinese ? "zh" : "en");
+                    var list = new ArrayList<Step>();
+                    for (int i = 0; i < 3; i++) list.add(new Step(icons.get(i).getAsString(), labels.get(i).getAsString()));
+                    steps.put(entry.getKey(), list);
+                }
+            } catch (IOException | RuntimeException ex) {
+                LogUtils.getLogger().warn("Incomplete journal quick starts", ex);
+            }
             var pinyin = JsonParser.parseString(read(resources, JDTE.id("journal/pinyin.json"))).getAsJsonObject();
             pinyin.entrySet().forEach(e -> aliases.put(e.getKey(), e.getValue().getAsString()));
             var sections = JsonParser.parseString(read(resources, JDTE.id("journal/chapters.json"))).getAsJsonArray();
@@ -73,7 +88,8 @@ final class JournalLibrary {
         for (var entry : articles.values()) {
             if (q.isEmpty() || entry.title().toLowerCase(Locale.ROOT).contains(q)
                     || aliases.getOrDefault(entry.id(), "").contains(q) || entry.items().contains(q)) result.add(entry);
-            else if (entry.keywords().contains(q)) others.add(entry);
+            else if (entry.keywords().contains(q) || steps.getOrDefault(entry.id(), List.of()).stream()
+                    .anyMatch(s -> s.text().toLowerCase(Locale.ROOT).contains(q))) others.add(entry);
         }
         result.addAll(others);
         return result;

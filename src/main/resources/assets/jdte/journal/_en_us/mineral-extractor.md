@@ -15,6 +15,10 @@ item_ids:
 
 The Mineral Extractor produces ore blocks from normalized estimated weights derived from a biome's standard ore world-generation settings. It only queries the server mineral index built during data-pack loading; it does not scan chunks or generate new ones.
 
+## Base batches per second at 20 TPS
+
+$$ B = \frac{64 \times 20}{20} = 64 $$
+
 ## Mineral Surveys
 
 1. Hold a blank Mineral Survey and right-click in a target biome to record its mineral distribution.
@@ -32,7 +36,7 @@ The Large Mineral Extractor places as one 3×3×2 structure whose controller is 
 - It provides four Mineral Survey slots and merges candidates from every inserted survey. Weights for the same mineral are added together across surveys.
 - The machine uses its local biome only when all four survey slots are empty. Any inserted stale survey stops the entire machine.
 - Base work accumulation is four times that of the standard Mineral Extractor; multiplier, resource, filtering, smelting, and output-store rules are otherwise shared.
-- FE, fluid, and item capabilities are available from the controller and every structure part; auto I/O still operates only across the outer boundary.
+- Connect power, fluids and items at the outer faces of structure parts. The controller has no external ports.
 - Breaking the controller or any structure part dismantles the whole machine and returns one Large Mineral Extractor.
 
 ## Production and Resources

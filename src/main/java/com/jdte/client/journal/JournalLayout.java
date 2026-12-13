@@ -8,11 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 final class JournalLayout {
-    enum Kind { TEXT, HEADING, FIGURE, RECIPE, LINK, TABLE, NOTE, WARNING, CODE, FORMULA }
+    enum Kind { TEXT, HEADING, FIGURE, RECIPE, LINK, TABLE, NOTE, WARNING, STEP, CODE, FORMULA }
     record Row(Kind kind, int y, String text, String target, ItemStack stack) {}
     final Map<Row, JournalFormula.Box> formulas = new IdentityHashMap<>();
     final List<List<Row>> pages = new ArrayList<>();
     private final Font font;
+    boolean illustrated;
+    final Map<Kind, Integer> locations = new EnumMap<>(Kind.class);
     private int y;
     private static final Pattern MEDIA = Pattern.compile("<(ItemImage|BlockImage|ItemIcon|RecipeFor)\\s+[^>]*?id=\"([^\"]+)\"[^>]*>");
     private static final Pattern LINK = Pattern.compile("\\[([^]]+)]\\(([^)#]+)\\.md(?:#[^)]*)?\\)");
@@ -27,6 +29,13 @@ final class JournalLayout {
     JournalLayout(Font font, JournalLibrary.Article article) {
         this.font = font;
         next();
+        var steps = JournalLibrary.get().steps.get(article.id());
+        if (steps != null) {
+            illustrated = true;
+            for (var step : steps) add(Kind.STEP, step.text(), step.icon(), item(step.icon()), 58);
+            next();
+            next();
+        }
         Kind mode = Kind.TEXT;
         var lines = article.body().lines().toList();
         for (int i = 0; i < lines.size(); i++) {
@@ -75,6 +84,8 @@ final class JournalLayout {
             List<String[]> links = new ArrayList<>();
             while (matcher.find()) links.add(new String[]{matcher.group(1), matcher.group(2)});
             s = STRIP.matcher(matcher.replaceAll("$1")).replaceAll("");
+            int linesNeeded = font.split(net.minecraft.network.chat.Component.literal(s), 182).size();
+            if (linesNeeded <= 8 && y + linesNeeded * 13 > 229) next();
             wrap(kind, s, "");
             for (var link : links) wrap(Kind.LINK, "→ " + link[0], link[1]);
         }
@@ -97,6 +108,7 @@ final class JournalLayout {
 
     private void add(Kind kind, String text, String target, ItemStack stack, int height) {
         if (y + height + (kind == Kind.HEADING ? 17 : 0) > 229) next();
+        locations.putIfAbsent(kind, pages.size()-1);
         pages.getLast().add(new Row(kind, y, text, target, stack));
         y += height;
     }
