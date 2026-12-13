@@ -1,0 +1,97 @@
+package com.jdte.common.containers;
+
+import com.jdte.common.blockentities.GooControllerBE;
+import com.jdte.common.blockentities.GooControllerBE.Row;
+import com.jdte.common.blockentities.GooControllerBE.Status;
+import com.jdte.common.network.data.GooNetworkPayload.Apply;
+import com.jdte.common.network.data.GooNetworkPayload.View;
+import com.jdte.setup.JDTEMenus;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public final class GooControllerContainer extends AbstractContainerMenu {
+    private final Player owner;
+    private final GooControllerBE controller;
+    private final Map<BlockPos, Row> devices = new LinkedHashMap<>();
+    private int revision = -1;
+    private int links;
+    private int updates;
+    private long nextSync;
+    private Status status = Status.ONLINE;
+
+    public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
+        this(id, inventory, (GooControllerBE) null);
+    }
+
+    public GooControllerContainer(int id, Inventory inventory, GooControllerBE controller) {
+        super(JDTEMenus.GOO_CONTROLLER.get(), id);
+        this.owner = inventory.player;
+        this.controller = controller;
+    }
+
+    public int revision() { return revision; }
+    public int links() { return links; }
+    public int updates() { return updates; }
+    public Status status() { return status; }
+    public Collection<Row> rows() { return devices.values(); }
+    public Row row(BlockPos pos) { return devices.get(pos); }
+
+    @Override public boolean stillValid(Player player) {
+        if (player != owner) return false;
+        if (player.level().isClientSide) return true;
+        if (controller == null || controller.isRemoved() || controller.getLevel() != player.level()) return false;
+        var pos = controller.getBlockPos();
+        return player.canInteractWithBlock(pos, 1) && player.level().hasChunkAt(pos)
+                && player.level().getBlockEntity(pos) == controller && player.level().mayInteract(player, pos);
+    }
+
+    @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
+
+    public void apply(ServerPlayer player, Apply apply) {
+        if (player.isSpectator() || !player.mayBuild() || apply.revision() != revision
+                || !apply.selection().stream().allMatch(pos -> devices.containsKey(pos) && player.level().mayInteract(player, pos))
+                || !controller.configure(apply.revision(), apply.selection(), apply.route())) {
+            player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
+        }
+        revision = -1;
+        broadcastChanges();
+    }
+
+    @Override public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!(owner instanceof ServerPlayer player) || !stillValid(player)) return;
+        long now = player.level().getGameTime();
+        boolean full = revision != controller.revision();
+        if (!full && now < nextSync) return;
+        nextSync = now + 10;
+        var changed = new ArrayList<Row>();
+        for (var row : controller.rows()) {
+            if (full || !row.equals(devices.get(row.pos()))) changed.add(row);
+        }
+        if (!full && changed.isEmpty() && status == controller.status()) return;
+        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), full, changed);
+        receive(view);
+        PacketDistributor.sendToPlayer(player, view);
+    }
+
+    public void receive(View view) {
+        if (!view.full() && view.revision() != revision) return;
+        if (view.full()) devices.clear();
+        for (var row : view.rows()) devices.put(row.pos(), row);
+        revision = view.revision();
+        status = view.status();
+        links = view.links();
+        updates++;
+    }
+}

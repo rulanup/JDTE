@@ -19,10 +19,31 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:goo_brush"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place one controller next to a coated block or active host. Coat your source chest, furnaces and output chest and connect them along the floor. The network visits loaded chunks and supports 1024 blocks including the controller. Multiple controllers pause the network."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Every five ticks up to eight outputs take turns moving one stack each. Green text marks recent transfers. Items require an external item handler."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:goo_controller"
     }
   ],
   "extra_recipe_mappings": {
     "jdte:parasitic_goo": 0,
-    "jdte:goo_brush": 2
+    "jdte:goo_brush": 2,
+    "jdte:goo_controller": 4
   }
 }

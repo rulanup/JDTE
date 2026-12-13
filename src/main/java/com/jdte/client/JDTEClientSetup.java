@@ -124,6 +124,7 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(JDTEMenus.GOO_CONTROLLER.get(), GooControllerScreen::new);
         event.register(JDTEMenus.CRAFTING_PATTERN.get(), CraftingPatternScreen::new);
         event.register(JDTEMenus.PLAYER_CLONE.get(), PlayerCloneScreen::new);
         // Time Accelerators

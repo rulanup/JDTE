@@ -21,6 +21,9 @@
     "rows": 4,
     "panel_padding": 6
   },
+  "goo_controller": {
+    "visible_rows": 6
+  },
   "gel_generator_slots": {
     "comment": "凝胶发生器系列机器的机器槽位坐标（1 GEL + 1 FOOD + 4 输入 + 4 输出）。相对于 getGuiLeft()/getGuiTop()。",
     "gel_slot_x": 8,

@@ -30,6 +30,7 @@ import com.jdte.common.network.data.MineralExtractorOutputPagePayload;
 import com.jdte.common.network.data.MineralSurveyOpenPayload;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
 import com.jdte.common.network.data.OpenPlayerClonePayload;
+import com.jdte.common.network.data.GooNetworkPayload;
 import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.common.network.data.CloneAppearancePayload;
 import com.jdte.common.network.data.EntitySuppressorPayload;
@@ -90,6 +91,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playToServer(GooNetworkPayload.Apply.TYPE, GooNetworkPayload.Apply.CODEC, GooNetworkPayload.Apply::handle);
+        registrar.playToClient(GooNetworkPayload.View.TYPE, GooNetworkPayload.View.CODEC, GooNetworkPayload.View::handle);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.jdte.client.WarmLightClient.apply(payload)));
         registrar.playToServer(com.jdte.common.network.data.WarmLightSettingsPayload.TYPE, com.jdte.common.network.data.WarmLightSettingsPayload.CODEC,

@@ -6,6 +6,7 @@ navigation:
 item_ids:
   - jdte:parasitic_goo
   - jdte:goo_brush
+  - jdte:goo_controller
 ---
 
 # Parasitic Goo
@@ -21,3 +22,15 @@ Goo spreads across each new host. Pulsing edges mark active hosts and disappear 
 Sneak-use Parasitic Goo to coat one ordinary block. Click two corners with the brush to coat a box, sneaking on the second click to erase. Use in air to cancel. Limit 512 blocks, 64 per side. Hold the brush to see cyan links. Coatings connect face to face and disappear on block removal.
 
 <RecipeFor id="jdte:goo_brush" />
+
+## Goo Network Controller
+
+Place one controller next to a coated block or active host. Coat your source chest, furnaces and output chest and connect them along the floor. The network visits loaded chunks and supports 1024 blocks including the controller. Multiple controllers pause the network.
+
+Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling.
+
+Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients.
+
+Choose a face per port. Click + to sample an allowed item from inventory or right-click to clear. Every five ticks up to eight outputs take turns moving one stack each. Green text marks recent transfers. Items require an external item handler.
+
+<RecipeFor id="jdte:goo_controller" />

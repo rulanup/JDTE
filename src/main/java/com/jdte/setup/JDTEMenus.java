@@ -12,6 +12,8 @@ import com.jdte.common.containers.CreativeEnergyCellContainer;
 public class JDTEMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, JDTE.MODID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<GooControllerContainer>> GOO_CONTROLLER = MENUS.register(
+            "goo_controller", () -> IMenuTypeExtension.create(GooControllerContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<BasicTimeAcceleratorContainer>> BASIC_TIME_ACCELERATOR = MENUS.register(
             "basic_time_accelerator", () -> IMenuTypeExtension.create(BasicTimeAcceleratorContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<AdvancedTimeAcceleratorContainer>> ADVANCED_TIME_ACCELERATOR = MENUS.register(

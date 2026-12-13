@@ -105,6 +105,7 @@ public class GuiUpgradeLayoutConfig {
 
     // --- Right panel getters ---
 
+    public int getGooControllerRows() { return Math.clamp(get("goo_controller", "visible_rows", 6), 3, 12); }
     public int getFirstSlotX() { return get("upgrade_panel_4", "first_slot_x", 183); }
     public int getFirstSlotY() { return get("upgrade_panel_4", "first_slot_y", 85); }
     public int getSlotSpacing() { return get("upgrade_panel_4", "slot_spacing", 18); }
