@@ -49,6 +49,61 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         return removedNodes.stream().filter(devices::containsKey).toList();
     }
 
+    // Resolve links on the server. Validate the entire replacement before publishing it.
+    public boolean pasteNodes(int expected, BlockPos source, List<BlockPos> selection,
+                              java.util.function.Predicate<BlockPos> mayEdit) {
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)) return false;
+        var original = devices.get(source);
+        if (original == null || removedNodes.contains(source) || !original.available(server) || !mayEdit.test(source)) return false;
+        var route = original.route;
+        var targets = new LinkedHashSet<>(selection);
+        targets.remove(source);
+        if (targets.isEmpty()) return false;
+        var nextRules = new HashMap<>(rules);
+        for (var pos : targets) {
+            var device = devices.get(pos);
+            if (device == null || removedNodes.contains(pos) || !device.available(server) || !mayEdit.test(pos)
+                    || route.accelerates() && !device.canAccelerate || route.logistics() && !device.supports(route)) return false;
+            nextRules.put(pos, new Rule(device.block, route));
+        }
+        if (nextRules.size() > GooLinkManager.MAX_LINKS) return false;
+        var next = new ArrayList<GooWire>();
+        var attached = new ArrayList<GooWire>();
+        for (var wire : wires) {
+            boolean incoming = wire.to().equals(source);
+            if (incoming || wire.from().equals(source)) {
+                var peer = incoming ? wire.from() : wire.to();
+                var device = devices.get(peer);
+                if (targets.contains(peer) || device == null || removedNodes.contains(peer)
+                        || !device.available(server) || !mayEdit.test(peer)
+                        || !supports(device, wire.medium(), incoming ? wire.exit() : wire.entry())) return false;
+                attached.add(wire);
+            }
+            if (targets.contains(wire.from()) || targets.contains(wire.to())) {
+                if (!server.hasChunkAt(wire.from()) || !server.hasChunkAt(wire.to())
+                        || !mayEdit.test(wire.from()) || !mayEdit.test(wire.to())) return false;
+            } else next.add(wire);
+        }
+        if (next.size() + attached.size() * targets.size() > GooWire.LIMIT) return false;
+        for (var pos : targets) {
+            for (var wire : attached) {
+                boolean incoming = wire.to().equals(source);
+                if (!supports(devices.get(pos), wire.medium(), incoming ? wire.entry() : wire.exit())) return false;
+                next.add(new GooWire(incoming ? wire.from() : pos, incoming ? pos : wire.to(),
+                        wire.medium(), wire.exit(), wire.entry(), wire.filter()));
+            }
+        }
+        rules.clear();
+        rules.putAll(nextRules);
+        for (var pos : targets) devices.get(pos).route = route;
+        wires.clear();
+        wires.addAll(next);
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
+    }
+
     public boolean toggleNodes(int expected, List<BlockPos> selection, boolean restore) {
         if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)) return false;
         for (var pos : selection) {

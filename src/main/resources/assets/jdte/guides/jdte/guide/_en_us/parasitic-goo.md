@@ -67,7 +67,7 @@ Enable item input, then use Stock in to select up to four items. Three iron and 
 
 ## Node editor
 
-Pick a resource and drag an output to a device. Box select first for groups. Pick items from inventory or leave empty for all. Click a link icon to edit or unlink. Channels still run independently. Redstone dust cycles run conditions.
+Drag to connect. Shift-drag to set filters first. Click a link to edit. Ctrl+C copies a node. Box select and Ctrl+V to replace channels and links. Delete removes nodes. Restore brings them all back. Right-drag to pan and scroll to zoom.
 
 ## Production and faults
 

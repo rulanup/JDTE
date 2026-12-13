@@ -74,6 +74,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private Dialog dialog;
     private Overview overview;
     private Overview resume;
+    private BlockPos copiedNode;
+    private GooRoute copiedRoute;
+    private List<GooWire> copiedLinks = List.of();
 
     private void openFilter(GooFilter rules, java.util.function.Consumer<GooFilter> save, Overview editor) {
         resume = editor;
@@ -957,7 +960,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private final int capacity = (bottom - 41) / 31;
         private final int panel = (imageWidth - 88) / 2;
         private Page section = Page.SPACE;
-        private Key back, forward, center, settings, removeNodes, recoverNodes;
+        private Key back, forward, center, settings, removeNodes, recoverNodes, copy, paste;
         private int scroll, snapshot = -1;
         private GooProductionLines production;
         private Medium type = medium;
@@ -984,7 +987,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         }
 
         @Override protected void init() {
-            int size = (imageWidth - 139) / 3;
+            int size = (imageWidth - 223) / 3;
+            copy = control(imageWidth - 213, 8, 40, text("copy"), this::copyNode);
+            copy.setTooltip(Tooltip.create(text("copy_hint")));
+            paste = control(imageWidth - 171, 8, 40, text("paste"), this::pasteNodes);
+            paste.setTooltip(Tooltip.create(text("paste_hint")));
             removeNodes = control(imageWidth - 129, 8, 42, text("remove_nodes"), () -> toggleNodes(false));
             removeNodes.setTooltip(Tooltip.create(text("remove_hint")));
             recoverNodes = control(imageWidth - 85, 8, 52, text("recover_nodes", 0), () -> toggleNodes(true));
@@ -1041,6 +1048,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
             settings.visible = center.visible = section == Page.SPACE;
             settings.active = !group.isEmpty();
+            copy.active = section == Page.SPACE && group.size() == 1;
+            copy.chosen = copiedNode != null;
+            paste.active = section == Page.SPACE && copiedNode != null && !group.isEmpty()
+                    && (group.size() > 1 || !group.contains(copiedNode));
             removeNodes.active = section == Page.SPACE && !group.isEmpty();
             recoverNodes.active = !menu.removedNodes().isEmpty();
             recoverNodes.setMessage(text("recover_nodes", menu.removedNodes().size()));
@@ -1060,13 +1071,40 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             update();
         }
 
+        private List<GooWire> copiedConnections() {
+            return menu.wires().stream().filter(w -> w.from().equals(copiedNode) || w.to().equals(copiedNode)).toList();
+        }
+
+        private void copyNode() {
+            if (!copy.active || waiting >= 0) return;
+            copiedNode = group.iterator().next();
+            copiedRoute = menu.row(copiedNode).route();
+            copiedLinks = copiedConnections();
+            paste.setTooltip(Tooltip.create(text("paste_hint").copy().append("  " + menu.row(copiedNode).label().code())));
+            update();
+        }
+
+        private void pasteNodes() {
+            if (!paste.active || waiting >= 0) return;
+            var source = menu.row(copiedNode);
+            if (source == null || !source.route().equals(copiedRoute) || !copiedConnections().equals(copiedLinks)) {
+                copiedNode = null;
+                minecraft.player.displayClientMessage(text("copy_changed"), true);
+                update();
+                return;
+            }
+            waiting = menu.snapshots();
+            PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Nodes(
+                    menu.containerId, menu.revision(), List.copyOf(group), false, copiedNode));
+        }
+
         private void toggleNodes(boolean restore) {
             if (waiting >= 0 || !editing.isEmpty()) return;
             var positions = restore ? menu.removedNodes() : List.copyOf(group);
             if (positions.isEmpty()) return;
             waiting = menu.snapshots();
             PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Nodes(
-                    menu.containerId, menu.revision(), positions, restore));
+                    menu.containerId, menu.revision(), positions, restore, null));
         }
 
         private void arrange() {
@@ -1536,6 +1574,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (!editing.isEmpty()) {
                 if (key == GLFW.GLFW_KEY_ESCAPE) editing = List.of();
                 return true;
+            }
+            if (section == Page.SPACE && hasControlDown()) {
+                if (key == GLFW.GLFW_KEY_C) { copyNode(); return true; }
+                if (key == GLFW.GLFW_KEY_V) { pasteNodes(); return true; }
             }
             if (section == Page.SPACE && key == GLFW.GLFW_KEY_DELETE) {
                 toggleNodes(false);

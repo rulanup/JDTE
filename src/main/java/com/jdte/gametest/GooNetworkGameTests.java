@@ -127,6 +127,27 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty")
+    public static void pasteNodeSettings(GameTestHelper helper) {
+        var core = setup(helper);
+        var barrel = helper.absolutePos(CORE.east());
+        var furnace = helper.absolutePos(CORE.east(3));
+        var chest = helper.absolutePos(CORE.east(4));
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, SECOND, Distribution.EVEN, 4, 2);
+        helper.assertTrue(core.configure(core.revision(), List.of(barrel), route, false), "Source settings");
+        var link = new GooWire(barrel, furnace, GooRoute.Medium.ITEM, null, Direction.UP,
+                List.of(BuiltInRegistries.ITEM.getKey(Items.RAW_IRON)));
+        helper.assertTrue(core.wire(core.revision(), List.of(link), false), "Source link");
+        int expected = core.revision();
+        helper.assertTrue(!core.pasteNodes(expected, barrel, List.of(chest), p -> !p.equals(furnace))
+                && core.revision() == expected && core.wires().size() == 1, "Partial or unauthorized paste");
+        helper.assertTrue(core.pasteNodes(expected, barrel, List.of(chest), p -> true), "Paste failed");
+        helper.assertTrue(core.rows().stream().anyMatch(r -> r.pos().equals(chest) && r.route().equals(route))
+                && core.wires().contains(new GooWire(chest, furnace, link.medium(), null, Direction.UP, link.filter())),
+                "Lost settings or filter");
+        helper.succeed();
+    }
+
     private static final BlockPos CORE = new BlockPos(1, 1, 1);
     private static final Port FIRST = new Port(1, null, null);
     private static final Port SECOND = new Port(2, null, null);

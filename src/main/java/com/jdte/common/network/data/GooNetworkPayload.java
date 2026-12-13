@@ -43,11 +43,15 @@ public final class GooNetworkPayload {
             StreamCodec.of((buf, wire) -> wire.write(buf), GooWire::read);
     private static final StreamCodec<RegistryFriendlyByteBuf, List<GooWire>> WIRES = WIRE.apply(ByteBufCodecs.list(GooWire.LIMIT));
 
-    public record Nodes(int menuId, int revision, List<BlockPos> selection, boolean restore) implements CustomPacketPayload {
+    public record Nodes(int menuId, int revision, List<BlockPos> selection, boolean restore, BlockPos source) implements CustomPacketPayload {
         public static final Type<Nodes> TYPE = new Type<>(JDTE.id("goo_nodes"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, BlockPos> POSITIONS_SOURCE = StreamCodec.of(
+                (buf, pos) -> buf.writeNullable(pos, RegistryFriendlyByteBuf::writeBlockPos),
+                buf -> buf.readNullable(RegistryFriendlyByteBuf::readBlockPos));
         public static final StreamCodec<RegistryFriendlyByteBuf, Nodes> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Nodes::menuId, ByteBufCodecs.VAR_INT, Nodes::revision,
-                POSITIONS, Nodes::selection, ByteBufCodecs.BOOL, Nodes::restore, Nodes::new);
+                POSITIONS, Nodes::selection, ByteBufCodecs.BOOL, Nodes::restore,
+                POSITIONS_SOURCE, Nodes::source, Nodes::new);
 
         @Override public Type<Nodes> type() { return TYPE; }
 
