@@ -103,11 +103,13 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
     }
 
     /** Uses an unplaced cell and the demonstration actor's inventory. Never install this menu on a player. */
-    public static CreativeEnergyCellScreen preview(Inventory inventory) {
+    public static CreativeEnergyCellScreen preview(Inventory inventory, boolean instant, boolean uncapped) {
         var block = com.jdte.setup.JDTEBlocks.CREATIVE_ENERGY_CELL.get();
         var pos = new net.minecraft.core.BlockPos(0, inventory.player.level().getMinBuildHeight() - 1, 0);
         var menu = new CreativeEnergyCellContainer(-1, inventory, pos);
         menu.baseMachineBE = new com.jdte.common.blockentities.CreativeEnergyCellBE(pos, block.defaultBlockState());
+        menu.getCell().getCellData().set(0, instant ? 1 : 0);
+        menu.getCell().getCellData().set(1, uncapped ? 1 : 0);
         var screen = new CreativeEnergyCellScreen(menu, inventory, block.getName());
         screen.preview = true;
         return screen;

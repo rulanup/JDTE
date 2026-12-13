@@ -22,10 +22,11 @@ public final class GlowGooScreen extends Screen {
     private int value;
     private boolean preview;
     private Button decrease;
+    private Button increase;
     private Button done;
 
-    public static GlowGooScreen preview(java.util.function.IntConsumer localSave) {
-        var screen = new GlowGooScreen(JDTEItems.GLOW_GOO_BRUSH.get(), 15, localSave);
+    public static GlowGooScreen preview(int light, java.util.function.IntConsumer localSave) {
+        var screen = new GlowGooScreen(JDTEItems.GLOW_GOO_BRUSH.get(), light, localSave);
         screen.preview = true;
         return screen;
     }
@@ -33,6 +34,9 @@ public final class GlowGooScreen extends Screen {
     public Button previewTarget(boolean confirm) {
         return preview ? (confirm ? done : decrease) : null;
     }
+
+    public Button previewIncrease() { return preview ? increase : null; }
+    public int previewLight() { return value; }
 
     @Override public void onClose() {
         if (!preview) super.onClose();
@@ -70,7 +74,7 @@ public final class GlowGooScreen extends Screen {
         y = height / 2 - 56;
         decrease = addRenderableWidget(Button.builder(Component.literal("−"), b -> value = Math.max(0, value - 1))
                 .bounds(x + 85, y + 31, 20, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), b -> value = Math.min(15, value + 1))
+        increase = addRenderableWidget(Button.builder(Component.literal("+"), b -> value = Math.min(15, value + 1))
                 .bounds(x + 178, y + 31, 20, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jdte.warm_light.reset"), b -> value = 15)
                 .bounds(x + 12, y + 80, 90, 20).build());

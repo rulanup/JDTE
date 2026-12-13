@@ -12,6 +12,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 final class JournalLibrary {
     record Article(String id, String title, String icon, int chapter, List<String> items, String body, String keywords) {}
+    final Map<JournalLesson.Action, JournalLesson.Step> samples = new EnumMap<>(JournalLesson.Action.class);
     final Map<String, JournalLesson> lessons = new HashMap<>();
 
     record Step(String icon, String text) {}
@@ -61,7 +62,9 @@ final class JournalLibrary {
                 var scripts = JsonParser.parseString(read(resources, JDTE.id("journal/lessons.json"))).getAsJsonObject();
                 for (var script : scripts.entrySet()) {
                     try {
-                        lessons.put(script.getKey(), JournalLesson.parse(script.getValue().getAsJsonArray(), chinese));
+                        var lesson = JournalLesson.parse(script.getValue().getAsJsonArray(), chinese);
+                        lessons.put(script.getKey(), lesson);
+                        for (var step : lesson.steps()) samples.putIfAbsent(step.action(), step);
                     } catch (RuntimeException ex) {
                         LogUtils.getLogger().warn("Skipping lesson {}", script.getKey(), ex);
                     }

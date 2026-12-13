@@ -468,6 +468,9 @@ public final class JournalScreen extends Screen {
             pose.popPose();
         }
         var lesson = library.lessons.get(article.id());
+        boolean edit = hit(x+144, 13, 46, 17,
+                () -> minecraft.pushGuiLayer(new LessonEditorScreen(article, lesson, data)));
+        centered(g, tr("studio"), x+167, 19, edit ? RED : FADED);
         if (lesson != null) {
             boolean over = hit(x, 201, 190, 21, () -> minecraft.pushGuiLayer(new JournalLessonScreen(article.title(), lesson)));
             g.fill(x, 201, x+190, 222, over ? 0xff347d72 : 0xff295864);
