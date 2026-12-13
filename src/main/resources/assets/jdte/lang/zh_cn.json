@@ -37,7 +37,7 @@
   "jdte.screen.goo.wire_in": "输入 %s",
   "jdte.screen.goo.wire_out": "输出 %s",
   "jdte.screen.goo.no_port": "无此接口",
-  "jdte.screen.goo.drag_port": "拖到另一台设备，框选可批量连接",
+  "jdte.screen.goo.drag_port": "拖到目标直接连接 · Shift 拖动先设置 · 框选可批量连接",
   "jdte.screen.goo.edit_wire": "%s → %s · 点击编辑线路",
   "jdte.screen.goo.only": "只传送以下 %s 种物品",
   "jdte.screen.goo.replace_wire": "保存将替换已有直连",

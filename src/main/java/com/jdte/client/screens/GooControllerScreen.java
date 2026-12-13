@@ -1309,14 +1309,26 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             var sources = group.contains(source) && !group.contains(target) ? group : Set.of(source);
             var targets = group.contains(target) && !group.contains(source) ? group : Set.of(target);
             var changes = new java.util.ArrayList<GooWire>();
-            for (var from : sources) for (var to : targets) {
-                var wire = new GooWire(from, to, type, null, null, List.of());
-                if (sources.size() + targets.size() == 2) {
-                    wire = menu.wires().stream().filter(wire::samePair).findFirst().orElse(wire);
+            var connected = new java.util.HashSet<BlockPos>();
+            for (var wire : menu.wires()) {
+                if (wire.medium() == type && sources.contains(wire.from()) && targets.contains(wire.to())) {
+                    connected.add(sources.size() == 1 ? wire.to() : wire.from());
+                    if (hasShiftDown()) changes.add(wire);
                 }
-                changes.add(wire);
             }
-            edit(changes);
+            for (var from : sources) for (var to : targets) {
+                if (!connected.contains(sources.size() == 1 ? to : from)) {
+                    changes.add(new GooWire(from, to, type, null, null, List.of()));
+                }
+            }
+            if (changes.isEmpty()) return;
+            if (hasShiftDown()) {
+                edit(changes);
+            } else {
+                waiting = menu.snapshots();
+                PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Connect(
+                        menu.containerId, menu.revision(), changes, false));
+            }
         }
 
         private int mask(boolean output) {
