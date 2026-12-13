@@ -35,4 +35,20 @@ Outputs supply inputs with matching line numbers. Set your source to Items with 
 
 Click + to filter, right-click to clear. Filtered inputs take priority. Peak shows the best tick in the last 20. Throughput depends on ports, batches and time. Upgraded Sophisticated Storage barrels, Mekanism bins, Greenhouses, Bio Factories and Mineral Extractors can send bulk items to AE2 ME Interfaces.
 
+## Device labels
+
+Each device gets a number. Press Ctrl+F to find #01, a name or coordinates. Right-click a row or click the pencil to edit its name and color. Clear the name to restore the original. Multiple selections change only the color.
+
+## Network view
+
+The top buttons locate selected devices, highlight all, show paths and clear highlights. Aim at a device to see configured directions. Green means input, purple output, cyan both ways, yellow boost and blue combined. Red marks an unmatched port. Reopen to refresh.
+
+## Output strategy
+
+Choose a strategy on the sender. Round robin rotates per batch. Even split divides the current batch. Nearest fills the closest first. Balance tops up receivers holding fewer matching items.
+
+## Receiver settings
+
+In order fills lower numbers first. Zero uses the device number. Priority fills higher values first and rotates ties. Choose Receive on the destination to edit both values, then Apply to save the routes.
+
 <RecipeFor id="jdte:goo_controller" />
