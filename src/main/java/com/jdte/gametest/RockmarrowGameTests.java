@@ -45,6 +45,39 @@ public final class RockmarrowGameTests {
     private RockmarrowGameTests() {
     }
 
+    @GameTest(template = "solar_empty")
+    public static void connectedMorphSwitches(GameTestHelper helper) {
+        var open = com.jdte.common.blocks.PhaseBlock.OPEN;
+        var first = new BlockPos(2, 1, 2);
+        var middle = first.east();
+        var last = middle.above();
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (var block : List.of(JDTEBlocks.PHASE_BLOCK.get(), JDTEBlocks.TIDE_GATE.get())) {
+            for (var pos : List.of(first, middle, last, first.south().above())) helper.setBlock(pos, block);
+            helper.setBlock(first.west(), Blocks.REDSTONE_BLOCK);
+            helper.assertTrue(helper.getBlockState(last).getValue(open)
+                    && !helper.getBlockState(first.south().above()).getValue(open), "Face connections only");
+            helper.setBlock(last.above(), Blocks.REDSTONE_BLOCK);
+            helper.setBlock(first.west(), Blocks.AIR);
+            helper.assertTrue(helper.getBlockState(first).getValue(open), "Second power source ignored");
+            helper.setBlock(last.above(), Blocks.AIR);
+            helper.assertTrue(!helper.getBlockState(first).getValue(open), "Power loss");
+            var p = helper.absolutePos(middle);
+            var hit = new BlockHitResult(Vec3.atCenterOf(p), Direction.NORTH, p, false);
+            helper.getBlockState(middle).useWithoutItem(helper.getLevel(), player, hit);
+            helper.setBlock(first.north(), Blocks.STONE);
+            helper.assertTrue(helper.getBlockState(last).getValue(open) && helper.getBlockState(first).getValue(open),
+                    "Manual opening lost to neighbor change");
+            helper.getBlockState(middle).useWithoutItem(helper.getLevel(), player, hit);
+            helper.assertTrue(!helper.getBlockState(last).getValue(open), "Manual closing");
+            helper.setBlock(first.west(), Blocks.REDSTONE_BLOCK);
+            helper.setBlock(middle, Blocks.AIR);
+            helper.assertTrue(helper.getBlockState(first).getValue(open) && !helper.getBlockState(last).getValue(open), "Split");
+            helper.setBlock(first.west(), Blocks.AIR);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 180)
     public static void morphGooMakesSwitchablePassage(GameTestHelper helper) {
         var level = helper.getLevel();

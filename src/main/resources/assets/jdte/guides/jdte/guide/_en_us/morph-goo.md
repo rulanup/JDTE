@@ -18,7 +18,7 @@ Feed sculk or a sculk catalyst, then place tinted glass against the goo for five
 
 ## Phase Block
 
-Run redstone behind each block of a hidden door. Powered blocks let entities through. After power cuts out, occupied blocks wait for the passage to clear. Use Pattern Goo to disguise the door.
+Phase Blocks and Tide Gates form separate groups through touching faces. Right-click an empty hand to toggle the group. Sneak or hold the same block to keep building. The next redstone change takes control. Power any member to open the group and remove all signals to close it. Occupied Phase Blocks wait for the passage to clear. Use Pattern Goo to disguise the door.
 
 <RecipeFor id="jdte:morph_goo" />
 
