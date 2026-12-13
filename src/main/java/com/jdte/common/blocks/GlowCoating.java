@@ -22,6 +22,7 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
     private final Long2ByteOpenHashMap lights = new Long2ByteOpenHashMap();
     private final Long2ByteOpenHashMap painted = new Long2ByteOpenHashMap();
     private final java.util.Map<Long, Long2ByteOpenHashMap> colonies = new java.util.HashMap<>();
+    private long[] relight = new long[0];
     private long[] changes = new long[0];
 
     public static int at(LevelChunk chunk, BlockPos pos) {
@@ -30,7 +31,17 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
 
     public static void restore(LevelChunk chunk) {
         var data = chunk.getExistingDataOrNull(JDTEAttachments.GLOW_COATING.get());
-        if (data != null) data.publish(chunk, data.lights.keySet().toLongArray());
+        if (data == null) return;
+        data.publish(chunk, data.lights.keySet().toLongArray());
+        // Vanilla saves block light. Temporary emitters are rebuilt independently by their owners.
+        for (long key : data.relight) {
+            if (data.lights.containsKey(key)) continue;
+            var pos = BlockPos.of(key);
+            if (chunk.getPos().x == (pos.getX() >> 4) && chunk.getPos().z == (pos.getZ() >> 4)) {
+                chunk.getLevel().getLightEngine().checkBlock(pos);
+            }
+        }
+        data.relight = new long[0];
     }
 
     private void publish(LevelChunk chunk, long[] dirty) {
@@ -91,6 +102,7 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
             changed.add(packed);
         }
         if (changed.isEmpty()) return paintedChanges;
+        chunk.setUnsaved(true);
         data.changes = changed.toLongArray();
         data.publish(chunk, data.changes);
         chunk.syncData(key);
@@ -106,12 +118,20 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
         for (int i = 0; i < keys.length; i++) values[i] = painted.get(keys[i]);
         tag.putLongArray("keys", keys);
         tag.putByteArray("values", values);
+        if (!colonies.isEmpty()) {
+            long[] temporary = new long[colonies.size()];
+            int i = 0;
+            for (long key : colonies.keySet()) temporary[i++] = key;
+            tag.putLongArray("relight", temporary);
+        }
         return tag;
     }
 
     @Override public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         lights.clear();
         painted.clear();
+        colonies.clear();
+        relight = tag.getLongArray("relight");
         long[] keys = tag.getLongArray("keys");
         byte[] values = tag.getByteArray("values");
         for (int i = 0; i < Math.min(keys.length, values.length); i++) {

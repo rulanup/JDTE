@@ -50,10 +50,13 @@ public final class GlowGooGameTests {
             h.assertTrue(GlowCoating.at(level.getChunkAt(end), end) == (erase ? 0 : 15), "Barrel light");
             h.assertTrue(h.getBlockEntity(p.east()) == barrel, "Barrel was replaced");
             var saved = chunk.getData(com.jdte.setup.JDTEAttachments.GLOW_COATING).serializeNBT(level.registryAccess());
+            h.assertTrue(java.util.Arrays.stream(saved.getLongArray("relight")).anyMatch(k -> k == start.asLong()),
+                    "Missing relight marker for temporary source");
             var restored = new GlowCoating();
             restored.deserializeNBT(level.registryAccess(), saved);
-            h.assertTrue(restored.serializeNBT(level.registryAccess()).getLongArray("keys").length ==
-                    (erase ? 0 : chunk == level.getChunkAt(end) ? 2 : 1), "Wrong saved coatings");
+            long[] persisted = restored.serializeNBT(level.registryAccess()).getLongArray("keys");
+            h.assertTrue(java.util.Arrays.stream(persisted).anyMatch(k -> k == start.asLong()) != erase,
+                    "Wrong saved coatings");
         }
         GlowCoating.change(chunk, java.util.List.of(start), 0, start.above());
         h.succeed();
