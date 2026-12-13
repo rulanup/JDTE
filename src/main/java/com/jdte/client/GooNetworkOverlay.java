@@ -55,6 +55,7 @@ public final class GooNetworkOverlay {
     private static int count;
     private static Marker highlighted;
     private static Vec3 eye;
+    private static GooRoute.Medium medium = GooRoute.Medium.ITEM;
     private static View view = View.OFF;
     private static BlockPos origin, anchor, focus;
     private static Set<BlockPos> selection = Set.of();
@@ -87,7 +88,8 @@ public final class GooNetworkOverlay {
         if (event.getLevel() instanceof ClientLevel) clear();
     }
 
-    public static void show(GooControllerContainer menu, View next, Set<BlockPos> selected) {
+    public static void show(GooControllerContainer menu, View next, Set<BlockPos> selected, GooRoute.Medium type) {
+        medium = type;
         clear();
         if (next == View.OFF) return;
         origin = menu.origin();
@@ -109,19 +111,19 @@ public final class GooNetworkOverlay {
         if (view == View.NETWORK) {
             for (var row : menu.rows()) {
                 if (!row.route().logistics()) continue;
-                inputs.add(row.route().input());
-                outputs.add(row.route().output());
+                inputs.add(row.route().input(medium));
+                outputs.add(row.route().output(medium));
             }
         }
         for (var row : menu.rows()) {
             if (view == View.SELECTED && !selection.contains(row.pos())) continue;
             var route = row.route();
-            int in = route.logistics() ? route.input().channel() : 0;
-            int out = route.logistics() ? route.output().channel() : 0;
+            int in = route.logistics() ? route.input(medium).channel() : 0;
+            int out = route.logistics() ? route.output(medium).channel() : 0;
             int color = 0x96f552;
             if (view == View.NETWORK) {
-                if (in > 0 && !outputs.hasPeer(route.input(), route.output())
-                        || out > 0 && !inputs.hasPeer(route.output(), route.input())) color = 0xff584d;
+                if (in > 0 && !outputs.hasPeer(route.input(medium), route.output(medium))
+                        || out > 0 && !inputs.hasPeer(route.output(medium), route.input(medium))) color = 0xff584d;
                 else if (route.accelerates()) color = route.logistics() ? 0x60ceff : 0xffcf43;
                 else if (in > 0 && out > 0) color = 0x53edeb;
                 else if (in > 0) color = INPUT;
@@ -172,8 +174,8 @@ public final class GooNetworkOverlay {
         var route = center.row.route();
         for (var other : markers.values()) {
             if (other == center || !other.row.route().logistics()) continue;
-            if (connects(route.output(), other.row.route().input())) links.add(new Link(center, other));
-            if (connects(other.row.route().output(), route.input())) links.add(new Link(other, center));
+            if (connects(route.output(medium), other.row.route().input(medium))) links.add(new Link(center, other));
+            if (connects(other.row.route().output(medium), route.input(medium))) links.add(new Link(other, center));
         }
     }
 

@@ -10,6 +10,8 @@ import com.jdte.common.blockentities.GooControllerBE.Status;
 import com.jdte.common.blockentities.GooRoute;
 import com.jdte.common.blockentities.GooRoute.Mode;
 import com.jdte.common.blockentities.GooRoute.Port;
+import com.jdte.common.blockentities.GooRoute.Medium;
+import com.jdte.common.blockentities.GooRoute.Ports;
 import com.jdte.common.containers.GooControllerContainer;
 import com.jdte.common.network.data.GooNetworkPayload.Apply;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
@@ -51,7 +53,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private static final Direction[] FACES = Direction.values();
     private final Map<BlockPos, Component> deviceNames = new HashMap<>();
     private final Set<BlockPos> selected = new LinkedHashSet<>();
-    private final Port[] ports = {GooRoute.OFF, GooRoute.OFF};
+    private final Port[][] lines = new Port[Medium.values().length][2];
+    private Medium medium = Medium.ITEM;
+    private Port[] ports = lines[0];
+    private final Key[] media = new Key[Medium.values().length];
+    private float guiScale;
     private final Key[] modes = new Key[Mode.values().length];
     private final Key[][] channels = new Key[2][GooRoute.CHANNELS + 1];
     private final Key[] sides = new Key[2];
@@ -82,6 +88,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     public GooControllerScreen(GooControllerContainer menu, Inventory inventory, Component title) {
         super(title);
         this.menu = menu;
+        for (var pair : lines) java.util.Arrays.fill(pair, GooRoute.OFF);
     }
 
     @Override public GooControllerContainer getMenu() { return menu; }
@@ -174,8 +181,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
     @Override protected void init() {
         var layout = GuiUpgradeLayoutConfig.getInstance();
-        imageWidth = Math.clamp(width - 16, 316, layout.getGooControllerWidth());
-        imageHeight = Math.clamp(height - 10, 226, Math.max(226, 96 + 25 * layout.getGooControllerRows()));
+        guiScale = Math.min(1f, Math.min(width * .84f / 382, height * .82f / 250));
+        imageWidth = Math.clamp(Math.round(width * .82f / guiScale), 382, Math.max(382, layout.getGooControllerWidth()));
+        imageHeight = Math.clamp(Math.round(height * .82f / guiScale), 250, Math.max(250, 96 + 25 * layout.getGooControllerRows()));
         super.init();
         dirty = true;
         dialog = null;
@@ -225,6 +233,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             modes[i] = key(right + x, 61, end - x - 2, 18, label(mode), () -> draft = mode);
             modes[i].setTooltip(Tooltip.create(text(mode.name().toLowerCase(Locale.ROOT) + "_hint")));
         }
+        for (var type : Medium.values()) {
+            int i = type.ordinal();
+            int x = i * (editorWidth + 2) / media.length;
+            int end = (i + 1) * (editorWidth + 2) / media.length;
+            media[i] = key(right + x, 82, end - x - 2, 18, label(type), () -> switchMedium(type));
+        }
         for (int port = 0; port < 2; port++) initPort(port);
         int split = editorWidth * 55 / 100;
         policy = key(right, footer - 23, split, 19, Component.empty(), () -> open(DialogType.POLICY)).glyph(Icon.ROUTE);
@@ -239,7 +253,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
     private Key viewKey(int index, String name, View view) {
         var button = key(imageWidth - 104 + index * 24, 7, 22, 21, text(name), () -> {
-            GooNetworkOverlay.show(menu, view, selected);
+            GooNetworkOverlay.show(menu, view, selected, medium);
             if (view != View.OFF) onClose();
         });
         button.glyph(switch (view) {
@@ -252,7 +266,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         return button;
     }
 
-    private int portTop(int port) { return 81 + port * 46 + (imageHeight - 226) * (port + 1) / 3; }
+    private int portTop(int port) { return 103 + port * 46 + (imageHeight - 250) * (port + 1) / 3; }
 
     private void initPort(int port) {
         int top = portTop(port);
@@ -283,7 +297,21 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         ports[i] = new Port(port.channel(), port.side(), filter);
     }
 
-    private GooRoute route() { return new GooRoute(draft, ports[0], ports[1], distribution, priority, order); }
+    private void switchMedium(Medium type) {
+        medium = type;
+        ports = lines[type.ordinal()];
+        dirty = true;
+    }
+
+    private Ports pair(Medium type) {
+        var line = lines[type.ordinal()];
+        return new Ports(line[0], line[1]);
+    }
+
+    private GooRoute route() {
+        return new GooRoute(draft, lines[0][0], lines[0][1], distribution, priority, order,
+                pair(Medium.ENERGY), pair(Medium.FLUID), pair(Medium.CHEMICAL));
+    }
 
     private Component deviceName(Row row) {
         return deviceNames.computeIfAbsent(row.pos(), pos -> {
@@ -322,8 +350,17 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         distribution = original.distribution();
         priority = original.priority();
         order = original.order();
-        ports[0] = original.input();
-        ports[1] = original.output();
+        for (var type : Medium.values()) {
+            lines[type.ordinal()][0] = original.input(type);
+            lines[type.ordinal()][1] = original.output(type);
+        }
+        if (row != null && medium.faces(row.faces()) == 0) {
+            for (var type : Medium.values()) {
+                if (type.faces(row.faces()) == 0) continue;
+                switchMedium(type);
+                break;
+            }
+        }
         confirmedTicks = 0;
     }
 
@@ -359,9 +396,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         if (confirmedTicks > 0 && --confirmedTicks == 0) dirty = true;
     }
 
-    private static int peerLine(Row row, int port) {
+    private int peerLine(Row row, int port) {
         if (!row.route().logistics()) return 0;
-        return (port == 0 ? row.route().output() : row.route().input()).channel();
+        return (port == 0 ? row.route().output(medium) : row.route().input(medium)).channel();
     }
 
     private void updatePeers() {
@@ -420,6 +457,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         same.active = all.active && active;
         boolean canBoost = active, canRoute = active, singleType = active;
         int faces = 63;
+        int available = 15;
         var proposed = route();
         boolean changed = false;
         for (var pos : selected) {
@@ -427,10 +465,24 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             canBoost &= row.canAccelerate();
             canRoute &= row.faces() != 0;
             singleType &= row.block() == first.block();
-            faces &= row.faces();
+            faces &= medium.faces(row.faces());
+            for (var type : Medium.values()) {
+                int mask = type.faces(row.faces());
+                if (mask == 0) available &= ~(1 << type.ordinal());
+                if (proposed.logistics() && (!proposed.input(type).supported(mask) || !proposed.output(type).supported(mask))) {
+                    canRoute = false;
+                }
+            }
             changed |= !row.route().equals(proposed);
         }
         availableFaces = faces;
+        for (var type : Medium.values()) {
+            var tab = media[type.ordinal()];
+            tab.chosen = type == medium;
+            tab.active = !pending;
+            tab.setTooltip(Tooltip.create((available & (1 << type.ordinal())) == 0 ? text("missing", label(type)) : text("medium_hint", label(type))));
+        }
+        boolean portAvailable = active && (available & (1 << medium.ordinal())) != 0;
         edit.active = active && menu.status() != Status.CONFLICT && menu.status() != Status.OVERFLOW;
         policy.active = rank.active = canRoute;
         policy.setMessage(label(distribution));
@@ -449,10 +501,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             var port = ports[i];
             boolean enabled = proposed.logistics() && port.channel() > 0;
             for (int j = 0; j < channels[i].length; j++) {
-                channels[i][j].active = canRoute;
+                channels[i][j].active = portAvailable || active && j == 0;
                 channels[i][j].chosen = (enabled ? port.channel() : 0) == j;
             }
-            sides[i].active = canRoute && enabled;
+            sides[i].active = portAvailable && enabled;
             sides[i].setMessage((port.side() == null ? text("auto") : label(port.side())).copy().append(" ▾"));
             if (enabled && port.side() != null && (faces & (1 << port.side().ordinal())) == 0) compatible = false;
         }
@@ -466,7 +518,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
-        super.renderBackground(g, mx, my, partialTick);
+
         g.pose().pushPose();
         g.pose().translate(leftPos, topPos, 0);
         frame(g, 0, 0, imageWidth, imageHeight);
@@ -535,15 +587,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         String name = first == null ? text("mode_none").getString() : selected.size() == 1
                 ? first.label().code() + "  " + displayName(first) : text("chosen", selected.size()).getString();
         g.drawString(font, shorten(name, editorWidth - 85), right, 45, EDGE, false);
-        if (imageHeight >= 280) {
-            var hint = text(draft.name().toLowerCase(Locale.ROOT) + "_hint");
-            centered(g, hint, right, 76 + (imageHeight - 226) / 6, editorWidth, BASE);
+        if (imageHeight >= 295) {
             centered(g, text("ranks", order, priority), right, footer - 36, editorWidth, BASE);
         }
         for (int i = 0; i < 2; i++) {
             int y = portTop(i);
             int x = right + editorWidth - 24;
             g.drawString(font, text(i == 0 ? "in" : "out"), right + 22, y + 8, ACCENTS[i], false);
+            if (medium != Medium.ITEM) continue;
             boolean hover = sides[i].active && inside(mx, my, x, y + 3, 19, 19);
             tile(g, x, y + 3, 19, 19, hover ? Skin.HOVER : Skin.INSET);
             if (ports[i].filter() == null) icon(g, Icon.PLUS, x + 2, y + 4, sides[i].active);
@@ -586,7 +637,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         String coords = pos.getX() + " " + pos.getY() + " " + pos.getZ();
         int last = end - 5;
         if (row.route().logistics()) {
-            String ports = channel(row.route().input()) + " → " + channel(row.route().output());
+            String ports = channel(row.route().input(medium)) + " → " + channel(row.route().output(medium));
             last -= font.width(ports);
             g.drawString(font, ports, last, mid + 1, ink, false);
         }
@@ -656,6 +707,19 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float partialTick) {
+        super.renderBackground(g, mx, my, partialTick);
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, height / 2f, 0);
+        g.pose().scale(guiScale, guiScale, 1);
+        g.pose().translate(-width / 2f, -height / 2f, 0);
+        drawConsole(g, (int) localX(mx), (int) localY(my), partialTick);
+        g.pose().popPose();
+    }
+
+    private double localX(double x) { return (x - width / 2.0) / guiScale + width / 2.0; }
+    private double localY(double y) { return (y - height / 2.0) / guiScale + height / 2.0; }
+
+    private void drawConsole(GuiGraphics g, int mx, int my, float partialTick) {
         refresh();
         boolean popup = picker >= 0 || facePicker >= 0 || dialog != null;
         super.render(g, popup ? -1 : mx, popup ? -1 : my, partialTick);
@@ -682,7 +746,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         if (inside(mx, my, imageWidth - 174, 0, 66, 34)) g.renderTooltip(font, text("rate_hint", menu.peak()), mx, my);
         for (int i = 0; i < 2; i++) {
             if (inside(mx, my, right, portTop(i), editorWidth - 88, 22)) g.renderTooltip(font, text("channel_hint"), mx, my);
-            if (inside(mx, my, right + editorWidth - 24, portTop(i) + 3, 19, 19)) {
+            if (medium == Medium.ITEM && inside(mx, my, right + editorWidth - 24, portTop(i) + 3, 19, 19)) {
                 var item = ports[i].filter();
                 var name = item == null ? text("any") : BuiltInRegistries.ITEM.get(item).getDefaultInstance().getHoverName();
                 g.renderComponentTooltip(font, List.of(name, text("filter_hint")), mx, my);
@@ -706,6 +770,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
+        x = localX(x);
+        y = localY(y);
         refresh();
         if (dialog != null) {
             dialog.mouseClicked(x, y, button);
@@ -742,7 +808,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             return true;
         }
         for (int i = 0; i < 2; i++) {
-            if (inside(x, y, right + editorWidth - 24, portTop(i) + 3, 19, 19) && sides[i].active) {
+            if (medium == Medium.ITEM && inside(x, y, right + editorWidth - 24, portTop(i) + 3, 19, 19) && sides[i].active) {
                 setFocused(null);
                 if (button == 1) setFilter(i, null);
                 else picker = i;
@@ -753,6 +819,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        x = localX(x);
+        y = localY(y);
         if (dialog != null || picker >= 0 || facePicker >= 0) return true;
         if (inside(x, y, LEFT, LIST_TOP, listWidth, footer - LIST_TOP)) {
             dirty = true;
@@ -806,10 +874,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
+        x = localX(x);
+        y = localY(y);
         return dialog == null ? super.mouseReleased(x, y, button) : dialog.mouseReleased(x, y, button);
     }
 
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        x = localX(x);
+        y = localY(y);
+        dx /= guiScale;
+        dy /= guiScale;
         return dialog == null ? super.mouseDragged(x, y, button, dx, dy) : dialog.mouseDragged(x, y, button, dx, dy);
     }
 
