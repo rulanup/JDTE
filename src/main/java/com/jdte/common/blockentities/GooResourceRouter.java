@@ -159,6 +159,7 @@ final class GooResourceRouter<H, S> {
     }
 
     private boolean distribute(ServerLevel level, Endpoint from, H source, S stack, Targets targets) {
+        from.device.offer(medium, level.getGameTime());
         var policy = from.device.route.distribution();
         var candidates = targets.sorted(from.device);
         int size = candidates.size();
@@ -234,7 +235,8 @@ final class GooResourceRouter<H, S> {
             budget.controller.defer(medium, from.device.pos, rest > 0 ? api.save(actual, rest, level.registryAccess()) : null);
         }
         if (accepted > 0) {
-            from.lastSent = from.device.lastTransfer = to.device.lastTransfer = level.getGameTime();
+            from.lastSent = level.getGameTime();
+            from.device.record(to.device, medium, from.lastSent);
             budget.recordBatch();
         }
         return accepted;

@@ -2,7 +2,6 @@ package com.jdte.client;
 
 import com.jdte.common.blockentities.GooControllerBE.Row;
 import com.jdte.common.blockentities.GooRoute;
-import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.containers.GooControllerContainer;
 import com.jdte.setup.JDTEBlocks;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -10,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,15 +104,7 @@ public final class GooNetworkOverlay {
         highlighted = null;
         links.clear();
         focus = null;
-        var inputs = new Endpoints();
-        var outputs = new Endpoints();
-        if (view == View.NETWORK) {
-            for (var row : menu.rows()) {
-                if (!row.route().logistics()) continue;
-                inputs.add(row.route().input(medium));
-                outputs.add(row.route().output(medium));
-            }
-        }
+        var topology = view == View.NETWORK ? new GooTopology(menu.rows(), medium) : null;
         for (var row : menu.rows()) {
             if (view == View.SELECTED && !selection.contains(row.pos())) continue;
             var route = row.route();
@@ -122,8 +112,7 @@ public final class GooNetworkOverlay {
             int out = route.logistics() ? route.output(medium).channel() : 0;
             int color = 0x96f552;
             if (view == View.NETWORK) {
-                if (in > 0 && !outputs.hasPeer(route.input(medium), route.output(medium))
-                        || out > 0 && !inputs.hasPeer(route.output(medium), route.input(medium))) color = 0xff584d;
+                if (topology.missingSource(row) || topology.missingTarget(row)) color = 0xff584d;
                 else if (route.accelerates()) color = route.logistics() ? 0x60ceff : 0xffcf43;
                 else if (in > 0 && out > 0) color = 0x53edeb;
                 else if (in > 0) color = INPUT;
@@ -139,31 +128,6 @@ public final class GooNetworkOverlay {
         if (markers.isEmpty()) clear();
     }
 
-    // One pass per snapshot. A device cannot supply itself, even on the same channel.
-    private static final class Endpoints {
-        private final int[] total = new int[GooRoute.CHANNELS + 1];
-        private final Map<Port, Integer> counts = new HashMap<>();
-
-        void add(Port port) {
-            if (port.channel() == 0) return;
-            total[port.channel()]++;
-            counts.merge(new Port(port.channel(), null, port.filter()), 1, Integer::sum);
-        }
-
-        boolean hasPeer(Port port, Port self) {
-            int line = port.channel();
-            int matches = port.filter() == null ? total[line]
-                    : counts.getOrDefault(new Port(line, null, null), 0)
-                    + counts.getOrDefault(new Port(line, null, port.filter()), 0);
-            return matches > (connects(port, self) ? 1 : 0);
-        }
-    }
-
-    private static boolean connects(Port out, Port in) {
-        return out.channel() > 0 && out.channel() == in.channel()
-                && (out.filter() == null || in.filter() == null || out.filter().equals(in.filter()));
-    }
-
     // Only draw the focused device's connections, even when a channel has hundreds of endpoints.
     private static void focus(BlockPos pos) {
         if (java.util.Objects.equals(pos, focus)) return;
@@ -171,11 +135,10 @@ public final class GooNetworkOverlay {
         links.clear();
         var center = markers.get(pos);
         if (center == null || !center.row.route().logistics()) return;
-        var route = center.row.route();
         for (var other : markers.values()) {
             if (other == center || !other.row.route().logistics()) continue;
-            if (connects(route.output(medium), other.row.route().input(medium))) links.add(new Link(center, other));
-            if (connects(other.row.route().output(medium), route.input(medium))) links.add(new Link(other, center));
+            if (GooTopology.connects(center.row, other.row, medium)) links.add(new Link(center, other));
+            if (GooTopology.connects(other.row, center.row, medium)) links.add(new Link(other, center));
         }
     }
 

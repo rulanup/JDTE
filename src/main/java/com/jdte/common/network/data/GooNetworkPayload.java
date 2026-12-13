@@ -32,9 +32,10 @@ public final class GooNetworkPayload {
         buf.writeVarInt(row.label().number());
         buf.writeUtf(row.label().alias(), GooControllerBE.NAME_LENGTH);
         buf.writeByte(row.label().color());
+        buf.writeVarInt(row.activity());
     }, buf -> new Row(buf.readBlockPos(), BuiltInRegistries.BLOCK.byId(buf.readVarInt()), GooRoute.read(buf),
             buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte())));
+            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), buf.readVarInt()));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.

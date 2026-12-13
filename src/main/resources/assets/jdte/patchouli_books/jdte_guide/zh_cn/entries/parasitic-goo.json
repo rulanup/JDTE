@@ -63,11 +63,46 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:goo_controller"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "四种线路",
+      "text": "物品、FE 电力、流体、Mekanism 化学品各有 8 条独立线路。先在机器上开放对应接口。每种资源分别设置输入与输出面，切换标签保留草稿，最后按应用。近 20 刻峰值只计物品。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "高速锯木工厂",
+      "text": "原木仓物品输出 1，工厂物品输入 1、输出 2，成品仓物品输入 2。电源的电力输出和工厂电力输入都设为 1。成品仓要能同时收下木板和锯末。JDTE 普通机器加速每累计 128 个额外刻会尝试补给和出料，共享控制器当刻预算。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "库存与配料",
+      "text": "在接收端开启物品输入，点输入配料，从背包选取最多四种材料。每种的目标库存等于每份数量乘保持份数。例：铁锭 3、煤炭 2，保持 4 份，分别补到 12、8。按物品 ID 统计当前输入面可见库存，独立补货。单物品过滤和配料会互相替换。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "空间视图",
+      "text": "打开网络总览。左键选择或拖框多选，右键点设备高亮定位，右键拖动平移，滚轮缩放，Shift 加滚轮切换楼层。切换左下方的资源类型，指向同层设备查看线路。世界透视跟随主界面所选的资源类型。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "生产线与故障",
+      "text": "生产线沿通道整理发送组和接收组，绿色表示近 20 刻发生过输出。故障监控列出接口失效、缺少匹配端、储能为空和有货待发的设备。待发时检查方向、过滤、库存目标和接收空间。左键跳转配置，右键定位。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "便携凝胶终端",
+      "text": "手持终端潜行右键控制器绑定，对空右键打开。控制器需在同一维度的已加载区块中。切走手持终端会关闭远程界面。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:goo_terminal"
     }
   ],
   "extra_recipe_mappings": {
     "jdte:parasitic_goo": 0,
     "jdte:goo_brush": 2,
-    "jdte:goo_controller": 5
+    "jdte:goo_controller": 5,
+    "jdte:goo_terminal": 19
   }
 }

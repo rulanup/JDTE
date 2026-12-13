@@ -52,3 +52,29 @@ Choose a strategy on the sender. Round robin rotates per batch. Even split divid
 In order fills lower numbers first. Zero uses the device number. Priority fills higher values first and rotates ties. Choose Receive on the destination to edit both values, then Apply to save the routes.
 
 <RecipeFor id="jdte:goo_controller" />
+
+## Four resources
+
+Items, FE, fluids and Mekanism chemicals each have eight channels. Enable the matching machine sides. Set input and output on each tab, then apply once. Peak counts items over the last 20 ticks.
+
+## Fast sawing
+
+Send logs on item 1. Configure the factory to receive on 1 and send on 2. Collect planks and sawdust on 2. Connect power supply and factory on FE 1. JDTE attempts extra transfers every 128 accelerated machine ticks within the same controller budget.
+
+## Stock targets
+
+Enable item input, then use Stock in to select up to four items. Three iron and two coal per set with four sets keeps twelve iron and eight coal. Each item ID is counted and refilled independently on the chosen face. A single input filter replaces the ingredient list.
+
+## Floor map
+
+Open Overview. Click or box-select devices. Right-click to locate, right-drag to pan, scroll to zoom and Shift-scroll to change floors. Choose a resource and hover a device for same-floor paths. World view uses the resource selected in the editor.
+
+## Production and faults
+
+Production groups senders and receivers by channel. Green indicates output within 20 ticks. Diagnostics show missing sides or peers, empty energy buffers and waiting goods. Check filters, stock targets and free space. Click to configure or right-click to locate.
+
+## Goo Terminal
+
+Sneak-use the terminal on a controller. Use in air to open its network while the controller is loaded in the same dimension. Keep holding the terminal during use.
+
+<RecipeFor id="jdte:goo_terminal" />

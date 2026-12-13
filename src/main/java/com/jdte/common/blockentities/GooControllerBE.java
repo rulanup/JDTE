@@ -35,7 +35,12 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         public String code() { return number < 10 ? "#0" + number : "#" + number; }
     }
     public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                      boolean inherit, Label label) {}
+                      boolean inherit, Label label, int activity) {
+        public boolean sent(GooRoute.Medium medium) { return (activity & (1 << medium.ordinal())) != 0; }
+        public boolean waiting(GooRoute.Medium medium) { return (activity & (16 << medium.ordinal())) != 0; }
+        public boolean received(GooRoute.Medium medium) { return (activity & (256 << medium.ordinal())) != 0; }
+        public boolean lacksEnergy() { return (activity & 4096) != 0; }
+    }
     private record Identity(Block block, Label label) {}
     private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
     private final BitSet numbers = new BitSet();
@@ -84,13 +89,41 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public int size() { return network == null ? 0 : network.links().size(); }
     public Status status() { return status; }
 
+    private int monitorCursor;
+    private long lastMonitor = Long.MIN_VALUE;
+
     public List<Row> rows() {
         var rows = new ArrayList<Row>(devices.size());
+        long now = level.getGameTime();
+        // Only open menus request samples. Multiple viewers share a bounded scan each game tick.
+        int window = now == lastMonitor ? 0 : Math.min(32, devices.size());
+        lastMonitor = now;
+        int index = 0;
         for (var device : devices.values()) {
+            boolean sampleEnergy = Math.floorMod(index++ - monitorCursor, devices.size()) < window;
             int faces = device.faceMask;
+            int activity = device.activity(now);
+            var energy = device.route.energy().input();
+            if (sampleEnergy && device.route.logistics() && energy.channel() > 0
+                    && level instanceof ServerLevel server && server.hasChunkAt(device.pos)) {
+                device.emptyEnergy = false;
+                int mask = GooRoute.Medium.ENERGY.faces(faces);
+                if (energy.side() != null) mask &= 1 << energy.side().ordinal();
+                while (mask != 0) {
+                    int face = Integer.numberOfTrailingZeros(mask);
+                    mask &= mask - 1;
+                    var storage = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                            device.pos, net.minecraft.core.Direction.from3DDataValue(face));
+                    if (storage == null || !storage.canReceive()) continue;
+                    if (storage.getEnergyStored() <= 0 && storage.getMaxEnergyStored() > 0) device.emptyEnergy = true;
+                    break;
+                }
+            }
+            if (device.emptyEnergy) activity |= 4096;
             rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
-                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label));
+                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label, activity));
         }
+        if (window > 0) monitorCursor = (monitorCursor + window) % devices.size();
         return rows;
     }
 
