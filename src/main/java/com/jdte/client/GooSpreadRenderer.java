@@ -74,7 +74,7 @@ public final class GooSpreadRenderer {
         var mc = Minecraft.getInstance();
         boolean inspect = mc.player != null && (mc.player.isHolding(JDTEItems.GOO_BRUSH.get())
                 || mc.player.isHolding(JDTEItems.PARASITIC_GOO.get()));
-        if (!inspect && BLOOMS.isEmpty() && HOSTS.isEmpty()) return;
+        boolean brush = mc.player != null && mc.player.isHolding(JDTEItems.GLOW_GOO_BRUSH.get());
         var level = mc.level;
         if (level == null) return;
         var buffers = mc.renderBuffers().bufferSource();
@@ -115,6 +115,38 @@ public final class GooSpreadRenderer {
                         var shape = chunk.getBlockState(pos).getShape(level, pos);
                         if (!shape.isEmpty()) box = shape.bounds().move(pos);
                         for (var side : SIDES) face(vertices, pose, box, side, 0, 15, 0xd042ffee);
+                        if (--budget == 0) break chunks;
+                    }
+                }
+            }
+        }
+        if (mc.player != null) {
+            var center = mc.player.chunkPosition();
+            int budget = 512;
+            int checked = 2048;
+            long now = level.getGameTime();
+            chunks: for (int r = 0; r <= 3; r++) {
+                for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    var chunk = level.getChunkSource().getChunkNow(center.x + dx, center.z + dz);
+                    if (chunk == null) continue;
+                    var glow = chunk.getExistingDataOrNull(JDTEAttachments.GLOW_COATING.get());
+                    if (glow == null) continue;
+                    var points = glow.visible(brush);
+                    while (points.hasNext()) {
+                        if (--checked < 0) break chunks;
+                        long key = points.nextLong();
+                        var pos = BlockPos.of(key);
+                        if (!pos.closerToCenterThan(camera, 48) || !event.getFrustum().isVisible(new AABB(pos))) continue;
+                        var state = chunk.getBlockState(pos);
+                        if (state.isAir()) continue;
+                        var shape = state.getShape(level, pos);
+                        var box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
+                        int frame = glow.frame(key, now);
+                        boolean painted = brush && com.jdte.common.blocks.GlowCoating.isPainted(chunk, pos);
+                        int tint = painted ? 0xf0ffae28 : FastColor.ARGB32.color(
+                                189 + (int) (32 * Mth.sin((now % 48) * Mth.TWO_PI / 48)), 0xffffe974);
+                        for (var side : SIDES) face(vertices, pose, box, side, 0, frame, tint);
                         if (--budget == 0) break chunks;
                     }
                 }

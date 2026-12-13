@@ -22,6 +22,17 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
     private final Long2ByteOpenHashMap lights = new Long2ByteOpenHashMap();
     private final Long2ByteOpenHashMap painted = new Long2ByteOpenHashMap();
     private final java.util.Map<Long, Long2ByteOpenHashMap> colonies = new java.util.HashMap<>();
+    // Only populated by the client sync handler. Track animation age independently of light changes.
+    private final it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap spread = new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap();
+
+    public it.unimi.dsi.fastutil.longs.LongIterator visible(boolean holdingBrush) {
+        return holdingBrush ? lights.keySet().iterator() : spread.keySet().iterator();
+    }
+
+    public int frame(long key, long now) {
+        return spread.containsKey(key) ? (int) Math.clamp(now - spread.get(key), 0L, 15L) : 15;
+    }
+
     private long[] relight = new long[0];
     private long[] changes = new long[0];
 
@@ -79,6 +90,8 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
         var changed = new it.unimi.dsi.fastutil.longs.LongArrayList();
         for (var pos : positions) {
             long packed = pos.asLong();
+            boolean temporary = data.colonies.containsKey(packed);
+            boolean brushed = data.painted.containsKey(packed);
             if (source == null) {
                 if (data.painted.get(packed) != brightness) paintedChanges++;
                 if (brightness == 0) data.painted.remove(packed);
@@ -96,7 +109,8 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
             int value = data.painted.get(packed);
             var sources = data.colonies.get(packed);
             if (sources != null) for (byte light : sources.values()) value = Math.max(value, light);
-            if (data.lights.get(packed) == value) continue;
+            if (data.lights.get(packed) == value && temporary == (sources != null)
+                    && brushed == data.painted.containsKey(packed)) continue;
             if (value == 0) data.lights.remove(packed);
             else data.lights.put(packed, (byte) value);
             changed.add(packed);
@@ -147,16 +161,23 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
             buf.writeVarInt(keys.length);
             for (long key : keys) {
                 buf.writeLong(key);
-                buf.writeByte(data.lights.get(key));
+                buf.writeByte(data.lights.get(key) | (data.colonies.containsKey(key) ? 16 : 0)
+                        | (data.painted.containsKey(key) ? 32 : 0));
             }
         }
 
         public GlowCoating read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf, GlowCoating previous) {
             var data = buf.readBoolean() || previous == null ? new GlowCoating() : previous;
+            long now = ((LevelChunk) holder).getLevel().getGameTime();
             long[] keys = new long[buf.readVarInt()];
             for (int i = 0; i < keys.length; i++) {
                 long key = keys[i] = buf.readLong();
-                byte value = buf.readByte();
+                int packed = buf.readUnsignedByte();
+                byte value = (byte) (packed & 15);
+                if ((packed & 16) != 0) data.spread.putIfAbsent(key, now);
+                else data.spread.remove(key);
+                if ((packed & 32) != 0) data.painted.put(key, value);
+                else data.painted.remove(key);
                 if (value == 0) data.lights.remove(key);
                 else data.lights.put(key, value);
             }
