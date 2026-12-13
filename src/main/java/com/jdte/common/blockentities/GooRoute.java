@@ -152,9 +152,16 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
     public boolean accelerates() { return mode == Mode.ACCELERATE || mode == Mode.COMBINED; }
 
     // Channel zero closes the port. A null side tries the six external faces, never internal access.
-    public record Port(int channel, @Nullable Direction side, @Nullable ResourceLocation filter) {
+    public record Port(int channel, @Nullable Direction side, @Nullable ResourceLocation filter, GooFilter rules) {
+        public Port(int channel, Direction side, ResourceLocation filter) {
+            this(channel, side, filter, filter == null ? GooFilter.EMPTY : GooFilter.exact(java.util.List.of(filter)));
+        }
+
+        public Port withRules(GooFilter value) {
+            return new Port(channel, side, value.icon(), value);
+        }
         public boolean valid() {
-            return channel >= 0 && channel <= CHANNELS && (filter == null || BuiltInRegistries.ITEM.containsKey(filter));
+            return channel >= 0 && channel <= CHANNELS && rules.valid() && java.util.Objects.equals(filter, rules.icon());
         }
 
         public boolean supported(int mask) {
@@ -162,14 +169,14 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
         }
 
         boolean accepts(ItemStack stack) {
-            return !stack.isEmpty() && (filter == null || filter.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+            return !stack.isEmpty() && rules.accepts(stack.getItem());
         }
 
         private CompoundTag save() {
             var tag = new CompoundTag();
             tag.putInt("channel", channel);
             if (side != null) tag.putString("face", side.getName());
-            if (filter != null) tag.putString("item", filter.toString());
+            rules.save(tag);
             return tag;
         }
 
@@ -178,18 +185,19 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
             var filter = tag.contains("item") ? ResourceLocation.tryParse(tag.getString("item")) : null;
             if (tag.contains("face") && side == null || tag.contains("item") && filter == null) return OFF;
             var port = new Port(tag.getInt("channel"), side, filter);
+            if (tag.contains("filters")) return port.withRules(GooFilter.load(tag));
             return port.valid() ? port : OFF;
         }
 
         private void write(FriendlyByteBuf buf) {
             buf.writeByte(channel);
             buf.writeNullable(side, FriendlyByteBuf::writeEnum);
-            buf.writeNullable(filter, FriendlyByteBuf::writeResourceLocation);
+            rules.write(buf);
         }
 
         private static Port read(FriendlyByteBuf buf) {
             return new Port(buf.readUnsignedByte(), buf.readNullable(b -> b.readEnum(Direction.class)),
-                    buf.readNullable(FriendlyByteBuf::readResourceLocation));
+                    null).withRules(GooFilter.read(buf));
         }
     }
 

@@ -9,6 +9,7 @@ import com.jdte.common.blockentities.GooRoute.Distribution;
 import com.jdte.common.blockentities.GooControllerBE.Status;
 import com.jdte.common.blockentities.GooRoute;
 import com.jdte.common.blockentities.GooWire;
+import com.jdte.common.blockentities.GooFilter;
 import com.jdte.common.blockentities.GooRoute.Mode;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blockentities.GooRoute.Medium;
@@ -50,7 +51,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private static final int BASE = 0xff313233, PANEL = 0xff48494a, EDGE = 0xff171819;
     private static final int WHITE = 0xffffffff, MUTED = 0xffd1d2d4, GREEN = 0xff94ec56;
     private static final int[] ACCENTS = {0xffb1ee87, 0xffffd17c};
-    private enum Skin { NORMAL, ACTIVE, HOVER, DISABLED, DARK, INSET, PEER }
+    enum Skin { NORMAL, ACTIVE, HOVER, DISABLED, DARK, INSET, PEER }
     private enum Icon { PIN, ALL, EYE, CLOSE, EDIT, SEARCH, DOWN, LEFT, RIGHT, INPUT, OUTPUT, ROUTE, RANK, PLUS }
     private static final Direction[] FACES = Direction.values();
     private final Map<BlockPos, Component> deviceNames = new HashMap<>();
@@ -72,6 +73,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private boolean labeling;
     private Dialog dialog;
     private Overview overview;
+    private Overview resume;
+
+    private void openFilter(GooFilter rules, java.util.function.Consumer<GooFilter> save, Overview editor) {
+        resume = editor;
+        minecraft.setScreen(new GooFilterScreen(this, rules, save, editor));
+    }
     private Key overviewKey, signalKey;
     private Key locate, highlight, network, hide;
     private Key same, all, apply, reset, previous, next, activity, inheritance, clear;
@@ -109,17 +116,17 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         super.removed();
     }
 
-    private static Component text(String key, Object... args) {
+    static Component text(String key, Object... args) {
         return Component.translatable("jdte.screen.goo." + key, args);
     }
 
-    private static Component label(Enum<?> value) { return text(value.name().toLowerCase(Locale.ROOT)); }
+    static Component label(Enum<?> value) { return text(value.name().toLowerCase(Locale.ROOT)); }
 
     private static void plate(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + h, color);
     }
 
-    private static void frame(GuiGraphics g, int x, int y, int w, int h) {
+    static void frame(GuiGraphics g, int x, int y, int w, int h) {
         plate(g, x + 2, y + 3, w, h, 0x88000000);
         plate(g, x, y, w, h, EDGE);
         plate(g, x + 1, y + 1, w - 2, h - 2, 0xff68696b);
@@ -128,7 +135,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     // Crop the middle of the strip so even narrow buttons keep a one-pixel bevel.
-    private static void tile(GuiGraphics g, int x, int y, int w, int h, Skin skin) {
+    static void tile(GuiGraphics g, int x, int y, int w, int h, Skin skin) {
         int v = skin.ordinal() * 20;
         g.blit(ATLAS, x, y, w - 2, h, 0, v, w - 2, 20, 256, 256);
         g.blit(ATLAS, x + w - 2, y, 2, h, 254, v, 2, 20, 256, 256);
@@ -192,7 +199,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         super.init();
         dirty = true;
         dialog = null;
-        overview = null;
+        overview = resume;
+        resume = null;
         leftPos = (width - imageWidth) / 2;
         topPos = (height - imageHeight) / 2;
         listWidth = (imageWidth - 28) * 46 / 100;
@@ -268,6 +276,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         apply.chosen = true;
         filter();
         refresh();
+        if (overview != null) overview.init(minecraft, width, height);
     }
 
     private Key viewKey(int index, String name, View view) {
@@ -308,7 +317,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private void setChannel(int i, int channel) {
         var port = ports[i];
         if (channel > 0 && !route().logistics()) draft = draft == Mode.ACCELERATE ? Mode.COMBINED : Mode.LOGISTICS;
-        ports[i] = new Port(channel, port.side(), port.filter());
+        ports[i] = new Port(channel, port.side(), port.filter(), port.rules());
     }
 
     private void setFilter(int i, ResourceLocation filter) {
@@ -831,7 +840,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             int index = faceIndex(x, y);
             if (index >= 0 && allowed(index) && button == 0) {
                 var port = ports[facePicker];
-                ports[facePicker] = new Port(port.channel(), index == 0 ? null : FACES[index - 1], port.filter());
+                ports[facePicker] = new Port(port.channel(), index == 0 ? null : FACES[index - 1], port.filter(), port.rules());
             }
             facePicker = -1;
             return true;
@@ -851,7 +860,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (medium == Medium.ITEM && inside(x, y, right + editorWidth - 24, portTop(i) + 3, 19, 19) && sides[i].active) {
                 setFocused(null);
                 if (button == 1) setFilter(i, null);
-                else picker = i;
+                else {
+                    int index = i;
+                    openFilter(ports[i].rules(), rules -> {
+                        ports[index] = ports[index].withRules(rules);
+                        if (index == 0 && !rules.empty()) stock = Stock.EMPTY;
+                        dirty = true;
+                    }, null);
+                }
                 return true;
             }
         }
@@ -932,7 +948,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         return dialog == null ? super.mouseDragged(x, y, button, dx, dy) : dialog.mouseDragged(x, y, button, dx, dy);
     }
 
-    private final class Overview extends Screen {
+    final class Overview extends Screen {
         private enum Page { SPACE, LINES, ISSUES }
         private enum Drag { MOVE, PAN, BOX, SEND, RECEIVE }
         private final Key[] tabs = new Key[3];
@@ -953,9 +969,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private Drag drag;
         private BlockPos origin;
         private List<GooWire> editing = List.of();
-        private final List<ResourceLocation> filters = new java.util.ArrayList<>();
-        private Direction exit, entry;
-        private boolean existing;
+        private GooFilter rules = GooFilter.EMPTY;
+        Direction exit, entry;
+        boolean existing;
         private int editRevision, waiting = -1;
         private GooWire hoverWire;
         private Component hint;
@@ -1126,10 +1142,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (over) hoverWire = wire;
                 plate(g, bx - 10, by - 10, 20, 20, over ? WHITE : color);
                 plate(g, bx - 9, by - 9, 18, 18, EDGE);
-                if (wire.items().isEmpty()) icon(g, Icon.EDIT, bx - 8, by - 8, true);
+                if (wire.filter().empty()) icon(g, Icon.EDIT, bx - 8, by - 8, true);
                 else {
-                    g.renderItem(BuiltInRegistries.ITEM.get(wire.items().getFirst()).getDefaultInstance(), bx - 8, by - 8);
-                    if (wire.items().size() > 1) g.drawString(font, "+" + (wire.items().size() - 1), bx + 3, by + 3, WHITE);
+                    g.renderItem(BuiltInRegistries.ITEM.get(wire.filter().icon()).getDefaultInstance(), bx - 8, by - 8);
+                    if (wire.filter().rules().size() > 1) g.drawString(font, "+" + (wire.filter().rules().size() - 1), bx + 3, by + 3, WHITE);
                 }
             }
             if (drag == Drag.SEND || drag == Drag.RECEIVE) {
@@ -1271,8 +1287,19 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             existing = changes.stream().anyMatch(w -> menu.wires().stream().anyMatch(w::samePair));
             exit = first.exit();
             entry = first.entry();
-            filters.clear();
-            filters.addAll(first.items());
+            rules = first.filter();
+            if (type == Medium.ITEM) openFilter(rules, selectedRules -> {
+                rules = selectedRules;
+                submitWire(false);
+            }, this);
+        }
+
+        void cancelWire() { editing = List.of(); }
+
+        Component summary() {
+            var first = editing.getFirst();
+            return Component.literal(menu.row(first.from()).label().code() + " → " + menu.row(first.to()).label().code()
+                    + (editing.size() > 1 ? " ×" + editing.size() : ""));
         }
 
         private void connect(BlockPos source, BlockPos target) {
@@ -1300,7 +1327,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             return mask;
         }
 
-        private Direction cycle(Direction side, boolean output) {
+        Direction cycle(Direction side, boolean output) {
             int mask = mask(output);
             for (int i = side == null ? 0 : side.ordinal() + 1; i < 6; i++) {
                 if ((mask & 1 << i) != 0) return FACES[i];
@@ -1308,10 +1335,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             return null;
         }
 
-        private boolean supported() { return mask(true) >= 0 && mask(false) >= 0 && editRevision == menu.revision(); }
+        boolean supported() { return mask(true) >= 0 && mask(false) >= 0 && editRevision == menu.revision(); }
 
-        private void submitWire(boolean remove) {
-            var changes = editing.stream().map(w -> new GooWire(w.from(), w.to(), type, exit, entry, List.copyOf(filters))).toList();
+        void submitWire(boolean remove) {
+            var changes = editing.stream().map(w -> new GooWire(w.from(), w.to(), type, exit, entry, rules)).toList();
             waiting = menu.snapshots();
             PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Connect(
                     menu.containerId, editRevision, changes, remove));
@@ -1350,22 +1377,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             centered(g, Component.literal(from + "   →   " + to + "    ·    ").append(label(type)), x, y + 3, 216, EDGE);
             action(g, x, y + 18, 106, text("wire_out", exit == null ? text("auto") : label(exit)), true, dy >= 18 && dy < 37 && dx < 108);
             action(g, x + 110, y + 18, 106, text("wire_in", entry == null ? text("auto") : label(entry)), true, dy >= 18 && dy < 37 && dx >= 108);
-            net.minecraft.world.item.ItemStack hovered = null;
-            if (type == Medium.ITEM) {
-                centered(g, filters.isEmpty() ? text("any") : text("only", filters.size()), x, y + 43, 216, EDGE);
-                for (int i = 0; i < 45; i++) {
-                    int sx = x + i % 9 * 24, sy = y + (i < 9 ? 57 : 86 + (i / 9 - 1) * 23);
-                    boolean over = mx >= sx && mx < sx + 22 && my >= sy && my < sy + 22;
-                    var stack = i >= 9 ? minecraft.player.getInventory().getItem(i % 36)
-                            : i < filters.size() ? BuiltInRegistries.ITEM.get(filters.get(i)).getDefaultInstance()
-                            : net.minecraft.world.item.ItemStack.EMPTY;
-                    plate(g, sx, sy, 22, 22, over ? WHITE : i < 9 ? 0xff70532c : PANEL);
-                    g.renderItem(stack, sx + 3, sy + 3);
-                    if (over && !stack.isEmpty()) hovered = stack;
-                }
-            } else {
-                centered(g, label(type), x, y + 102, 216, EDGE);
-            }
+            centered(g, label(type), x, y + 102, 216, EDGE);
             if (!supported()) centered(g, text("unsupported"), x, y + 181, 216, 0xff9b2315);
             else if (existing) centered(g, text("replace_wire"), x, y + 181, 216, 0xff7b370c);
             else if (editing.stream().anyMatch(w -> com.jdte.client.GooTopology.connects(menu.row(w.from()), menu.row(w.to()), type)))
@@ -1373,7 +1385,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             action(g, x, y + 196, 63, text("back"), true, dy >= 196 && dx < 63);
             action(g, x + 66, y + 196, 63, text("cut_wire"), existing, dy >= 196 && dx >= 66 && dx < 129);
             action(g, x + 132, y + 196, 84, text("save_wire", editing.size()), supported(), dy >= 196 && dx >= 132);
-            if (hovered != null) g.renderTooltip(font, hovered, mx, my);
             g.pose().popPose();
         }
 
@@ -1386,14 +1397,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             } else if (y >= 18 && y < 37) {
                 if (x < 108) exit = cycle(exit, true);
                 else entry = cycle(entry, false);
-            } else if (type == Medium.ITEM) {
-                int index = x / 24;
-                if (y >= 57 && y < 79 && index < filters.size()) filters.remove(index);
-                if (y < 86 || y >= 178) return;
-                var stack = minecraft.player.getInventory().getItem((index + 9 + (y - 86) / 23 * 9) % 36);
-                if (stack.isEmpty()) return;
-                var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                if (!filters.remove(id) && filters.size() < GooWire.FILTERS) filters.add(id);
             }
         }
 

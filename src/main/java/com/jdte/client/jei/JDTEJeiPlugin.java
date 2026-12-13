@@ -202,6 +202,7 @@ public class JDTEJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGhostIngredientHandler(com.jdte.client.screens.GooFilterScreen.class, new GooGhostHandler());
         registration.addGenericGuiContainerHandler(BaseMachineScreen.class, new MachineScreenJeiGuiHandler());
         JDTEContentControl control = JDTEContentControl.current();
         if (control.isBlockEnabled(JDTE.id("bio_factory"))) {

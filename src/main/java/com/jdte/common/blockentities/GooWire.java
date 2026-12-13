@@ -4,21 +4,18 @@ import com.jdte.common.blockentities.GooRoute.Medium;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Items;
 
 public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit, Direction entry,
-                      List<ResourceLocation> items) {
+                      GooFilter filter) {
+    public GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit, Direction entry, List<ResourceLocation> items) {
+        this(from, to, medium, exit, entry, GooFilter.exact(items));
+    }
     public static final int LIMIT = 2048;
-    public static final int FILTERS = 9;
-
     public boolean valid() {
-        return !from.equals(to) && (medium == Medium.ITEM || items.isEmpty()) && items.size() <= FILTERS
-                && items.stream().distinct().count() == items.size()
-                && items.stream().allMatch(id -> BuiltInRegistries.ITEM.get(id) != Items.AIR);
+        return !from.equals(to) && (medium == Medium.ITEM || filter.empty()) && filter.valid();
     }
 
     public boolean samePair(GooWire other) {
@@ -31,8 +28,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         buf.writeEnum(medium);
         buf.writeNullable(exit, FriendlyByteBuf::writeEnum);
         buf.writeNullable(entry, FriendlyByteBuf::writeEnum);
-        buf.writeByte(items.size());
-        for (var id : items) buf.writeVarInt(BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(id)));
+        filter.write(buf);
     }
 
     public static GooWire read(FriendlyByteBuf buf) {
@@ -41,11 +37,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         var medium = buf.readEnum(Medium.class);
         var exit = buf.readNullable(b -> b.readEnum(Direction.class));
         var entry = buf.readNullable(b -> b.readEnum(Direction.class));
-        int size = buf.readUnsignedByte();
-        if (size > FILTERS) throw new IllegalArgumentException("Too many filters");
-        var items = new java.util.ArrayList<ResourceLocation>(size);
-        for (int i = 0; i < size; i++) items.add(BuiltInRegistries.ITEM.getKey(BuiltInRegistries.ITEM.byId(buf.readVarInt())));
-        return new GooWire(from, to, medium, exit, entry, List.copyOf(items));
+        return new GooWire(from, to, medium, exit, entry, GooFilter.read(buf));
     }
 
     CompoundTag save(BlockPos origin) {
@@ -55,20 +47,19 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         tag.putString("type", medium.name());
         if (exit != null) tag.putString("exit", exit.name());
         if (entry != null) tag.putString("entry", entry.name());
-        tag.putInt("count", items.size());
-        for (int i = 0; i < items.size(); i++) tag.putString("item" + i, items.get(i).toString());
+        filter.save(tag);
         return tag;
     }
 
     static GooWire load(CompoundTag tag, BlockPos origin) {
         int size = tag.getInt("count");
-        if (size < 0 || size > FILTERS) return null;
+        if (size < 0 || size > GooFilter.SIZE) return null;
         try {
             var items = new java.util.ArrayList<ResourceLocation>();
             for (int i = 0; i < size; i++) items.add(ResourceLocation.parse(tag.getString("item" + i)));
             return new GooWire(origin.offset(BlockPos.of(tag.getLong("from"))), origin.offset(BlockPos.of(tag.getLong("to"))),
                     Medium.valueOf(tag.getString("type")), tag.contains("exit") ? Direction.valueOf(tag.getString("exit")) : null,
-                    tag.contains("entry") ? Direction.valueOf(tag.getString("entry")) : null, List.copyOf(items));
+                    tag.contains("entry") ? Direction.valueOf(tag.getString("entry")) : null, tag.contains("filters") ? GooFilter.load(tag) : GooFilter.exact(items));
         } catch (IllegalArgumentException | net.minecraft.ResourceLocationException invalid) {
             return null;
         }

@@ -55,6 +55,32 @@ final class GooItemRouter {
         final Targets open = new Targets();
         final Map<Item, Targets> filtered = new HashMap<>();
 
+        private final Map<GooFilter, List<Device>> groups = new HashMap<>();
+        private final Map<Item, Targets> matches = new java.util.LinkedHashMap<>();
+        private int generation;
+
+        Targets resolve(Item item) {
+            if (groups.isEmpty()) return filtered.get(item);
+            if (generation != GooFilterEvents.generation) {
+                generation = GooFilterEvents.generation;
+                matches.clear();
+            }
+            var cached = matches.get(item);
+            if (cached != null) return cached;
+            var targets = new Targets();
+            var exact = filtered.get(item);
+            if (exact != null) targets.devices.addAll(exact.devices);
+            groups.forEach((filter, devices) -> {
+                if (filter.accepts(item)) targets.devices.addAll(devices);
+            });
+            int limit = Math.max(32, 8192 / Math.max(1, dynamicCount));
+            if (matches.size() >= limit) matches.remove(matches.keySet().iterator().next());
+            matches.put(item, targets);
+            return targets;
+        }
+
+        private int dynamicCount;
+
         void add(Device device) {
             var plan = device.route.stock();
             if (!plan.ingredients().isEmpty()) {
@@ -63,9 +89,16 @@ final class GooItemRouter {
                 }
                 return;
             }
-            var filter = device.route.input().filter();
-            var targets = filter == null ? open : filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(filter), key -> new Targets());
-            targets.devices.add(device);
+            var rules = device.route.input().rules();
+            if (rules.empty()) open.devices.add(device);
+            else if (rules.exactOnly()) {
+                for (var rule : rules.rules()) {
+                    filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(rule.sample()), key -> new Targets()).devices.add(device);
+                }
+            } else {
+                groups.computeIfAbsent(rules, key -> new ArrayList<>()).add(device);
+                dynamicCount++;
+            }
         }
     }
 
@@ -300,14 +333,8 @@ final class GooItemRouter {
             add(endpoint(from, medium, new GooRoute.Ports(GooRoute.OFF, new GooRoute.Port(channel, wire.exit(), null))));
             return channel;
         });
-        var target = endpoint(to, medium, new GooRoute.Ports(new GooRoute.Port(line, wire.entry(), null), GooRoute.OFF));
-        if (wire.items().isEmpty()) add(target);
-        else {
-            var channel = destinations.computeIfAbsent(line, ignored -> new Channel());
-            for (var id : wire.items()) {
-                channel.filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(id), ignored -> new Targets()).devices.add(target);
-            }
-        }
+        var input = new GooRoute.Port(line, wire.entry(), null).withRules(wire.filter());
+        add(endpoint(to, medium, new GooRoute.Ports(input, GooRoute.OFF)));
     }
 
     // Charge for unsuccessful scans too. Finish an in-flight transfer before yielding to the next tick.
@@ -436,7 +463,7 @@ final class GooItemRouter {
                 }
                 if (!output.accepts(stack)) continue;
                 from.offer(GooRoute.Medium.ITEM, level.getGameTime());
-                var exact = channel.filtered.get(stack.getItem());
+                var exact = channel.resolve(stack.getItem());
                 boolean sent = exact != null && (from.pending == null || from.pending.targets == exact)
                         && send(level, from, source, slot, stack, exact);
                 if (!sent && (from.pending == null || from.pending.targets == channel.open)) {

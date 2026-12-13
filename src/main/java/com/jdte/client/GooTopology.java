@@ -38,10 +38,18 @@ public final class GooTopology {
 
         void add(GooRoute.Port port) {
             total[port.channel()]++;
-            count(port.channel(), port.filter());
+            var rules = port.rules();
+            if (rules.empty() || !rules.exactOnly()) count(port.channel(), null);
+            else for (var rule : rules.rules()) count(port.channel(), rule.sample());
         }
 
         void count(int channel, ResourceLocation id) { counts.merge(new Key(channel, id), 1, Integer::sum); }
+
+        boolean missing(GooRoute.Port port, int self) {
+            if (port.rules().empty() || !port.rules().exactOnly()) return total[port.channel()] <= self;
+            for (var rule : port.rules().rules()) if (matches(port.channel(), rule.sample()) > self) return false;
+            return true;
+        }
 
         int matches(int channel, ResourceLocation id) {
             if (id == null) return total[channel];
@@ -54,10 +62,17 @@ public final class GooTopology {
         var in = target.route().input(type);
         if (!source.route().logistics() || !target.route().logistics() || out.channel() == 0 || out.channel() != in.channel()
                 || !out.supported(type.faces(source.faces())) || !in.supported(type.faces(target.faces()))) return false;
-        if (out.filter() == null) return true;
         var recipe = target.route().stock().ingredients();
-        if (!recipe.isEmpty()) return recipe.containsKey(out.filter());
-        return in.filter() == null || out.filter().equals(in.filter());
+        if (type == Medium.ITEM && !recipe.isEmpty()) {
+            return recipe.keySet().stream().anyMatch(id -> out.rules().accepts(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)));
+        }
+        if (!out.rules().empty() && out.rules().exactOnly()) {
+            return out.rules().rules().stream().anyMatch(r -> in.rules().accepts(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(r.sample())));
+        }
+        if (!in.rules().empty() && in.rules().exactOnly()) {
+            return in.rules().rules().stream().anyMatch(r -> out.rules().accepts(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(r.sample())));
+        }
+        return true;
     }
 
     public boolean missingSource(Row row) {
@@ -65,16 +80,16 @@ public final class GooTopology {
         if (in.channel() == 0) return false;
         var recipe = row.route().stock().ingredients();
         int self = connects(row, row, medium) ? 1 : 0;
-        if (medium != Medium.ITEM || recipe.isEmpty()) return outputs.matches(in.channel(), in.filter()) <= self;
-        var filter = row.route().output().filter();
+        if (medium != Medium.ITEM || recipe.isEmpty()) return outputs.missing(in, self);
+        var filter = row.route().output().rules();
         for (var id : recipe.keySet()) {
-            if (outputs.matches(in.channel(), id) <= (filter == null || filter.equals(id) ? self : 0)) return true;
+            if (outputs.matches(in.channel(), id) <= (filter.accepts(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)) ? self : 0)) return true;
         }
         return false;
     }
 
     public boolean missingTarget(Row row) {
         var out = row.route().output(medium);
-        return out.channel() > 0 && inputs.matches(out.channel(), out.filter()) <= (connects(row, row, medium) ? 1 : 0);
+        return out.channel() > 0 && inputs.missing(out, connects(row, row, medium) ? 1 : 0);
     }
 }

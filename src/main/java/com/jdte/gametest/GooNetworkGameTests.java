@@ -4,6 +4,7 @@ import com.jdte.JDTE;
 import com.jdte.common.blockentities.GooControllerBE;
 import com.jdte.common.blockentities.GooRoute;
 import com.jdte.common.blockentities.GooWire;
+import com.jdte.common.blockentities.GooFilter;
 import com.jdte.common.blockentities.GooRoute.Distribution;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blocks.GooCoating;
@@ -69,6 +70,37 @@ public final class GooNetworkGameTests {
             helper.assertTrue(target.countItem(Items.COAL) == 12 && target.countItem(Items.CHARCOAL) == 4
                     && smelter.countItem(Items.RAW_IRON) == 9 && source.countItem(Items.STONE) == 7, "Misrouted material");
             helper.assertTrue(core.wire(core.revision(), List.of(fuel), true) && core.wires().equals(List.of(ore)), "Wrong disconnect");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void mixedFilters(GameTestHelper helper) {
+        var core = setup(helper);
+        var oak = BuiltInRegistries.ITEM.getKey(Items.OAK_LOG);
+        var logs = new GooFilter.Rule(GooFilter.Kind.TAG, oak, ResourceLocation.parse("minecraft:logs"));
+        var mod = new GooFilter.Rule(GooFilter.Kind.MOD, oak, null);
+        var blacklist = new GooFilter(true, List.of(mod));
+        helper.assertTrue(!blacklist.accepts(Items.COAL) && blacklist.accepts(JDTEBlocks.GOO_CONTROLLER.get().asItem()), "Mod deny list");
+        var full = GooFilter.exact(BuiltInRegistries.ITEM.keySet().stream().filter(id -> BuiltInRegistries.ITEM.get(id) != Items.AIR)
+                .limit(36).toList());
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST.withRules(full), SECOND.withRules(blacklist));
+        helper.assertTrue(route.valid() && route.equals(GooRoute.load(route.save())), "Full filter round trip");
+        var old = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, GooRoute.OFF).save();
+        old.getCompound("input").putString("item", oak.toString());
+        helper.assertTrue(GooRoute.load(old).input().rules().accepts(Items.OAK_LOG)
+                && !GooRoute.load(old).input().rules().accepts(Items.COAL), "Legacy port");
+        var iron = new GooFilter.Rule(GooFilter.Kind.ITEM, BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT), null);
+        set(helper, core, 1, GooRoute.OFF, FIRST.withRules(new GooFilter(true, List.of(iron))));
+        set(helper, core, 4, FIRST.withRules(new GooFilter(false, List.of(logs, iron))), GooRoute.OFF);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        source.setItem(0, new ItemStack(Items.BIRCH_LOG, 16));
+        source.setItem(1, new ItemStack(Items.IRON_INGOT, 3));
+        source.setItem(2, new ItemStack(Items.STONE, 7));
+        helper.runAfterDelay(15, () -> {
+            var target = (Container) helper.getBlockEntity(CORE.east(4));
+            helper.assertTrue(target.countItem(Items.BIRCH_LOG) == 16 && source.countItem(Items.IRON_INGOT) == 3
+                    && source.countItem(Items.STONE) == 7, "Mixed filtering");
             helper.succeed();
         });
     }

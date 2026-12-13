@@ -45,9 +45,32 @@ public final class GooNetworkPayload {
 
     public record Connect(int menuId, int revision, List<GooWire> changes, boolean remove) implements CustomPacketPayload {
         public static final Type<Connect> TYPE = new Type<>(JDTE.id("goo_connect"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Connect> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Connect::menuId, ByteBufCodecs.VAR_INT, Connect::revision,
-                WIRES, Connect::changes, ByteBufCodecs.BOOL, Connect::remove, Connect::new);
+        // A drag operation applies the same filter and faces to every selected pair.
+        public static final StreamCodec<RegistryFriendlyByteBuf, Connect> CODEC = StreamCodec.of((buf, packet) -> {
+            buf.writeVarInt(packet.menuId);
+            buf.writeVarInt(packet.revision);
+            buf.writeBoolean(packet.remove);
+            buf.writeVarInt(packet.changes.size());
+            packet.changes.getFirst().write(buf);
+            for (int i = 1; i < packet.changes.size(); i++) {
+                var wire = packet.changes.get(i);
+                buf.writeBlockPos(wire.from());
+                buf.writeBlockPos(wire.to());
+            }
+        }, buf -> {
+            int menu = buf.readVarInt();
+            int revision = buf.readVarInt();
+            boolean remove = buf.readBoolean();
+            int size = buf.readVarInt();
+            if (size < 1 || size > GooLinkManager.MAX_LINKS) throw new IllegalArgumentException("Invalid link count");
+            var first = GooWire.read(buf);
+            var changes = new java.util.ArrayList<GooWire>(size);
+            changes.add(first);
+            for (int i = 1; i < size; i++) {
+                changes.add(new GooWire(buf.readBlockPos(), buf.readBlockPos(), first.medium(), first.exit(), first.entry(), first.filter()));
+            }
+            return new Connect(menu, revision, changes, remove);
+        });
 
         @Override public Type<Connect> type() { return TYPE; }
 

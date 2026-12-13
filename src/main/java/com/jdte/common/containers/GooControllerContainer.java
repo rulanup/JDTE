@@ -58,6 +58,12 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         this.terminal = terminal;
         this.owner = inventory.player;
         this.controller = controller;
+        // EMI only exposes its sidebar for menus with slots. Never expose a real inventory here.
+        addSlot(new net.minecraft.world.inventory.Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0) {
+            @Override public boolean isActive() { return false; }
+            @Override public boolean mayPlace(ItemStack stack) { return false; }
+            @Override public boolean mayPickup(Player player) { return false; }
+        });
         addDataSlot(new net.minecraft.world.inventory.DataSlot() {
             public int get() { return controller == null ? signal.ordinal() : controller.signal().ordinal(); }
             public void set(int value) { signal = GooControllerBE.Signal.values()[value]; }
