@@ -230,7 +230,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             overview.init(minecraft, width, height);
         });
         overviewKey.setTooltip(Tooltip.create(text("overview_hint")));
-        signalKey = key(imageWidth - 199, 7, 22, 21, text("signal", label(menu.signal())), () -> {
+        signalKey = key(imageWidth - 199, 7, 22, 21, Component.empty(), () -> {
             int nextMode = (menu.signal().ordinal() + 1) % com.jdte.common.blockentities.GooControllerBE.Signal.values().length;
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, nextMode);
         });
@@ -1071,9 +1071,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 int col = in ? (out ? 1 : 2) : (out ? 0 : free++ % 3);
                 columns.get(col).add(row);
             }
+            int tallest = columns.stream().mapToInt(List::size).max().orElse(0);
+            zoom = Math.clamp((bottom - 44f) / Math.max(1, tallest * 64), .375f, 1f);
             for (int col = 0; col < 3; col++) {
                 var rows = columns.get(col);
-                int first = -Math.min((bottom - 96) / 2, (rows.size() - 1) * 32);
+                int first = -Math.min((int) ((bottom - 36) / (2 * zoom)) - 30, (rows.size() - 1) * 32);
                 for (int i = 0; i < rows.size(); i++) {
                     nodes.put(rows.get(i).pos(), new Point((col - 1) * (imageWidth / 2 - 76), first + i * 64));
                 }
@@ -1118,7 +1120,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             hoverWire = null;
             hint = null;
             int ink = colors[type.ordinal()];
-            g.enableScissor(10, 36, imageWidth - 10, bottom);
+            com.jdte.client.screens.util.MachineGuiStyle.enableScissor(g, 10, 36, imageWidth - 10, bottom);
             plate(g, 10, 36, imageWidth - 20, bottom - 36, 0xff222627);
             for (int x = 10 + Math.floorMod(cx() - 10, 16); x < imageWidth - 10; x += 16)
                 for (int y = 36 + Math.floorMod(cy() - 36, 16); y < bottom; y += 16) plate(g, x, y, 1, 1, 0xff505657);
@@ -1452,9 +1454,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 panX += mx - lastX;
                 panY += my - lastY;
             } else if (drag == Drag.MOVE) {
+                int moveX = worldX(mx) - worldX(lastX);
+                int moveY = worldY(my) - worldY(lastY);
                 for (var pos : group) {
                     var p = nodes.get(pos);
-                    nodes.put(pos, new Point(p.x + worldX(mx) - worldX(lastX), p.y + worldY(my) - worldY(lastY)));
+                    moveX = Math.clamp(moveX, Math.min(0, worldX(12) + 56 - p.x), Math.max(0, worldX(imageWidth - 12) - 56 - p.x));
+                    moveY = Math.clamp(moveY, Math.min(0, worldY(38) + 23 - p.y), Math.max(0, worldY(bottom - 2) - 27 - p.y));
+                }
+                for (var pos : group) {
+                    var p = nodes.get(pos);
+                    nodes.put(pos, new Point(p.x + moveX, p.y + moveY));
                 }
             }
             lastX = mx;
