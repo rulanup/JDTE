@@ -27,8 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class GooControllerBE extends BlockEntity implements TimeAcceleratorMachine, GooContributor {
     public enum Status { ONLINE, PAUSED, CONFLICT, OVERFLOW }
-    public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving) {}
+    public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving, boolean inherit) {}
     private record Rule(Block block, GooRoute route) {}
+    private final Map<Block, GooRoute> templates = new HashMap<>();
     private final Map<BlockPos, Rule> rules = new HashMap<>();
     private final Map<BlockPos, GooItemRouter.Device> devices = new LinkedHashMap<>();
     private final Set<BlockPos> boosted = new LinkedHashSet<>();
@@ -53,30 +54,46 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             int faces = 0;
             for (var face : device.faces.keySet()) faces |= 1 << face.ordinal();
             rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
-                    device.lastTransfer >= level.getGameTime() - 20));
+                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block)));
         }
         return rows;
     }
 
-    public boolean configure(int expected, List<BlockPos> selection, GooRoute route) {
+    public boolean configure(int expected, List<BlockPos> selection, GooRoute route, boolean inherit) {
         if (!(level instanceof ServerLevel server) || network == null || !network.valid(server) || expected != revision
                 || selection.isEmpty() || selection.size() > GooLinkManager.MAX_LINKS || !route.input().valid()
                 || !route.output().valid() || status == Status.CONFLICT || status == Status.OVERFLOW) return false;
-        int additions = 0;
+        if (new java.util.HashSet<>(selection).size() != selection.size()) return false;
+        Block type = null;
+        boolean sameType = true;
         for (var pos : selection) {
             var device = devices.get(pos);
             if (device == null || !device.available(server) || route.accelerates() && !device.canAccelerate
-                    || route.logistics() && device.faces.isEmpty()) return false;
-            if (!rules.containsKey(pos)) additions++;
+                    || route.logistics() && (!device.supports(route.input()) || !device.supports(route.output()))) return false;
+            if (type == null) type = device.block;
+            else if (device.block != type) sameType = false;
         }
-        if (rules.size() + additions > GooLinkManager.MAX_LINKS && !route.equals(GooRoute.DEFAULT)) {
-            rules.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
-            if (rules.size() + additions > GooLinkManager.MAX_LINKS) return false;
+        if (inherit && (!sameType || !templates.containsKey(type) && templates.size() >= GooLinkManager.MAX_LINKS)) return false;
+        // Pin the current devices before changing a default. Only newly discovered positions inherit it.
+        var updated = new HashMap<>(rules);
+        if (sameType && (inherit || templates.containsKey(type))) {
+            for (var device : devices.values()) {
+                if (device.block == type) updated.put(device.pos, new Rule(type, device.route));
+            }
         }
         for (var pos : selection) {
-            if (route.equals(GooRoute.DEFAULT)) rules.remove(pos);
-            else rules.put(pos, new Rule(devices.get(pos).block, route));
+            var block = devices.get(pos).block;
+            if (route.equals(GooRoute.DEFAULT) && !inherit && (sameType || !templates.containsKey(block))) updated.remove(pos);
+            else updated.put(pos, new Rule(block, route));
         }
+        if (updated.size() > GooLinkManager.MAX_LINKS) {
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            if (updated.size() > GooLinkManager.MAX_LINKS) return false;
+        }
+        if (inherit) templates.put(type, route);
+        else if (sameType) templates.remove(type);
+        rules.clear();
+        rules.putAll(updated);
         revision++;
         for (var pos : selection) devices.get(pos).route = route;
         updateRouting();
@@ -122,7 +139,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                 continue;
             }
             var rule = rules.get(pos);
-            var route = rule != null && rule.block == block ? rule.route : GooRoute.DEFAULT;
+            var route = rule != null && rule.block == block ? rule.route : templates.getOrDefault(block, GooRoute.DEFAULT);
             var device = new GooItemRouter.Device(server, pos, route);
             if (device.faces.isEmpty() && !device.canAccelerate) continue;
             devices.put(pos, device);
@@ -155,6 +172,9 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             entries.add(entry);
         });
         tag.put("routes", entries);
+        var defaults = new CompoundTag();
+        templates.forEach((block, route) -> defaults.put(BuiltInRegistries.BLOCK.getKey(block).toString(), route.save()));
+        tag.put("templates", defaults);
     }
 
     @Override
@@ -162,6 +182,15 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         super.loadAdditional(tag, registries);
         network = null;
         rules.clear();
+        templates.clear();
+        var defaults = tag.getCompound("templates");
+        for (String key : defaults.getAllKeys()) {
+            if (templates.size() >= GooLinkManager.MAX_LINKS) break;
+            var id = ResourceLocation.tryParse(key);
+            if (id != null && BuiltInRegistries.BLOCK.containsKey(id)) {
+                templates.put(BuiltInRegistries.BLOCK.get(id), GooRoute.load(defaults.getCompound(key)));
+            }
+        }
         for (Tag value : tag.getList("routes", Tag.TAG_COMPOUND)) {
             if (rules.size() >= GooLinkManager.MAX_LINKS) break;
             var entry = (CompoundTag) value;

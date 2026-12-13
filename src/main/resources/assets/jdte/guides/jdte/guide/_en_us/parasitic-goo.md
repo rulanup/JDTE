@@ -29,7 +29,7 @@ Sneak-use in air to cycle modes. Hold use in Stroke mode to paint along the cros
 
 Place one controller next to a coated block or active host. Coat your source chest, furnaces and output chest and connect them along the floor. The network visits loaded chunks and supports 1024 blocks including the controller. Multiple controllers pause the network.
 
-Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling.
+Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Enable Inherit before applying to set the default for future blocks of that type. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling.
 
 Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients.
 

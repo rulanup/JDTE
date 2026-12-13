@@ -61,7 +61,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     public void apply(ServerPlayer player, Apply apply) {
         if (player.isSpectator() || !player.mayBuild() || apply.revision() != revision
                 || !apply.selection().stream().allMatch(pos -> devices.containsKey(pos) && player.level().mayInteract(player, pos))
-                || !controller.configure(apply.revision(), apply.selection(), apply.route())) {
+                || !controller.configure(apply.revision(), apply.selection(), apply.route(), apply.inherit())) {
             player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
         }
         revision = -1;

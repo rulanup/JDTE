@@ -45,6 +45,10 @@ final class GooItemRouter {
             }
         }
 
+        boolean supports(GooRoute.Port port) {
+            return !faces.isEmpty() && (port.channel() == 0 || port.side() == null || faces.containsKey(port.side()));
+        }
+
         boolean available(ServerLevel level) {
             return level.shouldTickBlocksAt(pos) && level.getBlockState(pos).is(block);
         }

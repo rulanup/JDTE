@@ -1,4 +1,7 @@
 {
+  "jdte.screen.goo.inherit_on": "新同类继承 · 开",
+  "jdte.screen.goo.inherit_off": "新同类继承 · 关",
+  "jdte.screen.goo.inherit_hint": "应用后，新接入的同种方块会使用这套配置",
   "jdte.goo.brush_area": "区域 · 右键两个角",
   "jdte.goo.brush_stroke": "连续 · 按住右键涂覆指向的方块",
   "jdte.goo.brush_path": "自动连接 · 右键起点和终点",

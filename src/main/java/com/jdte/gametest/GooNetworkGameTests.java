@@ -44,7 +44,7 @@ public final class GooNetworkGameTests {
 
     private static void set(GameTestHelper helper, GooControllerBE core, int offset, Port in, Port out) {
         var route = new GooRoute(GooRoute.Mode.LOGISTICS, in, out);
-        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route), "Rejected valid port");
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route, false), "Rejected valid port");
     }
 
     @GameTest(template = "solar_empty")
@@ -73,6 +73,41 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty")
+    public static void newGeneratorsInheritFuelRoute(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var generator = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse("justdirethings:generatort1"));
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        helper.setBlock(CORE.east(), Blocks.BARREL);
+        helper.setBlock(CORE.east(2), generator);
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        for (int i = 1; i <= 2; i++) {
+            var pos = helper.absolutePos(CORE.east(i));
+            GooCoating.paint(level.getChunkAt(pos), List.of(pos), false);
+        }
+        core.tick(level);
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, GooRoute.OFF);
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(2))), route, true), "Template rejected");
+        var saved = core.saveWithoutMetadata(level.registryAccess());
+        core.loadWithComponents(saved, level.registryAccess());
+        helper.setBlock(CORE.east(3), generator);
+        var next = helper.absolutePos(CORE.east(3));
+        GooCoating.paint(level.getChunkAt(next), List.of(next), false);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        source.setItem(0, new ItemStack(Items.COAL, 4));
+        source.setItem(1, new ItemStack(Items.COAL, 4));
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(core.rows().stream().anyMatch(row -> row.pos().equals(next) && row.inherit() && row.route().equals(route)),
+                    "New JDT machine missed saved template");
+            for (int i = 2; i <= 3; i++) {
+                var machine = (com.direwolf20.justdirethings.common.blockentities.GeneratorT1BE) helper.getBlockEntity(CORE.east(i));
+                helper.assertTrue(machine.getEnergyStorage().getEnergyStored() > 0, "Generator received no fuel");
+            }
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 160)
     public static void automaticFurnaceOutputKeepsInputs(GameTestHelper helper) {
         var core = setup(helper);
@@ -83,7 +118,7 @@ public final class GooNetworkGameTests {
         barrel.setItem(1, new ItemStack(Items.SAND, 16));
         set(helper, core, 1, GooRoute.OFF, FIRST);
         var route = new GooRoute(GooRoute.Mode.COMBINED, FIRST, SECOND);
-        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(3))), route), "Combined mode rejected");
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(3))), route, false), "Combined mode rejected");
         set(helper, core, 4, SECOND, GooRoute.OFF);
         helper.runAfterDelay(125, () -> {
             helper.assertTrue(chest.getItem(0).is(Items.GLASS) && chest.getItem(0).getCount() == 1
@@ -110,13 +145,13 @@ public final class GooNetworkGameTests {
             helper.assertTrue(core.rows().size() == 2, "Colony missing from network");
             var selection = List.of(helper.absolutePos(CORE.east()), helper.absolutePos(CORE.east(2)));
             var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, SECOND);
-            helper.assertTrue(core.configure(core.revision(), selection, route), "Batch rejected");
+            helper.assertTrue(core.configure(core.revision(), selection, route, false), "Batch rejected");
         });
         helper.runAfterDelay(48, () -> {
             helper.assertTrue(core.rows().size() == 2 && core.rows().stream().allMatch(row -> row.route().input().equals(FIRST)),
                     "Disabling acceleration disconnected the colony");
             var route = new GooRoute(GooRoute.Mode.COMBINED, FIRST, SECOND);
-            helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(2))), route), "Combined mode rejected");
+            helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(2))), route, false), "Combined mode rejected");
         });
         helper.runAfterDelay(92, () -> {
             var registries = helper.getLevel().registryAccess();
@@ -138,7 +173,7 @@ public final class GooNetworkGameTests {
         int old = core.revision();
         set(helper, core, 1, GooRoute.OFF, FIRST);
         set(helper, core, 4, FIRST, GooRoute.OFF);
-        helper.assertTrue(!core.configure(old, List.of(helper.absolutePos(CORE.east())), GooRoute.DEFAULT), "Accepted stale update");
+        helper.assertTrue(!core.configure(old, List.of(helper.absolutePos(CORE.east())), GooRoute.DEFAULT, false), "Accepted stale update");
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(chest.getItem(0).getCount() == 64 && barrel.getItem(0).getCount() == 61, "Partial fill lost items");
             helper.setBlock(CORE.south(), JDTEBlocks.GOO_CONTROLLER.get());

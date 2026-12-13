@@ -26,8 +26,9 @@ public final class GooNetworkPayload {
         buf.writeByte(row.faces());
         buf.writeBoolean(row.canAccelerate());
         buf.writeBoolean(row.moving());
+        buf.writeBoolean(row.inherit());
     }, buf -> new Row(buf.readBlockPos(), BuiltInRegistries.BLOCK.byId(buf.readVarInt()), GooRoute.read(buf),
-            buf.readUnsignedByte(), buf.readBoolean(), buf.readBoolean()));
+            buf.readUnsignedByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
@@ -54,14 +55,15 @@ public final class GooNetworkPayload {
         }
     }
 
-    public record Apply(int menuId, int revision, List<BlockPos> selection, GooRoute route) implements CustomPacketPayload {
+    public record Apply(int menuId, int revision, List<BlockPos> selection, GooRoute route, boolean inherit) implements CustomPacketPayload {
         public static final Type<Apply> TYPE = new Type<>(JDTE.id("goo_apply"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Apply> CODEC = StreamCodec.of((buf, apply) -> {
             buf.writeVarInt(apply.menuId);
             buf.writeVarInt(apply.revision);
             POSITIONS.encode(buf, apply.selection);
             apply.route.write(buf);
-        }, buf -> new Apply(buf.readVarInt(), buf.readVarInt(), POSITIONS.decode(buf), GooRoute.read(buf)));
+            buf.writeBoolean(apply.inherit);
+        }, buf -> new Apply(buf.readVarInt(), buf.readVarInt(), POSITIONS.decode(buf), GooRoute.read(buf), buf.readBoolean()));
 
         @Override public Type<Apply> type() { return TYPE; }
 

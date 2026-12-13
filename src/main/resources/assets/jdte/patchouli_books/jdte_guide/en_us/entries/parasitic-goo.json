@@ -30,7 +30,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling."
+      "text": "Click a device or Ctrl/Shift-click several. Similar selects the same block type across filtered pages. Edit the right panel and apply. Enable Inherit before applying to set the default for future blocks of that type. Monitor keeps existing boosts. Boost adds one tick. Items routes items and suppresses colony boosts. Both combines routing and acceleration. Redstone pauses controller scheduling."
     },
     {
       "type": "patchouli:text",

@@ -1,4 +1,7 @@
 {
+  "jdte.screen.goo.inherit_on": "Inherit · On",
+  "jdte.screen.goo.inherit_off": "Inherit · Off",
+  "jdte.screen.goo.inherit_hint": "Apply to set the default for future blocks of this type",
   "jdte.goo.brush_area": "Area · Click two corners",
   "jdte.goo.brush_stroke": "Stroke · Hold use to paint blocks",
   "jdte.goo.brush_path": "Auto link · Click both endpoints",

@@ -48,6 +48,8 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
     private int picker = -1;
     private boolean movingOnly;
     private Button activity;
+    private Button inheritance;
+    private boolean inherit;
 
     public GooControllerScreen(GooControllerContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -90,8 +92,10 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
             sides[i] = button(RIGHT + 52, top, 53, Component.empty(), () -> cycleSide(port));
             sides[i].setTooltip(Tooltip.create(text("face_hint")));
         }
+        inheritance = button(RIGHT, footer - 21, 126, Component.empty(), () -> inherit = !inherit);
+        inheritance.setTooltip(Tooltip.create(text("inherit_hint")));
         apply = button(RIGHT, footer, 126, Component.empty(), () -> PacketDistributor.sendToServer(
-                new Apply(menu.containerId, revision, List.copyOf(selected), route())));
+                new Apply(menu.containerId, revision, List.copyOf(selected), route(), inheritance.active && inherit)));
         filter();
     }
 
@@ -132,6 +136,7 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
         selected.clear();
         if (row == null) return;
         selected.add(row.pos());
+        inherit = row.inherit();
         draft = row.route().mode();
         ports[0] = row.route().input();
         ports[1] = row.route().output();
@@ -139,7 +144,7 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
 
     private void selectGroup(boolean sameType) {
         if (visible.isEmpty()) return;
-        if (selected.isEmpty()) select(visible.getFirst());
+        if (selected.isEmpty() || menu.row(selected.iterator().next()) == null) select(visible.getFirst());
         var first = menu.row(selected.iterator().next());
         selected.clear();
         for (var row : visible) {
@@ -148,8 +153,8 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
     }
 
     private boolean supports(Row row) {
-        if (row == null || route().accelerates() && !row.canAccelerate()) return false;
-        if (!route().logistics()) return true;
+        if ((draft == Mode.ACCELERATE || draft == Mode.COMBINED) && !row.canAccelerate()) return false;
+        if (draft != Mode.LOGISTICS && draft != Mode.COMBINED) return true;
         if (row.faces() == 0) return false;
         for (var port : ports) {
             if (port.channel() != 0 && port.side() != null && (row.faces() & 1 << port.side().ordinal()) == 0) return false;
@@ -188,7 +193,15 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
             channels[i].active = active && route().logistics();
             sides[i].active = channels[i].active && port.channel() > 0;
         }
-        boolean compatible = selected.stream().allMatch(pos -> supports(menu.row(pos)));
+        var first = active ? menu.row(selected.iterator().next()) : null;
+        inheritance.active = active;
+        boolean compatible = true;
+        for (var pos : selected) {
+            var row = menu.row(pos);
+            if (row.block() != first.block()) inheritance.active = false;
+            if (!supports(row)) compatible = false;
+        }
+        inheritance.setMessage(text(inheritance.active && inherit ? "inherit_on" : "inherit_off"));
         apply.active = active && compatible && menu.status() != Status.CONFLICT && menu.status() != Status.OVERFLOW;
         apply.setMessage(compatible ? text("apply", selected.size()) : text("unsupported"));
     }
@@ -213,7 +226,7 @@ public final class GooControllerScreen extends AbstractContainerScreen<GooContro
             else g.drawCenteredString(font, "+", x + 9, y + 18, 0xffdddddd);
         }
         var hint = text(draft.name().toLowerCase(Locale.ROOT) + "_hint");
-        g.drawWordWrap(font, hint, RIGHT + 2, 148, 124, INK);
+        if (imageHeight >= 208) g.drawWordWrap(font, hint, RIGHT + 2, 148, 124, INK);
         g.fill(LEFT, LIST_TOP - 1, 172, LIST_TOP + rows * ROW_HEIGHT + 1, 0xff373737);
         if (visible.isEmpty()) g.drawWordWrap(font, text(menu.rows().isEmpty() ? "empty" : "none"), 17, 60, 148, 0xffffff);
         for (int i = 0; i < rows && page * rows + i < visible.size(); i++) {
