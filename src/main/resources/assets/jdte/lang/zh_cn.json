@@ -183,7 +183,7 @@
   "jdte.goo.offline": "请检查控制器、维度、区块加载和访问权限",
   "item.jdte.glow_goo_brush": "荧光凝胶刷",
   "jdte.glow.painted": "已点亮 %s 格方块",
-  "jdte.glow.brush_help": "涂层持续发出 15 级光，擦除时保留其他光源。",
+  "jdte.glow.brush_help": "亮度 %s / 15 · 左键空气调光，重新涂刷可改亮度，0 级擦除。",
   "item.jdte.goo_brush": "寄生凝胶刷",
   "jdte.goo.painted": "已涂覆 %s 格。手持凝胶刷可查看线路",
   "jdte.goo.erased": "已清除 %s 格涂层",

@@ -1,6 +1,10 @@
 package com.jdte.client.screens;
 
 import com.jdte.common.network.data.GlowSettingsPayload;
+import com.jdte.common.network.data.GlowBrushPayload;
+import com.jdte.common.items.GooBrushItem;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,18 +16,35 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class GlowGooScreen extends Screen {
-    private final BlockPos pos;
+    private final java.util.function.IntConsumer save;
+    private final net.minecraft.world.item.Item icon;
     private final int initial;
     private int value;
     private int x, y;
 
     public static void open(BlockPos pos, int value) {
-        Minecraft.getInstance().setScreen(new GlowGooScreen(pos, value));
+        var target = pos.immutable();
+        Minecraft.getInstance().setScreen(new GlowGooScreen(JDTEItems.GLOW_GOO.get(), value,
+                next -> PacketDistributor.sendToServer(new GlowSettingsPayload(target, value, next))));
     }
 
-    private GlowGooScreen(BlockPos pos, int value) {
-        super(JDTEItems.GLOW_GOO.get().getDescription());
-        this.pos = pos.immutable();
+    public static void leftClick(PlayerInteractEvent.LeftClickEmpty event) {
+        var mc = Minecraft.getInstance();
+        if (mc.screen != null || mc.player == null || mc.player != event.getEntity() || mc.player.isSpectator()) return;
+        var brush = JDTEItems.GLOW_GOO_BRUSH.get();
+        var hand = mc.player.getMainHandItem().is(brush) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        var stack = mc.player.getItemInHand(hand);
+        if (!stack.is(brush)) return;
+        int value = GooBrushItem.light(stack);
+        int slot = mc.player.getInventory().selected;
+        mc.setScreen(new GlowGooScreen(brush, value,
+                next -> PacketDistributor.sendToServer(new GlowBrushPayload(hand, slot, value, next))));
+    }
+
+    private GlowGooScreen(net.minecraft.world.item.Item icon, int value, java.util.function.IntConsumer save) {
+        super(icon.getDescription());
+        this.icon = icon;
+        this.save = save;
         initial = this.value = value;
     }
 
@@ -37,7 +58,7 @@ public final class GlowGooScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("jdte.warm_light.reset"), b -> value = 15)
                 .bounds(x + 12, y + 80, 90, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> {
-            if (initial != value) PacketDistributor.sendToServer(new GlowSettingsPayload(pos, initial, value));
+            if (initial != value) save.accept(value);
             onClose();
         }).bounds(x + 108, y + 80, 90, 20).build());
     }
@@ -55,7 +76,7 @@ public final class GlowGooScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         super.renderBackground(g, mx, my, delta);
         g.blitSprite(ResourceLocation.fromNamespaceAndPath("justdirethings", "background"), x, y, 210, 112);
-        g.renderItem(JDTEItems.GLOW_GOO.get().getDefaultInstance(), x + 11, y + 8);
+        g.renderItem(icon.getDefaultInstance(), x + 11, y + 8);
         g.drawString(font, title, x + 32, y + 12, 0x404040, false);
         g.drawString(font, Component.translatable("jdte.warm_light.intensity"), x + 13, y + 37, 0x404040, false);
         g.fill(x + 108, y + 32, x + 175, y + 50, 0xff383838);

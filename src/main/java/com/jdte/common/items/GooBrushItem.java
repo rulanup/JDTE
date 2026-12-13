@@ -49,6 +49,10 @@ public final class GooBrushItem extends Item {
         return Component.translatable("jdte.goo.brush_" + mode(stack).name().toLowerCase(java.util.Locale.ROOT));
     }
 
+    public static int light(ItemStack stack) {
+        return Math.clamp(stack.getOrDefault(JDTEDataComponents.BRUSH_LIGHT.get(), 15), 0, 15);
+    }
+
     private final boolean glow;
 
     public GooBrushItem(boolean glow) {
@@ -70,13 +74,14 @@ public final class GooBrushItem extends Item {
         var key = JDTEDataComponents.COATING_START.get();
         var start = stack.remove(key);
         var end = context.getClickedPos();
+        int brightness = glow ? light(stack) : 15;
+        boolean erase = player.isShiftKeyDown() || brightness == 0;
         if (mode(stack) == Mode.STROKE) {
-            paintArea(level, player, end, end, player.isShiftKeyDown());
+            paintArea(level, player, end, end, erase, brightness);
         } else if (start == null || !level.dimension().equals(start.dimension())) {
             stack.set(key, GlobalPos.of(level.dimension(), end));
             player.displayClientMessage(Component.translatable("message.jdte.wrench_selection.first", end.toShortString()), true);
         } else {
-            boolean erase = player.isShiftKeyDown();
             int count;
             if (mode(stack) == Mode.PATH) {
                 var path = connect(level, player, start.pos(), end);
@@ -84,9 +89,9 @@ public final class GooBrushItem extends Item {
                     player.displayClientMessage(Component.translatable("jdte.goo.no_path"), true);
                     return InteractionResult.CONSUME;
                 }
-                count = paint(level, player, path, erase);
+                count = paint(level, player, path, erase, brightness);
             } else {
-                count = paintArea(level, player, start.pos(), end, erase);
+                count = paintArea(level, player, start.pos(), end, erase, brightness);
             }
             player.displayClientMessage(Component.translatable(count < 0 ? "jdte.goo.limit"
                     : erase ? "jdte.goo.erased" : glow ? "jdte.glow.painted" : "jdte.goo.painted", count), true);
@@ -94,21 +99,21 @@ public final class GooBrushItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    int paintArea(ServerLevel level, Player player, BlockPos first, BlockPos last, boolean erase) {
+    int paintArea(ServerLevel level, Player player, BlockPos first, BlockPos last, boolean erase, int brightness) {
         var min = BlockPos.min(first, last);
         var max = BlockPos.max(first, last);
         if (!level.isInWorldBounds(min) || !level.isInWorldBounds(max) || !validSize(min, max)) return -1;
-        return paint(level, player, BlockPos.betweenClosed(min, max), erase);
+        return paint(level, player, BlockPos.betweenClosed(min, max), erase, brightness);
     }
 
-    private int paint(ServerLevel level, Player player, Iterable<BlockPos> points, boolean erase) {
+    private int paint(ServerLevel level, Player player, Iterable<BlockPos> points, boolean erase, int brightness) {
         var batches = new HashMap<LevelChunk, List<BlockPos>>();
         for (var pos : points) {
             var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
             if (chunk == null || !level.mayInteract(player, pos)) return -1;
             var state = chunk.getBlockState(pos);
             if (glow) {
-                if (!GlowGooBlock.accepts(state) || GlowCoating.isPainted(chunk, pos) != erase) continue;
+                if (!GlowGooBlock.accepts(state) || erase && !GlowCoating.isPainted(chunk, pos)) continue;
             } else if (state.isAir() || state.liquid() || state.is(JDTEBlocks.PARASITIC_GOO.get())
                     || state.is(JDTEBlocks.GOO_CONTROLLER.get())
                     || GooCoating.contains(chunk, pos) != erase) continue;
@@ -116,7 +121,7 @@ public final class GooBrushItem extends Item {
         }
         int total = 0;
         for (var entry : batches.entrySet()) total += glow
-                ? GlowCoating.paint(entry.getKey(), entry.getValue(), erase ? 0 : 15)
+                ? GlowCoating.paint(entry.getKey(), entry.getValue(), erase ? 0 : brightness)
                 : GooCoating.paint(entry.getKey(), entry.getValue(), erase);
         return total;
     }
@@ -189,7 +194,7 @@ public final class GooBrushItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var start = stack.get(JDTEDataComponents.COATING_START.get());
         if (start != null) lines.add(Component.translatable("message.jdte.wrench_selection.first", start.pos().toShortString()));
-        if (glow) lines.add(Component.translatable("jdte.glow.brush_help").withStyle(ChatFormatting.GOLD));
+        if (glow) lines.add(Component.translatable("jdte.glow.brush_help", light(stack)).withStyle(ChatFormatting.GOLD));
         lines.add(description(stack).copy().withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("jdte.goo.brush_help").withStyle(ChatFormatting.GRAY));
     }

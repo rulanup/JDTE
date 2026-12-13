@@ -30,6 +30,7 @@ public class JDTEClientMod {
         NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::render);
         NeoForge.EVENT_BUS.addListener(GooBrushPreview::render);
         NeoForge.EVENT_BUS.addListener(GooBrushPreview::label);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.screens.GlowGooScreen::leftClick);
         NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::unload);
         NeoForge.EVENT_BUS.addListener(GooSpreadRenderer::forgetChunk);
         NeoForge.EVENT_BUS.addListener(WarmLightClient::scroll);

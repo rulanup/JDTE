@@ -20,6 +20,9 @@ public final class JDTEDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, JDTE.MODID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BRUSH_LIGHT =
+            DATA_COMPONENTS.register("brush_light", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.intRange(0, 15)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BRUSH_MODE =
             DATA_COMPONENTS.register("brush_mode", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.intRange(0, 2)).networkSynchronized(ByteBufCodecs.VAR_INT).build());

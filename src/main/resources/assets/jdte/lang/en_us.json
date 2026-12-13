@@ -183,7 +183,7 @@
   "jdte.goo.offline": "Check controller, dimension, chunk loading and access.",
   "item.jdte.glow_goo_brush": "Glow Goo Brush",
   "jdte.glow.painted": "Lit %s blocks",
-  "jdte.glow.brush_help": "Paint emits level 15 light. Erasing preserves other light sources.",
+  "jdte.glow.brush_help": "Light %s / 15. Left-click air to adjust, repaint to update. Level 0 erases.",
   "item.jdte.goo_brush": "Parasitic Goo Brush",
   "jdte.goo.painted": "Coated %s blocks. Hold the brush to inspect links.",
   "jdte.goo.erased": "Removed %s coatings",

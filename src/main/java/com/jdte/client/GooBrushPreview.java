@@ -31,7 +31,7 @@ final class GooBrushPreview {
         boolean targeting = mc.hitResult instanceof BlockHitResult && mc.hitResult.getType() == HitResult.Type.BLOCK;
         var last = targeting ? ((BlockHitResult) mc.hitResult).getBlockPos() : first;
         boolean valid = GooBrushItem.validSize(first, last);
-        boolean erase = mc.player.isShiftKeyDown();
+        boolean erase = mc.player.isShiftKeyDown() || stack.is(JDTEItems.GLOW_GOO_BRUSH.get()) && GooBrushItem.light(stack) == 0;
         color = !valid ? 0xffff5555 : erase ? 0xffff9450 : stack.is(JDTEItems.GLOW_GOO_BRUSH.get()) ? 0xffffdd49 : 0xff42ffee;
         var box = new AABB(first).minmax(new AABB(last));
         if (targeting) {
