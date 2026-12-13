@@ -56,6 +56,13 @@ final class GooItemRouter {
         final Map<Item, Targets> filtered = new HashMap<>();
 
         void add(Device device) {
+            var plan = device.route.stock();
+            if (!plan.ingredients().isEmpty()) {
+                if (plan.valid()) for (var id : plan.ingredients().keySet()) {
+                    filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(id), key -> new Targets()).devices.add(device);
+                }
+                return;
+            }
             var filter = device.route.input().filter();
             var targets = filter == null ? open : filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(filter), key -> new Targets());
             targets.devices.add(device);
@@ -576,6 +583,21 @@ final class GooItemRouter {
             if (dest == null || dest == source) continue;
             if (to.meInputs != null) dest = to.meInputs[face];
             int slots = dest.getSlots();
+            var plan = to.route.stock();
+            int allowance = stack.getCount();
+            if (!plan.ingredients().isEmpty()) {
+                var amount = plan.ingredients().get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+                if (amount == null) return 0;
+                int missing = amount * plan.sets();
+                // Count the exposed inventory on the actual insertion face. Never cache a simulated deficit.
+                for (int slotIndex = 0; slotIndex < slots && missing > 0; slotIndex++) {
+                    if (!probe()) return 0;
+                    var current = dest.getStackInSlot(slotIndex);
+                    if (current.is(stack.getItem())) missing -= current.getCount();
+                }
+                if (missing <= 0) continue;
+                allowance = Math.min(allowance, missing);
+            }
             var cursors = to.insertionCursors(stack.getItem(), slots);
             int remaining = scan == null ? Math.min(slots, TARGET_WINDOW) : slots - scan.scannedSlots;
             for (int j = 0; j < remaining; j++) {
@@ -595,9 +617,9 @@ final class GooItemRouter {
                         var rest = stack.copyWithCount(stack.getCount() - amount);
                         amount += rest.getCount() - dest.insertItem((index + k) % slots, rest, true).getCount();
                     }
-                    return amount;
+                    return Math.min(allowance, amount);
                 }
-                int accepted = commit(level, from, source, slot, stack, dest, index, Math.min(limit, amount));
+                int accepted = commit(level, from, source, slot, stack, dest, index, Math.min(allowance, Math.min(limit, amount)));
                 if (accepted <= 0) return 0;
                 from.lastTransfer = from.lastSent = to.lastTransfer = level.getGameTime();
                 to.retryAt = 0;

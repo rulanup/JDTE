@@ -1,5 +1,7 @@
 package com.jdte.common.blockentities;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +11,63 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public record GooRoute(Mode mode, Port input, Port output, Distribution distribution, int priority, int order,
-                       Ports energy, Ports fluid, Ports chemical) {
+                       Ports energy, Ports fluid, Ports chemical, Stock stock) {
+    public record Stock(Map<ResourceLocation, Integer> ingredients, int sets) {
+        public static final Stock EMPTY = new Stock(Map.of(), 1);
+        public static final int LIMIT = 4;
+
+        public Stock {
+            ingredients = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(ingredients));
+        }
+
+        public boolean valid() {
+            if (ingredients.size() > LIMIT || sets < 1 || sets > MAX_RANK) return false;
+            for (var entry : ingredients.entrySet()) {
+                if (!BuiltInRegistries.ITEM.containsKey(entry.getKey()) || entry.getValue() < 1
+                        || (long) entry.getValue() * sets > Integer.MAX_VALUE) return false;
+            }
+            return true;
+        }
+
+        private void save(CompoundTag tag) {
+            if (ingredients.isEmpty()) return;
+            var list = new CompoundTag();
+            ingredients.forEach((id, count) -> list.putInt(id.toString(), count));
+            tag.put("stock", list);
+            tag.putInt("sets", sets);
+        }
+
+        private static Stock load(CompoundTag tag) {
+            var list = tag.getCompound("stock");
+            if (list.isEmpty()) return EMPTY;
+            var ingredients = new LinkedHashMap<ResourceLocation, Integer>();
+            for (var key : list.getAllKeys()) {
+                if (ingredients.size() >= LIMIT) break;
+                ingredients.put(ResourceLocation.parse(key), list.getInt(key));
+            }
+            return new Stock(ingredients, tag.getInt("sets"));
+        }
+
+        private void write(FriendlyByteBuf buf) {
+            buf.writeMap(ingredients, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeVarInt);
+            if (!ingredients.isEmpty()) buf.writeVarInt(sets);
+        }
+
+        private static Stock read(FriendlyByteBuf buf) {
+            int size = buf.readVarInt();
+            if (size == 0) return EMPTY;
+            if (size < 0 || size > LIMIT) throw new IllegalArgumentException("Invalid ingredient count");
+            var ingredients = new LinkedHashMap<ResourceLocation, Integer>();
+            for (int i = 0; i < size; i++) ingredients.put(buf.readResourceLocation(), buf.readVarInt());
+            return new Stock(ingredients, buf.readVarInt());
+        }
+    }
+
+    public GooRoute(Mode mode, Port input, Port output, Distribution distribution, int priority, int order,
+                    Ports energy, Ports fluid, Ports chemical) {
+        this(mode, input, output, distribution, priority, order, energy, fluid, chemical, Stock.EMPTY);
+    }
+
     public enum Medium {
         ITEM, ENERGY, FLUID, CHEMICAL;
 
@@ -17,8 +75,6 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
     }
 
     public record Ports(Port input, Port output) {
-
-
         boolean valid() {
             return input.filter == null && output.filter == null && input.valid() && output.valid();
         }
@@ -80,7 +136,8 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
     }
 
     public boolean valid() {
-        return input.valid() && output.valid() && energy.valid() && fluid.valid() && chemical.valid()
+        return stock.valid() && (stock.ingredients.isEmpty() || input.filter == null)
+                && input.valid() && output.valid() && energy.valid() && fluid.valid() && chemical.valid()
                 && priority >= -MAX_RANK && priority <= MAX_RANK
                 && order >= 0 && order <= MAX_RANK;
     }
@@ -147,6 +204,7 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
         energy.save(tag, "energy");
         fluid.save(tag, "fluid");
         chemical.save(tag, "chemical");
+        stock.save(tag);
         return tag;
     }
 
@@ -159,7 +217,7 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
             return new GooRoute(Mode.valueOf(tag.getString("mode")), Port.load(tag.getCompound("input")),
                     Port.load(tag.getCompound("output")), distribution, Math.clamp(tag.getInt("priority"), -MAX_RANK, MAX_RANK),
                     Math.clamp(tag.getInt("order"), 0, MAX_RANK), Ports.load(tag.getCompound("energy")),
-                    Ports.load(tag.getCompound("fluid")), Ports.load(tag.getCompound("chemical")));
+                    Ports.load(tag.getCompound("fluid")), Ports.load(tag.getCompound("chemical")), Stock.load(tag));
         } catch (IllegalArgumentException ignored) {
             return DEFAULT;
         }
@@ -175,11 +233,12 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
         energy.write(buf);
         fluid.write(buf);
         chemical.write(buf);
+        stock.write(buf);
     }
 
     public static GooRoute read(FriendlyByteBuf buf) {
         return new GooRoute(buf.readEnum(Mode.class), Port.read(buf), Port.read(buf),
                 buf.readEnum(Distribution.class), buf.readShort(), buf.readShort(),
-                Ports.read(buf), Ports.read(buf), Ports.read(buf));
+                Ports.read(buf), Ports.read(buf), Ports.read(buf), Stock.read(buf));
     }
 }

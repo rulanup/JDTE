@@ -11,6 +11,7 @@ import com.jdte.common.blockentities.GooRoute;
 import com.jdte.common.blockentities.GooRoute.Mode;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blockentities.GooRoute.Medium;
+import com.jdte.common.blockentities.GooRoute.Stock;
 import com.jdte.common.blockentities.GooRoute.Ports;
 import com.jdte.common.containers.GooControllerContainer;
 import com.jdte.common.network.data.GooNetworkPayload.Apply;
@@ -63,7 +64,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private final Key[] sides = new Key[2];
     private List<Row> visible = List.of();
     private EditBox search;
-    private Key edit, policy, rank;
+    private Key edit, policy, rank, ingredients;
+    private Stock stock = Stock.EMPTY;
     private Distribution distribution = Distribution.ROUND_ROBIN;
     private int priority, order;
     private boolean labeling;
@@ -240,6 +242,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             media[i] = key(right + x, 82, end - x - 2, 18, label(type), () -> switchMedium(type));
         }
         for (int port = 0; port < 2; port++) initPort(port);
+        ingredients = key(right + 23, portTop(0) + 4, editorWidth - 113, 17, text("ingredients"), () -> open(DialogType.STOCK));
+        ingredients.setTooltip(Tooltip.create(text("stock_hint")));
         int split = editorWidth * 55 / 100;
         policy = key(right, footer - 23, split, 19, Component.empty(), () -> open(DialogType.POLICY)).glyph(Icon.ROUTE);
         rank = key(right + split + 2, footer - 23, editorWidth - split - 2, 19, text("rank"),
@@ -295,6 +299,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private void setFilter(int i, ResourceLocation filter) {
         var port = ports[i];
         ports[i] = new Port(port.channel(), port.side(), filter);
+        if (i == 0 && filter != null) stock = Stock.EMPTY;
     }
 
     private void switchMedium(Medium type) {
@@ -310,7 +315,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
     private GooRoute route() {
         return new GooRoute(draft, lines[0][0], lines[0][1], distribution, priority, order,
-                pair(Medium.ENERGY), pair(Medium.FLUID), pair(Medium.CHEMICAL));
+                pair(Medium.ENERGY), pair(Medium.FLUID), pair(Medium.CHEMICAL), stock);
     }
 
     private Component deviceName(Row row) {
@@ -347,6 +352,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         inherit = row != null && row.inherit();
         var original = row == null ? GooRoute.DEFAULT : row.route();
         draft = original.mode();
+        stock = original.stock();
         distribution = original.distribution();
         priority = original.priority();
         order = original.order();
@@ -483,6 +489,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             tab.setTooltip(Tooltip.create((available & (1 << type.ordinal())) == 0 ? text("missing", label(type)) : text("medium_hint", label(type))));
         }
         boolean portAvailable = active && (available & (1 << medium.ordinal())) != 0;
+        ingredients.visible = medium == Medium.ITEM;
+        ingredients.active = active && portAvailable;
+        ingredients.chosen = !stock.ingredients().isEmpty();
         edit.active = active && menu.status() != Status.CONFLICT && menu.status() != Status.OVERFLOW;
         policy.active = rank.active = canRoute;
         policy.setMessage(label(distribution));
@@ -593,7 +602,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         for (int i = 0; i < 2; i++) {
             int y = portTop(i);
             int x = right + editorWidth - 24;
-            g.drawString(font, text(i == 0 ? "in" : "out"), right + 22, y + 8, ACCENTS[i], false);
+            if (i != 0 || medium != Medium.ITEM) {
+                g.drawString(font, text(i == 0 ? "in" : "out"), right + 22, y + 8, ACCENTS[i], false);
+            }
             if (medium != Medium.ITEM) continue;
             boolean hover = sides[i].active && inside(mx, my, x, y + 3, 19, 19);
             tile(g, x, y + 3, 19, 19, hover ? Skin.HOVER : Skin.INSET);
@@ -730,8 +741,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         if (popup) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 400);
-            if (dialog != null) dialog.render(g, mx, my, partialTick);
-            else if (picker >= 0) drawInventory(g, mx, my);
+            if (picker >= 0) drawInventory(g, mx, my);
+            else if (dialog != null) dialog.render(g, mx, my, partialTick);
             else drawFaces(g, mx, my);
             g.pose().popPose();
             return;
@@ -745,7 +756,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         if (inside(mx, my, 36, 0, imageWidth - 210, 34)) g.renderTooltip(font, text("summary", menu.rows().size(), menu.links()), mx, my);
         if (inside(mx, my, imageWidth - 174, 0, 66, 34)) g.renderTooltip(font, text("rate_hint", menu.peak()), mx, my);
         for (int i = 0; i < 2; i++) {
-            if (inside(mx, my, right, portTop(i), editorWidth - 88, 22)) g.renderTooltip(font, text("channel_hint"), mx, my);
+            if ((i != 0 || medium != Medium.ITEM) && inside(mx, my, right, portTop(i), editorWidth - 88, 22)) g.renderTooltip(font, text("channel_hint"), mx, my);
             if (medium == Medium.ITEM && inside(mx, my, right + editorWidth - 24, portTop(i) + 3, 19, 19)) {
                 var item = ports[i].filter();
                 var name = item == null ? text("any") : BuiltInRegistries.ITEM.get(item).getDefaultInstance().getHoverName();
@@ -773,7 +784,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         x = localX(x);
         y = localY(y);
         refresh();
-        if (dialog != null) {
+        if (dialog != null && picker < 0) {
             dialog.mouseClicked(x, y, button);
             return true;
         }
@@ -782,7 +793,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             int index = inventoryIndex(x, y);
             if (index >= 0 && button == 0) {
                 var stack = minecraft.player.getInventory().getItem(index);
-                if (!stack.isEmpty()) setFilter(picker, BuiltInRegistries.ITEM.getKey(stack.getItem()));
+                if (!stack.isEmpty()) {
+                    var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                    if (dialog != null) dialog.ingredient(id);
+                    else setFilter(picker, id);
+                }
             }
             picker = -1;
             return true;
@@ -832,7 +847,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
     @Override public boolean keyPressed(int key, int scan, int mods) {
         refresh();
-        if (dialog != null) {
+        if (dialog != null && picker < 0) {
             dialog.keyPressed(key, scan, mods);
             return true;
         }
@@ -887,7 +902,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         return dialog == null ? super.mouseDragged(x, y, button, dx, dy) : dialog.mouseDragged(x, y, button, dx, dy);
     }
 
-    private enum DialogType { LABEL, POLICY, RANK }
+    private enum DialogType { LABEL, POLICY, RANK, STOCK }
 
     private void open(DialogType type) {
         setFocused(null);
@@ -901,19 +916,24 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private final int x = imageWidth / 2 - 111;
         private final int y;
         private final int dialogHeight;
-        private EditBox alias, priorityBox, orderBox;
+        private EditBox alias, priorityBox, orderBox, sets;
+        private final EditBox[] counts = new EditBox[Stock.LIMIT];
+        private final ResourceLocation[] items = new ResourceLocation[Stock.LIMIT];
+        private final Key[] choices = new Key[Stock.LIMIT];
+        private int ingredientSlot;
         private int color;
         private Key save;
         private final Key[] swatches = new Key[17];
 
         Dialog(DialogType type) {
             super(text(switch (type) {
+                case STOCK -> "stock_title";
                 case LABEL -> "edit";
                 case POLICY -> "policy";
                 case RANK -> "rank_title";
             }));
             this.type = type;
-            dialogHeight = type == DialogType.POLICY ? 178 : 144;
+            dialogHeight = type == DialogType.STOCK ? 202 : type == DialogType.POLICY ? 178 : 144;
             y = (imageHeight - dialogHeight) / 2;
         }
 
@@ -939,6 +959,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     option.setTooltipDelay(Duration.ofMillis(450));
                     option.setTooltip(Tooltip.create(text(value.name().toLowerCase(Locale.ROOT) + "_hint")));
                 }
+                return;
+            }
+            if (type == DialogType.STOCK) {
+                initStock();
                 return;
             }
             button(10, 115, 98, Component.translatable("gui.cancel"), this::onClose);
@@ -974,6 +998,64 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
         }
 
+        private void initStock() {
+            button(10, 174, 98, Component.translatable("gui.cancel"), this::onClose);
+            save = button(114, 174, 98, Component.translatable("gui.done"), this::confirm);
+            save.chosen = true;
+            int k = 0;
+            for (var item : stock.ingredients().keySet()) items[k++] = item;
+            for (int i = 0; i < Stock.LIMIT; i++) {
+                int slot = i;
+                int top = 29 + 24 * i;
+                choices[i] = button(10, top, 108, text("choose"), () -> {
+                    ingredientSlot = slot;
+                    picker = 0;
+                    setFocused(null);
+                });
+                counts[i] = field(121, top, 66, text("quantity"));
+                counts[i].setMaxLength(10);
+                counts[i].setFilter(s -> s.matches("[0-9]{0,10}"));
+                counts[i].setValue(items[i] == null ? "1" : stock.ingredients().get(items[i]).toString());
+                counts[i].setResponder(s -> validateStock());
+                button(191, top, 21, text("clear"), () -> {
+                    ingredientSlot = slot;
+                    ingredient(null);
+                }).glyph(Icon.CLOSE);
+            }
+            sets = number(127, stock.sets(), false);
+            sets.setResponder(s -> validateStock());
+            validateStock();
+        }
+
+        private void ingredient(ResourceLocation id) {
+            items[ingredientSlot] = id;
+            validateStock();
+        }
+
+        private Stock plan() {
+            var recipe = new java.util.LinkedHashMap<ResourceLocation, Integer>();
+            for (int i = 0; i < items.length; i++) {
+                if (items[i] == null) continue;
+                String count = counts[i].getValue();
+                if (count.isEmpty() || Long.parseLong(count) > Integer.MAX_VALUE
+                        || recipe.put(items[i], Integer.parseInt(count)) != null) return null;
+            }
+            if (recipe.isEmpty()) return Stock.EMPTY;
+            if (sets.getValue().isEmpty()) return null;
+            return new Stock(recipe, Integer.parseInt(sets.getValue()));
+        }
+
+        private void validateStock() {
+            for (int i = 0; i < items.length; i++) {
+                var name = items[i] == null ? text("choose") : BuiltInRegistries.ITEM.get(items[i]).getDefaultInstance().getHoverName();
+                choices[i].setMessage(Component.literal(shorten(name.getString(), 99)));
+                choices[i].setTooltip(Tooltip.create(name));
+                counts[i].active = items[i] != null;
+            }
+            var recipe = plan();
+            save.active = recipe != null && recipe.valid();
+        }
+
         private void setColor(int index) {
             color = index;
             for (var swatch : swatches) swatch.chosen = swatch.dye == index;
@@ -992,7 +1074,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
         private void confirm() {
             if (save == null || !save.active) return;
-            if (type == DialogType.LABEL) {
+            if (type == DialogType.STOCK) {
+                stock = plan();
+                if (!stock.ingredients().isEmpty()) setFilter(0, null);
+            } else if (type == DialogType.LABEL) {
                 labeling = pending = true;
                 sentAt = menu.snapshots();
                 PacketDistributor.sendToServer(new Apply(menu.containerId, revision, List.copyOf(selected),
@@ -1029,6 +1114,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     var colorName = swatches[color].getMessage();
                     g.drawString(font, colorName, left + 210 - font.width(colorName), top + 55, BASE, false);
                 }
+            } else if (type == DialogType.STOCK) {
+                g.drawString(font, text("sets"), left + 10, top + 132, EDGE, false);
+                g.drawString(font, text(save.active ? "plan" : "invalid_plan"), left + 10, top + 155, save.active ? BASE : 0xff982115, false);
             } else if (type == DialogType.RANK) {
                 g.drawString(font, text("order_value"), left + 10, top + 34, EDGE, false);
                 g.drawString(font, text("order_hint"), left + 10, top + 53, BASE, false);

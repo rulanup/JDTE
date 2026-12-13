@@ -52,6 +52,33 @@ public final class GooNetworkGameTests {
         helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(offset))), route, false), "Rejected valid port");
     }
 
+    @GameTest(template = "solar_empty")
+    public static void maintainIngredients(GameTestHelper helper) {
+        var core = setup(helper);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        var target = (Container) helper.getBlockEntity(CORE.east(4));
+        source.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        source.setItem(1, new ItemStack(Items.COAL, 64));
+        source.setItem(2, new ItemStack(Items.STONE, 64));
+        target.setItem(4, new ItemStack(Items.IRON_INGOT, 5));
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        var plan = new GooRoute.Stock(java.util.Map.of(BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT), 3,
+                BuiltInRegistries.ITEM.getKey(Items.COAL), 2), 4);
+        var route = new GooRoute(GooRoute.Mode.LOGISTICS, FIRST, GooRoute.OFF, Distribution.EVEN, 0, 0,
+                GooRoute.CLOSED, GooRoute.CLOSED, GooRoute.CLOSED, plan);
+        helper.assertTrue(route.equals(GooRoute.load(route.save())), "Lost recipe on reload");
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(4))), route, false), "Invalid plan");
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(target.countItem(Items.IRON_INGOT) == 12 && target.countItem(Items.COAL) == 8, "Wrong ratio");
+            target.setItem(4, ItemStack.EMPTY);
+        });
+        helper.runAfterDelay(22, () -> {
+            helper.assertTrue(target.countItem(Items.IRON_INGOT) == 12 && target.countItem(Items.COAL) == 8
+                    && target.countItem(Items.STONE) == 0 && source.countItem(Items.COAL) == 56, "Bad restock");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 180)
     public static void distributionPolicies(GameTestHelper helper) {
         var level = helper.getLevel();
