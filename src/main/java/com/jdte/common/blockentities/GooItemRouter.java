@@ -37,6 +37,8 @@ final class GooItemRouter {
     private static final long SLICE_NANOS = 750_000L;
     private final List<Device> sources = new ArrayList<>();
     private final Map<Integer, Channel> destinations = new HashMap<>();
+    private final Map<Integer, List<Device>> suppliers = new HashMap<>();
+    private long remainingNanos;
     private int nextSource;
     private int probes;
     private int batches;
@@ -102,7 +104,8 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
-        int number;
+        int number, virtualTicks;
+        private int supplierCursor;
         GooRoute route;
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
         private final IItemHandler[] meInputs;
@@ -195,7 +198,10 @@ final class GooItemRouter {
     void add(Device device) {
         var route = device.route;
         if (!route.logistics() || device.faces.isEmpty()) return;
-        if (route.output().channel() > 0) sources.add(device);
+        if (route.output().channel() > 0) {
+            sources.add(device);
+            suppliers.computeIfAbsent(route.output().channel(), ignored -> new ArrayList<>()).add(device);
+        }
         if (route.input().channel() > 0) {
             destinations.computeIfAbsent(route.input().channel(), ignored -> new Channel()).add(device);
         }
@@ -212,6 +218,7 @@ final class GooItemRouter {
     }
 
     long pulse(ServerLevel level) {
+        remainingNanos = 0;
         if (sources.isEmpty() || destinations.isEmpty()) return 0;
         long now = level.getGameTime();
         deadline = System.nanoTime() + SLICE_NANOS;
@@ -237,7 +244,39 @@ final class GooItemRouter {
                 from.retryAt = now + from.misses;
             }
         }
+        remainingNanos = deadline - System.nanoTime();
         return moved;
+    }
+
+    // Share the native tick's time, probes and commit budget. Visit only this machine and its supply line.
+    long service(ServerLevel level, Device machine) {
+        if (remainingNanos <= 0 || probes >= MAX_PROBES || batches >= MAX_BATCHES) return 0;
+        deadline = System.nanoTime() + remainingNanos;
+        moved = 0;
+        drain(level, machine, 36);
+        var feeds = suppliers.get(machine.route.input().channel());
+        if (feeds != null) {
+            for (int i = 0; i < Math.min(4, feeds.size()) && probes < MAX_PROBES; i++) {
+                var supplier = feeds.get(machine.supplierCursor);
+                machine.supplierCursor = (machine.supplierCursor + 1) % feeds.size();
+                if (supplier != machine) drain(level, supplier, 12);
+            }
+        }
+        remainingNanos = deadline - System.nanoTime();
+        return moved;
+    }
+
+    private void drain(ServerLevel level, Device source, int limit) {
+        int line = source.route.output().channel();
+        var channel = destinations.get(line);
+        if (channel == null || line == source.route.input().channel() || !source.available(level)) return;
+        for (int i = 0; i < limit && batches < MAX_BATCHES && probe(); i++) {
+            long before = moved;
+            transfer(level, source, channel);
+            if (moved == before) break;
+            source.misses = 0;
+            source.retryAt = 0;
+        }
     }
 
     private void transfer(ServerLevel level, Device from, Channel channel) {

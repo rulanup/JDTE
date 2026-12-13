@@ -2,6 +2,7 @@ package com.jdte.common.blockentities;
 
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.common.manager.GooLinkManager;
 import com.jdte.common.acceleration.MotherRockAccelerationHelper;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
@@ -141,6 +142,8 @@ public final class UltimateTimeWandTargetRuntime {
         }
 
         int executed = 0;
+        var controller = GooLinkManager.controller(level, pos);
+        int serviced = 0;
         int idleStreak = 0;
         for (; executed < requestedTicks && !blockEntity.isRemoved(); executed++) {
             if (blockEntity instanceof BaseMachineBE machine) {
@@ -160,6 +163,13 @@ public final class UltimateTimeWandTargetRuntime {
                 }
             }
             ticker.tick(level, pos, blockEntity.getBlockState(), blockEntity);
+            if (controller != null && executed + 1 - serviced >= 128 && !blockEntity.isRemoved()) {
+                controller.accelerated(level, pos, 128);
+                serviced = executed + 1;
+            }
+        }
+        if (controller != null && executed > serviced && !blockEntity.isRemoved()) {
+            controller.accelerated(level, pos, executed - serviced);
         }
         return new Result(executed, true, false, null);
     }

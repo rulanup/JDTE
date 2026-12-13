@@ -1,6 +1,8 @@
 package com.jdte.common.manager;
 
 import com.jdte.common.blocks.GooCoating;
+import com.jdte.common.blockentities.GooControllerBE;
+import java.lang.ref.WeakReference;
 import com.jdte.setup.JDTEAttachments;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -22,6 +24,27 @@ public final class GooLinkManager {
     private static final Direction[] SIDES = Direction.values();
     private final Set<BlockPos> infected = new HashSet<>();
     private long revision;
+    private final Map<BlockPos, WeakReference<GooControllerBE>> routes = new HashMap<>();
+
+    public static void bind(ServerLevel level, BlockPos pos, GooControllerBE controller) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return;
+        var routes = chunk.getData(JDTEAttachments.GOO_LINKS).routes;
+        routes.put(pos, new WeakReference<>(controller));
+    }
+
+    public static GooControllerBE controller(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return null;
+        var links = chunk.getExistingDataOrNull(JDTEAttachments.GOO_LINKS.get());
+        if (links == null) return null;
+        var reference = links.routes.get(pos);
+        return reference == null ? null : reference.get();
+    }
+
+    public static void unbind(ServerLevel level, BlockPos pos, GooControllerBE owner) {
+        if (controller(level, pos) == owner) level.getChunkAt(pos).getData(JDTEAttachments.GOO_LINKS).routes.remove(pos);
+    }
 
     public static void invalidate(ServerLevel level, BlockPos pos) {
         var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);

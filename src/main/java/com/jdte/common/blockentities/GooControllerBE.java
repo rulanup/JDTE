@@ -47,6 +47,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final Set<BlockPos> dirtyFaces = new LinkedHashSet<>();
     private final Set<BlockPos> boosted = new LinkedHashSet<>();
     private final Set<BlockPos> suppressed = new LinkedHashSet<>();
+    private final Set<BlockPos> routed = new LinkedHashSet<>();
     private GooItemRouter router = new GooItemRouter();
     private GooLinkManager.Network network;
     private Status status = Status.ONLINE;
@@ -257,7 +258,31 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         updateRouting();
     }
 
+    private void detachRoutes() {
+        if (level instanceof ServerLevel server) {
+            for (var pos : routed) GooLinkManager.unbind(server, pos, this);
+        }
+        routed.clear();
+    }
+
+    @Override public void setRemoved() {
+        detachRoutes();
+        super.setRemoved();
+    }
+
+    void accelerated(ServerLevel server, BlockPos pos, int ticks) {
+        if (isRemoved() || lastTick != server.getGameTime() || status != Status.ONLINE || !routed.contains(pos)) return;
+        var device = devices.get(pos);
+        device.virtualTicks += ticks;
+        if (device.virtualTicks < 128) return;
+        device.virtualTicks %= 128;
+        if (network != null && network.valid(server) && !server.hasNeighborSignal(worldPosition)) {
+            traffic[sample] += router.service(server, device);
+        }
+    }
+
     private void updateRouting() {
+        detachRoutes();
         boosted.clear();
         suppressed.clear();
         router = new GooItemRouter();
@@ -266,6 +291,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             var route = device.route;
             var pos = device.pos;
             router.add(device);
+            if (level instanceof ServerLevel server && route.logistics() && status != Status.CONFLICT) {
+                routed.add(pos);
+                GooLinkManager.bind(server, pos, this);
+            }
             if (route.accelerates() && device.canAccelerate) boosted.add(pos);
             if (route.mode() == GooRoute.Mode.LOGISTICS) suppressed.add(pos);
         }
@@ -301,6 +330,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        detachRoutes();
         network = null;
         rules.clear();
         devices.clear();
