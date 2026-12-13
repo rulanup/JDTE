@@ -1,6 +1,8 @@
 package com.jdte.client.screens;
 
 import com.jdte.JDTE;
+import com.jdte.client.GooNetworkOverlay;
+import com.jdte.client.GooNetworkOverlay.View;
 import com.jdte.common.blockentities.GooControllerBE.Row;
 import com.jdte.common.blockentities.GooControllerBE.Status;
 import com.jdte.common.blockentities.GooRoute;
@@ -50,6 +52,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private final Key[] sides = new Key[2];
     private List<Row> visible = List.of();
     private EditBox search;
+    private Key locate, highlight, network, hide;
     private Key same, all, apply, reset, previous, next, activity, inheritance, clear;
     private Mode draft = Mode.MONITOR;
     private int generation = -1, revision = -1;
@@ -159,6 +162,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             page = 0;
             filter();
         });
+        locate = viewKey(0, "locate", View.SELECTED);
+        highlight = viewKey(1, "highlight", View.ALL);
+        network = viewKey(2, "network", View.NETWORK);
+        hide = viewKey(3, "hide", View.OFF);
         previous = key(LEFT, footer, 14, 19, Component.literal("<"), () -> page--);
         next = key(LEFT + 53, footer, 14, 19, Component.literal(">"), () -> page++);
         int group = (listWidth - 73) / 2;
@@ -181,6 +188,15 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         apply.chosen = true;
         filter();
         refresh();
+    }
+
+    private Key viewKey(int index, String name, View view) {
+        var button = key(imageWidth - 104 + index * 24, 7, 22, 21, text(name), () -> {
+            GooNetworkOverlay.show(menu, view, selected);
+            if (view != View.OFF) onClose();
+        });
+        button.setTooltip(Tooltip.create(text(name + "_hint")));
+        return button;
     }
 
     private int portTop(int port) { return 89 + port * 53 + (imageHeight - 226) * (port + 1) / 3; }
@@ -314,6 +330,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 boolean applied = pending && selected.stream().allMatch(pos -> menu.row(pos) != null && menu.row(pos).route().equals(route()));
                 pending = false;
                 revision = menu.revision();
+                GooNetworkOverlay.refresh(menu);
                 selected.removeIf(pos -> menu.row(pos) == null);
                 if (selected.isEmpty()) select(visible.isEmpty() ? null : visible.getFirst());
                 else restore();
@@ -332,6 +349,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         next.active = page + 1 < pages();
         var first = primary();
         boolean active = first != null && !pending;
+        var view = GooNetworkOverlay.view(menu);
+        locate.active = active;
+        highlight.active = network.active = !menu.rows().isEmpty() && !pending;
+        locate.chosen = view == View.SELECTED;
+        highlight.chosen = view == View.ALL;
+        network.chosen = view == View.NETWORK;
         all.active = !pending && !visible.isEmpty();
         same.active = all.active && active;
         boolean canBoost = active, canRoute = active, singleType = active;
@@ -419,14 +442,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         int status = menu.status() == Status.ONLINE ? MINT : 0xffffb36d;
         plate(g, 36, 21, 5, 5, status);
         g.drawString(font, label(menu.status()), 45, 19, status, false);
-        int end = imageWidth - 11;
+        int end = imageWidth - 112;
         g.drawString(font, text("peak"), end - font.width(text("peak")), 7, MUTED, false);
         g.drawString(font, rate(), end - font.width(rate()), 19, MINT, false);
         var summary = text("summary", menu.rows().size(), menu.links());
         if (font.width(summary) > end - 78 - Math.max(36 + font.width(title), 45 + font.width(label(menu.status())))) {
             summary = Component.literal(menu.rows().size() + " / " + menu.links());
         }
-        g.drawString(font, summary, end - 73 - font.width(summary), 13, WHITE, false);
+        if (end - 73 - font.width(summary) > 42 + font.width(title)) {
+            g.drawString(font, summary, end - 73 - font.width(summary), 13, WHITE, false);
+        }
         g.fill(end - 64, 8, end - 63, 26, EDGE);
         peerPort = -1;
         for (int i = 0; i < 2; i++) {
@@ -580,8 +605,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             g.renderComponentTooltip(font, List.of(deviceName(row), Component.literal(row.pos().toShortString()),
                     text(row.canAccelerate() ? "speed_yes" : "speed_no"), text("multi")), mx, my);
         }
-        if (inside(mx, my, imageWidth - 165, 0, 92, 34)) g.renderTooltip(font, text("summary", menu.rows().size(), menu.links()), mx, my);
-        if (inside(mx, my, imageWidth - 73, 0, 73, 34)) g.renderTooltip(font, text("rate_hint", menu.peak()), mx, my);
+        if (inside(mx, my, 36, 0, imageWidth - 210, 34)) g.renderTooltip(font, text("summary", menu.rows().size(), menu.links()), mx, my);
+        if (inside(mx, my, imageWidth - 174, 0, 66, 34)) g.renderTooltip(font, text("rate_hint", menu.peak()), mx, my);
         for (int i = 0; i < 2; i++) {
             if (inside(mx, my, right, portTop(i), editorWidth - 88, 22)) g.renderTooltip(font, text("channel_hint"), mx, my);
             if (inside(mx, my, right + editorWidth - 24, portTop(i) + 3, 19, 19)) {

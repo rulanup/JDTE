@@ -1,4 +1,12 @@
 {
+  "jdte.screen.goo.locate": "定位",
+  "jdte.screen.goo.locate_hint": "定位选中设备并显示编号",
+  "jdte.screen.goo.highlight": "全亮",
+  "jdte.screen.goo.highlight_hint": "高亮整个网络的所有设备",
+  "jdte.screen.goo.network": "透视",
+  "jdte.screen.goo.network_hint": "网络透视 · 对准设备查看通道连线和方向",
+  "jdte.screen.goo.hide": "清除",
+  "jdte.screen.goo.hide_hint": "取消全部高亮和透视",
   "jdte.screen.goo.sources": "通道 %s · 另有 %s 个输出端",
   "jdte.screen.goo.targets": "通道 %s · 另有 %s 个输入端",
   "jdte.screen.goo.reset": "还原",

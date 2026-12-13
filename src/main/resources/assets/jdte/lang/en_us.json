@@ -1,4 +1,12 @@
 {
+  "jdte.screen.goo.locate": "Pin",
+  "jdte.screen.goo.locate_hint": "Locate selected devices by code",
+  "jdte.screen.goo.highlight": "All",
+  "jdte.screen.goo.highlight_hint": "Highlight every device on this network",
+  "jdte.screen.goo.network": "Map",
+  "jdte.screen.goo.network_hint": "Network view. Aim at a device to see its configured paths.",
+  "jdte.screen.goo.hide": "Off",
+  "jdte.screen.goo.hide_hint": "Clear all highlights and network lines",
   "jdte.screen.goo.sources": "Line %s · %s other outputs",
   "jdte.screen.goo.targets": "Line %s · %s other inputs",
   "jdte.screen.goo.reset": "Reset",
