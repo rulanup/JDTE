@@ -376,6 +376,12 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     void accelerated(ServerLevel server, BlockPos pos, int ticks) {
         if (isRemoved() || lastTick != server.getGameTime() || status != Status.ONLINE || !routed.contains(pos)) return;
         var device = devices.get(pos);
+        // A 512x request consists of 511 virtual ticks and one native tick. Count the
+        // native tick once, even when a target gets multiple work-queue slices.
+        if (device.lastAccelerated != lastTick) {
+            device.lastAccelerated = lastTick;
+            device.virtualTicks++;
+        }
         device.virtualTicks += ticks;
         if (device.virtualTicks < 128) return;
         device.virtualTicks %= 128;

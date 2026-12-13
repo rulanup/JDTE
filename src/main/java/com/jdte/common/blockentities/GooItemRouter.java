@@ -32,7 +32,7 @@ final class GooItemRouter {
     private static final ResourceLocation ME_INTERFACE = ResourceLocation.parse("ae2:interface");
     private static final int SOURCE_WINDOW = 32;
     private static final int TARGET_WINDOW = 16;
-    private static final int MAX_PROBES = 4096;
+    private static final int MAX_PROBES = 16384;
     private static final int MAX_BATCHES = 512;
     private static final long SLICE_NANOS = 750_000L;
     private final List<Device> sources = new ArrayList<>();
@@ -150,8 +150,11 @@ final class GooItemRouter {
         final Block block;
         final boolean canAccelerate;
         int number, virtualTicks, faceMask;
+        long lastAccelerated = Long.MIN_VALUE;
         boolean emptyEnergy;
         private int supplierCursor;
+        private int productiveFace = -1;
+        private Channel refill;
         GooRoute route;
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces;
         private final Device owner;
@@ -229,6 +232,8 @@ final class GooItemRouter {
         void resetRouting() {
             pending = null;
             supplierCursor = 0;
+            productiveFace = -1;
+            refill = null;
             emptyEnergy = false;
             java.util.Arrays.fill(offered, 0);
             java.util.Arrays.fill(sent, 0);
@@ -405,23 +410,39 @@ final class GooItemRouter {
 
     private void servicePorts(ServerLevel level, Device machine) {
         for (var resource : resources.values()) resource.service(level, machine);
-        drain(level, machine, 36);
+        drain(level, machine, 36, null);
         var feeds = suppliers.get(machine.route.input().channel());
         if (feeds != null) {
             for (int i = 0; i < Math.min(4, feeds.size()) && probes < MAX_PROBES; i++) {
                 var supplier = feeds.get(machine.supplierCursor);
                 machine.supplierCursor = (machine.supplierCursor + 1) % feeds.size();
-                if (supplier != machine) drain(level, supplier, 12);
+                if (supplier == machine) continue;
+                // A machine that just consumed its buffer can be refilled directly. Keep the
+                // regular source cursor and the priority of filtered receivers intact.
+                Channel target = null;
+                var line = destinations.get(machine.route.input().channel());
+                if (line != null && supplier.route.distribution() == Distribution.ROUND_ROBIN
+                        && line.filtered.isEmpty() && line.groups.isEmpty()) {
+                    if (machine.refill == null) {
+                        machine.refill = new Channel();
+                        machine.refill.add(machine);
+                    }
+                    target = machine.refill;
+                }
+                drain(level, supplier, 12, target);
             }
         }
     }
 
-    private void drain(ServerLevel level, Device source, int limit) {
+    private void drain(ServerLevel level, Device source, int limit, Channel refill) {
         int line = source.route.output().channel();
-        var channel = destinations.get(line);
+        var channel = refill == null ? destinations.get(line) : refill;
         if (channel == null || line == source.route.input().channel() || !source.available(level)) return;
         for (int i = 0; i < limit && batches < MAX_BATCHES && probe(); i++) {
             long before = moved;
+            // The regular pulse still rotates across all faces. In a short production
+            // burst, resume at the face that actually yielded output.
+            if (i == 0 && source.productiveFace >= 0 && source.pending == null) source.nextFace = source.productiveFace;
             transfer(level, source, channel);
             if (moved == before) break;
             source.misses = 0;
@@ -475,6 +496,7 @@ final class GooItemRouter {
                     return;
                 }
                 if (sent) {
+                    from.productiveFace = face;
                     // Stack-limited handlers may expose a huge reservoir behind a single slot.
                     // Drain short bursts, then let other item types and other faces take a turn.
                     if (size > 1 && from.repeatSlot < 7 && slot < source.getSlots()
