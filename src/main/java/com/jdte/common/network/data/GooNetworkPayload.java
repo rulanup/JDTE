@@ -132,17 +132,17 @@ public final class GooNetworkPayload {
     }
 
     public record Channel(int menuId, int revision, List<BlockPos> selection, GooRoute.Medium medium,
-                          boolean outgoing, int number) implements CustomPacketPayload {
+                          int outputs, int number) implements CustomPacketPayload {
         public static final Type<Channel> TYPE = new Type<>(JDTE.id("goo_channel"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Channel> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.menuId);
             buf.writeVarInt(p.revision);
             POSITIONS.encode(buf, p.selection);
             buf.writeEnum(p.medium);
-            buf.writeBoolean(p.outgoing);
+            buf.writeVarInt(p.outputs);
             buf.writeByte(p.number);
         }, buf -> new Channel(buf.readVarInt(), buf.readVarInt(), POSITIONS.decode(buf),
-                buf.readEnum(GooRoute.Medium.class), buf.readBoolean(), buf.readUnsignedByte()));
+                buf.readEnum(GooRoute.Medium.class), buf.readVarInt(), buf.readUnsignedByte()));
 
         @Override public Type<Channel> type() { return TYPE; }
 
