@@ -148,6 +148,28 @@ public final class GooNetworkGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "solar_empty")
+    public static void sharedWireFilter(GameTestHelper helper) {
+        var core = setup(helper);
+        var pos = helper.absolutePos(CORE.east());
+        var furnace = helper.absolutePos(CORE.east(3));
+        var chest = helper.absolutePos(CORE.east(4));
+        var filter = GooFilter.exact(List.of(BuiltInRegistries.ITEM.getKey(Items.COAL)));
+        var a = new GooWire(pos, furnace, GooRoute.Medium.ITEM, null, null, filter);
+        var b = new GooWire(pos, chest, GooRoute.Medium.ITEM, null, null, filter);
+        helper.assertTrue(core.wire(core.revision(), List.of(a, b), false, true), "Group failed");
+        int id = core.wires().getFirst().group();
+        helper.assertTrue(id > 0 && core.wires().getLast().group() == id, "Separate filters");
+        var saved = core.saveWithoutMetadata(helper.getLevel().registryAccess());
+        core.loadWithComponents(saved, helper.getLevel().registryAccess());
+        helper.assertTrue(core.wires().getFirst().group() == id && core.wires().getLast().filter().equals(filter), "Reload");
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(core.wire(core.revision(), List.of(a), true), "Branch deletion");
+            helper.assertTrue(core.wires().size() == 1 && core.wires().getFirst().samePair(b), "Wrong branch");
+            helper.succeed();
+        });
+    }
+
     private static final BlockPos CORE = new BlockPos(1, 1, 1);
     private static final Port FIRST = new Port(1, null, null);
     private static final Port SECOND = new Port(2, null, null);

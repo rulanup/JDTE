@@ -9,7 +9,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit, Direction entry,
-                      GooFilter filter) {
+                      GooFilter filter, int group) {
+    public GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit, Direction entry, GooFilter filter) {
+        this(from, to, medium, exit, entry, filter, 0);
+    }
+
+    public GooWire grouped(int id) { return new GooWire(from, to, medium, exit, entry, filter, id); }
+
     public GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit, Direction entry, List<ResourceLocation> items) {
         this(from, to, medium, exit, entry, GooFilter.exact(items));
     }
@@ -29,6 +35,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         buf.writeNullable(exit, FriendlyByteBuf::writeEnum);
         buf.writeNullable(entry, FriendlyByteBuf::writeEnum);
         filter.write(buf);
+        buf.writeVarInt(group);
     }
 
     public static GooWire read(FriendlyByteBuf buf) {
@@ -37,7 +44,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         var medium = buf.readEnum(Medium.class);
         var exit = buf.readNullable(b -> b.readEnum(Direction.class));
         var entry = buf.readNullable(b -> b.readEnum(Direction.class));
-        return new GooWire(from, to, medium, exit, entry, GooFilter.read(buf));
+        return new GooWire(from, to, medium, exit, entry, GooFilter.read(buf), buf.readVarInt());
     }
 
     CompoundTag save(BlockPos origin) {
@@ -48,6 +55,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         if (exit != null) tag.putString("exit", exit.name());
         if (entry != null) tag.putString("entry", entry.name());
         filter.save(tag);
+        if (group > 0) tag.putInt("group", group);
         return tag;
     }
 
@@ -59,7 +67,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
             for (int i = 0; i < size; i++) items.add(ResourceLocation.parse(tag.getString("item" + i)));
             return new GooWire(origin.offset(BlockPos.of(tag.getLong("from"))), origin.offset(BlockPos.of(tag.getLong("to"))),
                     Medium.valueOf(tag.getString("type")), tag.contains("exit") ? Direction.valueOf(tag.getString("exit")) : null,
-                    tag.contains("entry") ? Direction.valueOf(tag.getString("entry")) : null, tag.contains("filters") ? GooFilter.load(tag) : GooFilter.exact(items));
+                    tag.contains("entry") ? Direction.valueOf(tag.getString("entry")) : null, tag.contains("filters") ? GooFilter.load(tag) : GooFilter.exact(items), tag.getInt("group"));
         } catch (IllegalArgumentException | net.minecraft.ResourceLocationException invalid) {
             return null;
         }

@@ -68,6 +68,7 @@
   "jdte.screen.goo.paste_hint": "Ctrl+V · 替换所选设备的设置及直连线路",
   "jdte.screen.goo.copy_changed": "源设备已变更，请重新复制",
   "jdte.screen.goo.cut_hint": "Delete / Backspace · 断开所选连线",
+  "jdte.screen.goo.bundle": "共用过滤 · %s 条连线",
   "jdte.screen.goo.overview": "节点编辑",
   "jdte.screen.goo.overview_hint": "拖线连接设备，框选批量配置",
   "jdte.screen.goo.space": "节点编辑",

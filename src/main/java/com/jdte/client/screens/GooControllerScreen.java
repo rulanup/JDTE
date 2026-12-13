@@ -977,13 +977,37 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         boolean existing;
         private int editRevision, waiting = -1;
         private GooWire hoverWire;
+        private final Map<Integer, List<GooWire>> bundles = new HashMap<>();
+        private int bundleRevision = -1;
+
+        private List<GooWire> siblings(GooWire wire) {
+            var bundle = bundles.get(wire.group());
+            return bundle == null ? List.of(wire) : bundle;
+        }
+
+        private void drawBundle(GuiGraphics g, List<GooWire> wires, int ink) {
+            if (wires.size() < 2 || wires.getFirst().medium() != type) return;
+            boolean outgoing = wires.getFirst().from().equals(wires.getLast().from());
+            int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE;
+            int right = Integer.MIN_VALUE, low = Integer.MIN_VALUE;
+            for (var wire : wires) {
+                var point = nodes.get(outgoing ? wire.to() : wire.from());
+                if (point == null) return;
+                left = Math.min(left, point.x - 59);
+                right = Math.max(right, point.x + 59);
+                top = Math.min(top, point.y - 27);
+                low = Math.max(low, point.y + 28);
+            }
+            g.fill(left, top, right, low, (ink & 0xffffff) | 0x10000000);
+            g.renderOutline(left, top, right - left, low - top, (ink & 0xffffff) | 0x99000000);
+        }
         private final Set<GooWire> selectedWires = new LinkedHashSet<>();
 
         private void disconnectSelection() {
             if (waiting >= 0 || selectedWires.isEmpty()) return;
             waiting = menu.snapshots();
             PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Connect(
-                    menu.containerId, menu.revision(), List.copyOf(selectedWires), true));
+                    menu.containerId, menu.revision(), List.copyOf(selectedWires), true, false));
         }
 
         private void removeSelection() {
@@ -1038,6 +1062,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private void update() {
             if (snapshot != menu.updates()) {
                 snapshot = menu.updates();
+                if (bundleRevision != menu.revision()) {
+                    bundleRevision = menu.revision();
+                    bundles.clear();
+                    for (var wire : menu.wires()) {
+                        if (wire.group() > 0 && menu.row(wire.from()) != null && menu.row(wire.to()) != null)
+                            bundles.computeIfAbsent(wire.group(), id -> new java.util.ArrayList<>()).add(wire);
+                    }
+                }
                 production = new GooProductionLines(menu.rows());
                 for (var wire : menu.wires()) {
                     var from = menu.row(wire.from());
@@ -1222,6 +1254,21 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             for (int i = 0; i < 4; i++) plate(g, tx - 3 - i, ty - i, 1, 2 + i * 2, color);
         }
 
+        private GooWire badgeAt(int x, int y) {
+            for (var wire : menu.wires()) {
+                if (wire.medium() != type) continue;
+                var bundle = bundles.get(wire.group());
+                if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
+                if (a == null || b == null) continue;
+                int bx = (a.x + b.x) / 2;
+                int by = b.x - a.x < 122 ? Math.min(a.y, b.y) - 26 : (a.y + b.y) / 2 + 10;
+                if (Math.abs(x - bx) <= 10 && Math.abs(y - by) <= 10) return wire;
+            }
+            return null;
+        }
+
         private void drawSpace(GuiGraphics g, int mx, int my) {
             var hover = node(mx, my);
             hoverWire = null;
@@ -1235,6 +1282,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             g.pose().translate(cx(), cy(), 0);
             g.pose().scale(zoom, zoom, 1);
             int x = worldX(mx), y = worldY(my);
+            for (var bundle : bundles.values()) drawBundle(g, bundle, ink);
             for (var wire : menu.wires()) {
                 if (wire.medium() != type) continue;
                 var a = nodes.get(wire.from());
@@ -1246,12 +1294,29 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 int color = selectedWires.contains(wire) ? GREEN
                         : related && selectedWires.isEmpty() ? ink : 0xff64696b;
                 cable(g, a.x + 52, a.y + 10, b.x - 52, b.y + 10, color);
+            }
+            // Draw badges after all branches so a crossing cannot cover the shared editor.
+            for (var wire : menu.wires()) {
+                if (wire.medium() != type) continue;
+                var bundle = bundles.get(wire.group());
+                if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
+                if (a == null || b == null) continue;
+                int color = selectedWires.contains(wire) ? GREEN : ink;
                 int bx = (a.x + b.x) / 2, by = (a.y + b.y) / 2 + 10;
                 if (b.x - a.x < 122) by = Math.min(a.y, b.y) - 26;
+                if (bx < worldX(10) - 12 || bx > worldX(imageWidth - 10) + 12
+                        || by < worldY(36) - 12 || by > worldY(bottom) + 12) continue;
                 boolean over = Math.abs(x - bx) <= 10 && Math.abs(y - by) <= 10;
                 if (over) hoverWire = wire;
                 plate(g, bx - 10, by - 10, 20, 20, over ? WHITE : color);
                 plate(g, bx - 9, by - 9, 18, 18, EDGE);
+                if (bundle != null && bundle.size() > 1) {
+                    String count = "×" + bundle.size();
+                    plate(g, bx - 9, by + 10, font.width(count) + 4, 11, EDGE);
+                    g.drawString(font, count, bx - 7, by + 12, color, false);
+                }
                 if (wire.filter().empty()) icon(g, Icon.EDIT, bx - 8, by - 8, true);
                 else {
                     g.renderItem(BuiltInRegistries.ITEM.get(wire.filter().icon()).getDefaultInstance(), bx - 8, by - 8);
@@ -1302,8 +1367,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
             if (menu.rows().isEmpty()) centered(g, text("empty"), 16, cy(), imageWidth - 32, MUTED);
             g.disableScissor();
-            if (hoverWire != null && hover == null) hint = text("edit_wire", menu.row(hoverWire.from()).label().code(),
-                    menu.row(hoverWire.to()).label().code());
+            if (hoverWire != null && hover == null) {
+                int count = siblings(hoverWire).size();
+                hint = count > 1 ? text("bundle", count)
+                        : text("edit_wire", menu.row(hoverWire.from()).label().code(), menu.row(hoverWire.to()).label().code());
+            }
         }
 
         private void group(GuiGraphics g, GooProductionLines.Group machines,
@@ -1421,7 +1489,13 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             for (var wire : menu.wires()) {
                 if (wire.medium() == type && sources.contains(wire.from()) && targets.contains(wire.to())) {
                     connected.add(sources.size() == 1 ? wire.to() : wire.from());
-                    if (hasShiftDown()) changes.add(wire);
+                    if (hasShiftDown()) {
+                        if (sources.size() == 1 && targets.size() == 1) {
+                            edit(siblings(wire));
+                            return;
+                        }
+                        changes.add(wire);
+                    }
                 }
             }
             for (var from : sources) for (var to : targets) {
@@ -1429,13 +1503,27 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     changes.add(new GooWire(from, to, type, null, null, List.of()));
                 }
             }
+            if (!hasShiftDown() && sources.size() + targets.size() > 2 && !connected.isEmpty()) {
+                var existingLinks = menu.wires().stream().filter(w -> w.medium() == type
+                        && sources.contains(w.from()) && targets.contains(w.to())).toList();
+                var first = existingLinks.getFirst();
+                if (existingLinks.stream().anyMatch(w -> !first.filter().equals(w.filter())
+                        || first.exit() != w.exit() || first.entry() != w.entry())) {
+                    var all = new java.util.ArrayList<>(existingLinks);
+                    all.addAll(changes);
+                    edit(all);
+                    return;
+                }
+                changes.replaceAll(w -> new GooWire(w.from(), w.to(), type, first.exit(), first.entry(), first.filter()));
+                changes.addAll(existingLinks);
+            }
             if (changes.isEmpty()) return;
             if (hasShiftDown()) {
                 edit(changes);
             } else {
                 waiting = menu.snapshots();
                 PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Connect(
-                        menu.containerId, menu.revision(), changes, false));
+                        menu.containerId, menu.revision(), changes, false, changes.size() > 1));
             }
         }
 
@@ -1463,7 +1551,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             var changes = editing.stream().map(w -> new GooWire(w.from(), w.to(), type, exit, entry, rules)).toList();
             waiting = menu.snapshots();
             PacketDistributor.sendToServer(new com.jdte.common.network.data.GooNetworkPayload.Connect(
-                    menu.containerId, editRevision, changes, remove));
+                    menu.containerId, editRevision, changes, remove, changes.size() > 1));
             editing = List.of();
         }
 
@@ -1532,11 +1620,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (section == Page.SPACE) {
                 if (waiting >= 0) return true;
                 var row = node(mx, my);
+                hoverWire = row == null ? badgeAt(worldX(mx), worldY(my)) : null;
                 origin = row == null ? null : row.pos();
                 startX = lastX = mx;
                 startY = lastY = my;
                 if (button != 0) drag = Drag.PAN;
-                else if (row == null && hoverWire != null) edit(List.of(hoverWire));
+                else if (row == null && hoverWire != null) edit(siblings(hoverWire));
                 else if (row == null) drag = Drag.BOX;
                 else {
                     selectedWires.clear();

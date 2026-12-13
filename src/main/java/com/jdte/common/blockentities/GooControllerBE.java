@@ -144,6 +144,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     }
 
     public boolean wire(int expected, List<GooWire> changes, boolean remove) {
+        return wire(expected, changes, remove, false);
+    }
+
+    public boolean wire(int expected, List<GooWire> changes, boolean remove, boolean bundle) {
         if (!(level instanceof ServerLevel server) || changes.isEmpty() || changes.size() > (remove ? GooWire.LIMIT : GooLinkManager.MAX_LINKS)) return false;
         var positions = new LinkedHashSet<BlockPos>();
         record Pair(BlockPos from, BlockPos to, GooRoute.Medium type) {}
@@ -160,7 +164,19 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         if (!validSelection(expected, List.copyOf(positions))) return false;
         var next = new ArrayList<>(wires);
         next.removeIf(w -> keys.contains(new Pair(w.from(), w.to(), w.medium())));
-        if (!remove) next.addAll(changes);
+        if (!remove) {
+            int id = 0;
+            if (bundle && changes.size() > 1) {
+                var first = changes.getFirst();
+                boolean sameSource = changes.stream().allMatch(w -> first.from().equals(w.from()));
+                boolean sameTarget = changes.stream().allMatch(w -> first.to().equals(w.to()));
+                if (!sameSource && !sameTarget) return false;
+                var occupied = new BitSet();
+                for (var w : next) if (w.group() > 0 && w.group() <= GooWire.LIMIT) occupied.set(w.group());
+                id = occupied.nextClearBit(1);
+            }
+            for (var w : changes) next.add(w.grouped(id));
+        }
         if (next.size() > GooWire.LIMIT) return false;
         wires.clear();
         wires.addAll(next);

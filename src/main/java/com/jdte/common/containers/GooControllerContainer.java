@@ -136,7 +136,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
                 || !packet.changes().stream().allMatch(w -> devices.containsKey(w.from()) && devices.containsKey(w.to())
                     && player.level().mayInteract(player, w.from()) && player.level().mayInteract(player, w.to()))
-                || !controller.wire(revision, packet.changes(), packet.remove())) {
+                || !controller.wire(revision, packet.changes(), packet.remove(), packet.bundle())) {
             player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
         }
         revision = -1;
