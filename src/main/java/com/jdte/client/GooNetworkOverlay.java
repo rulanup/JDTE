@@ -43,13 +43,15 @@ public final class GooNetworkOverlay {
                     .setDepthTestState(RenderStateShard.NO_DEPTH_TEST).setCullState(RenderStateShard.NO_CULL)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY).createCompositeState(false));
+    private static final int MAX_LABELS = 128, MAX_LINKS = 128;
+    private static final int RANGE_SQR = 96 * 96;
     private static final int INPUT = 0x63f49a, OUTPUT = 0xc99aff;
     private static final Map<BlockPos, Marker> markers = new LinkedHashMap<>();
     private static final List<Marker> visible = new ArrayList<>();
     private static final List<Link> links = new ArrayList<>();
     private static final Matrix4f projection = new Matrix4f();
     private static final Vector4f screen = new Vector4f();
-    private static final int[] left = new int[128], right = new int[128], midY = new int[128];
+    private static final int[] left = new int[MAX_LABELS], right = new int[MAX_LABELS], midY = new int[MAX_LABELS];
     private static int count;
     private static Marker highlighted;
     private static Vec3 eye;
@@ -75,6 +77,7 @@ public final class GooNetworkOverlay {
         visible.clear();
         links.clear();
         highlighted = null;
+        eye = null;
         selection = Set.of();
         origin = anchor = focus = null;
         view = View.OFF;
@@ -97,6 +100,8 @@ public final class GooNetworkOverlay {
     public static void refresh(GooControllerContainer menu) {
         if (view(menu) == View.OFF) return;
         markers.clear();
+        visible.clear();
+        highlighted = null;
         links.clear();
         focus = null;
         var inputs = new Endpoints();
@@ -186,7 +191,8 @@ public final class GooNetworkOverlay {
             clear();
             return;
         }
-        var pointed = mc.hitResult instanceof BlockHitResult hit && markers.containsKey(hit.getBlockPos()) ? hit.getBlockPos() : anchor;
+        var pointed = mc.hitResult instanceof BlockHitResult hit && markers.containsKey(hit.getBlockPos())
+                ? hit.getBlockPos() : anchor;
         if (view == View.NETWORK) focus(pointed);
         var camera = event.getCamera();
         eye = camera.getPosition();
@@ -201,7 +207,7 @@ public final class GooNetworkOverlay {
         float pulse = (float) (.72 + .22 * Math.sin(level.getGameTime() * .22));
         for (var marker : markers.values()) {
             var pos = marker.row.pos();
-            if (eye.distanceToSqr(marker.center) > 96 * 96 || !event.getFrustum().isVisible(marker.box)
+            if (eye.distanceToSqr(marker.center) > RANGE_SQR || !event.getFrustum().isVisible(marker.box)
                     || !present(level, marker)) continue;
             if (pos.equals(pointed) || markers.size() == 1) highlighted = marker;
             else visible.add(marker);
@@ -212,10 +218,10 @@ public final class GooNetworkOverlay {
         int drawn = 0;
         double phase = (level.getGameTime() % 24 + event.getPartialTick().getGameTimeDeltaPartialTick(false)) / 24.0;
         for (var link : links) {
-            if (drawn >= 128) break;
+            if (drawn >= MAX_LINKS) break;
             var a = link.source.center;
             var b = link.target.center;
-            if (eye.distanceToSqr(a) > 96 * 96 || eye.distanceToSqr(b) > 96 * 96
+            if (eye.distanceToSqr(a) > RANGE_SQR || eye.distanceToSqr(b) > RANGE_SQR
                     || !present(level, link.source) || !present(level, link.target)) continue;
             segment(lines, pose, a, b, 0x9966dfff);
             segment(lines, pose, a.lerp(b, phase * .83), a.lerp(b, phase * .83 + .17), 0xffffffff);
@@ -233,27 +239,51 @@ public final class GooNetworkOverlay {
         var g = event.getGuiGraphics();
         count = 0;
         if (highlighted != null) drawLabel(g, highlighted, true);
+        else if (view == View.SELECTED && markers.size() == 1) {
+            var marker = markers.get(anchor);
+            if (marker != null && eye.distanceToSqr(marker.center) > RANGE_SQR) drawLabel(g, marker, true);
+            else if (marker != null && present(mc.level, marker)) direction(g, marker);
+        }
         for (var marker : visible) {
             if (count == left.length) break;
             drawLabel(g, marker, false);
         }
     }
 
+    private static void direction(GuiGraphics g, Marker marker) {
+        var center = marker.center;
+        projection.transform(screen.set((float) (center.x - eye.x), (float) (center.y - eye.y), (float) (center.z - eye.z), 1));
+        boolean horizontal = screen.w < 0 || Math.abs(screen.x) > Math.abs(screen.y);
+        String arrow = horizontal ? (screen.x < 0 ? "←" : "→") : (screen.y < 0 ? "↓" : "↑");
+        String title = arrow + "  " + marker.code + "  " + Math.round(eye.distanceTo(center)) + " m";
+        int half = Minecraft.getInstance().font.width(title) / 2 + 4;
+        int x = horizontal ? (screen.x < 0 ? half + 6 : g.guiWidth() - half - 6) : g.guiWidth() / 2;
+        int y = horizontal ? g.guiHeight() / 2 : (screen.y < 0 ? g.guiHeight() - 70 : 36);
+        background(g, x, y, half, 0xeb21421b);
+        g.drawCenteredString(Minecraft.getInstance().font, title, x, y - 4, 0xffffffff);
+    }
+
     private static void drawLabel(GuiGraphics g, Marker marker, boolean detail) {
         var font = Minecraft.getInstance().font;
         var center = marker.center;
         projection.transform(screen.set((float) (center.x - eye.x), (float) (center.y - eye.y), (float) (center.z - eye.z), 1));
-        if (screen.w <= 0) return;
+        if (screen.w <= 0) {
+            if (view == View.SELECTED && markers.size() == 1) direction(g, marker);
+            return;
+        }
         int x = Math.round((1 + screen.x / screen.w) * g.guiWidth() / 2);
-        int y = Math.round((1 - screen.y / screen.w) * g.guiHeight() / 2) - 6;
+        int y = Math.round((1 - screen.y / screen.w) * g.guiHeight() / 2) - 10;
         int w = font.width(marker.code) / 2 + 3;
-        if (x < w || x > g.guiWidth() - w || y < 6 || y > g.guiHeight() - 6) return;
+        if (x < w || x > g.guiWidth() - w || y < 6 || y > g.guiHeight() - 6) {
+            if (view == View.SELECTED && markers.size() == 1) direction(g, marker);
+            return;
+        }
         for (int i = 0; i < count; i++) {
             if (x + w >= left[i] && x - w <= right[i] && Math.abs(y - midY[i]) < 13) return;
         }
         if (detail) {
-            String description = font.plainSubstrByWidth(marker.detail, g.guiWidth() - 64).strip()
-                    + "  " + Math.round(eye.distanceTo(center)) + " m";
+            String name = font.plainSubstrByWidth(marker.detail, g.guiWidth() - 64);
+            String description = (name.isEmpty() ? "" : name + "  ") + Math.round(eye.distanceTo(center)) + " m";
             int half = font.width(description) / 2 + 3;
             int dx = Math.clamp(x, half, g.guiWidth() - half);
             int dy = y > 21 ? y - 15 : y + 15;
