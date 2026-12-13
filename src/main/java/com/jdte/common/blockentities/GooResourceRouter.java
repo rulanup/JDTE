@@ -69,10 +69,20 @@ final class GooResourceRouter<H, S> {
     private final class Endpoint {
         final Device device;
         final Map<Direction, BlockCapabilityCache<H, Direction>> faces = new EnumMap<>(Direction.class);
-        int sourceFace, targetFace, tank, supplier, nextTarget;
+        int sourceFace, targetFace, tank, supplier, nextTarget, priorityOffset;
         long lastSent = Long.MIN_VALUE;
 
+        private Targets direct;
+
         Endpoint(Device device) { this.device = device; }
+
+        Targets direct() {
+            if (direct == null) {
+                direct = new Targets();
+                direct.devices.add(device);
+            }
+            return direct;
+        }
 
         H handler(ServerLevel level, Direction side) {
             if ((medium.faces(device.faceMask) & (1 << side.ordinal())) == 0) return null;
@@ -106,7 +116,17 @@ final class GooResourceRouter<H, S> {
         remaining--;
         var from = sources.get(cursor);
         cursor = (cursor + 1) % sources.size();
-        send(level, from);
+        // A single power supply commonly drives a whole row of machines. Give it a bounded
+        // pass over receivers, then resume at the next source even when there is more demand.
+        var route = from.device.route;
+        var targets = inputs.get(route.output(medium).channel());
+        if (targets != null) {
+            boolean split = route.distribution() == Distribution.EVEN || route.distribution() == Distribution.BALANCE;
+            int attempts = split ? 1 : Math.min(16, targets.devices.size());
+            for (int i = 0; i < attempts; i++) {
+                if (!send(level, from)) break;
+            }
+        }
         return remaining > 0;
     }
 
@@ -119,14 +139,22 @@ final class GooResourceRouter<H, S> {
         for (int i = 0; i < Math.min(4, feeds.size()) && budget.probe(); i++) {
             var from = feeds.get(endpoint.supplier);
             endpoint.supplier = (endpoint.supplier + 1) % feeds.size();
-            if (from != endpoint && send(level, from)) break;
+            if (from == endpoint) continue;
+            // In round-robin mode refill the machine that just consumed its buffer. Leave
+            // the native pass's cursor intact so slower receivers keep their regular turns.
+            if (from.device.route.distribution() == Distribution.ROUND_ROBIN) {
+                if (send(level, from, endpoint.direct())) break;
+            } else if (send(level, from)) break;
         }
     }
 
     private boolean send(ServerLevel level, Endpoint from) {
+        return send(level, from, inputs.get(from.device.route.output(medium).channel()));
+    }
+
+    private boolean send(ServerLevel level, Endpoint from, Targets targets) {
         var device = from.device;
         var out = device.route.output(medium);
-        var targets = inputs.get(out.channel());
         if (targets == null || !device.available(level) || from.lastSent == level.getGameTime()
                 && out.channel() == device.route.input(medium).channel()) return false;
         var pending = budget.controller.deferred(medium, device.pos);
@@ -135,10 +163,12 @@ final class GooResourceRouter<H, S> {
             return api.amount(stack) > 0 && distribute(level, from, null, stack, targets);
         }
         int start = out.side() == null ? from.sourceFace : out.side().ordinal();
+        H previousSource = null;
         for (int i = 0; i < (out.side() == null ? 6 : 1) && budget.probe(); i++) {
             int index = (start + i) % 6;
             var source = from.handler(level, SIDES[index]);
-            if (source == null) continue;
+            if (source == null || source == previousSource) continue;
+            previousSource = source;
             int size = api.tanks(source);
             for (int t = 0; t < Math.min(16, size) && budget.probe(); t++) {
                 int tank = from.tank % size;
@@ -169,6 +199,7 @@ final class GooResourceRouter<H, S> {
         long count = api.amount(stack);
         // Rotate large groups in bounded windows so planning cannot consume the entire tick.
         int window = split ? Math.min(size, 16) : size;
+        int groupStart = -1, groupEnd = -1;
         for (int i = 0; i < window; i++) {
             int index = (start + i) % size;
             if (!budget.probe()) {
@@ -176,21 +207,35 @@ final class GooResourceRouter<H, S> {
                 else from.nextTarget = index;
                 return false;
             }
-            var to = endpoints.get(candidates.get(index));
+            int candidate = index;
+            if (policy == Distribution.PRIORITY) {
+                if (index < groupStart || index >= groupEnd) {
+                    groupStart = index;
+                    groupEnd = index + 1;
+                    int rank = candidates.get(index).route.priority();
+                    while (groupEnd < size && candidates.get(groupEnd).route.priority() == rank) groupEnd++;
+                }
+                candidate = groupStart + Math.floorMod(index - groupStart + from.priorityOffset, groupEnd - groupStart);
+            }
+            var to = endpoints.get(candidates.get(candidate));
             if (to == from || !to.device.available(level)) continue;
             var side = to.device.route.input(medium).side();
             int face = side == null ? to.targetFace : side.ordinal();
+            H previousTarget = null;
             for (int f = 0; f < (side == null ? 6 : 1) && budget.probe(); f++) {
                 int next = (face + f) % 6;
                 var dest = to.handler(level, SIDES[next]);
-                if (dest == null || dest == source) continue;
+                if (dest == null || dest == source || dest == previousTarget) continue;
+                previousTarget = dest;
                 long room = api.insert(dest, stack, count, true);
                 if (room <= 0) continue;
                 to.targetFace = next;
                 if (!split) {
                     targets.cursor = (index + 1) % size;
                     from.nextTarget = 0;
-                    return commit(level, from, source, to, dest, stack, Math.min(room, count)) > 0;
+                    boolean sent = commit(level, from, source, to, dest, stack, Math.min(room, count)) > 0;
+                    if (sent && policy == Distribution.PRIORITY) from.priorityOffset++;
+                    return sent;
                 }
                 long stock = 0;
                 if (policy == Distribution.BALANCE) {
