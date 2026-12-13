@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -65,7 +67,7 @@ public final class GooLinkManager {
         }
     }
 
-    public static Network discover(ServerLevel level, BlockPos start, java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> controller) {
+    public static Network discover(ServerLevel level, BlockPos start, Predicate<BlockState> controller) {
         var result = new Network();
         var seen = new HashSet<BlockPos>();
         var queue = new ArrayDeque<BlockPos>();

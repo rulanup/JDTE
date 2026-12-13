@@ -61,6 +61,7 @@ public final class GooNetworkGameTests {
         set(helper, core, 4, SECOND, GooRoute.OFF);
         var saved = core.saveWithoutMetadata(helper.getLevel().registryAccess());
         core.loadWithComponents(saved, helper.getLevel().registryAccess());
+        helper.runAfterDelay(6, () -> helper.getLevel().invalidateCapabilities(helper.absolutePos(CORE.east(3))));
         helper.runAfterDelay(14, () -> {
             helper.assertTrue(furnace.getItem(0).getCount() == 7 && barrel.getItem(0).getCount() == 2,
                     "Filter or top insertion failed after restoring routes " + core.rows() + " " + furnace.getItem(0));

@@ -9,8 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -29,6 +29,7 @@ final class GooItemRouter {
         GooRoute route;
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
         int nextTarget;
+        int nextFace;
         final int[] nextExtract = new int[SIDES.length];
         final int[] nextInsert = new int[SIDES.length];
         long lastTransfer = Long.MIN_VALUE;
@@ -38,11 +39,19 @@ final class GooItemRouter {
             this.block = level.getBlockState(pos).getBlock();
             this.route = route;
             canAccelerate = com.jdte.common.manager.ExtendedTimeAccelerationManager.canHostGoo(level, pos);
+            refreshFaces(level);
+        }
+
+        boolean refreshFaces(ServerLevel level) {
+            boolean changed = false;
             for (var side : SIDES) {
-                if (level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null) {
-                    faces.put(side, BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, level, pos, side));
-                }
+                boolean present = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null;
+                if (faces.containsKey(side) == present) continue;
+                if (present) faces.put(side, BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, level, pos, side));
+                else faces.remove(side);
+                changed = true;
             }
+            return changed;
         }
 
         boolean supports(GooRoute.Port port) {
@@ -84,11 +93,14 @@ final class GooItemRouter {
         var side = output.side();
         if (side == null && from.block instanceof AbstractFurnaceBlock) side = Direction.DOWN;
         int candidates = 0;
-        for (var face : from.faces.entrySet()) {
-            if (side != null && side != face.getKey()) continue;
-            var source = face.getValue().getCapability();
+        for (int f = 0; f < SIDES.length; f++) {
+            int faceIndex = from.nextFace;
+            from.nextFace = (faceIndex + 1) % SIDES.length;
+            if (side != null && side != SIDES[faceIndex]) continue;
+            var cache = from.faces.get(SIDES[faceIndex]);
+            if (cache == null) continue;
+            var source = cache.getCapability();
             if (source == null) continue;
-            int faceIndex = face.getKey().ordinal();
             int size = source.getSlots();
             for (int i = 0; i < Math.min(size, SLOT_WINDOW); i++) {
                 int slot = from.nextExtract[faceIndex] % size;
@@ -121,6 +133,7 @@ final class GooItemRouter {
                 var remainder = ItemStack.isSameItemSameComponents(actual, stack)
                         ? dest.insertItem(index, actual, false) : actual;
                 boolean moved = remainder.getCount() < count;
+                if (moved) to.nextInsert[face] = index;
                 if (!remainder.isEmpty()) {
                     // A modded handler can change between simulation and commit.
                     var rejected = source.insertItem(slot, remainder, false);

@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 
 public final class GooControllerBE extends BlockEntity implements TimeAcceleratorMachine, GooContributor {
     public enum Status { ONLINE, PAUSED, CONFLICT, OVERFLOW }
@@ -32,6 +33,8 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final Map<Block, GooRoute> templates = new HashMap<>();
     private final Map<BlockPos, Rule> rules = new HashMap<>();
     private final Map<BlockPos, GooItemRouter.Device> devices = new LinkedHashMap<>();
+    private final Map<BlockPos, ICapabilityInvalidationListener> listeners = new HashMap<>();
+    private final Set<BlockPos> dirtyFaces = new LinkedHashSet<>();
     private final Set<BlockPos> boosted = new LinkedHashSet<>();
     private final Set<BlockPos> suppressed = new LinkedHashSet<>();
     private GooItemRouter router = new GooItemRouter();
@@ -114,6 +117,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         lastTick = now;
         if (network == null || !network.valid(server)) rebuild(server);
         if (status == Status.CONFLICT || status == Status.OVERFLOW) return;
+        if (!dirtyFaces.isEmpty()) refreshDevices(server);
         status = server.hasNeighborSignal(worldPosition) ? Status.PAUSED : Status.ONLINE;
         if (status != Status.ONLINE) return;
         if (!boosted.isEmpty() || !suppressed.isEmpty()) {
@@ -122,15 +126,47 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         if ((now + worldPosition.asLong()) % 5 == 0) router.pulse(server);
     }
 
+    // Capability notifications can arrive during a transfer. Recheck at most eight positions next tick.
+    private void refreshDevices(ServerLevel server) {
+        boolean changed = false;
+        for (int i = 0; i < 8 && !dirtyFaces.isEmpty(); i++) {
+            var it = dirtyFaces.iterator();
+            var pos = it.next();
+            it.remove();
+            var device = devices.get(pos);
+            if (device == null) {
+                changed |= discoverDevice(server, pos, server.getBlockState(pos).getBlock());
+            } else if (device.refreshFaces(server)) {
+                if (device.faces.isEmpty() && !device.canAccelerate) devices.remove(pos);
+                changed = true;
+            }
+        }
+        if (changed) {
+            revision++;
+            updateRouting();
+        }
+    }
+
+    private boolean discoverDevice(ServerLevel server, BlockPos pos, Block block) {
+        var rule = rules.get(pos);
+        var route = rule != null && rule.block == block ? rule.route : templates.getOrDefault(block, GooRoute.DEFAULT);
+        var device = new GooItemRouter.Device(server, pos, route);
+        if (device.faces.isEmpty() && !device.canAccelerate) return false;
+        devices.put(pos, device);
+        return true;
+    }
+
     private void rebuild(ServerLevel server) {
         revision++;
         network = GooLinkManager.discover(server, worldPosition, state -> state.is(JDTEBlocks.GOO_CONTROLLER.get()));
         status = network.overflow() ? Status.OVERFLOW : Status.ONLINE;
         devices.clear();
-        boosted.clear();
-        suppressed.clear();
-        router = new GooItemRouter();
-        if (network.overflow()) return;
+        dirtyFaces.clear();
+        listeners.clear();
+        if (network.overflow()) {
+            updateRouting();
+            return;
+        }
         for (var pos : network.links()) {
             if (pos.equals(worldPosition)) continue;
             var block = server.getBlockState(pos).getBlock();
@@ -138,11 +174,17 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                 status = Status.CONFLICT;
                 continue;
             }
-            var rule = rules.get(pos);
-            var route = rule != null && rule.block == block ? rule.route : templates.getOrDefault(block, GooRoute.DEFAULT);
-            var device = new GooItemRouter.Device(server, pos, route);
-            if (device.faces.isEmpty() && !device.canAccelerate) continue;
-            devices.put(pos, device);
+            boolean device = discoverDevice(server, pos, block);
+            if (device || server.getBlockState(pos).hasBlockEntity()) {
+                var current = network;
+                ICapabilityInvalidationListener listener = () -> {
+                    if (isRemoved() || current != network) return false;
+                    dirtyFaces.add(pos);
+                    return true;
+                };
+                listeners.put(pos, listener);
+                server.registerCapabilityListener(pos, listener);
+            }
         }
         updateRouting();
     }
