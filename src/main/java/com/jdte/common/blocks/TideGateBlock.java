@@ -95,6 +95,12 @@ public final class TideGateBlock extends PhaseBlock implements LiquidBlockContai
 
     // Resolve through adjacent open frames without assigning a registry-dependent block state to every fluid.
     public static FluidState stream(Level level, BlockPos pos, BlockState state) {
+        return stream(level, level, pos, state);
+    }
+
+    // Section workers read only their block snapshot. The level supplies dimension-specific drop-off.
+    public static FluidState stream(Level level, BlockGetter view, BlockPos pos, BlockState state) {
+        if (state.getValue(WATER) < INLET) return state.getFluidState();
         int horizontal = 0;
         int outletDistance = -1;
         boolean falling = false;
@@ -109,8 +115,8 @@ public final class TideGateBlock extends PhaseBlock implements LiquidBlockContai
             }
             else if (++horizontal > 7) return Fluids.EMPTY.defaultFluidState();
             pos = pos.relative(face);
-            if (!level.hasChunkAt(pos)) return Fluids.EMPTY.defaultFluidState();
-            state = level.getBlockState(pos);
+            if (view == level && !level.hasChunkAt(pos)) return Fluids.EMPTY.defaultFluidState();
+            state = view.getBlockState(pos);
         }
         var inlet = state.getFluidState();
         if (inlet.isEmpty() || inlet.getType().isSame(Fluids.WATER) || !(inlet.getType() instanceof FlowingFluid flow))

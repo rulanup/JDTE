@@ -26,6 +26,13 @@ public abstract class CamouflageSectionMixin {
             + "Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;"
             + "Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;";
 
+    @ModifyExpressionValue(method = jdte$COMPILE, require = 1, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;"))
+    private net.minecraft.world.level.material.FluidState jdte$gate(net.minecraft.world.level.material.FluidState original,
+            @Local(argsOnly = true) RenderChunkRegion region, @Local(ordinal = 2) BlockPos pos, @Local BlockState state) {
+        return state.getBlock() instanceof com.jdte.common.blocks.TideGateBlock ? region.getFluidState(pos) : original;
+    }
+
     @Inject(method = jdte$COMPILE, at = @At("HEAD"), require = 1)
     private void jdte$collectPaint(CallbackInfoReturnable<SectionCompiler.Results> ci,
             @Local(argsOnly = true) SectionPos section, @Share("paint") LocalRef<CamouflageSection> paint) {

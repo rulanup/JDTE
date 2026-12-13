@@ -51,6 +51,8 @@
     "EntityAccelerationLivingEntityMixin"
   ],
   "client": [
+    "TideGateSurfaceMixin",
+    "TideGateRegionMixin",
     "CamouflageSectionMixin",
     "CamouflageDispatchMixin",
     "CamouflageFaceMixin",
