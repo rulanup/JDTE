@@ -25,7 +25,11 @@ public abstract class GooSpreadDisplayMixin {
             } else {
                 slot.addItemLike(input);
             }
-            builder.addSlot(RecipeIngredientRole.CATALYST, 29, 12).addItemStacks(display.view.goos());
+            var catalyst = builder.addSlot(RecipeIngredientRole.CATALYST, 29, 12);
+            catalyst.addItemStacks(display.view.goos());
+            if (display.view.supportsMorphFluid()) {
+                catalyst.addFluidStack(com.jdte.common.fluid.GooFluid.MORPH.source.get(), 1000);
+            }
             var result = builder.addSlot(RecipeIngredientRole.OUTPUT, 88, 12);
             var output = display.view.recipe().output();
             if (output instanceof net.minecraft.world.level.block.LiquidBlock) {

@@ -40,6 +40,31 @@ public final class GooFluidGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void flowingMorphGoo(GameTestHelper helper) {
+        var kind = GooFluid.MORPH;
+        var level = helper.getLevel();
+        var mixer = level.getRecipeManager().getAllRecipesFor(JDTERecipes.FLUID_MIXER_RECIPE_TYPE.get()).stream()
+                .map(holder -> holder.value()).filter(r -> r.output().is(kind.source.get())).findFirst().orElseThrow();
+        var goo = JDTEBlocks.MORPH_GOO.get().asItem().getDefaultInstance();
+        helper.assertTrue(mixer.matchesFluids(new FluidStack(Registration.POLYMORPHIC_FLUID_SOURCE.get(), 1000),
+                FluidStack.EMPTY, goo), "Morph goo mixer input");
+        var bucket = FluidUtil.getFilledBucket(mixer.resultFor(goo));
+        var stream = SOURCE.below();
+        helper.setBlock(stream.below(), Blocks.STONE);
+        helper.setBlock(stream.east(), Blocks.TINTED_GLASS);
+        helper.setBlock(stream.south(), Blocks.DIAMOND_ORE);
+        helper.setBlock(stream.west(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                ResourceLocation.parse("justdirethings:portal_fluid_block")));
+        helper.assertTrue(bucket.is(kind.bucket.get())
+                && kind.bucket.get().emptyContents(null, level, helper.absolutePos(SOURCE), null, bucket), "Morph bucket");
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(JDTEBlocks.PHASE_BLOCK.get(), stream.east());
+            helper.assertBlockPresent(JDTEBlocks.TIDE_GATE.get(), stream.west());
+            helper.assertBlockPresent(Blocks.DIAMOND_ORE, stream.south());
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void flowingContactAndEvaporation(GameTestHelper helper) {
         var target = SOURCE.below().east();
         helper.setBlock(target, Blocks.IRON_ORE);

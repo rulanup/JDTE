@@ -2,6 +2,7 @@ package com.jdte.client.jei.gelcatalysis;
 
 import com.jdte.client.MineralSurveyClientCache;
 import com.jdte.common.content.JDTEContentControl;
+import com.jdte.common.fluid.GooFluid;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
 import com.jdte.setup.JDTEBlocks;
@@ -63,7 +64,14 @@ public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe reci
                 eligible.add(goo);
             }
         }
+        if (supportsMorphFluid()) eligible.add(GooFluid.MORPH.bucket.get().getDefaultInstance());
         return eligible;
+    }
+
+    public boolean supportsMorphFluid() {
+        return recipe.tier() == GelCatalysisRecipe.MORPH
+                && JDTEContentControl.current().isBlockEnabled(JDTEBlocks.MORPH_GOO.get())
+                && JDTEContentControl.current().isItemEnabled(GooFluid.MORPH.bucket.get().getDefaultInstance());
     }
 
     public ItemStack output() {
