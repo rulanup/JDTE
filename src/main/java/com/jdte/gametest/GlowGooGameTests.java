@@ -3,6 +3,13 @@ package com.jdte.gametest;
 import com.jdte.JDTE;
 import com.jdte.common.blocks.GlowCoating;
 import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEItems;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,6 +22,39 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(JDTE.MODID)
 @PrefixGameTestTemplate(false)
 public final class GlowGooGameTests {
+    @GameTest(template = "solar_empty")
+    public static void glowBrush(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var stack = JDTEItems.GLOW_GOO_BRUSH.get().getDefaultInstance();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        var p = new BlockPos(2, 1, 2);
+        h.setBlock(p, Blocks.STONE);
+        h.setBlock(p.east(), Blocks.BARREL);
+        var barrel = h.getBlockEntity(p.east());
+        var start = h.absolutePos(p);
+        var end = start.east();
+        var chunk = level.getChunkAt(start);
+        GlowCoating.change(chunk, java.util.List.of(start), 9, start.above());
+        for (boolean erase : new boolean[]{false, true}) {
+            player.setShiftKeyDown(erase);
+            for (var pos : java.util.List.of(end, start)) {
+                var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+                stack.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+            }
+            h.assertTrue(GlowCoating.at(chunk, start) == (erase ? 9 : 15), "Lost overlapping light");
+            h.assertTrue(GlowCoating.at(level.getChunkAt(end), end) == (erase ? 0 : 15), "Barrel light");
+            h.assertTrue(h.getBlockEntity(p.east()) == barrel, "Barrel was replaced");
+            var saved = chunk.getData(com.jdte.setup.JDTEAttachments.GLOW_COATING).serializeNBT(level.registryAccess());
+            var restored = new GlowCoating();
+            restored.deserializeNBT(level.registryAccess(), saved);
+            h.assertTrue(restored.serializeNBT(level.registryAccess()).getLongArray("keys").length ==
+                    (erase ? 0 : chunk == level.getChunkAt(end) ? 2 : 1), "Wrong saved coatings");
+        }
+        GlowCoating.change(chunk, java.util.List.of(start), 0, start.above());
+        h.succeed();
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks=160)
     public static void glowSpread(GameTestHelper h) {
         var level = h.getLevel();

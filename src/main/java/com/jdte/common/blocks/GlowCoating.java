@@ -44,6 +44,11 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
         return sources != null && sources.containsKey(source.asLong());
     }
 
+    public static boolean isPainted(LevelChunk chunk, BlockPos pos) {
+        var data = chunk.getExistingDataOrNull(JDTEAttachments.GLOW_COATING.get());
+        return data != null && data.painted.containsKey(pos.asLong());
+    }
+
     public static void clear(LevelChunk chunk, BlockPos pos) {
         var data = chunk.getExistingDataOrNull(JDTEAttachments.GLOW_COATING.get());
         if (data == null) return;
@@ -59,10 +64,12 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
         var key = JDTEAttachments.GLOW_COATING;
         if (brightness == 0 && !chunk.hasData(key)) return 0;
         var data = chunk.getData(key);
+        int paintedChanges = 0;
         var changed = new it.unimi.dsi.fastutil.longs.LongArrayList();
         for (var pos : positions) {
             long packed = pos.asLong();
             if (source == null) {
+                if (data.painted.get(packed) != brightness) paintedChanges++;
                 if (brightness == 0) data.painted.remove(packed);
                 else data.painted.put(packed, (byte) brightness);
                 chunk.setUnsaved(true);
@@ -83,13 +90,13 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
             else data.lights.put(packed, (byte) value);
             changed.add(packed);
         }
-        if (changed.isEmpty()) return 0;
+        if (changed.isEmpty()) return paintedChanges;
         data.changes = changed.toLongArray();
         data.publish(chunk, data.changes);
         chunk.syncData(key);
         data.changes = new long[0];
         if (data.lights.isEmpty()) chunk.removeData(key);
-        return changed.size();
+        return source == null ? paintedChanges : changed.size();
     }
 
     @Override public CompoundTag serializeNBT(HolderLookup.Provider provider) {

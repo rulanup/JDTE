@@ -17,7 +17,7 @@ public final class ParasiticGooItem extends BlockItem {
         var pos = context.getClickedPos();
         if (player != null && player.mayBuild() && context.getLevel() instanceof ServerLevel level
                 && !ExtendedTimeAccelerationManager.canHostGoo(level, pos)) {
-            if (GooBrushItem.paint(level, player, pos, pos, false) != 1) return InteractionResult.FAIL;
+            if (com.jdte.setup.JDTEItems.GOO_BRUSH.get().paintArea(level, player, pos, pos, false) != 1) return InteractionResult.FAIL;
             context.getItemInHand().consume(1, player);
             player.displayClientMessage(Component.translatable("jdte.goo.painted", 1), true);
             return InteractionResult.CONSUME;

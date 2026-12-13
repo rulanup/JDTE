@@ -62,6 +62,7 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.GOO_CONTROLLER.get());
                 output.accept(JDTEItems.GLOW_GOO.get());
                 output.accept(JDTEItems.GOO_BRUSH.get());
+                output.accept(JDTEItems.GLOW_GOO_BRUSH.get());
                 output.accept(JDTEItems.GOO_TERMINAL.get());
                 output.accept(JDTEItems.MORPH_GOO.get());
                 output.accept(JDTEItems.PHASE_BLOCK.get());
