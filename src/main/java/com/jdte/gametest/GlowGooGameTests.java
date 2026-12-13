@@ -2,6 +2,7 @@ package com.jdte.gametest;
 
 import com.jdte.JDTE;
 import com.jdte.common.blocks.GlowCoating;
+import com.jdte.common.items.GooBrushItem;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.Direction;
@@ -34,6 +35,9 @@ public final class GlowGooGameTests {
         var barrel = h.getBlockEntity(p.east());
         var start = h.absolutePos(p);
         var end = start.east();
+        h.assertTrue(GooBrushItem.isArea(stack) && GooBrushItem.validSize(start.offset(63, 7, 0), start)
+                && !GooBrushItem.validSize(start.east(64), start)
+                && !GooBrushItem.validSize(start, start.offset(8, 7, 7)), "Brush preview limits");
         var chunk = level.getChunkAt(start);
         GlowCoating.change(chunk, java.util.List.of(start), 9, start.above());
         for (boolean erase : new boolean[]{false, true}) {

@@ -34,6 +34,17 @@ public final class GooBrushItem extends Item {
         return Mode.values()[Math.floorMod(stack.getOrDefault(JDTEDataComponents.BRUSH_MODE.get(), 0), Mode.values().length)];
     }
 
+    public static boolean isArea(ItemStack stack) {
+        return stack.getItem() instanceof GooBrushItem && mode(stack) == Mode.AREA;
+    }
+
+    public static boolean validSize(BlockPos a, BlockPos b) {
+        long x = Math.abs((long) a.getX() - b.getX()) + 1;
+        long y = Math.abs((long) a.getY() - b.getY()) + 1;
+        long z = Math.abs((long) a.getZ() - b.getZ()) + 1;
+        return x <= 64 && y <= 64 && z <= 64 && x * y * z <= 512;
+    }
+
     private static Component description(ItemStack stack) {
         return Component.translatable("jdte.goo.brush_" + mode(stack).name().toLowerCase(java.util.Locale.ROOT));
     }
@@ -86,9 +97,7 @@ public final class GooBrushItem extends Item {
     int paintArea(ServerLevel level, Player player, BlockPos first, BlockPos last, boolean erase) {
         var min = BlockPos.min(first, last);
         var max = BlockPos.max(first, last);
-        var size = max.subtract(min);
-        if (!level.isInWorldBounds(min) || !level.isInWorldBounds(max) || size.getX() >= 64 || size.getY() >= 64
-                || size.getZ() >= 64 || (size.getX() + 1) * (size.getY() + 1) * (size.getZ() + 1) > 512) return -1;
+        if (!level.isInWorldBounds(min) || !level.isInWorldBounds(max) || !validSize(min, max)) return -1;
         return paint(level, player, BlockPos.betweenClosed(min, max), erase);
     }
 

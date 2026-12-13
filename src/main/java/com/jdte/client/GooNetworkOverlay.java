@@ -34,7 +34,7 @@ import org.joml.Vector4f;
 /** Client-side view of the last controller snapshot. Lines represent configured routes, not individual transfers. */
 public final class GooNetworkOverlay {
     public enum View { OFF, SELECTED, ALL, NETWORK }
-    private static final RenderType LINES = RenderType.create("jdte_goo_links", DefaultVertexFormat.POSITION_COLOR_NORMAL,
+    static final RenderType LINES = RenderType.create("jdte_goo_links", DefaultVertexFormat.POSITION_COLOR_NORMAL,
             VertexFormat.Mode.LINES, 16384, RenderType.CompositeState.builder()
                     .setShaderState(RenderStateShard.RENDERTYPE_LINES_SHADER)
                     .setLineState(new RenderStateShard.LineStateShard(OptionalDouble.of(2.5)))
