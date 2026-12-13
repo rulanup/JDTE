@@ -39,6 +39,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -361,13 +362,20 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private void filter() {
         dirty = true;
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
+        boolean pinyin = !query.isEmpty() && ModList.get().isLoaded("jecharacters");
+        // A factory often has hundreds of identical names. Match each label once per query.
+        Map<String, Boolean> matches = new HashMap<>();
+        java.util.function.Predicate<String> contains = name -> !name.isEmpty() && matches.computeIfAbsent(name, key -> {
+            String lower = key.toLowerCase(Locale.ROOT);
+            return lower.contains(query) || pinyin && me.towdium.jecharacters.utils.Match.contains(lower, query);
+        });
         visible = menu.rows().stream().filter(row -> !movingOnly || row.moving()).filter(row -> query.isEmpty()
                 || row.label().code().contains(query)
-                || row.label().alias().toLowerCase(Locale.ROOT).contains(query)
-                || deviceName(row).getString().toLowerCase(Locale.ROOT).contains(query)
+                || contains.test(row.label().alias())
+                || contains.test(deviceName(row).getString())
                 || BuiltInRegistries.BLOCK.getKey(row.block()).toString().contains(query)
                 || row.pos().toShortString().contains(query)
-                || label(row.route().mode()).getString().toLowerCase(Locale.ROOT).contains(query)).toList();
+                || contains.test(label(row.route().mode()).getString())).toList();
         page = Math.clamp(page, 0, pages() - 1);
     }
 

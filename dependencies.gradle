@@ -23,6 +23,7 @@ dependencies {
 
     // HUD / overlay mods
     compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "curse.maven:just-enough-characters-250702:${jech_file}"
     testCompileOnly "maven.modrinth:jade:${jade_version}"
     testRuntimeOnly "maven.modrinth:jade:${jade_version}"
 
