@@ -34,6 +34,7 @@ public final class GooFlowManager {
     private final TreeMap<Long, LongOpenHashSet> expiry = new TreeMap<>();
     private final Long2ObjectOpenHashMap<ResourceLocation> painted = new Long2ObjectOpenHashMap<>();
     private final Map<LevelChunk, Map<Long, ResourceLocation>> paintBatch = new IdentityHashMap<>();
+    private final GlowFlowManager glow = new GlowFlowManager();
     private final ParasiticFlowManager parasites = new ParasiticFlowManager();
     private final TerrainFlowManager terrain = new TerrainFlowManager();
     private final GooContactHandler contacts = new GooContactHandler();
@@ -54,7 +55,7 @@ public final class GooFlowManager {
         } else {
             var chunk = level.getChunkAt(pos);
             var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
-            data.sources.remove(pos.asLong());
+            get(level).forget(pos.asLong(), data.sources.remove(pos.asLong()));
             data.flow.add(pos.asLong());
             chunk.setUnsaved(true);
             queue(level, pos);
@@ -86,16 +87,18 @@ public final class GooFlowManager {
 
     private void forget(long key, @Nullable Source source) {
         if (source == null) return;
+        glow.detach(source, pending);
         var group = expiry.get(source.expires());
         if (group != null && group.remove(key) && group.isEmpty()) expiry.remove(source.expires());
     }
 
     public static void remove(ServerLevel level, BlockPos pos) {
+        var manager = get(level);
+        long key = pos.asLong();
+        manager.glow.remove(level, key);
         var chunk = level.getChunkAt(pos);
         if (!chunk.hasData(JDTEAttachments.GOO_FLOWS)) return;
         var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
-        var manager = get(level);
-        long key = pos.asLong();
         manager.pending.remove(key);
         manager.painted.remove(key);
         manager.forget(key, data.sources.remove(key));
@@ -106,7 +109,13 @@ public final class GooFlowManager {
 
     public void chunkChanged(LevelChunk chunk, boolean loaded) {
         var data = chunk.getData(JDTEAttachments.GOO_FLOWS);
-        if (!loaded) terrain.unload(chunk);
+        if (!loaded) {
+            terrain.unload(chunk);
+            if (!glow.isEmpty() && chunk.getLevel() instanceof ServerLevel server) {
+                for (long key : data.sources.keySet()) glow.remove(server, key);
+                for (long key : data.flow) glow.remove(server, key);
+            }
+        }
         for (var entry : data.sources.long2ObjectEntrySet()) {
             long key = entry.getLongKey();
             if (loaded) track(key, entry.getValue());
@@ -212,7 +221,7 @@ public final class GooFlowManager {
             } else remove(level, pos);
         }
         int budget = Math.min(CONTACT_BUDGET, pending.size());
-        for (int i = 0; i < budget; i++) {
+        for (int i = 0; i < budget && !pending.isEmpty(); i++) {
             var pos = BlockPos.of(pending.removeFirstLong());
             if (!level.hasChunkAt(pos)) continue;
             var state = level.getBlockState(pos);
@@ -223,11 +232,19 @@ public final class GooFlowManager {
             if (block.kind == GooFluid.LIFE) continue;
             var origin = upstream(level, pos, block.kind);
             if (origin == null) {
+                if (block.kind == GooFluid.GLOW) glow.remove(level, pos.asLong());
                 level.scheduleTick(pos, state.getFluidState().getType(), 1);
                 continue;
             }
             var source = sourceAt(level, origin);
-            if (source == null || source.expires() <= now || !source.contents().is(block.kind.source.get())) continue;
+            if (source == null || source.expires() <= now || !source.contents().is(block.kind.source.get())) {
+                if (block.kind == GooFluid.GLOW) glow.remove(level, pos.asLong());
+                continue;
+            }
+            if (block.kind == GooFluid.GLOW) {
+                glow.touch(level, pos, source);
+                continue;
+            }
             if (block.kind == GooFluid.TERRAIN) {
                 terrain.enter(level, pos, source);
                 continue;

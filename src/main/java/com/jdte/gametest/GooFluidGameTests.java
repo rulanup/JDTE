@@ -40,6 +40,26 @@ public final class GooFluidGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void flowingGlowGoo(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var target = SOURCE.below().east();
+        helper.setBlock(target, Blocks.STONE);
+        helper.setBlock(SOURCE.below().below(), Blocks.GLASS);
+        var pos = helper.absolutePos(target);
+        var kind = GooFluid.GLOW;
+        var bucket = kind.bucket.get().getDefaultInstance();
+        bucket.set(JDTEDataComponents.GOO_TIME.get(), 30);
+        helper.assertTrue(kind.bucket.get().emptyContents(null, level, helper.absolutePos(SOURCE), null, bucket), "Glow bucket");
+        helper.runAfterDelay(15, () -> helper.assertTrue(com.jdte.common.blocks.GlowCoating.at(level.getChunkAt(pos), pos) == 15,
+                "Flow did not illuminate adjacent stone"));
+        helper.runAfterDelay(92, () -> {
+            helper.assertBlockPresent(Blocks.STONE, target);
+            helper.assertTrue(com.jdte.common.blocks.GlowCoating.at(level.getChunkAt(pos), pos) == 0, "Light remained after evaporation");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void flowingMorphGoo(GameTestHelper helper) {
         var kind = GooFluid.MORPH;
         var level = helper.getLevel();
