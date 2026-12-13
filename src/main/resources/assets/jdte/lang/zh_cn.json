@@ -1,4 +1,8 @@
 {
+  "jdte.goo.brush_area": "区域 · 右键两个角",
+  "jdte.goo.brush_stroke": "连续 · 按住右键涂覆指向的方块",
+  "jdte.goo.brush_path": "自动连接 · 右键起点和终点",
+  "jdte.goo.no_path": "未找到路径，请让两点相距 48 格以内并用裸露的方块表面相连",
   "jdte.goo.rejected": "设备已变化或不支持此配置，已刷新列表",
   "jdte.screen.goo.find": "名称、模组、坐标",
   "jdte.screen.goo.moving": "传输中",
@@ -48,7 +52,7 @@
   "jdte.goo.painted": "已涂覆 %s 格。手持凝胶刷可查看线路",
   "jdte.goo.erased": "已清除 %s 格涂层",
   "jdte.goo.limit": "请选择已加载且可编辑的区域，最多 512 格，单边最长 64 格",
-  "jdte.goo.brush_help": "右键两角涂覆，第二次潜行右键擦除。对空右键取消。",
+  "jdte.goo.brush_help": "潜行对空右键切换模式，潜行涂覆时擦除。对空右键取消。",
   "fluid_type.jdte.unrefined_flintvein_fuel_type": "未精炼的燧脉燃液",
   "block.jdte.unrefined_flintvein_fuel_block": "未精炼的燧脉燃液",
   "item.jdte.unrefined_flintvein_fuel_bucket": "未精炼的燧脉燃液桶",

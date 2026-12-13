@@ -76,6 +76,34 @@ public final class ParasiticGooGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "solar_empty")
+    public static void strokeAndAutoLinkAroundGap(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var brush = JDTEItems.GOO_BRUSH.get().getDefaultInstance();
+        player.setItemInHand(InteractionHand.MAIN_HAND, brush);
+        var start = helper.absolutePos(HOST);
+        helper.setBlock(HOST, Blocks.BARREL);
+        helper.setBlock(HOST.east(2), Blocks.CHEST);
+        for (int i = 0; i <= 2; i++) helper.setBlock(HOST.south().east(i), Blocks.STONE);
+        player.setShiftKeyDown(true);
+        brush.use(level, player, InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        var hit = new BlockHitResult(Vec3.atCenterOf(start), Direction.UP, start, false);
+        brush.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        helper.assertTrue(GooLinkManager.discover(level, start, state -> false).links().size() == 1, "Stroke did not coat barrel");
+        player.setShiftKeyDown(true);
+        brush.use(level, player, InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        for (var point : java.util.List.of(start, start.east(2))) {
+            var target = new BlockHitResult(Vec3.atCenterOf(point), Direction.UP, point, false);
+            brush.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, target));
+        }
+        var links = GooLinkManager.discover(level, start, state -> false).links();
+        helper.assertTrue(links.size() == 5 && links.contains(start.east(2)) && !links.contains(start.east()), "Auto link failed to detour");
+        helper.succeed();
+    }
+
     private static void fuel(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, Blocks.FURNACE);
         var furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(pos);

@@ -21,6 +21,8 @@ Goo spreads across each new host. Pulsing edges mark active hosts and disappear 
 
 Sneak-use Parasitic Goo to coat one ordinary block. Click two corners with the brush to coat a box, sneaking on the second click to erase. Use in air to cancel. Limit 512 blocks, 64 per side. Hold the brush to see cyan links. Coatings connect face to face and disappear on block removal.
 
+Sneak-use in air to cycle modes. Hold use in Stroke mode to paint along the crosshair. Auto link finds a short route between two clicks along exposed surfaces, favoring existing links. The sum of distances along each axis is limited to 48 blocks. Split long detours into shorter runs.
+
 <RecipeFor id="jdte:goo_brush" />
 
 ## Goo Network Controller
