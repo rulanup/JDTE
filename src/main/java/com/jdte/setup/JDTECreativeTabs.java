@@ -20,6 +20,7 @@ public class JDTECreativeTabs {
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .icon(() -> new ItemStack(JDTEItems.CAPACITY_UPGRADE.get()))
             .displayItems((parameters, output) -> {
+                output.accept(JDTEItems.ENGINEERING_JOURNAL.get());
                 output.accept(JDTEItems.ROCKMARROW_GOO.get());
                 output.accept(JDTEItems.RAW_ROCKVEIN_IRON_CLUSTER.get());
                 output.accept(JDTEItems.RAW_ROCKVEIN_IRON.get());

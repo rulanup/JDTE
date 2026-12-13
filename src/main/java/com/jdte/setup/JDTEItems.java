@@ -58,6 +58,9 @@ import java.util.List;
 public class JDTEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JDTE.MODID);
 
+    public static final DeferredHolder<Item, com.jdte.common.items.EngineeringJournalItem> ENGINEERING_JOURNAL =
+            ITEMS.register("engineering_journal", com.jdte.common.items.EngineeringJournalItem::new);
+
     public static final DeferredHolder<Item, Item> FLINTVEIN_COAL =
             ITEMS.register("flintvein_coal", Coal_T1::new);
     public static final DeferredHolder<Item, BlockItem> FLINTVEIN_COAL_BLOCK =
