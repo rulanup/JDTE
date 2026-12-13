@@ -258,6 +258,11 @@ tasks.named('test', Test).configure {
 }
 
 tasks.named("processResources", ProcessResources).configure {
+    // Compatibility export only. The native reader consumes assets/jdte/journal directly.
+    from('src/main/resources/assets/jdte/journal') {
+        include '**/*.md'
+        into 'assets/jdte/guides/jdte/guide'
+    }
     var replaceProperties = [
             minecraft_version: minecraft_version,
             minecraft_version_range: minecraft_version_range,

@@ -87,9 +87,29 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:ultimate_mixing_parallel_upgrade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Goo fluids$()$(br2)Mix one goo block with 1,000 mB of Polymorphic Fluid to produce 1,000 mB of its goo fluid. Both the source and flowing liquid catalyze adjacent blocks, including newly placed inputs. The source expires after 12,000 game ticks and its streams recede. Picking it up in a bucket preserves the remaining time.$(br2)Use a Block Sampler on a Pattern Goo Fluid source or mix sampled goo. Sneak to sample a biome with Terrain Goo before mixing. Each chunk the stream enters gradually takes on that biome."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Feed a Life Goo Fluid source with Life Fluid via pipe or bucket. Touching mobs consume the shared reserve based on base health and attack damage. Parasitic streams accelerate adjacent machines and spread to connected machines of the same family. Overlapping colonies grant one extra tick per machine."
     }
   ],
   "extra_recipe_mappings": {
+    "jdte:parasitic_goo_fluid_bucket": 0,
+    "jdte:life_goo_fluid_bucket": 0,
+    "jdte:terrain_goo_fluid_bucket": 0,
+    "jdte:pattern_goo_fluid_bucket": 0,
+    "jdte:blazebloom_goo_fluid_bucket": 0,
+    "jdte:dusktide_goo_fluid_bucket": 0,
+    "jdte:embercalyx_goo_fluid_bucket": 0,
+    "jdte:primogel_goo_fluid_bucket": 0,
+    "jdte:rockmarrow_goo_fluid_bucket": 0,
+    "jdte:shadowpulse_goo_fluid_bucket": 0,
+    "jdte:starpendant_goo_fluid_bucket": 0,
+    "jdte:voidshimmer_goo_fluid_bucket": 0,
     "jdte:advanced_fluid_mixer": 6,
     "jdte:extended_fluid_mixer": 9,
     "jdte:mixing_upgrade": 13,

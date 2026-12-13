@@ -1,0 +1,31 @@
+{
+  "name": "形态凝胶",
+  "icon": "jdte:morph_goo",
+  "category": "jdte:greenhouses_resources",
+  "sortnum": 1825,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:morph_goo",
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "用幽匿块或幽匿催发体喂醒形态凝胶。把遮光玻璃放在相邻的一面，5 秒后得到折相方块。也可将形态凝胶装入扩展凝胶发生器，或在流体混合器中加入一桶多态流体，制成接触即转化的形态凝胶流体。$(br2)$(bold)折相方块$()$(br2)折相方块与潮幕水闸各自沿六面连接。空手右键任意一格即可切换整组，潜行或手持同种方块可继续搭建。红石信号变化时重新接管整组，只要一格通电就会开启，所有信号消失后关闭。折相方块会等挡在门内的生物离开再闭合。可用纹铸凝胶伪装成墙面。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:morph_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)潮幕水闸$()$(br2)在形态凝胶旁放置一桶 JDT 传送流体。8 秒后只有源头会凝成水闸。将水闸嵌入流体通道，通电后允许水、岩浆和模组流体沿原有流向通过，断电后阻隔所有流体，人和生物始终可以穿过。水下施工时先用水闸封住入口，再用海绵排空舱内已有的水。"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:morph_goo": 0,
+    "jdte:morph_goo_fluid_bucket": 0,
+    "jdte:phase_block": 0,
+    "jdte:tide_gate": 0
+  }
+}

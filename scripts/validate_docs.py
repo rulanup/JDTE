@@ -18,7 +18,7 @@ from generate_patchouli_book import check_generated_book, parse_guide_document
 
 ROOT = Path(__file__).resolve().parent.parent
 LANG_DIR = ROOT / "src/main/resources/assets/jdte/lang"
-GUIDE_DIR = ROOT / "src/main/resources/assets/jdte/guides/jdte/guide"
+GUIDE_DIR = ROOT / "src/main/resources/assets/jdte/journal"
 BLOCKS_JAVA = ROOT / "src/main/java/com/jdte/setup/JDTEBlocks.java"
 ITEMS_JAVA = ROOT / "src/main/java/com/jdte/setup/JDTEItems.java"
 
@@ -80,7 +80,7 @@ def load_lang(name):
 
 def registered_blocks():
     text = BLOCKS_JAVA.read_text(encoding="utf-8")
-    return re.findall(r'register\("([a-z0-9_]+)"', text)
+    return re.findall(r'BLOCKS\.register\("([a-z0-9_]+)"', text)
 
 
 def registered_items_from_source(source):
@@ -163,6 +163,15 @@ def main():
 
     zh_pages = {p.name for p in GUIDE_DIR.glob("*.md")}
     en_pages = {p.name for p in (GUIDE_DIR / "_en_us").glob("*.md")}
+    chapters = json.loads((GUIDE_DIR / "chapters.json").read_text(encoding="utf-8"))
+    pages = [slug + ".md" for chapter in chapters for slug in chapter]
+    if len(chapters) != 9 or len(pages) != len(set(pages)) or set(pages) != zh_pages - {"index.md"}:
+        errors.append("journal chapters must cover every article exactly once")
+    for directory in (GUIDE_DIR, GUIDE_DIR / "_en_us"):
+        for path in directory.glob("*.md"):
+            for target in re.findall(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
+                if target not in pages:
+                    errors.append(f"unresolved article link in {path.name}: {target}")
     for page in sorted(zh_pages - en_pages):
         errors.append(f"guide page missing English translation: _en_us/{page}")
     for page in sorted(en_pages - zh_pages):
@@ -170,8 +179,9 @@ def main():
     for page in mismatched_localized_item_ids(GUIDE_DIR):
         errors.append(f"localized guide item_ids differ: {page}")
 
+    mapped = guide_item_ids(GUIDE_DIR)
     for block in blocks:
-        if block in NON_GUIDE_BLOCKS:
+        if block in NON_GUIDE_BLOCKS or block in mapped:
             continue
         family = guide_family(block)
         full = block.replace("_", "-")

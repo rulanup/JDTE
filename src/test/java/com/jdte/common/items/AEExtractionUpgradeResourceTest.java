@@ -46,7 +46,7 @@ class AEExtractionUpgradeResourceTest {
                     "tooltip.jdte.ae_extraction.unlinked", "tooltip.jdte.ae_extraction.enabled")) {
                 assertTrue(lang.has(key), locale + " missing " + key);
             }
-            String guide = Files.readString(source("src/main/resources/assets/jdte/guides/jdte/guide/" +
+            String guide = Files.readString(source("src/main/resources/assets/jdte/journal/" +
                     (locale.equals("en_us") ? "_en_us/" : "") + "upgrades.md"));
             assertTrue(guide.contains("ae_extraction_upgrade"));
             assertTrue(guide.toLowerCase().contains("applied flux"));

@@ -116,8 +116,8 @@ class UltimateTimeWandConfigLanguageContractTest {
 
     @Test
     void guideMeAndPatchouliResourcesDescribeAndRegisterUltimateTimeWand() throws IOException {
-        assertGuideContract("guide/ultimate-time-wand.md");
-        assertGuideContract("guide/_en_us/ultimate-time-wand.md");
+        assertGuideContract("ultimate-time-wand.md");
+        assertGuideContract("_en_us/ultimate-time-wand.md");
         assertPatchouliContract("zh_cn");
         assertPatchouliContract("en_us");
     }
@@ -162,7 +162,7 @@ class UltimateTimeWandConfigLanguageContractTest {
     }
 
     private static void assertGuideContract(String relativeGuidePath) throws IOException {
-        Path guide = sourcePath("src/main/resources/assets/jdte/guides/jdte/" + relativeGuidePath);
+        Path guide = sourcePath("src/main/resources/assets/jdte/journal/" + relativeGuidePath);
         assertTrue(Files.isRegularFile(guide), "Missing GuideME page: " + guide);
         String content = Files.readString(guide);
         for (String requiredValue : List.of(ITEM_ID, "800000", "10000000", "1024×")) {

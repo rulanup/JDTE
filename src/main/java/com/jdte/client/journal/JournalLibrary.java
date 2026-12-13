@@ -1,0 +1,81 @@
+package com.jdte.client.journal;
+
+import com.google.gson.JsonParser;
+import com.jdte.JDTE;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.Pattern;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+final class JournalLibrary {
+    record Article(String id, String title, String icon, int chapter, List<String> items, String body, String keywords) {}
+    final Map<String, Article> articles = new LinkedHashMap<>();
+    final Map<String, String> byItem = new HashMap<>();
+    final List<List<Article>> chapters = new ArrayList<>();
+    private static JournalLibrary cached;
+    private static String language;
+    private static final Pattern ITEM = Pattern.compile("id=\"([a-z0-9_.:/-]+)\"");
+
+    static void invalidate() { cached = null; }
+
+    static JournalLibrary get() {
+        var mc = Minecraft.getInstance();
+        if (cached == null || !mc.options.languageCode.equals(language)) {
+            language = mc.options.languageCode;
+            cached = new JournalLibrary(mc.getResourceManager(), language.startsWith("zh"));
+        }
+        return cached;
+    }
+
+    private static String read(ResourceManager resources, ResourceLocation id) throws IOException {
+        try (var reader = resources.openAsReader(id)) {
+            return String.join("\n", reader.lines().toList());
+        }
+    }
+
+    private JournalLibrary(ResourceManager resources, boolean chinese) {
+        for (int i = 0; i < 9; i++) chapters.add(new ArrayList<>());
+        try {
+            var sections = JsonParser.parseString(read(resources, JDTE.id("journal/chapters.json"))).getAsJsonArray();
+            for (int i = 0; i < Math.min(9, sections.size()); i++) {
+                for (var element : sections.get(i).getAsJsonArray()) {
+                    String id = element.getAsString();
+                    try {
+                        String zh = read(resources, JDTE.id("journal/" + id + ".md"));
+                        var english = JDTE.id("journal/_en_us/" + id + ".md");
+                        String en = resources.getResource(english).isPresent() ? read(resources, english) : zh;
+                        var article = parse(id, i, chinese ? zh : en, chinese ? en : zh);
+                        articles.put(id, article);
+                        chapters.get(i).add(article);
+                        for (var item : article.items) byItem.put(item, id);
+                        var matcher = ITEM.matcher(article.body);
+                        while (matcher.find()) byItem.putIfAbsent(matcher.group(1), id);
+                    } catch (IOException | RuntimeException ex) {
+                        LogUtils.getLogger().warn("Skipping journal article {}", id, ex);
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException ex) {
+            LogUtils.getLogger().warn("Cannot load journal chapters", ex);
+        }
+    }
+
+    static Article parse(String id, int chapter, String input, String alternate) {
+        String title = id, icon = "minecraft:book";
+        List<String> items = new ArrayList<>();
+        var parts = input.replace("\r", "").split("(?m)^---[ \\t]*\\n", 3);
+        if (parts.length == 3) {
+            for (String line : parts[1].lines().toList()) {
+                String s = line.strip().replace("\"", "");
+                if (s.startsWith("title:")) title = s.substring(6).strip();
+                else if (s.startsWith("icon:")) icon = s.substring(5).strip();
+                else if (s.startsWith("- ")) items.add(s.substring(2).strip());
+            }
+        }
+        return new Article(id, title, icon, chapter, List.copyOf(items), parts[parts.length - 1],
+                (id + "\n" + input + "\n" + alternate).toLowerCase(Locale.ROOT));
+    }
+}

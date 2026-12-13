@@ -7,9 +7,16 @@ item_ids:
   - jdte:parasitic_goo
   - jdte:goo_brush
   - jdte:goo_controller
+  - jdte:goo_terminal
 ---
 
 # Parasitic Goo
+
+## Connect two barrels
+
+Coat both barrels and a path between them. Place one controller touching the coating. Open the node editor and choose channel 1 on the left. Drag the output arrow of the first barrel onto the input arrow of the second. Insert an item in the first barrel to check the link.
+
+## Acceleration
 
 Attach goo to the outside of a tickable machine. Sneak-place against machines with a menu. Every second it spreads one step along touching faces to matching machines, up to four blocks on each axis from the first host and 32 machines per colony. Each host receives one extra tick and still requires its normal supplies.
 

@@ -87,8 +87,8 @@ class EntityAcceleratorTest {
         }
 
         // 7. Guide & Patchouli Entries
-        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/guides/jdte/guide/entity-accelerator.md")));
-        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/guides/jdte/guide/_en_us/entity-accelerator.md")));
+        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/journal/entity-accelerator.md")));
+        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/journal/_en_us/entity-accelerator.md")));
         assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/patchouli_books/jdte_guide/en_us/entries/entity-accelerator.json")));
         assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/patchouli_books/jdte_guide/zh_cn/entries/entity-accelerator.json")));
     }

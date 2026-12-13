@@ -243,6 +243,12 @@ public class JDTEClientSetup {
     }
 
     @SubscribeEvent
+    public static void journalReload(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                resources -> com.jdte.client.journal.JournalScreen.invalidate());
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(JDTEKeyMappings.WRENCH_AREA_MODIFIER);
         event.register(JDTEKeyMappings.LARGE_POCKET_GENERATOR);

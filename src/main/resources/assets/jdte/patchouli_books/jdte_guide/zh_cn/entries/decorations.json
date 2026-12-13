@@ -1,0 +1,32 @@
+{
+  "name": "装饰摆件",
+  "icon": "jdte:cainiaoyo_fumo",
+  "category": "jdte:upgrades_tools",
+  "sortnum": 7400,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "给工厂留个休息角，挑一个喜欢的摆件放在桌上。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:cainiaoyo_fumo",
+      "text": ""
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:maiqilin_fumo",
+      "text": ""
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:xingye_fumo",
+      "text": ""
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:cainiaoyo_fumo": 1,
+    "jdte:maiqilin_fumo": 2,
+    "jdte:xingye_fumo": 3
+  }
+}

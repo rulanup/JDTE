@@ -1,0 +1,23 @@
+{
+  "name": "Your first goo factory",
+  "icon": "jdte:engineering_journal",
+  "category": "jdte:upgrades_tools",
+  "sortnum": 7000,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Craft these notes with a book and a slimeball. Start by growing a renewable supply of iron."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:engineering_journal"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Grow your first ore$()$(br2)1. Place Rockmarrow Goo beside iron ore.$(br)2. Feed the goo sugar or rotten flesh. Watch the coating spread until the ore turns into Mother Rock.$(br)3. Leave a face exposed. Harvest mature clusters and keep the rock.$(br2)Read about $(l:jdte:rockmarrow-goo)Rockmarrow Goo$(/l) and the $(l:jdte:crystal-incubator)Crystal Incubator$(/l)."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:engineering_journal": 0
+  }
+}

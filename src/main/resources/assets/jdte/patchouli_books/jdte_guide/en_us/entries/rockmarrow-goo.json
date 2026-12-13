@@ -51,7 +51,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.$(br2)Growth follows budding amethyst: one chance in five per random tick, one random face and four stages. Higher mineral goo converts any lower mineral goo to its own tier. The Extended Gel Generator accepts all four mineral goos to make imprinted rocks, raw minerals and upgraded goo."
+      "text": "Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.$(br2)Growth follows budding amethyst: one chance in five per random tick, one random face and four stages. Higher mineral goo converts any lower mineral goo to its own tier. The Extended Gel Generator accepts all four mineral goos to make imprinted rocks, raw minerals and upgraded goo.$(br2)$(bold)Storage blocks$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Craft nine matching ingots into a block. Place the block in a crafting grid to recover all nine ingots."
     }
   ],
   "extra_recipe_mappings": {
@@ -59,18 +63,22 @@
     "jdte:raw_rockvein_iron": 0,
     "jdte:raw_rockvein_iron_cluster": 0,
     "jdte:rockvein_iron_ingot": 0,
+    "jdte:rockvein_iron_block": 0,
     "jdte:embercalyx_goo": 0,
     "jdte:raw_ashbloom_gold": 0,
     "jdte:raw_ashbloom_gold_cluster": 0,
     "jdte:ashbloom_gold_ingot": 0,
+    "jdte:ashbloom_gold_block": 0,
     "jdte:starpendant_goo": 0,
     "jdte:raw_starprism": 0,
     "jdte:raw_starprism_cluster": 0,
     "jdte:starprism_ingot": 0,
+    "jdte:starprism_block": 0,
     "jdte:dusktide_goo": 0,
     "jdte:raw_tide_etched_alloy": 0,
     "jdte:raw_tide_etched_alloy_cluster": 0,
     "jdte:tide_etched_alloy_ingot": 0,
+    "jdte:tide_etched_alloy_block": 0,
     "jdte:mineral_mother_rock": 0
   }
 }

@@ -79,9 +79,25 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:ultimate_mixing_parallel_upgrade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)凝胶流体$()$(br2)将 1 个凝胶和 1000 mB 多态流体混合，得到 1000 mB 对应凝胶流体。倒出后，源头与支流会催化接触的方块，流水旁新放的方块也能加工。源头在 12000 游戏刻后蒸发，支流逐渐退去。用桶回收可保存剩余时间。$(br2)用方块取样器右键纹铸流体源，或混合已保存样本的凝胶。地貌凝胶先潜行取样再混合，流体进入的区块会逐步改变群系。$(br2)向生命凝胶流体源接入生命流体管道或手持生命流体桶右键补充。生物碰到支流时按基础生命和攻击力扣费。寄生流体能加速相邻机器并向同类机器蔓延，重叠时只额外运行一次。"
     }
   ],
   "extra_recipe_mappings": {
+    "jdte:parasitic_goo_fluid_bucket": 0,
+    "jdte:life_goo_fluid_bucket": 0,
+    "jdte:terrain_goo_fluid_bucket": 0,
+    "jdte:pattern_goo_fluid_bucket": 0,
+    "jdte:blazebloom_goo_fluid_bucket": 0,
+    "jdte:dusktide_goo_fluid_bucket": 0,
+    "jdte:embercalyx_goo_fluid_bucket": 0,
+    "jdte:primogel_goo_fluid_bucket": 0,
+    "jdte:rockmarrow_goo_fluid_bucket": 0,
+    "jdte:shadowpulse_goo_fluid_bucket": 0,
+    "jdte:starpendant_goo_fluid_bucket": 0,
+    "jdte:voidshimmer_goo_fluid_bucket": 0,
     "jdte:advanced_fluid_mixer": 4,
     "jdte:extended_fluid_mixer": 7,
     "jdte:mixing_upgrade": 11,

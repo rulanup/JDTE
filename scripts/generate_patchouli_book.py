@@ -59,7 +59,7 @@ CATEGORIES = (
             "upgrades", "extended-upgrade", "extended-machines", "eclipsealloy-wrench", "boss-essences",
             "ultimate-portal-gun", "big-fluid-tank", "large-pocket-generator",
             "large-potion-canister", "large-fuel-canister", "time-multitool", "ultimate-time-wand", "repair-talisman",
-            "crafting-patterns",
+            "crafting-patterns", "warm-light-torch", "getting-started", "decorations",
         ),
         {"zh_cn": "升级与工具", "en_us": "Upgrades & Tools"},
         {
@@ -72,7 +72,7 @@ CATEGORIES = (
         "jdte:advanced_time_accelerator",
         20,
         ("time-accelerator", "entity-accelerator", "time-freezer", "advanced-energy-transmitter",
-         "creative-energy-cell", "solar-panels"),
+         "creative-energy-cell", "solar-panels", "charged-lightning-rod"),
         {"zh_cn": "时间与能源", "en_us": "Time & Energy"},
         {
             "zh_cn": "时间流体、时间控制和能源传输。",
@@ -100,7 +100,7 @@ CATEGORIES = (
         40,
         (
             "crystal-incubator", "greenhouse", "large-greenhouse",
-            "mineral-extractor", "rockmarrow-goo", "bio-mother-rock", "pattern-goo", "parasitic-goo", "terrain-goo",
+            "mineral-extractor", "rockmarrow-goo", "bio-mother-rock", "pattern-goo", "parasitic-goo", "terrain-goo", "morph-goo", "glow-goo", "catalyzed-coal",
         ),
         {"zh_cn": "温室与资源", "en_us": "Greenhouses & Resources"},
         {
@@ -114,7 +114,7 @@ CATEGORIES = (
         50,
         (
             "bio-crusher", "bio-factory", "life-breeder", "life-extractor",
-            "life-synthesis-vat", "infusion-machine", "loot-fabricator",
+            "life-synthesis-vat", "infusion-machine", "loot-fabricator", "player-clone", "bio-extractor",
         ),
         {"zh_cn": "生物与生命", "en_us": "Biology & Life"},
         {
@@ -558,7 +558,7 @@ def _category_by_entry() -> dict[str, CategoryDefinition]:
 
 
 def _read_documents(root: Path, language: str) -> dict[str, GuideDocument]:
-    guide_root = root / "src/main/resources/assets/jdte/guides/jdte/guide"
+    guide_root = root / "src/main/resources/assets/jdte/journal"
     language_directory = LANGUAGE_DIRECTORIES[language]
     source_root = guide_root / language_directory if language_directory else guide_root
     documents = {

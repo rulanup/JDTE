@@ -1,0 +1,33 @@
+{
+  "name": "Glow Goo",
+  "icon": "jdte:glow_goo",
+  "category": "jdte:greenhouses_resources",
+  "sortnum": 7100,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Attach Glow Goo to stone bricks and watch the glow spread across matching faces. Right-click to adjust intensity. One colony covers up to 32 blocks within four steps."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:glow_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Paint a wall$()$(br2)Left-click air with the brush to set intensity. Right-click opposite corners of the wall. The gold outline shows the selection. Put the brush away to hide the marks and keep the light."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:glow_goo_brush"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak-use in air to change modes. Repaint to adjust, or sneak while painting to erase. Zero also erases.$(br2)$(bold)Temporary lighting$()$(br2)Mix a bucket of Polymorphic Fluid with Glow Goo. Blocks light up on contact until the fluid evaporates after ten minutes."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:glow_goo": 0,
+    "jdte:glow_goo_brush": 0,
+    "jdte:glow_goo_fluid_bucket": 0
+  }
+}

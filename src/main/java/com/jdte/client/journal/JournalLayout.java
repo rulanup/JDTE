@@ -1,0 +1,85 @@
+package com.jdte.client.journal;
+
+import java.util.*;
+import java.util.regex.Pattern;
+import net.minecraft.client.gui.Font;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+final class JournalLayout {
+    enum Kind { TEXT, HEADING, FIGURE, RECIPE, LINK, TABLE, NOTE, WARNING }
+    record Row(Kind kind, int y, String text, String target, ItemStack stack) {}
+    final List<List<Row>> pages = new ArrayList<>();
+    private final Font font;
+    private int y;
+    private static final Pattern MEDIA = Pattern.compile("<(ItemImage|BlockImage|ItemIcon|RecipeFor)\\s+[^>]*?id=\"([^\"]+)\"[^>]*>");
+    private static final Pattern LINK = Pattern.compile("\\[([^]]+)]\\(([^)#]+)\\.md(?:#[^)]*)?\\)");
+    private static final Pattern STRIP = Pattern.compile("\\*\\*|\u0060|__");
+
+    static ItemStack item(String id) {
+        var key = ResourceLocation.tryParse(id);
+        return key == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.getOptional(key)
+                .map(i -> i.getDefaultInstance()).orElse(ItemStack.EMPTY);
+    }
+
+    JournalLayout(Font font, JournalLibrary.Article article) {
+        this.font = font;
+        next();
+        Kind mode = Kind.TEXT;
+        for (var raw : article.body().lines().toList()) {
+            String s = raw.strip();
+            if (s.isBlank()) { y += 4; continue; }
+            if (s.startsWith("# ") || s.equals("<ItemGrid>") || s.equals("</ItemGrid>")) continue;
+            if (s.equals("<Tip>")) { mode = Kind.NOTE; continue; }
+            if (s.equals("<Warning>")) { mode = Kind.WARNING; continue; }
+            if (s.equals("</Tip>") || s.equals("</Warning>")) { mode = Kind.TEXT; continue; }
+            var media = MEDIA.matcher(s);
+            if (media.matches()) {
+                String id = media.group(2);
+                var stack = item(id);
+                boolean recipe = media.group(1).equals("RecipeFor");
+                add(recipe ? Kind.RECIPE : Kind.FIGURE, stack.isEmpty() ? id : stack.getHoverName().getString(),
+                        id, stack, recipe ? 61 : 26);
+                continue;
+            }
+            s = media.replaceAll(m -> java.util.regex.Matcher.quoteReplacement(item(m.group(2)).getHoverName().getString()));
+            Kind kind = mode;
+            if (s.startsWith("##")) { kind = Kind.HEADING; s = s.replaceFirst("^#+\\s*", ""); }
+            if (s.startsWith("|")) {
+                if (s.matches("[|\\s:-]+")) continue;
+                kind = Kind.TABLE;
+                s = s.replaceAll("^\\||\\|$", "").replaceAll("\\s*\\|\\s*", "  ·  ");
+            }
+            if (s.startsWith("> ")) { s = s.substring(2); kind = Kind.NOTE; }
+            if (s.startsWith("- ")) s = "• " + s.substring(2);
+            var matcher = LINK.matcher(s);
+            List<String[]> links = new ArrayList<>();
+            while (matcher.find()) links.add(new String[]{matcher.group(1), matcher.group(2)});
+            s = STRIP.matcher(matcher.replaceAll("$1")).replaceAll("");
+            wrap(kind, s, "");
+            for (var link : links) wrap(Kind.LINK, "→ " + link[0], link[1]);
+        }
+    }
+
+    private void next() { pages.add(new ArrayList<>()); y = 40; }
+
+    private void wrap(Kind kind, String s, String target) {
+        int width = kind == Kind.TEXT ? 190 : 182;
+        while (!s.isEmpty()) {
+            String line = font.plainSubstrByWidth(s, width);
+            if (line.isEmpty()) line = s.substring(0, Character.charCount(s.codePointAt(0)));
+            if (line.length() < s.length() && line.lastIndexOf(' ') > line.length()/2
+                    && Character.isLetter(s.charAt(line.length())) && s.charAt(line.length()) < 128)
+                line = line.substring(0, line.lastIndexOf(' '));
+            add(kind, line, target, ItemStack.EMPTY, kind == Kind.HEADING ? 17 : 13);
+            s = s.substring(line.length()).stripLeading();
+        }
+    }
+
+    private void add(Kind kind, String text, String target, ItemStack stack, int height) {
+        if (y + height + (kind == Kind.HEADING ? 17 : 0) > 229) next();
+        pages.getLast().add(new Row(kind, y, text, target, stack));
+        y += height;
+    }
+}

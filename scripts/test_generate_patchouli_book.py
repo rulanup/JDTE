@@ -272,7 +272,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             "src/main/resources/data/jdte/patchouli_books/jdte_guide/book.json",
             relative_paths,
         )
-        self.assertEqual(111, len(relative_paths))
+        self.assertEqual(129, len(relative_paths))
         for language in ("zh_cn", "en_us"):
             prefix = (
                 "src/main/resources/assets/jdte/patchouli_books/"
@@ -283,7 +283,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
                 sum(path.startswith(f"{prefix}/categories/") for path in relative_paths),
             )
             self.assertEqual(
-                49,
+                58,
                 sum(path.startswith(f"{prefix}/entries/") for path in relative_paths),
             )
 
@@ -368,7 +368,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             temporary_root = Path(temporary_directory)
             shutil.copy2(self.root / "gradle.properties", temporary_root / "gradle.properties")
             for relative_directory in (
-                "src/main/resources/assets/jdte/guides",
+                "src/main/resources/assets/jdte/journal",
                 "src/main/resources/assets/jdte/lang",
                 "src/main/resources/data/jdte/recipe",
             ):
@@ -379,7 +379,7 @@ class PatchouliBookGenerationTest(unittest.TestCase):
             write_generated_book(temporary_root)
             source = (
                 temporary_root
-                / "src/main/resources/assets/jdte/guides/jdte/guide/greenhouse.md"
+                / "src/main/resources/assets/jdte/journal/greenhouse.md"
             )
             source.write_text(
                 source.read_text(encoding="utf-8") + "\n生成漂移测试。\n",

@@ -1,0 +1,33 @@
+{
+  "name": "Bio Extractor",
+  "icon": "jdte:advanced_bio_extractor",
+  "category": "jdte:biology_life",
+  "sortnum": 7200,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "For milk, supply power, bring a cow into range and leave space for fluid output. The preview shows matching creatures and their counts. Click the preview or arrow for extraction recipes."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "jdte:advanced_bio_extractor",
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If a cow is missing, check the area offsets and entity filters. Wool goes into item output slots."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:advanced_bio_extractor"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:extended_bio_extractor"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "jdte:advanced_bio_extractor": 1,
+    "jdte:extended_bio_extractor": 0
+  }
+}
