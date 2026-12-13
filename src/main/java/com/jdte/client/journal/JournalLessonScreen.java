@@ -9,6 +9,8 @@ import static com.jdte.client.journal.JournalScreen.tr;
 
 final class JournalLessonScreen extends JournalStageScreen {
     private final JournalLesson lesson;
+    private final String id;
+    private final JournalData data;
     private Button play, rate;
     private int index;
     private boolean initialized;
@@ -16,7 +18,13 @@ final class JournalLessonScreen extends JournalStageScreen {
     private boolean paused;
 
     JournalLessonScreen(String title, JournalLesson lesson) {
+        this(title, lesson, null, null);
+    }
+
+    JournalLessonScreen(String title, JournalLesson lesson, String id, JournalData data) {
         super(title);
+        this.id = id;
+        this.data = data;
         this.lesson = lesson;
     }
 
@@ -31,6 +39,10 @@ final class JournalLessonScreen extends JournalStageScreen {
         });
         control(x+236, tr("replay"), this::restart);
         addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose()).bounds(width-25, 4, 20, 20).build());
+        if (data != null) addRenderableWidget(Button.builder(Component.literal(tr("takeover")), b -> {
+            pause(true);
+            minecraft.pushGuiLayer(new LessonPracticeScreen(title.getString(),lesson,id,data,index));
+        }).bounds(5,4,65,20).build());
         if (!initialized) {
             initialized = true;
             restart();

@@ -13,6 +13,7 @@ final class JournalData {
     private transient boolean readOnly;
     Set<String> bookmarks = new LinkedHashSet<>();
     Map<String, String> notes = new LinkedHashMap<>();
+    Map<String, String> completed = new HashMap<>();
     Map<String, String> drafts = new LinkedHashMap<>();
     List<String> history = new ArrayList<>();
 
@@ -21,7 +22,7 @@ final class JournalData {
         if (Files.exists(path)) {
             try {
                 var saved = JSON.fromJson(Files.readString(path), JournalData.class);
-                if (saved == null || saved.bookmarks == null || saved.notes == null || saved.history == null || saved.drafts == null)
+                if (saved == null || saved.bookmarks == null || saved.notes == null || saved.history == null || saved.drafts == null || saved.completed == null)
                     throw new IOException("Incomplete journal");
                 data = saved;
             } catch (IOException | RuntimeException e) {
@@ -52,6 +53,19 @@ final class JournalData {
         if (value.isBlank()) notes.remove(key);
         else notes.put(key, value);
         dirty = true;
+    }
+
+    boolean stamped(String id, JournalLesson lesson) {
+        return lesson.signature().equals(completed.get(id));
+    }
+
+    boolean stamp(String id, JournalLesson lesson) {
+        var previous = completed.put(id, lesson.signature());
+        dirty = true;
+        if (save()) return true;
+        if (previous == null) completed.remove(id);
+        else completed.put(id, previous);
+        return false;
     }
 
     boolean draft(String id, JournalLesson lesson) {

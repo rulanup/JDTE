@@ -60,4 +60,21 @@ class JournalLessonTest {
             assertThrows(IllegalArgumentException.class, () -> JournalLesson.read(
                     "[[\"wall\",\"墙\",\"Wall\","+args+"]]",false));
     }
+    @Test void stampsFollowActionsAcrossLocalesButNotRevisedTasks() {
+        var path = folder.resolve("progress.json");
+        var lesson = JournalLesson.read("""
+                [["wall","砌墙","Wall"]]
+                """, true);
+        var data = JournalData.load(path);
+        assertFalse(data.stamped("glow",lesson));
+        assertTrue(data.stamp("glow",lesson));
+        var saved = JournalData.load(path);
+        assertTrue(saved.stamped("glow",JournalLesson.read("""
+                [["wall","砌石墙","Build",75,28]]
+                """, false)));
+        assertFalse(saved.stamped("glow", JournalLesson.read("""
+                [["cell","放置","Place"]]
+                """, true)));
+        assertFalse(saved.stamped("other",lesson));
+    }
 }

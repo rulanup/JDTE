@@ -8,7 +8,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** Closed instruction set shared by the recorder, preview and interactive lessons. */
-record JournalLesson(List<Step> steps) {
+record JournalLesson(List<Step> steps, String signature) {
+    JournalLesson(List<Step> steps) {
+        this(List.copyOf(steps), steps.stream().map(step -> step.action.id())
+                .collect(java.util.stream.Collectors.joining(",")));
+    }
+
     static final int LIMIT = 64;
     enum Action {
         WALL, BRUSH, DIM, BRIGHTEN, SAVE, PAINT, CELL, LOAD, OPEN, INSTANT, LIMIT, CLOSE,
