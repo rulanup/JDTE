@@ -1,6 +1,7 @@
 package com.jdte.common.blockentities;
 
 import com.jdte.common.integrations.MekanismGooIntegration;
+import com.jdte.common.integrations.SophisticatedGooIntegration;
 import com.jdte.common.integrations.ae2.GooMEInputHandler;
 import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -31,7 +32,6 @@ final class GooItemRouter {
     private static final int TARGET_WINDOW = 16;
     private static final int MAX_PROBES = 4096;
     private static final int MAX_BATCHES = 512;
-    private static final long MAX_ITEMS = 8_000_000_000L;
     private static final long SLICE_NANOS = 750_000L;
     private final List<Device> sources = new ArrayList<>();
     private final Map<Integer, Channel> destinations = new HashMap<>();
@@ -81,6 +81,7 @@ final class GooItemRouter {
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
         private final IItemHandler[] meInputs;
         private final boolean mekanismBin;
+        private final boolean sophisticatedStorage;
         private Direction sourceFace;
         private int nextFace;
         private int repeatSlot;
@@ -100,6 +101,7 @@ final class GooItemRouter {
             this.route = route;
             canAccelerate = ExtendedTimeAccelerationManager.canHostGoo(level, pos);
             var id = BuiltInRegistries.BLOCK.getKey(block);
+            sophisticatedStorage = id.getNamespace().equals("sophisticatedstorage");
             mekanismBin = id.getNamespace().equals("mekanism") && id.getPath().endsWith("_bin")
                     && ModList.get().isLoaded("mekanism");
             if (ME_INTERFACE.equals(id) && ModList.get().isLoaded("ae2")) {
@@ -187,7 +189,7 @@ final class GooItemRouter {
         moved = 0;
         probes = batches = 0;
         int idle = 0;
-        while (idle < sources.size() && batches < MAX_BATCHES && moved < MAX_ITEMS && probe()) {
+        while (idle < sources.size() && batches < MAX_BATCHES && probe()) {
             var from = sources.get(nextSource);
             nextSource = (nextSource + 1) % sources.size();
             idle++;
@@ -235,8 +237,7 @@ final class GooItemRouter {
                 int slot = from.nextExtract[face] % size;
                 from.nextExtract[face] = (slot + 1) % size;
                 if (side == null) from.nextFace = from.nextExtract[face] == 0 ? (face + 1) % SIDES.length : face;
-                int limit = (int) Math.min(Integer.MAX_VALUE, MAX_ITEMS - moved);
-                var stack = extract(level, from, source, slot, limit, true);
+                var stack = extract(level, from, source, slot, Integer.MAX_VALUE, true);
                 if (!output.accepts(stack)) continue;
                 var exact = channel.filtered.get(stack.getItem());
                 if (exact != null && send(level, from, source, slot, stack, exact)
@@ -310,6 +311,9 @@ final class GooItemRouter {
     }
 
     private static ItemStack extract(ServerLevel level, Device from, IItemHandler source, int slot, int amount, boolean simulate) {
+        if (from.sophisticatedStorage) {
+            return SophisticatedGooIntegration.extract(source, slot, amount, simulate);
+        }
         if (from.mekanismBin && slot == 0) {
             return MekanismGooIntegration.extract(level, from.pos, from.sourceFace, source, amount, simulate);
         }

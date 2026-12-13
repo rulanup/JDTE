@@ -39,6 +39,7 @@
     "PoweredMachineOverrideMaxEnergyMixin",
     "RecipeManagerMixin",
     "ServerPlayerMixin",
+    "SophisticatedGooExtractionMixin",
     "SpawnerMixin",
     "SpawnerMixin$ApothSpawnerMixin",
     "SpawnerMixin$DraconicSpawnerMixin",

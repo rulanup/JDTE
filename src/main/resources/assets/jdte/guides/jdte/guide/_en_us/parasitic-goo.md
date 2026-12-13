@@ -33,6 +33,6 @@ Ctrl+F searches. Ctrl-click to toggle, Shift-click for a range, Ctrl+A for all m
 
 Outputs supply inputs with matching line numbers. Set your source to Items with output 1. Select all furnaces, choose Both, input 1 on Auto and output 2 on Bottom. Set the destination to Items with input 2. Put ore and coal in the source. Auto tries the six external faces for both fuel and ingredients.
 
-Click + to filter, right-click to clear. Filtered inputs take priority. Peak shows the best tick in the last 20. Each controller moves up to 8G items/t, subject to time and port limits. Mekanism bins, Greenhouses, Bio Factories and Mineral Extractors can send bulk items to AE2 ME Interfaces.
+Click + to filter, right-click to clear. Filtered inputs take priority. Peak shows the best tick in the last 20. Throughput depends on ports, batches and time. Upgraded Sophisticated Storage barrels, Mekanism bins, Greenhouses, Bio Factories and Mineral Extractors can send bulk items to AE2 ME Interfaces.
 
 <RecipeFor id="jdte:goo_controller" />

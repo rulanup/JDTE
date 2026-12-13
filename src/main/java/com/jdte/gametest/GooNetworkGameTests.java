@@ -5,6 +5,7 @@ import com.jdte.common.blockentities.GooControllerBE;
 import com.jdte.common.blockentities.GooRoute;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blocks.GooCoating;
+import com.jdte.common.integrations.SophisticatedGooIntegration;
 import com.jdte.setup.JDTEBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 @GameTestHolder(JDTE.MODID)
 @PrefixGameTestTemplate(false)
@@ -81,6 +83,32 @@ public final class GooNetworkGameTests {
             helper.assertTrue(source.isEmpty() && total == 8 * 63 + 2, "Alternating items starved or were lost");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void bulkBarrelExtractionIsScoped(GameTestHelper helper) {
+        var id = ResourceLocation.parse("sophisticatedstorage:netherite_barrel");
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+            helper.succeed();
+            return;
+        }
+        helper.setBlock(CORE, BuiltInRegistries.BLOCK.get(id));
+        var handler = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(CORE), Direction.DOWN);
+        // Seed the oversized slot directly so the test needs no optional upgrade classes.
+        var inventory = (IItemHandlerModifiable) handler;
+        int count = 2_000_000_000;
+        inventory.setStackInSlot(0, new ItemStack(Items.DIRT, count));
+        var preview = SophisticatedGooIntegration.extract(inventory, 0, Integer.MAX_VALUE, true);
+        helper.assertTrue(preview.getCount() == count && inventory.getStackInSlot(0).getCount() == count,
+                "Bulk simulation truncated or modified the stored count");
+        var part = SophisticatedGooIntegration.extract(inventory, 0, count - 200, false);
+        helper.assertTrue(part.getCount() == count - 200 && inventory.getStackInSlot(0).getCount() == 200,
+                "Partial bulk extraction did not respect target capacity");
+        helper.assertTrue(inventory.extractItem(0, 200, false).getCount() == 64,
+                "Goo extraction changed the limit for other automation");
+        var rest = SophisticatedGooIntegration.extract(inventory, 0, Integer.MAX_VALUE, false);
+        helper.assertTrue(rest.getCount() == 136 && inventory.getStackInSlot(0).isEmpty(), "Incorrect final batch");
+        helper.succeed();
     }
 
     @GameTest(template = "solar_empty")
