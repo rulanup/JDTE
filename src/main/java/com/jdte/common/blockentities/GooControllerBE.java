@@ -69,7 +69,28 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         setChanged();
     }
 
+    public enum Signal { LOW, HIGH, IGNORE, STOP }
+    private Signal signal = Signal.LOW;
     private Status status = Status.ONLINE;
+
+    public Signal signal() { return signal; }
+
+    public void signal(Signal mode) {
+        signal = mode;
+        if (level instanceof ServerLevel server && (status == Status.ONLINE || status == Status.PAUSED)) {
+            status = enabled(server) ? Status.ONLINE : Status.PAUSED;
+        }
+        setChanged();
+    }
+
+    private boolean enabled(ServerLevel server) {
+        return switch (signal) {
+            case LOW -> !server.hasNeighborSignal(worldPosition);
+            case HIGH -> server.hasNeighborSignal(worldPosition);
+            case IGNORE -> true;
+            case STOP -> false;
+        };
+    }
     private long lastTick = Long.MIN_VALUE;
     private int revision;
     private final long[] traffic = new long[20];
@@ -214,7 +235,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         if (network == null || !network.valid(server)) rebuild(server);
         if (status == Status.CONFLICT || status == Status.OVERFLOW) return;
         if (!dirtyFaces.isEmpty()) refreshDevices(server);
-        status = server.hasNeighborSignal(worldPosition) ? Status.PAUSED : Status.ONLINE;
+        status = enabled(server) ? Status.ONLINE : Status.PAUSED;
         if (status != Status.ONLINE) return;
         if (!boosted.isEmpty() || !suppressed.isEmpty()) {
             ExtendedTimeAccelerationManager.controlGoo(server, this, boosted, suppressed);
@@ -322,7 +343,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         device.virtualTicks += ticks;
         if (device.virtualTicks < 128) return;
         device.virtualTicks %= 128;
-        if (network != null && network.valid(server) && !server.hasNeighborSignal(worldPosition)) {
+        if (network != null && network.valid(server) && enabled(server)) {
             traffic[sample] += router.service(server, device);
         }
     }
@@ -349,6 +370,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putString("signal", signal.name());
         var pending = new ListTag();
         deferred.forEach((medium, store) -> store.forEach((pos, value) -> {
             var entry = new CompoundTag();
@@ -385,6 +407,8 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        signal = Signal.LOW;
+        for (var mode : Signal.values()) if (mode.name().equals(tag.getString("signal"))) signal = mode;
         detachRoutes();
         network = null;
         deferred.clear();

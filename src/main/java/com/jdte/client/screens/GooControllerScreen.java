@@ -71,7 +71,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private boolean labeling;
     private Dialog dialog;
     private Overview overview;
-    private Key overviewKey;
+    private Key overviewKey, signalKey;
     private Key locate, highlight, network, hide;
     private Key same, all, apply, reset, previous, next, activity, inheritance, clear;
     private Mode draft = Mode.MONITOR;
@@ -215,12 +215,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             filter();
         });
         int overviewX = Math.min(150, imageWidth - 259);
-        overviewKey = key(overviewX, 7, Math.min(100, imageWidth - overviewX - 176), 21, text("overview"), () -> {
+        overviewKey = key(overviewX, 7, Math.min(100, imageWidth - overviewX - 201), 21, text("overview"), () -> {
             setFocused(null);
             overview = new Overview();
             overview.init(minecraft, width, height);
         });
         overviewKey.setTooltip(Tooltip.create(text("overview_hint")));
+        signalKey = key(imageWidth - 199, 7, 22, 21, text("signal", label(menu.signal())), () -> {
+            int nextMode = (menu.signal().ordinal() + 1) % com.jdte.common.blockentities.GooControllerBE.Signal.values().length;
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, nextMode);
+        });
         locate = viewKey(0, "locate", View.SELECTED);
         highlight = viewKey(1, "highlight", View.ALL);
         network = viewKey(2, "network", View.NETWORK);
@@ -748,6 +752,13 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         g.pose().pushPose();
         g.pose().translate(leftPos, topPos, 0);
         renderLabels(g, mx, my);
+        g.renderItem(net.minecraft.world.item.Items.REDSTONE.getDefaultInstance(), imageWidth - 196, 9);
+        plate(g, imageWidth - 195, 24, 14, 2, switch (menu.signal()) {
+            case HIGH -> 0xffff4444;
+            case LOW -> 0xff651c19;
+            case IGNORE -> GREEN;
+            case STOP -> EDGE;
+        });
         g.pose().popPose();
         if (popup) {
             g.pose().pushPose();
@@ -758,6 +769,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             g.pose().popPose();
             return;
         }
+        if (signalKey.isHovered()) g.renderTooltip(font, text("signal", label(menu.signal())), mx, my);
         var row = hovered(mx, my);
         if (row != null && inside(mx, my, LEFT, LIST_TOP, 26, rows * rowHeight)) {
             var original = Component.literal(row.label().code() + "  ").append(deviceName(row));

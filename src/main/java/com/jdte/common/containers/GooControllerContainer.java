@@ -55,6 +55,23 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         this.terminal = terminal;
         this.owner = inventory.player;
         this.controller = controller;
+        addDataSlot(new net.minecraft.world.inventory.DataSlot() {
+            public int get() { return controller == null ? signal.ordinal() : controller.signal().ordinal(); }
+            public void set(int value) { signal = GooControllerBE.Signal.values()[value]; }
+        });
+    }
+
+    private GooControllerBE.Signal signal = GooControllerBE.Signal.LOW;
+
+    public GooControllerBE.Signal signal() { return signal; }
+
+    @Override public boolean clickMenuButton(Player player, int id) {
+        if (controller == null || !stillValid(player) || player.isSpectator() || !player.mayBuild()
+                || id < 0 || id >= GooControllerBE.Signal.values().length) return false;
+        controller.signal(GooControllerBE.Signal.values()[id]);
+        nextSync = 0;
+        broadcastChanges();
+        return true;
     }
 
     public BlockPos origin() { return origin; }

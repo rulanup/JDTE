@@ -27,6 +27,23 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 @GameTestHolder(JDTE.MODID)
 @PrefixGameTestTemplate(false)
 public final class GooNetworkGameTests {
+    @GameTest(template = "solar_empty")
+    public static void signalModes(GameTestHelper helper) {
+        var core = setup(helper);
+        core.signal(GooControllerBE.Signal.HIGH);
+        helper.assertTrue(!core.isActive(), "High mode ran without signal");
+        helper.setBlock(CORE.west(), Blocks.REDSTONE_BLOCK);
+        core.signal(GooControllerBE.Signal.HIGH);
+        helper.assertTrue(core.isActive(), "High mode blocked");
+        core.signal(GooControllerBE.Signal.LOW);
+        helper.assertTrue(!core.isActive(), "Low mode ignored signal");
+        core.signal(GooControllerBE.Signal.IGNORE);
+        helper.assertTrue(core.isActive(), "Ignore mode blocked");
+        core.signal(GooControllerBE.Signal.STOP);
+        helper.assertTrue(!core.isActive(), "Stop mode ran");
+        helper.succeed();
+    }
+
     private static final BlockPos CORE = new BlockPos(1, 1, 1);
     private static final Port FIRST = new Port(1, null, null);
     private static final Port SECOND = new Port(2, null, null);
