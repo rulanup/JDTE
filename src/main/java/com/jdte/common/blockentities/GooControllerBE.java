@@ -56,6 +56,41 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private GooItemRouter router = new GooItemRouter(this);
     private final Map<GooRoute.Medium, Map<BlockPos, Tag>> deferred = new java.util.EnumMap<>(GooRoute.Medium.class);
     private GooLinkManager.Network network;
+    private final List<GooWire> wires = new ArrayList<>();
+
+    public List<GooWire> wires() { return List.copyOf(wires); }
+
+    private boolean supports(GooItemRouter.Device device, GooRoute.Medium medium, net.minecraft.core.Direction side) {
+        int mask = medium.faces(device.faceMask);
+        return mask != 0 && (side == null || (mask & (1 << side.ordinal())) != 0);
+    }
+
+    public boolean wire(int expected, List<GooWire> changes, boolean remove) {
+        if (!(level instanceof ServerLevel server) || changes.isEmpty() || changes.size() > GooLinkManager.MAX_LINKS) return false;
+        var positions = new LinkedHashSet<BlockPos>();
+        record Pair(BlockPos from, BlockPos to, GooRoute.Medium type) {}
+        var keys = new java.util.HashSet<Pair>();
+        for (var wire : changes) {
+            if (!wire.valid() || !keys.add(new Pair(wire.from(), wire.to(), wire.medium()))) return false;
+            var from = devices.get(wire.from());
+            var to = devices.get(wire.to());
+            if (from == null || to == null || !from.available(server) || !to.available(server)) return false;
+            if (!remove && (!supports(from, wire.medium(), wire.exit()) || !supports(to, wire.medium(), wire.entry()))) return false;
+            positions.add(wire.from());
+            positions.add(wire.to());
+        }
+        if (!validSelection(expected, List.copyOf(positions))) return false;
+        var next = new ArrayList<>(wires);
+        next.removeIf(w -> keys.contains(new Pair(w.from(), w.to(), w.medium())));
+        if (!remove) next.addAll(changes);
+        if (next.size() > GooWire.LIMIT) return false;
+        wires.clear();
+        wires.addAll(next);
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
+    }
 
     Tag deferred(GooRoute.Medium medium, BlockPos pos) {
         var store = deferred.get(medium);
@@ -282,6 +317,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                     break;
                 }
             }
+            if (old != null) wires.removeIf(w -> w.from().equals(pos) || w.to().equals(pos));
             int number = old == null ? numbers.nextClearBit(1) : old.label.number;
             numbers.set(number);
             identities.put(pos, new Identity(block, new Label(number, "", 0)));
@@ -365,12 +401,25 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             if (route.accelerates() && device.canAccelerate) boosted.add(pos);
             if (route.mode() == GooRoute.Mode.LOGISTICS) suppressed.add(pos);
         }
+        if (!(level instanceof ServerLevel server) || status == Status.CONFLICT) return;
+        for (var wire : wires) {
+            var from = devices.get(wire.from());
+            var to = devices.get(wire.to());
+            if (from == null || to == null || !supports(from, wire.medium(), wire.exit())
+                    || !supports(to, wire.medium(), wire.entry())) continue;
+            router.connect(wire, from, to);
+            if (routed.add(from.pos)) GooLinkManager.bind(server, from.pos, this);
+            if (routed.add(to.pos)) GooLinkManager.bind(server, to.pos, this);
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("signal", signal.name());
+        var connections = new ListTag();
+        for (var wire : wires) connections.add(wire.save(worldPosition));
+        tag.put("wires", connections);
         var pending = new ListTag();
         deferred.forEach((medium, store) -> store.forEach((pos, value) -> {
             var entry = new CompoundTag();
@@ -437,6 +486,12 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             String alias = entry.getString("alias");
             var label = new Label(number, validAlias(alias) ? alias : "", Math.clamp(entry.getByte("color"), 0, 16));
             identities.put(pos, new Identity(BuiltInRegistries.BLOCK.get(id), label));
+        }
+        wires.clear();
+        for (var tagWire : tag.getList("wires", Tag.TAG_COMPOUND)) {
+            if (wires.size() >= GooWire.LIMIT) break;
+            var wire = GooWire.load((CompoundTag) tagWire, worldPosition);
+            if (wire != null && wire.valid() && identities.containsKey(wire.from()) && identities.containsKey(wire.to())) wires.add(wire);
         }
         templates.clear();
         var defaults = tag.getCompound("templates");

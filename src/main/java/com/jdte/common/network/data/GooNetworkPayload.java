@@ -6,6 +6,7 @@ import com.jdte.common.blockentities.GooControllerBE.Label;
 import com.jdte.common.blockentities.GooControllerBE.Row;
 import com.jdte.common.blockentities.GooControllerBE.Status;
 import com.jdte.common.blockentities.GooRoute;
+import com.jdte.common.blockentities.GooWire;
 import com.jdte.common.containers.GooControllerContainer;
 import com.jdte.common.manager.GooLinkManager;
 import java.util.List;
@@ -38,8 +39,28 @@ public final class GooNetworkPayload {
             new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), buf.readVarInt()));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, GooWire> WIRE =
+            StreamCodec.of((buf, wire) -> wire.write(buf), GooWire::read);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<GooWire>> WIRES = WIRE.apply(ByteBufCodecs.list(GooWire.LIMIT));
+
+    public record Connect(int menuId, int revision, List<GooWire> changes, boolean remove) implements CustomPacketPayload {
+        public static final Type<Connect> TYPE = new Type<>(JDTE.id("goo_connect"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Connect> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Connect::menuId, ByteBufCodecs.VAR_INT, Connect::revision,
+                WIRES, Connect::changes, ByteBufCodecs.BOOL, Connect::remove, Connect::new);
+
+        @Override public Type<Connect> type() { return TYPE; }
+
+        public static void handle(Connect packet, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
+                        && menu.containerId == packet.menuId && menu.stillValid(player)) menu.connect(player, packet);
+            });
+        }
+    }
+
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
-    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows) implements CustomPacketPayload {
+    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(JDTE.id("goo_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of((buf, view) -> {
             buf.writeVarInt(view.menuId);
@@ -49,8 +70,9 @@ public final class GooNetworkPayload {
             buf.writeVarLong(view.peak);
             buf.writeBoolean(view.full);
             ROWS.encode(buf, view.rows);
+            WIRES.encode(buf, view.wires);
         }, buf -> new View(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Status.class), buf.readVarInt(),
-                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf)));
+                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf)));
 
         @Override public Type<View> type() { return TYPE; }
 

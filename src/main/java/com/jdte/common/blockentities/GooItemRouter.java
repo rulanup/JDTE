@@ -120,7 +120,8 @@ final class GooItemRouter {
         boolean emptyEnergy;
         private int supplierCursor;
         GooRoute route;
-        final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
+        final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces;
+        private final Device owner;
         private final IItemHandler[] meInputs;
         private final boolean mekanismBin;
         private final boolean sophisticatedStorage;
@@ -142,11 +143,11 @@ final class GooItemRouter {
         private final long[] sent = new long[4];
         private final long[] received = new long[4];
 
-        void offer(GooRoute.Medium medium, long now) { offered[medium.ordinal()] = now + 20; }
+        void offer(GooRoute.Medium medium, long now) { owner.offered[medium.ordinal()] = now + 20; }
 
         void record(Device to, GooRoute.Medium medium, long now) {
-            lastTransfer = to.lastTransfer = now;
-            sent[medium.ordinal()] = to.received[medium.ordinal()] = now + 20;
+            owner.lastTransfer = to.owner.lastTransfer = now;
+            owner.sent[medium.ordinal()] = to.owner.received[medium.ordinal()] = now + 20;
         }
 
         int activity(long now) {
@@ -160,6 +161,8 @@ final class GooItemRouter {
         }
 
         Device(ServerLevel level, BlockPos pos, GooRoute route) {
+            owner = this;
+            faces = new EnumMap<>(Direction.class);
             this.pos = pos;
             this.block = level.getBlockState(pos).getBlock();
             this.route = route;
@@ -173,6 +176,21 @@ final class GooItemRouter {
                 for (var side : SIDES) meInputs[side.ordinal()] = new GooMEInputHandler(level, pos, side);
             } else meInputs = null;
             refreshFaces(level);
+        }
+
+        // Private channels have independent cursors but share physical capabilities and activity.
+        Device(Device base, GooRoute route) {
+            owner = base;
+            this.route = route;
+            pos = base.pos;
+            block = base.block;
+            number = base.number;
+            canAccelerate = base.canAccelerate;
+            faces = base.faces;
+            meInputs = base.meInputs;
+            mekanismBin = base.mekanismBin;
+            sophisticatedStorage = base.sophisticatedStorage;
+            faceMask = base.faceMask;
         }
 
         void resetRouting() {
@@ -256,6 +274,42 @@ final class GooItemRouter {
         }
     }
 
+    private record Source(BlockPos pos, GooRoute.Medium medium, Direction side) {}
+    private final Map<Source, Integer> privateChannels = new HashMap<>();
+    private final Map<Device, List<Device>> linked = new HashMap<>();
+
+    private Device endpoint(Device base, GooRoute.Medium medium, GooRoute.Ports ports) {
+        var route = base.route;
+        var closed = GooRoute.CLOSED;
+        var local = new GooRoute(GooRoute.Mode.LOGISTICS,
+                medium == GooRoute.Medium.ITEM ? ports.input() : GooRoute.OFF,
+                medium == GooRoute.Medium.ITEM ? ports.output() : GooRoute.OFF,
+                route.distribution(), route.priority(), route.order(),
+                medium == GooRoute.Medium.ENERGY ? ports : closed,
+                medium == GooRoute.Medium.FLUID ? ports : closed,
+                medium == GooRoute.Medium.CHEMICAL ? ports : closed);
+        var endpoint = new Device(base, local);
+        linked.computeIfAbsent(base, key -> new ArrayList<>()).add(endpoint);
+        return endpoint;
+    }
+
+    void connect(GooWire wire, Device from, Device to) {
+        var medium = wire.medium();
+        int line = privateChannels.computeIfAbsent(new Source(from.pos, medium, wire.exit()), key -> {
+            int channel = GooRoute.CHANNELS + 1 + privateChannels.size();
+            add(endpoint(from, medium, new GooRoute.Ports(GooRoute.OFF, new GooRoute.Port(channel, wire.exit(), null))));
+            return channel;
+        });
+        var target = endpoint(to, medium, new GooRoute.Ports(new GooRoute.Port(line, wire.entry(), null), GooRoute.OFF));
+        if (wire.items().isEmpty()) add(target);
+        else {
+            var channel = destinations.computeIfAbsent(line, ignored -> new Channel());
+            for (var id : wire.items()) {
+                channel.filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(id), ignored -> new Targets()).devices.add(target);
+            }
+        }
+    }
+
     // Charge for unsuccessful scans too. Finish an in-flight transfer before yielding to the next tick.
     void recordBatch() { batches++; }
 
@@ -312,6 +366,17 @@ final class GooItemRouter {
         if (remainingNanos <= 0 || probes >= MAX_PROBES || batches >= MAX_BATCHES) return 0;
         deadline = System.nanoTime() + remainingNanos;
         moved = 0;
+        servicePorts(level, machine);
+        var extra = linked.get(machine);
+        if (extra != null) for (var endpoint : extra) {
+            if (!probe()) break;
+            servicePorts(level, endpoint);
+        }
+        remainingNanos = deadline - System.nanoTime();
+        return moved;
+    }
+
+    private void servicePorts(ServerLevel level, Device machine) {
         for (var resource : resources.values()) resource.service(level, machine);
         drain(level, machine, 36);
         var feeds = suppliers.get(machine.route.input().channel());
@@ -322,8 +387,6 @@ final class GooItemRouter {
                 if (supplier != machine) drain(level, supplier, 12);
             }
         }
-        remainingNanos = deadline - System.nanoTime();
-        return moved;
     }
 
     private void drain(ServerLevel level, Device source, int limit) {
@@ -349,7 +412,7 @@ final class GooItemRouter {
         int start = side == null ? from.nextFace : side.ordinal();
         for (int f = 0; f < (side == null ? SIDES.length : 1); f++) {
             int face = (start + f) % SIDES.length;
-            if (side == null && (from.uniqueFaces & (1 << face)) == 0) continue;
+            if (side == null && (from.owner.uniqueFaces & (1 << face)) == 0) continue;
             var cache = from.faces.get(SIDES[face]);
             if (cache == null) continue;
             var source = cache.getCapability();
@@ -407,7 +470,7 @@ final class GooItemRouter {
             window -= scan;
             if (window == 0) {
                 from.nextFace = (face + 1) % SIDES.length;
-                if (from.nextExtract[face] != 0 || Integer.bitCount(from.uniqueFaces) > 1) from.misses = 0;
+                if (from.nextExtract[face] != 0 || Integer.bitCount(from.owner.uniqueFaces) > 1) from.misses = 0;
                 return;
             }
         }
@@ -602,7 +665,7 @@ final class GooItemRouter {
                 scan.scannedSlots = 0;
             }
             int face = (start + f) % SIDES.length;
-            if (side == null && (to.uniqueFaces & (1 << face)) == 0) continue;
+            if (side == null && (to.owner.uniqueFaces & (1 << face)) == 0) continue;
             var cache = to.faces.get(SIDES[face]);
             if (cache == null) continue;
             if (!probe()) return 0;

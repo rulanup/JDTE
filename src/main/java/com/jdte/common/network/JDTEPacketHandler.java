@@ -91,6 +91,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playToServer(GooNetworkPayload.Connect.TYPE, GooNetworkPayload.Connect.CODEC, GooNetworkPayload.Connect::handle);
         registrar.playToServer(GooNetworkPayload.Apply.TYPE, GooNetworkPayload.Apply.CODEC, GooNetworkPayload.Apply::handle);
         registrar.playToClient(GooNetworkPayload.View.TYPE, GooNetworkPayload.View.CODEC, GooNetworkPayload.View::handle);
         registrar.playToClient(com.jdte.common.network.data.WarmLightPayload.TYPE, com.jdte.common.network.data.WarmLightPayload.CODEC,

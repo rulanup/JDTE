@@ -3,6 +3,7 @@ package com.jdte.gametest;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.GooControllerBE;
 import com.jdte.common.blockentities.GooRoute;
+import com.jdte.common.blockentities.GooWire;
 import com.jdte.common.blockentities.GooRoute.Distribution;
 import com.jdte.common.blockentities.GooRoute.Port;
 import com.jdte.common.blocks.GooCoating;
@@ -42,6 +43,34 @@ public final class GooNetworkGameTests {
         core.signal(GooControllerBE.Signal.STOP);
         helper.assertTrue(!core.isActive(), "Stop mode ran");
         helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
+    public static void directMaterialSplit(GameTestHelper helper) {
+        var core = setup(helper);
+        var barrel = helper.absolutePos(CORE.east());
+        var furnace = helper.absolutePos(CORE.east(3));
+        var chest = helper.absolutePos(CORE.east(4));
+        var ore = new GooWire(barrel, furnace, GooRoute.Medium.ITEM, null, Direction.UP,
+                List.of(BuiltInRegistries.ITEM.getKey(Items.RAW_IRON)));
+        var fuel = new GooWire(barrel, chest, GooRoute.Medium.ITEM, null, null,
+                List.of(BuiltInRegistries.ITEM.getKey(Items.COAL), BuiltInRegistries.ITEM.getKey(Items.CHARCOAL)));
+        var invalid = new GooWire(barrel, chest, GooRoute.Medium.ENERGY, null, null, List.of());
+        helper.assertTrue(!core.wire(core.revision(), List.of(ore, invalid), false) && core.wires().isEmpty(), "Partial batch");
+        helper.assertTrue(core.wire(core.revision(), List.of(ore, fuel), false), "Wire creation failed");
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        source.setItem(0, new ItemStack(Items.COAL, 12));
+        source.setItem(1, new ItemStack(Items.RAW_IRON, 9));
+        source.setItem(2, new ItemStack(Items.STONE, 7));
+        source.setItem(3, new ItemStack(Items.CHARCOAL, 4));
+        helper.runAfterDelay(15, () -> {
+            var target = (Container) helper.getBlockEntity(CORE.east(4));
+            var smelter = (Container) helper.getBlockEntity(CORE.east(3));
+            helper.assertTrue(target.countItem(Items.COAL) == 12 && target.countItem(Items.CHARCOAL) == 4
+                    && smelter.countItem(Items.RAW_IRON) == 9 && source.countItem(Items.STONE) == 7, "Misrouted material");
+            helper.assertTrue(core.wire(core.revision(), List.of(fuel), true) && core.wires().equals(List.of(ore)), "Wrong disconnect");
+            helper.succeed();
+        });
     }
 
     private static final BlockPos CORE = new BlockPos(1, 1, 1);

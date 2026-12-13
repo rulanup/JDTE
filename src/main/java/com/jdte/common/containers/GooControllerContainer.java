@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
+import com.jdte.common.blockentities.GooWire;
+import com.jdte.common.network.data.GooNetworkPayload.Connect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -103,6 +106,20 @@ public final class GooControllerContainer extends AbstractContainerMenu {
 
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
 
+    private List<GooWire> wires = List.of();
+    public List<GooWire> wires() { return wires; }
+
+    public void connect(ServerPlayer player, Connect packet) {
+        if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
+                || !packet.changes().stream().allMatch(w -> devices.containsKey(w.from()) && devices.containsKey(w.to())
+                    && player.level().mayInteract(player, w.from()) && player.level().mayInteract(player, w.to()))
+                || !controller.wire(revision, packet.changes(), packet.remove())) {
+            player.displayClientMessage(Component.translatable("jdte.goo.rejected"), true);
+        }
+        revision = -1;
+        broadcastChanges();
+    }
+
     public void apply(ServerPlayer player, Apply apply) {
         if (player.isSpectator() || !player.mayBuild() || apply.revision() != revision
                 || !apply.selection().stream().allMatch(pos -> devices.containsKey(pos) && player.level().mayInteract(player, pos))
@@ -128,7 +145,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         }
         long currentPeak = controller.peakPerTick();
         if (!full && changed.isEmpty() && status == controller.status() && peak == currentPeak) return;
-        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed);
+        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed, full ? controller.wires() : List.of());
         receive(view);
         PacketDistributor.sendToPlayer(player, view);
     }
@@ -137,6 +154,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         if (!view.full() && view.revision() != revision) return;
         if (view.full()) {
             devices.clear();
+            wires = view.wires();
             snapshots++;
         }
         for (var row : view.rows()) devices.put(row.pos(), row);
