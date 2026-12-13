@@ -29,6 +29,8 @@ public final class JournalScreen extends Screen {
     private JournalLibrary.Article article;
     private JournalLayout layout;
     private int page;
+    private JournalScene scene;
+    private boolean rotating;
     private final java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.item.crafting.CraftingRecipe> recipes = new java.util.HashMap<>();
     private boolean indexed;
     private net.minecraft.world.item.ItemStack hovered;
@@ -233,6 +235,8 @@ public final class JournalScreen extends Screen {
         if (next == null) return;
         if (panel != Panel.READ) show(Panel.READ);
         article = next;
+        scene = JournalScene.forPage(id);
+        rotating = false;
         chapter = next.chapter();
         layout = new JournalLayout(font, next);
         page = Math.clamp(number, 0, layout.pages.size() - 1);
@@ -426,9 +430,33 @@ public final class JournalScreen extends Screen {
         centered(g, fit(title, w-4), x+w/2, y+4, over ? RED : INK);
     }
 
+    private void sceneButton(GuiGraphics g, int x, String title, Runnable action) {
+        boolean over = hit(x, 132, 60, 20, action);
+        centered(g, title, x+30, 137, over ? RED : INK);
+    }
+
+    @Override public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (button == 0 && rotating && scene != null) {
+            scene.rotate(dx / scale, dy / scale);
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override public boolean mouseReleased(double mx, double my, int button) {
+        rotating = false;
+        return super.mouseReleased(mx, my, button);
+    }
+
     private void overview(GuiGraphics g, int x) {
         var first = layout.locations.get(JournalLayout.Kind.RECIPE);
-        if (first != null) {
+        if (scene != null) {
+            scene.draw(g, x, 37);
+            hit(x, 37, 190, 94, () -> rotating = true);
+            sceneButton(g, x, tr("drag"), scene::reset);
+            sceneButton(g, x+66, tr(scene.paused() ? "resume" : "pause"), scene::toggle);
+            sceneButton(g, x+127, tr(scene.cutaway() ? "all" : "base"), scene::layer);
+        } else if (first != null) {
             var row = layout.pages.get(first).stream().filter(t -> t.kind() == JournalLayout.Kind.RECIPE).findFirst().orElseThrow();
             recipe(g, new JournalLayout.Row(row.kind(), 55, row.text(), row.target(), row.stack()), x);
         } else {
