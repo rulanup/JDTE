@@ -73,6 +73,26 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 160)
+    public static void automaticFurnaceOutputKeepsInputs(GameTestHelper helper) {
+        var core = setup(helper);
+        var barrel = (Container) helper.getBlockEntity(CORE.east());
+        var furnace = (Container) helper.getBlockEntity(CORE.east(3));
+        var chest = (Container) helper.getBlockEntity(CORE.east(4));
+        barrel.setItem(0, new ItemStack(Items.COAL, 4));
+        barrel.setItem(1, new ItemStack(Items.SAND, 16));
+        set(helper, core, 1, GooRoute.OFF, FIRST);
+        var route = new GooRoute(GooRoute.Mode.COMBINED, FIRST, SECOND);
+        helper.assertTrue(core.configure(core.revision(), List.of(helper.absolutePos(CORE.east(3))), route), "Combined mode rejected");
+        set(helper, core, 4, SECOND, GooRoute.OFF);
+        helper.runAfterDelay(125, () -> {
+            helper.assertTrue(chest.getItem(0).is(Items.GLASS) && chest.getItem(0).getCount() == 1
+                    && furnace.getItem(0).getCount() == 15 && furnace.getItem(1).getCount() == 3,
+                    "Automatic furnace output removed raw materials or fuel");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "solar_empty")
     public static void acceleratedColonyRemainsConnectedInLogisticsMode(GameTestHelper helper) {
         helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());

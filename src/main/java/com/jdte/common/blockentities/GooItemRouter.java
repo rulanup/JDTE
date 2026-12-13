@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -75,43 +76,56 @@ final class GooItemRouter {
 
     private static boolean transfer(ServerLevel level, Device from, Device to) {
         var output = from.route.output();
-        var input = to.route.input();
+        // Vanilla sided furnace handlers allow extracting ingredients and fuel via the other faces.
+        var side = output.side();
+        if (side == null && from.block instanceof AbstractFurnaceBlock) side = Direction.DOWN;
+        int candidates = 0;
         for (var face : from.faces.entrySet()) {
-            if (output.side() != null && output.side() != face.getKey()) continue;
+            if (side != null && side != face.getKey()) continue;
             var source = face.getValue().getCapability();
-            if (source == null || source.getSlots() == 0) continue;
+            if (source == null) continue;
             int faceIndex = face.getKey().ordinal();
             int size = source.getSlots();
             for (int i = 0; i < Math.min(size, SLOT_WINDOW); i++) {
                 int slot = from.nextExtract[faceIndex] % size;
                 from.nextExtract[faceIndex] = (slot + 1) % size;
                 var stack = source.extractItem(slot, 64, true);
-                if (!output.accepts(stack) || !input.accepts(stack)) continue;
-                for (var target : to.faces.entrySet()) {
-                    if (input.side() != null && input.side() != target.getKey()) continue;
-                    var dest = target.getValue().getCapability();
-                    if (dest == null || dest == source || dest.getSlots() == 0) continue;
-                    int targetIndex = target.getKey().ordinal();
-                    int slots = dest.getSlots();
-                    for (int j = 0; j < Math.min(slots, SLOT_WINDOW); j++) {
-                        int index = to.nextInsert[targetIndex] % slots;
-                        to.nextInsert[targetIndex] = (index + 1) % slots;
-                        int amount = stack.getCount() - dest.insertItem(index, stack, true).getCount();
-                        if (amount <= 0) continue;
-                        var actual = source.extractItem(slot, amount, false);
-                        if (actual.isEmpty()) return false;
-                        int count = actual.getCount();
-                        var remainder = ItemStack.isSameItemSameComponents(actual, stack)
-                                ? dest.insertItem(index, actual, false) : actual;
-                        boolean moved = remainder.getCount() < count;
-                        if (!remainder.isEmpty()) {
-                            // A modded handler can change between simulation and commit. Return or eject only the unpaid balance.
-                            var rejected = source.insertItem(slot, remainder, false);
-                            if (!rejected.isEmpty()) Block.popResource(level, from.pos.above(), rejected);
-                        }
-                        return moved;
+                if (!output.accepts(stack) || !to.route.input().accepts(stack)) continue;
+                if (insert(level, from, source, slot, stack, to)) return true;
+                if (++candidates == 2) return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean insert(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Device to) {
+        var input = to.route.input();
+        for (var target : to.faces.entrySet()) {
+            if (input.side() != null && input.side() != target.getKey()) continue;
+            var dest = target.getValue().getCapability();
+            if (dest == null || dest == source) continue;
+            int face = target.getKey().ordinal();
+            int slots = dest.getSlots();
+            for (int j = 0; j < Math.min(slots, SLOT_WINDOW); j++) {
+                int index = to.nextInsert[face] % slots;
+                to.nextInsert[face] = (index + 1) % slots;
+                int amount = stack.getCount() - dest.insertItem(index, stack, true).getCount();
+                if (amount <= 0) continue;
+                var actual = source.extractItem(slot, amount, false);
+                if (actual.isEmpty()) return false;
+                int count = actual.getCount();
+                var remainder = ItemStack.isSameItemSameComponents(actual, stack)
+                        ? dest.insertItem(index, actual, false) : actual;
+                boolean moved = remainder.getCount() < count;
+                if (!remainder.isEmpty()) {
+                    // A modded handler can change between simulation and commit.
+                    var rejected = source.insertItem(slot, remainder, false);
+                    if (!rejected.isEmpty()) {
+                        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                                from.pos.getX() + .5, from.pos.getY() + 1.1, from.pos.getZ() + .5, rejected));
                     }
                 }
+                return moved;
             }
         }
         return false;
