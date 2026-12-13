@@ -48,4 +48,14 @@ class JournalDataTest {
         assertEquals("正文", a.body());
         assertTrue(a.keywords().contains("glow goo"));
     }
+
+    @Test void mathHasStackedFractionsAndBoundedNesting() {
+        var box = JournalFormula.layout("\\frac{a_2}{\\sqrt{b}} \\times x^3", String::length);
+        assertEquals(2, box.parts().stream().filter(p -> p.bar() > 0).count());
+        assertTrue(box.top() < -5 && box.bottom() > 6);
+        assertTrue(box.parts().stream().anyMatch(p -> p.text().equals("×")));
+        for (var bad : List.of("{".repeat(100), "\\frac{a}", "\\sqrt")) {
+            assertEquals(bad, JournalFormula.layout(bad, String::length).parts().getFirst().text());
+        }
+    }
 }

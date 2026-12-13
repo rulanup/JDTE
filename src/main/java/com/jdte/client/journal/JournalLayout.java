@@ -8,8 +8,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 final class JournalLayout {
-    enum Kind { TEXT, HEADING, FIGURE, RECIPE, LINK, TABLE, NOTE, WARNING }
+    enum Kind { TEXT, HEADING, FIGURE, RECIPE, LINK, TABLE, NOTE, WARNING, CODE, FORMULA }
     record Row(Kind kind, int y, String text, String target, ItemStack stack) {}
+    final Map<Row, JournalFormula.Box> formulas = new IdentityHashMap<>();
     final List<List<Row>> pages = new ArrayList<>();
     private final Font font;
     private int y;
@@ -27,8 +28,25 @@ final class JournalLayout {
         this.font = font;
         next();
         Kind mode = Kind.TEXT;
-        for (var raw : article.body().lines().toList()) {
-            String s = raw.strip();
+        var lines = article.body().lines().toList();
+        for (int i = 0; i < lines.size(); i++) {
+            String s = lines.get(i).strip();
+            if (s.startsWith("~~~") || s.startsWith("```") || s.startsWith("$$")) {
+                boolean dollars = s.startsWith("$$");
+                String fence = s.substring(0, dollars ? 2 : 3);
+                String language = dollars ? "latex" : s.substring(3).strip();
+                String source;
+                if (dollars && s.length() >= 4 && s.endsWith("$$")) source = s.substring(2, s.length()-2).strip();
+                else {
+                    int start = ++i;
+                    while (i < lines.size() && !lines.get(i).strip().equals(fence)) i++;
+                    source = String.join("\n", lines.subList(start, i));
+                }
+                boolean math = language.matches("(?i)math|tex|latex");
+                add(math ? Kind.FORMULA : Kind.CODE, source, language, ItemStack.EMPTY, math ? 61 : 84);
+                if (math) formulas.put(pages.getLast().getLast(), JournalFormula.layout(source, font::width));
+                continue;
+            }
             if (s.isBlank()) { y += 4; continue; }
             if (s.startsWith("# ") || s.equals("<ItemGrid>") || s.equals("</ItemGrid>")) continue;
             if (s.equals("<Tip>")) { mode = Kind.NOTE; continue; }

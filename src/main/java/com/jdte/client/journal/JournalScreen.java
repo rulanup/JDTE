@@ -43,6 +43,8 @@ public final class JournalScreen extends Screen {
     private int offset;
     private String editing;
     private boolean saveFailed;
+    private JournalLayout.Row copied;
+    private long copyUntil;
 
     static void lookup(String item) {
         var mc = Minecraft.getInstance();
@@ -371,6 +373,32 @@ public final class JournalScreen extends Screen {
         for (int i = 0; i < n; i++) g.drawString(font, lines.get(i), x + 99, y + 29 - n * 6 + i * 12, INK, false);
     }
 
+    private void source(GuiGraphics g, JournalLayout.Row row, int x) {
+        boolean math = row.kind() == JournalLayout.Kind.FORMULA;
+        int y = row.y(), h = math ? 56 : 79;
+        boolean copy = hit(x+141, y, 49, 18, () -> {
+            minecraft.keyboardHandler.setClipboard(row.text());
+            copied = row;
+            copyUntil = Util.getMillis() + 1500;
+        });
+        boolean open = hit(x, y, 190, h, () -> minecraft.pushGuiLayer(new JournalSourceScreen(row))) && !copy;
+        g.fill(x, y, x+190, y+h, math ? 0x4490cebc : 0xff203f50);
+        g.fill(x, y, x+190, y+17, open ? 0xff337574 : 0xff295864);
+        label(g, fit(row.target().isBlank() ? "Code" : row.target(), 70), x+6, y+5, 0xffffdc84);
+        centered(g, tr("expand"), x+109, y+5, 0xffd2e9e3);
+        centered(g, tr(copied == row && Util.getMillis() < copyUntil ? "copied" : "copy"),
+                x+165, y+5, copy ? 0xffffdc84 : 0xffffffff);
+        if (math) layout.formulas.get(row).draw(g, font, x+95, y+36);
+        else {
+            int n = 0;
+            for (var line : row.text().lines().limit(6).toList()) {
+                if (n == 5) { centered(g, "…", x+95, y+68, 0xffffdc84); break; }
+                label(g, fit(line, 177), x+6, y+21+n*10, 0xffd8eee6);
+                n++;
+            }
+        }
+    }
+
     private void leaf(GuiGraphics g, int x, int n) {
         if (n >= layout.pages.size()) { contents(g, x); return; }
         label(g, fit(article.title(), 187), x, 19, RED);
@@ -378,6 +406,7 @@ public final class JournalScreen extends Screen {
         for (var row : layout.pages.get(n)) {
             int y = row.y();
             switch (row.kind()) {
+                case CODE, FORMULA -> source(g, row, x);
                 case RECIPE -> recipe(g, row, x);
                 case FIGURE -> {
                     g.fill(x, y, x + 190, y + 22, 0x30b4c5af);
