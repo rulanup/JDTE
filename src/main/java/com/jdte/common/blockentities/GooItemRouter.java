@@ -38,7 +38,12 @@ final class GooItemRouter {
     private final List<Device> sources = new ArrayList<>();
     private final Map<Integer, Channel> destinations = new HashMap<>();
     private final Map<Integer, List<Device>> suppliers = new HashMap<>();
+    final GooControllerBE controller;
+    private final Map<GooRoute.Medium, GooResourceRouter<?, ?>> resources = new EnumMap<>(GooRoute.Medium.class);
     private long remainingNanos;
+
+    GooItemRouter(GooControllerBE controller) { this.controller = controller; }
+
     private int nextSource;
     private int probes;
     private int batches;
@@ -57,10 +62,10 @@ final class GooItemRouter {
         }
     }
 
-    private static final class Targets {
+    static final class Targets {
         final List<Device> devices = new ArrayList<>();
         private Object2IntOpenHashMap<Item> byItem;
-        private int cursor;
+        int cursor;
         private int remainderCursor;
         private List<Device> ordered;
         private List<Device> prioritized;
@@ -104,7 +109,7 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
-        int number, virtualTicks;
+        int number, virtualTicks, faceMask;
         private int supplierCursor;
         GooRoute route;
         final Map<Direction, BlockCapabilityCache<IItemHandler, Direction>> faces = new EnumMap<>(Direction.class);
@@ -144,6 +149,7 @@ final class GooItemRouter {
 
         void resetRouting() {
             pending = null;
+            supplierCursor = 0;
             retryAt = 0;
             misses = 0;
             slotsByItem.clear();
@@ -172,11 +178,19 @@ final class GooItemRouter {
                 }
                 if (!duplicate) uniqueFaces |= 1 << side.ordinal();
             }
-            return changed;
+            int old = faceMask;
+            faceMask = GooResourceRouter.detect(level, this);
+            for (var side : faces.keySet()) faceMask |= 1 << side.ordinal();
+            return changed || faceMask != old;
         }
 
-        boolean supports(GooRoute.Port port) {
-            return !faces.isEmpty() && (port.channel() == 0 || port.side() == null || faces.containsKey(port.side()));
+        boolean supports(GooRoute route) {
+            if (faceMask == 0) return false;
+            for (var medium : GooRoute.Medium.values()) {
+                int mask = medium.faces(faceMask);
+                if (!route.input(medium).supported(mask) || !route.output(medium).supported(mask)) return false;
+            }
+            return true;
         }
 
         boolean available(ServerLevel level) {
@@ -197,7 +211,9 @@ final class GooItemRouter {
 
     void add(Device device) {
         var route = device.route;
-        if (!route.logistics() || device.faces.isEmpty()) return;
+        if (!route.logistics()) return;
+        GooResourceRouter.register(this, device, resources);
+        if (device.faces.isEmpty()) return;
         if (route.output().channel() > 0) {
             sources.add(device);
             suppliers.computeIfAbsent(route.output().channel(), ignored -> new ArrayList<>()).add(device);
@@ -208,7 +224,10 @@ final class GooItemRouter {
     }
 
     // Charge for unsuccessful scans too. Finish an in-flight transfer before yielding to the next tick.
-    private boolean probe() {
+    void recordBatch() { batches++; }
+
+    boolean probe() {
+        if (batches >= MAX_BATCHES) return false;
         if (++probes > MAX_PROBES) return false;
         if ((probes & 15) == 0 && System.nanoTime() - deadline >= 0) {
             probes = MAX_PROBES;
@@ -219,13 +238,20 @@ final class GooItemRouter {
 
     long pulse(ServerLevel level) {
         remainingNanos = 0;
-        if (sources.isEmpty() || destinations.isEmpty()) return 0;
+        if (resources.isEmpty() && (sources.isEmpty() || destinations.isEmpty())) return 0;
         long now = level.getGameTime();
         deadline = System.nanoTime() + SLICE_NANOS;
         moved = 0;
         probes = batches = 0;
+        boolean more = !resources.isEmpty();
+        if (more) for (var resource : resources.values()) resource.begin();
         int idle = 0;
-        while (idle < sources.size() && batches < MAX_BATCHES && probe()) {
+        while ((more || idle < sources.size()) && probe()) {
+            if (more) {
+                more = false;
+                for (var resource : resources.values()) more |= resource.step(level);
+                if (idle >= sources.size()) continue;
+            }
             var from = sources.get(nextSource);
             nextSource = (nextSource + 1) % sources.size();
             idle++;
@@ -253,6 +279,7 @@ final class GooItemRouter {
         if (remainingNanos <= 0 || probes >= MAX_PROBES || batches >= MAX_BATCHES) return 0;
         deadline = System.nanoTime() + remainingNanos;
         moved = 0;
+        for (var resource : resources.values()) resource.service(level, machine);
         drain(level, machine, 36);
         var feeds = suppliers.get(machine.route.input().channel());
         if (feeds != null) {
@@ -461,9 +488,9 @@ final class GooItemRouter {
                 if (share.amount > 0) {
                     if (batches >= MAX_BATCHES || !probe()) return sent;
                     if (slot >= source.getSlots()) break;
-                    var available = extract(level, from, source, slot, share.amount, true);
+                    var available = extract(level, from, source, slot, (int) share.amount, true);
                     if (!ItemStack.isSameItemSameComponents(item, available)) break;
-                    int accepted = deliver(level, from, source, slot, available, share.target, share.amount, this);
+                    int accepted = deliver(level, from, source, slot, available, share.target, (int) share.amount, this);
                     if (accepted == 0 && probes >= MAX_PROBES) return sent;
                     scannedFaces = scannedSlots = 0;
                     sent |= accepted > 0;
@@ -479,37 +506,41 @@ final class GooItemRouter {
         }
     }
 
-    private static final class Share {
+    static final class Share {
         final Device target;
         final long stock;
-        final int room;
-        int amount;
+        final long room;
+        long amount;
 
-        Share(Device target, long stock, int room) {
+        Share(Device target, long stock, long room) {
             this.target = target;
             this.stock = stock;
             this.room = room;
         }
 
-        int needed(long level) {
+        long needed(long level) {
             return Math.clamp(level - stock, 0, room);
         }
     }
 
     // Find a common fill level, saturating smaller inventories first. Equal split uses zero starting stock.
-    private static void allocate(List<Share> shares, int count) {
+    static void allocate(List<Share> shares, long count) {
         long low = Long.MAX_VALUE;
         for (var share : shares) low = Math.min(low, share.stock);
         long high = 0;
-        for (var share : shares) high = Math.max(high, share.stock + Math.min(count, share.room));
+        for (var share : shares) high = Math.max(high, share.stock + Math.min(Long.MAX_VALUE - share.stock, Math.min(count, share.room)));
         while (low < high) {
             long mid = (low + high + 1) >>> 1;
             long needed = 0;
             for (var share : shares) {
-                needed += share.needed(mid);
-                if (needed > count) break;
+                long amount = share.needed(mid);
+                if (amount > count - needed) {
+                    needed = -1;
+                    break;
+                }
+                needed += amount;
             }
-            if (needed <= count) low = mid;
+            if (needed >= 0) low = mid;
             else high = mid - 1;
         }
         for (var share : shares) {

@@ -48,8 +48,22 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final Set<BlockPos> boosted = new LinkedHashSet<>();
     private final Set<BlockPos> suppressed = new LinkedHashSet<>();
     private final Set<BlockPos> routed = new LinkedHashSet<>();
-    private GooItemRouter router = new GooItemRouter();
+    private GooItemRouter router = new GooItemRouter(this);
+    private final Map<GooRoute.Medium, Map<BlockPos, Tag>> deferred = new java.util.EnumMap<>(GooRoute.Medium.class);
     private GooLinkManager.Network network;
+
+    Tag deferred(GooRoute.Medium medium, BlockPos pos) {
+        var store = deferred.get(medium);
+        return store == null ? null : store.get(pos);
+    }
+
+    void defer(GooRoute.Medium medium, BlockPos pos, Tag value) {
+        var store = deferred.computeIfAbsent(medium, key -> new HashMap<>());
+        if (value == null) store.remove(pos);
+        else store.put(pos, value);
+        setChanged();
+    }
+
     private Status status = Status.ONLINE;
     private long lastTick = Long.MIN_VALUE;
     private int revision;
@@ -73,8 +87,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public List<Row> rows() {
         var rows = new ArrayList<Row>(devices.size());
         for (var device : devices.values()) {
-            int faces = 0;
-            for (var face : device.faces.keySet()) faces |= 1 << face.ordinal();
+            int faces = device.faceMask;
             rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
                     device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label));
         }
@@ -119,7 +132,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         for (var pos : selection) {
             var device = devices.get(pos);
             if (device == null || !device.available(server) || route.accelerates() && !device.canAccelerate
-                    || route.logistics() && (!device.supports(route.input()) || !device.supports(route.output()))) return false;
+                    || route.logistics() && !device.supports(route)) return false;
             if (type == null) type = device.block;
             else if (device.block != type) sameType = false;
         }
@@ -187,7 +200,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             if (device == null) {
                 changed |= discoverDevice(server, pos, server.getBlockState(pos).getBlock());
             } else if (device.refreshFaces(server)) {
-                if (device.faces.isEmpty() && !device.canAccelerate) devices.remove(pos);
+                if (device.faceMask == 0 && !device.canAccelerate) devices.remove(pos);
                 changed = true;
             }
         }
@@ -201,7 +214,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         var rule = rules.get(pos);
         var route = rule != null && rule.block == block ? rule.route : templates.getOrDefault(block, GooRoute.DEFAULT);
         var device = new GooItemRouter.Device(server, pos, route);
-        if (device.faces.isEmpty() && !device.canAccelerate) return false;
+        if (device.faceMask == 0 && !device.canAccelerate) return false;
         var old = identities.get(pos);
         if (old == null || old.block != block) {
             // Reserve numbers across unloaded chunks. Reclaim only inactive entries at the history bound.
@@ -285,7 +298,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         detachRoutes();
         boosted.clear();
         suppressed.clear();
-        router = new GooItemRouter();
+        router = new GooItemRouter(this);
         for (var device : devices.values()) {
             device.resetRouting();
             var route = device.route;
@@ -303,6 +316,15 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        var pending = new ListTag();
+        deferred.forEach((medium, store) -> store.forEach((pos, value) -> {
+            var entry = new CompoundTag();
+            entry.putLong("offset", pos.subtract(worldPosition).asLong());
+            entry.putString("medium", medium.name());
+            entry.put("value", value);
+            pending.add(entry);
+        }));
+        if (!pending.isEmpty()) tag.put("deferred", pending);
         var entries = new ListTag();
         rules.forEach((pos, rule) -> {
             var entry = rule.route.save();
@@ -332,6 +354,16 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         super.loadAdditional(tag, registries);
         detachRoutes();
         network = null;
+        deferred.clear();
+        for (var value : tag.getList("deferred", Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) value;
+            var pos = worldPosition.offset(BlockPos.of(entry.getLong("offset")));
+            for (var medium : GooRoute.Medium.values()) {
+                if (medium.name().equals(entry.getString("medium")) && entry.contains("value")) {
+                    deferred.computeIfAbsent(medium, key -> new HashMap<>()).put(pos, entry.get("value"));
+                }
+            }
+        }
         rules.clear();
         devices.clear();
         identities.clear();

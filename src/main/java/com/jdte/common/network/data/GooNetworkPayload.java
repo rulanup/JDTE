@@ -25,7 +25,7 @@ public final class GooNetworkPayload {
         buf.writeBlockPos(row.pos());
         buf.writeVarInt(BuiltInRegistries.BLOCK.getId(row.block()));
         row.route().write(buf);
-        buf.writeByte(row.faces());
+        buf.writeVarInt(row.faces());
         buf.writeBoolean(row.canAccelerate());
         buf.writeBoolean(row.moving());
         buf.writeBoolean(row.inherit());
@@ -33,7 +33,7 @@ public final class GooNetworkPayload {
         buf.writeUtf(row.label().alias(), GooControllerBE.NAME_LENGTH);
         buf.writeByte(row.label().color());
     }, buf -> new Row(buf.readBlockPos(), BuiltInRegistries.BLOCK.byId(buf.readVarInt()), GooRoute.read(buf),
-            buf.readUnsignedByte(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+            buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
             new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte())));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
