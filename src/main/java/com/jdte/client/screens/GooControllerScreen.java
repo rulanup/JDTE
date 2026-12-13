@@ -10,9 +10,11 @@ import com.jdte.common.containers.GooControllerContainer;
 import com.jdte.common.network.data.GooNetworkPayload.Apply;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,6 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -39,6 +42,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private static final int WHITE = 0xffedf6ff, MUTED = 0xff9bb1cc, MINT = 0xff64f1cc, LILAC = 0xffbba2ff;
     private static final int[] ACCENTS = {MINT, LILAC};
     private static final Direction[] FACES = Direction.values();
+    private final Map<BlockPos, Component> deviceNames = new HashMap<>();
     private final Set<BlockPos> selected = new LinkedHashSet<>();
     private final Port[] ports = {GooRoute.OFF, GooRoute.OFF};
     private final Key[] modes = new Key[Mode.values().length];
@@ -213,11 +217,24 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
 
     private GooRoute route() { return new GooRoute(draft, ports[0], ports[1]); }
 
+    private Component deviceName(Row row) {
+        return deviceNames.computeIfAbsent(row.pos(), pos -> {
+            var level = minecraft.level;
+            if (level != null && level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof Nameable named
+                    && level.getBlockState(pos).is(row.block())) {
+                return named.getDisplayName();
+            }
+            // Some block translations need variant arguments supplied by the block item.
+            var icon = row.block().asItem().getDefaultInstance();
+            return icon.isEmpty() ? row.block().getName() : icon.getHoverName();
+        });
+    }
+
     private void filter() {
         dirty = true;
         String query = search.getValue().strip().toLowerCase(Locale.ROOT);
         visible = menu.rows().stream().filter(row -> !movingOnly || row.moving()).filter(row -> query.isEmpty()
-                || row.block().getName().getString().toLowerCase(Locale.ROOT).contains(query)
+                || deviceName(row).getString().toLowerCase(Locale.ROOT).contains(query)
                 || BuiltInRegistries.BLOCK.getKey(row.block()).toString().contains(query)
                 || row.pos().toShortString().contains(query)
                 || label(row.route().mode()).getString().toLowerCase(Locale.ROOT).contains(query)).toList();
@@ -291,6 +308,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private void refresh() {
         if (generation != menu.updates()) {
             generation = menu.updates();
+            if (revision != menu.revision()) deviceNames.clear();
             filter();
             if (revision != menu.revision() || pending && sentAt != menu.snapshots()) {
                 boolean applied = pending && selected.stream().allMatch(pos -> menu.row(pos) != null && menu.row(pos).route().equals(route()));
@@ -428,7 +446,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         }
         centered(g, Component.literal((page + 1) + "/" + pages()), LEFT + 14, footer + 6, 39, MUTED);
         var first = primary();
-        var name = first == null ? text("mode_none") : selected.size() == 1 ? first.block().getName() : text("chosen", selected.size());
+        var name = first == null ? text("mode_none") : selected.size() == 1 ? deviceName(first) : text("chosen", selected.size());
         if (first != null) g.renderItem(first.block().asItem().getDefaultInstance(), right, 42);
         g.drawString(font, font.substrByWidth(name, editorWidth - 88).getString(), right + 20, 46, WHITE, false);
         if (imageHeight >= 267) {
@@ -466,7 +484,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         }
         var modeName = label(row.route().mode());
         int nameWidth = listWidth - 36 - font.width(modeName);
-        String name = row.block().getName().getString();
+        String name = deviceName(row).getString();
         if (font.width(name) > nameWidth) name = font.plainSubstrByWidth(name, nameWidth - 6) + "…";
         g.drawString(font, name, LEFT + 27, mid - 9, WHITE, false);
         g.drawString(font, modeName, end - 5 - font.width(modeName), mid - 9, row.route().accelerates() ? LILAC : MUTED, false);
@@ -559,7 +577,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         }
         var row = hovered(mx, my);
         if (row != null && inside(mx, my, LEFT, LIST_TOP, 24, rows * rowHeight)) {
-            g.renderComponentTooltip(font, List.of(row.block().getName(), Component.literal(row.pos().toShortString()),
+            g.renderComponentTooltip(font, List.of(deviceName(row), Component.literal(row.pos().toShortString()),
                     text(row.canAccelerate() ? "speed_yes" : "speed_no"), text("multi")), mx, my);
         }
         if (inside(mx, my, imageWidth - 165, 0, 92, 34)) g.renderTooltip(font, text("summary", menu.rows().size(), menu.links()), mx, my);
