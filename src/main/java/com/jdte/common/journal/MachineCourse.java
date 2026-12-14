@@ -27,7 +27,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        CAPACITY, RANGE, FORTUNE, GENERATOR, STORM, BREW }
+        INSTALL }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
@@ -38,33 +38,13 @@ public record MachineCourse(String article, String id, Task task) {
         add("greenhouse", GROW, "greenhouse");
         add("large-greenhouse", GROW, "large_greenhouse");
         add("gel-generator", GEL, "extended_gel_generator");
-        add("gel-generator", FORTUNE, "advanced_gel_generator");
         add("loot-fabricator", LOOT, "loot_fabricator");
         add("creative-energy-cell", CELL, "creative_energy_cell");
         add("solar-panels", SOLAR, "concentrated_solar_panel singularity_solar_panel stellar_fusion_solar_panel dimensional_collapse_solar_panel creative_solar_panel");
         add("player-clone", STATION, "clone_chamber clone_life_support");
         add("life-breeder", FEED, "life_breeder");
         add("bio-factory", SPECIMEN, "bio_factory");
-        add("crystal-incubator", FORTUNE, "crystal_incubator");
-        add("charged-lightning-rod", STORM, "charged_lightning_rod");
-        add("advanced-potion-brewer", BREW, "advanced_potion_brewer");
-        add("extended-machines", GENERATOR, "extended_generator extended_fluid_generator");
-        add("extended-machines", RANGE, "extended_clicker extended_block_breaker extended_block_placer extended_block_swapper extended_dropper extended_sensor extended_fluid_collector extended_fluid_placer");
-        add("extended-machines", CAPACITY, "extended_experience_holder");
-        add("advanced-energy-transmitter", RANGE, "advanced_energy_transmitter extended_energy_transmitter");
-        add("bio-extractor", RANGE, "advanced_bio_extractor extended_bio_extractor");
-        add("life-extractor", CAPACITY, "advanced_life_extractor extended_life_extractor");
-        add("infusion-machine", CAPACITY, "advanced_infusion_machine extended_infusion_machine");
-        add("bio-crusher", CAPACITY, "advanced_bio_crusher extended_bio_crusher");
-        add("life-synthesis-vat", CAPACITY, "life_synthesis_vat");
-        add("time-accelerator", RANGE, "basic_time_accelerator advanced_time_accelerator extended_time_accelerator");
-        add("entity-accelerator", RANGE, "advanced_entity_accelerator extended_entity_accelerator");
-        add("time-freezer", CAPACITY, "time_freezer extended_time_freezer");
-        for (String name : List.of("factory_packer", "advanced_item_collector", "entity_suppressor", "range_blocker"))
-            add(name.replace('_','-'), RANGE, name);
-        for (String name : List.of("item_sender","item_receiver","fluid_sender","fluid_receiver","glue_activator","fluid_stabilizer")) {
-            add(name.replace('_','-'), CAPACITY, "basic_" + name + " advanced_" + name + " extended_" + name);
-        }
+        add("upgrades", INSTALL, "advanced_time_accelerator");
     }
 
     private static void add(String article, Task task, String ids) {
@@ -89,19 +69,12 @@ public record MachineCourse(String article, String id, Task task) {
             case LOOT -> Items.ZOMBIE_SPAWN_EGG;
             case SPECIMEN -> Items.COW_SPAWN_EGG;
             case FEED -> Items.WHEAT;
-            case BREW -> Items.BLAZE_POWDER;
-            case RANGE, CAPACITY, FORTUNE, GENERATOR -> BuiltInRegistries.ITEM.get(JDTE.id(task.name().toLowerCase(Locale.ROOT) + "_upgrade"));
-            case STORM -> JDTEItems.THUNDERSTORM_UPGRADE.get();
+            case INSTALL -> JDTEItems.RANGE_UPGRADE.get();
             default -> Items.AIR;
         };
     }
 
-    public boolean card() {
-        return switch (task) {
-            case RANGE, CAPACITY, FORTUNE, GENERATOR, STORM -> true;
-            default -> false;
-        };
-    }
+    public boolean card() { return task == INSTALL; }
 
     public int inputs() { return task == GEL ? 3 : material(0) == Items.AIR ? 0 : 1; }
 

@@ -27,6 +27,7 @@ final class MachineLesson {
     private net.minecraft.client.gui.screens.Screen console;
     private int dragX, dragY;
     private int originAge;
+    private boolean openRequested;
 
     MachineLesson(BrushLesson host, MachineCourse course) {
         this.course = course;
@@ -116,7 +117,8 @@ final class MachineLesson {
                     pointer.enter(menu);
                     next(task == CELL ? Phase.SWITCH : Phase.PICK);
                 } else if (mc.screen != null) fail();
-                else if (player.getMainHandItem().isEmpty() && aim(POS) && age < 42 + count) {
+                else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
+                    openRequested = true;
                     host.press(mc.options.keyUse,false);
                     if (task == STATION) next(Phase.CHECK);
                 }
@@ -131,7 +133,6 @@ final class MachineLesson {
                         : s.container != inv && s instanceof SlotItemHandler itemSlot
                         && !(itemSlot.getItemHandler() instanceof InvWrapper)
                         && !(s instanceof com.jdte.common.containers.DynamicFilterSlot)
-                        && (task != BREW || itemSlot.getSlotIndex() == 4)
                         && (task != GEL || itemSlot.getSlotIndex() == index)
                         && (!course.card() || s instanceof com.jdte.common.upgrades.UpgradeSlot)
                         && !s.hasItem() && s.mayPlace(carried))).findFirst().orElse(null);

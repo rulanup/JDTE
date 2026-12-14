@@ -79,6 +79,8 @@ public final class WorkshopGameTests {
                 .thenExecute(() -> {
                     var level = p.serverLevel();
                     var invalid = new java.util.ArrayList<String>();
+                    helper.assertTrue(com.jdte.common.journal.MachineCourse.all().stream()
+                            .filter(com.jdte.common.journal.MachineCourse::card).count() == 1, "Duplicate upgrade lessons");
                     for (var course : com.jdte.common.journal.MachineCourse.all()) {
                         if (!course.enabled()) { invalid.add(course.id()); continue; }
                         if (!course.card()) continue;
