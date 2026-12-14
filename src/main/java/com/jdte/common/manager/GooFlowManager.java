@@ -278,12 +278,13 @@ public final class GooFlowManager {
         }
     }
 
-    private static void restorePattern(ServerLevel level, BlockPos fluidPos) {
+    private void restorePattern(ServerLevel level, BlockPos fluidPos) {
         for (var face : FACES) {
             BlockPos target = fluidPos.relative(face);
             if (!level.hasChunkAt(target)) continue;
             var chunk = level.getChunkAt(target);
-            if (CamouflageData.at(chunk, target) != null) CamouflageData.paint(chunk, target, null);
+            if (CamouflageData.at(chunk, target) != null)
+                paintBatch.computeIfAbsent(chunk, ignored -> new HashMap<>()).put(target.asLong(), null);
         }
     }
 }

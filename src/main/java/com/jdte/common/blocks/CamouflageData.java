@@ -51,13 +51,15 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
         var data = chunk.getData(JDTEAttachments.CAMOUFLAGE);
         var changed = new HashSet<Long>();
         batch.forEach((pos, material) -> {
-            if (!material.equals(data.materials.put(pos, material))) changed.add(pos);
+            ResourceLocation before = material == null ? data.materials.remove(pos) : data.materials.put(pos, material);
+            if (!Objects.equals(material, before)) changed.add(pos);
         });
         if (changed.isEmpty()) return;
         data.changed = changed;
         chunk.setUnsaved(true);
         chunk.syncData(JDTEAttachments.CAMOUFLAGE);
         data.changed = java.util.Set.of();
+        if (data.materials.isEmpty()) chunk.removeData(JDTEAttachments.CAMOUFLAGE);
     }
 
     @Override

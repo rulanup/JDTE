@@ -1895,10 +1895,13 @@
   "item.jdte.pattern_restore_goo": "纹铸复原凝胶",
   "item.jdte.pattern_restore_goo_fluid_bucket": "纹铸复原凝胶桶",
   "block.jdte.pattern_restore_goo_fluid_block": "纹铸复原凝胶",
-  "jdte.goo.pattern_restore.help": "流体接触方块后会移除保存的伪装材质。"
-  ,"block.jdte.rockmarrow_soil": "岩髓凝胶土壤"
-  ,"block.jdte.embercalyx_soil": "烬萼凝胶土壤"
-  ,"block.jdte.starpendant_soil": "星坠凝胶土壤"
-  ,"block.jdte.dusktide_soil": "暮潮凝胶土壤"
-  ,"jdte.goo_soil.tooltip": "土壤随机刻时，额外尝试促进作物生长 %s 次。"
+  "jdte.goo.pattern_restore.help": "流体接触方块后会移除保存的伪装材质。",
+  "block.jdte.rockmarrow_soil": "岩髓凝胶土壤",
+  "block.jdte.embercalyx_soil": "烬萼凝胶土壤",
+  "block.jdte.starpendant_soil": "星坠凝胶土壤",
+  "block.jdte.dusktide_soil": "暮潮凝胶土壤",
+  "jdte.goo_soil.tooltip": "土壤随机刻时，额外尝试促进作物生长 %s 次。",
+  "block.jdte.pattern_restore_goo": "纹铸复原凝胶",
+  "fluid_type.jdte.pattern_restore_goo_fluid_type": "纹铸复原凝胶流体",
+  "jdte.tooltip.pattern_restore_goo": "喂食下界疣，清除相邻方块的纹铸伪装。"
 }

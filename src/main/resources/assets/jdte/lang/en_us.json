@@ -1895,10 +1895,13 @@
   "item.jdte.pattern_restore_goo": "Pattern Cleansing Goo",
   "item.jdte.pattern_restore_goo_fluid_bucket": "Pattern Cleansing Goo Bucket",
   "block.jdte.pattern_restore_goo_fluid_block": "Pattern Cleansing Goo",
-  "jdte.goo.pattern_restore.help": "Removes stored camouflage from blocks touched by the fluid."
-  ,"block.jdte.rockmarrow_soil": "Rockmarrow Soil"
-  ,"block.jdte.embercalyx_soil": "Embercalyx Soil"
-  ,"block.jdte.starpendant_soil": "Starpendant Soil"
-  ,"block.jdte.dusktide_soil": "Dusktide Soil"
-  ,"jdte.goo_soil.tooltip": "Adds %s extra crop growth attempts when the soil is randomly ticked."
+  "jdte.goo.pattern_restore.help": "Removes stored camouflage from blocks touched by the fluid.",
+  "block.jdte.rockmarrow_soil": "Rockmarrow Soil",
+  "block.jdte.embercalyx_soil": "Embercalyx Soil",
+  "block.jdte.starpendant_soil": "Starpendant Soil",
+  "block.jdte.dusktide_soil": "Dusktide Soil",
+  "jdte.goo_soil.tooltip": "Adds %s extra crop growth attempts when the soil is randomly ticked.",
+  "block.jdte.pattern_restore_goo": "Pattern Restore Goo",
+  "fluid_type.jdte.pattern_restore_goo_fluid_type": "Pattern Restore Goo Fluid",
+  "jdte.tooltip.pattern_restore_goo": "Feed Nether Wart to clear adjacent camouflage."
 }

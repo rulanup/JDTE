@@ -4,6 +4,7 @@ import com.jdte.common.blockentities.CatalysisGooBE;
 import com.jdte.common.blockentities.PatternGooBE;
 import com.jdte.common.items.BlockSampleItem;
 import com.jdte.setup.JDTEBlockEntities;
+import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
@@ -43,7 +44,7 @@ public final class PatternGooBlock extends CatalysisGooBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         var sample = stack.get(JDTEDataComponents.BUILDING_SAMPLE.get());
-        if (stack.is(JDTEItems.BLOCK_SAMPLER.get()) && sample != null
+        if (this == JDTEBlocks.PATTERN_GOO.get() && stack.is(JDTEItems.BLOCK_SAMPLER.get()) && sample != null
                 && level.getBlockEntity(pos) instanceof PatternGooBE goo) {
             if (!level.isClientSide) {
                 goo.setSample(sample);

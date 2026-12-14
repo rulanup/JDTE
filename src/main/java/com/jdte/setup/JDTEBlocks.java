@@ -96,6 +96,8 @@ public class JDTEBlocks {
     public static final DeferredHolder<Block, GlowGooBlock> GLOW_GOO = BLOCKS.register("glow_goo", GlowGooBlock::new);
     public static final DeferredHolder<Block, ParasiticGooBlock> PARASITIC_GOO =
             BLOCKS.register("parasitic_goo", ParasiticGooBlock::new);
+    public static final DeferredHolder<Block, PatternGooBlock> PATTERN_RESTORE_GOO =
+            BLOCKS.register("pattern_restore_goo", PatternGooBlock::new);
     public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =
             BLOCKS.register("pattern_goo", PatternGooBlock::new);
     public static final DeferredHolder<Block, GooSoilBlock> ROCKMARROW_SOIL =

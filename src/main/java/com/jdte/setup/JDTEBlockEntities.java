@@ -38,7 +38,7 @@ public class JDTEBlockEntities {
             BLOCK_ENTITIES.register("parasitic_goo", () -> BlockEntityType.Builder.of(ParasiticGooBE::new, JDTEBlocks.PARASITIC_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =
             BLOCK_ENTITIES.register("pattern_goo",
-                    () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get()).build(null));
+                    () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get(), JDTEBlocks.PATTERN_RESTORE_GOO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SampledStairsBE>> SAMPLED_STAIRS =
             BLOCK_ENTITIES.register("sampled_stairs",
                     () -> BlockEntityType.Builder.of(SampledStairsBE::new, JDTEBlocks.SAMPLED_STAIRS.get()).build(null));

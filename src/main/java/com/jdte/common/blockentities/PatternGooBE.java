@@ -29,6 +29,10 @@ public final class PatternGooBE extends CatalysisGooBE {
     @Nullable
     private ResourceLocation sample;
 
+    private boolean restoring() {
+        return getBlockState().is(com.jdte.setup.JDTEBlocks.PATTERN_RESTORE_GOO.get());
+    }
+
     public PatternGooBE(BlockPos pos, BlockState state) {
         super(JDTEBlockEntities.PATTERN_GOO.get(), pos, state);
     }
@@ -48,8 +52,10 @@ public final class PatternGooBE extends CatalysisGooBE {
     @Override
     protected RecipeHolder<GelCatalysisRecipe> findRecipe(ServerLevel level,
                                                           BlockPos pos, BlockState input) {
-        if (sample == null || input.isAir() || input.getBlock() instanceof LiquidBlock
-                || !BuiltInRegistries.BLOCK.containsKey(sample) || sample.equals(CamouflageData.at(level.getChunkAt(pos), pos))) return null;
+        if (input.isAir() || input.getBlock() instanceof LiquidBlock) return null;
+        var current = CamouflageData.at(level.getChunkAt(pos), pos);
+        if (restoring() ? current == null : sample == null || !BuiltInRegistries.BLOCK.containsKey(sample)
+                || sample.equals(current)) return null;
         if (coatings.size() >= 12 && !coatings.containsKey(input.getBlock())) coatings.clear();
         return coatings.computeIfAbsent(input.getBlock(), block -> new RecipeHolder<>(JDTE.id("pattern_goo/coating"),
                 new GelCatalysisRecipe(block, block, 160, 2, GelCatalysisRecipe.DEFAULT_GROWTH_TICKS, Optional.empty())));
@@ -58,8 +64,8 @@ public final class PatternGooBE extends CatalysisGooBE {
     @Override
     protected boolean convert(ServerLevel level, BlockPos target, Direction side, BlockState input,
                               GelCatalysisRecipe recipe, ResourceLocation inputId) {
-        if (sample == null) return false;
-        CamouflageData.paint(level.getChunkAt(target), target, sample);
+        if (!restoring() && sample == null) return false;
+        CamouflageData.paint(level.getChunkAt(target), target, restoring() ? null : sample);
         return true;
     }
 

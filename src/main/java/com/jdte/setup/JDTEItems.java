@@ -153,8 +153,8 @@ public class JDTEItems {
             blockItem("sampled_stairs", JDTEBlocks.SAMPLED_STAIRS);
     public static final DeferredHolder<Item, BlockSampleItem> BLOCK_SAMPLER =
             ITEMS.register("block_sampler", () -> new BlockSampleItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> PATTERN_RESTORE_GOO =
-            ITEMS.register("pattern_restore_goo", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> PATTERN_RESTORE_GOO =
+            blockItem("pattern_restore_goo", JDTEBlocks.PATTERN_RESTORE_GOO);
     public static final DeferredHolder<Item, BlockItem> ROCKMARROW_SOIL = blockItem("rockmarrow_soil", JDTEBlocks.ROCKMARROW_SOIL);
     public static final DeferredHolder<Item, BlockItem> EMBERCALYX_SOIL = blockItem("embercalyx_soil", JDTEBlocks.EMBERCALYX_SOIL);
     public static final DeferredHolder<Item, BlockItem> STARPENDANT_SOIL = blockItem("starpendant_soil", JDTEBlocks.STARPENDANT_SOIL);

@@ -714,6 +714,16 @@
     "zh": "先确认桶上的材质样本。让流体沿建筑外墙经过，给接触的方块换上样本外观。",
     "en": "Verify the stored surface sample. Guide the flow along an exterior wall to apply the sampled finish."
   },
+  "pattern_restore_goo": {
+    "topic": "pattern-goo",
+    "zh": "放在伪装方块旁，用下界疣唤醒。清除六面相邻方块的纹铸外观，保留朝向、库存和其他涂层。先移走仍在工作的纹铸凝胶。",
+    "en": "Place next to disguised blocks and feed Nether Wart. Clears camouflage on all six sides without changing inventories or orientation. Remove active Pattern Goo first."
+  },
+  "pattern_restore_goo_fluid_bucket": {
+    "topic": "pattern-goo",
+    "zh": "在混合器中用 1 B 多态流体和一份纹铸复原凝胶混合。让流体沿墙面流下，清除接触到的伪装。源头运行十分钟后蒸发。",
+    "en": "Mix one Pattern Restore Goo with 1 B of Polymorphic Fluid. Pour down a wall to remove camouflage on contact. The source expires after ten minutes of operation."
+  },
   "phase_block": {
     "topic": "morph-goo",
     "zh": "用形态凝胶转化遮光玻璃。将方块拼成一面墙，右键或接红石切换相连方块的模式。",

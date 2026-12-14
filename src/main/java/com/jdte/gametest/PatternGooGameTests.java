@@ -76,6 +76,35 @@ public final class PatternGooGameTests {
         }).thenSucceed();
     }
 
+    @GameTest(template = "solar_empty", timeoutTicks = 240)
+    public static void restoreBothForms(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = new BlockPos(1, 1, 1);
+        var material = ResourceLocation.withDefaultNamespace("gold_block");
+        helper.setBlock(origin, JDTEBlocks.PATTERN_RESTORE_GOO.get().defaultBlockState()
+                .setValue(com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base.ALIVE, true));
+        helper.setBlock(origin.east(), Blocks.CHEST);
+        helper.setBlock(origin.west(), Blocks.STONE_STAIRS);
+        var chest = helper.getBlockEntity(origin.east());
+        var a = helper.absolutePos(origin.east());
+        var b = helper.absolutePos(origin.west());
+        CamouflageData.paint(level.getChunkAt(a), a, material);
+        helper.runAfterDelay(35, () -> helper.assertTrue(material.equals(CamouflageData.at(level.getChunkAt(a),a)),
+                "Solid should still be spreading"));
+        helper.runAfterDelay(190, () -> {
+            helper.assertTrue(CamouflageData.at(level.getChunkAt(a),a) == null, "Solid must clear chest");
+            helper.assertTrue(helper.getBlockEntity(origin.east()) == chest, "Keep original block entity");
+            helper.setBlock(origin, Blocks.STONE);
+            CamouflageData.paint(level.getChunkAt(b), b, material);
+            helper.setBlock(origin.west().above(), com.jdte.common.fluid.GooFluid.PATTERN_RESTORE.block.get());
+        });
+        helper.runAfterDelay(225, () -> {
+            helper.assertTrue(CamouflageData.at(level.getChunkAt(b),b) == null, "Fluid must clear stairs on contact");
+            helper.assertBlockPresent(Blocks.STONE_STAIRS, origin.west());
+            helper.succeed();
+        });
+    }
+
     private static BlockHitResult hit(BlockPos pos) {
         return new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
     }
