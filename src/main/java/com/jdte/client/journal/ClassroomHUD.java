@@ -22,7 +22,7 @@ public final class ClassroomHUD {
     public static void world(RenderLevelStageEvent e) {
         var lesson = ClassroomEvents.current();
         if (lesson == null || e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
-        BlockPos where = switch (lesson.step) {
+        BlockPos where = lesson.manual() ? null : switch (lesson.step) {
             case FIRST -> BrushClassroom.FIRST;
             case DIAGONAL -> BrushClassroom.LAST;
             default -> null;
@@ -95,6 +95,12 @@ public final class ClassroomHUD {
     private static void draw(GuiGraphics g, BrushLesson lesson, boolean menu) {
         var mc = Minecraft.getInstance();
         var font = mc.font;
+        if (lesson.manual()) {
+            g.fill(5,5,Math.min(g.guiWidth()-4,325),35,INK);
+            g.drawString(font,label("takeover.hud"),10,10,GOLD,false);
+            g.drawString(font,label("task"),10,22,PAPER,false);
+            return;
+        }
         var step = lesson.step;
         int w = g.guiWidth(), h = g.guiHeight();
         int part = chapter(step);

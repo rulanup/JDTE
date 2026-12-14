@@ -16,17 +16,21 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Server thread only. Creation and retirement happen outside the server's level iteration. */
 public final class WorkshopManager {
-    private record Request(ServerPlayer player, int visit) {}
+    private record Request(ServerPlayer player, int visit, String course, int mode) {}
     private static final class Visit {
         final int id;
         final WorkshopDimension room;
         final WorkshopReturn home;
+        final String course;
+        final int mode;
         int ticks;
         boolean leaving;
         boolean verified;
 
-        Visit(int id, WorkshopDimension room, WorkshopReturn home) {
-            this.id = id;
+        Visit(Request request, WorkshopDimension room, WorkshopReturn home) {
+            id = request.visit;
+            course = request.course;
+            mode = request.mode;
             this.room = room;
             this.home = home;
         }
@@ -58,13 +62,14 @@ public final class WorkshopManager {
             if (preparing != null && preparing.player == player && preparing.visit == packet.visit()) cancelLoading();
             waiting.removeIf(r -> r.player == player && r.visit == packet.visit());
         } else if (packet.action() == WorkshopPayload.ENTER) {
-            if (visit != null || preparing != null && preparing.player == player || waiting.stream().anyMatch(r -> r.player == player)
+            if (!packet.course().equals("glow-goo") || packet.mode() < 0 || packet.mode() > WorkshopPayload.ADJUSTED
+                    || visit != null || preparing != null && preparing.player == player || waiting.stream().anyMatch(r -> r.player == player)
                     || cooldown.getOrDefault(player, 0) > player.getServer().getTickCount()) {
                 send(player, packet.visit(), WorkshopPayload.FAILED);
                 return;
             }
             cooldown.put(player, player.getServer().getTickCount() + 60);
-            waiting.add(new Request(player, packet.visit()));
+            waiting.add(new Request(player, packet.visit(), packet.course(), packet.mode()));
         }
     }
 
@@ -124,7 +129,7 @@ public final class WorkshopManager {
         }
         try {
             BrushClassroom.build(room.level);
-            var visit = new Visit(request.visit, room, new WorkshopReturn(p));
+            var visit = new Visit(request, room, new WorkshopReturn(p));
             active.put(p, visit);
             travelling = p;
             var start = BrushClassroom.START;
@@ -132,7 +137,7 @@ public final class WorkshopManager {
             if (p.serverLevel() == room.level) {
                 p.setGameMode(GameType.SURVIVAL);
                 if (p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
-                    BrushClassroom.equip(p);
+                    BrushClassroom.equip(p, visit.mode);
                     send(p, visit.id, WorkshopPayload.READY);
                     return;
                 }
@@ -186,7 +191,7 @@ public final class WorkshopManager {
         for (var entry : active.entrySet()) {
             var player = entry.getKey();
             var visit = entry.getValue();
-            if (++visit.ticks > 1800 || visit.leaving || player.hasDisconnected()
+            if (++visit.ticks > 12000 || visit.leaving || player.hasDisconnected()
                     || player.serverLevel() != visit.room.level || !player.isAlive()) {
                 finished = player;
                 break;
@@ -198,8 +203,12 @@ public final class WorkshopManager {
     /** Run the 35-block check only on a real paint operation in the owner's dimension. */
     public static void painted(ServerPlayer player) {
         var visit = active.get(player);
-        if (visit != null && !visit.verified && player.serverLevel() == visit.room.level
-                && BrushClassroom.matches(visit.room.level)) {
+        if (visit == null || visit.verified || !visit.course.equals("glow-goo") || player.serverLevel() != visit.room.level) return;
+        int errors = BrushClassroom.mistakes(visit.room.level);
+        if (errors != 0) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    errors < 0 ? "jdte.journal.live.damaged" : "jdte.journal.live.errors", errors), false);
+        } else {
             visit.verified = true;
             send(player, visit.id, WorkshopPayload.VERIFIED);
         }

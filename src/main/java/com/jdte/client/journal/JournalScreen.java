@@ -474,7 +474,16 @@ public final class JournalScreen extends Screen {
         boolean edit = hit(x+144, 13, 46, 17,
                 () -> minecraft.pushGuiLayer(new LessonEditorScreen(article, lesson, data)));
         centered(g, tr("studio"), x+167, 19, edit ? RED : FADED);
-        if (lesson != null) {
+        if (article.id().equals("glow-goo")) {
+            boolean live = hit(x, 201, 94, 21, () -> ClassroomEvents.confirm(article.id(), 0));
+            g.fill(x,201,x+94,222,live ? 0xff347d72 : 0xff295864);
+            centered(g, tr("live.start"), x+47,207,0xffffe7a9);
+            boolean practice = hit(x+97,201,93,21, () -> ClassroomEvents.confirm(article.id(), 1));
+            g.fill(x+97,201,x+190,222,practice ? 0xffedbd60 : 0xfff2d793);
+            boolean done = data.liveStamped(article.id());
+            centered(g, tr("practice"),x+(done ? 135 : 143),207,INK);
+            if (done) image(g,"completed",x+168,200,23,23,128,128);
+        } else if (lesson != null) {
             boolean done = data.liveStamped(article.id()) || data.stamped(article.id(), lesson);
             boolean over = hit(x, 201, 94, 21, () -> minecraft.pushGuiLayer(
                     new JournalLessonScreen(article.title(), lesson, article.id(), data)));
@@ -488,11 +497,7 @@ public final class JournalScreen extends Screen {
         }
         int y = 157;
         jumpButton(g, tr("details") + "  →", x, y, 190, 2);
-        if (article.id().equals("glow-goo")) {
-            boolean live = hit(x+66, y+22, 124, 18, ClassroomEvents::confirm);
-            g.fill(x+66, y+22, x+190, y+39, live ? 0xffefd48c : 0x65efd48c);
-            centered(g, tr("live.start"), x+128, y+26, RED);
-        }
+
         int dx = 0;
         for (var kind : List.of(JournalLayout.Kind.RECIPE, JournalLayout.Kind.CODE, JournalLayout.Kind.FORMULA)) {
             Integer at = layout.locations.get(kind);

@@ -19,6 +19,8 @@ public final class ClassroomEvents {
     private static int wait;
     private static boolean ready;
     private static BrushLesson lesson;
+    private static String course;
+    private static int mode;
 
     private ClassroomEvents() {}
 
@@ -40,7 +42,7 @@ public final class ClassroomEvents {
 
     static BrushLesson current() { return lesson; }
 
-    static void confirm() {
+    static void confirm(String id, int start) {
         var mc = Minecraft.getInstance();
         var original = mc.level;
         if (original == null || connection != null) return;
@@ -48,6 +50,8 @@ public final class ClassroomEvents {
             mc.popGuiLayer();
             if (!yes || mc.level != original || mc.player == null) return;
             mc.setScreen(null);
+            course = id;
+            mode = start;
             start(mc);
         }, Component.translatable("jdte.journal.live.title"), Component.translatable("jdte.journal.live.confirm")));
     }
@@ -57,7 +61,7 @@ public final class ClassroomEvents {
         connection = mc.getConnection();
         wait = 0;
         ready = false;
-        PacketDistributor.sendToServer(new WorkshopPayload(++visit, WorkshopPayload.ENTER));
+        PacketDistributor.sendToServer(new WorkshopPayload(++visit, WorkshopPayload.ENTER, course, mode));
     }
 
     public static void receive(WorkshopPayload packet) {
@@ -67,7 +71,7 @@ public final class ClassroomEvents {
             case WorkshopPayload.READY -> ready = true;
             case WorkshopPayload.VERIFIED -> {
                 if (lesson != null) lesson.verified();
-                completeLiveLesson(mc);
+                if (lesson != null && mode == WorkshopPayload.PRACTICE && lesson.manual()) completeLiveLesson(mc);
             }
             case WorkshopPayload.CLOSED, WorkshopPayload.FAILED -> {
                 if (packet.action() == WorkshopPayload.FAILED && mc.player != null)
@@ -81,8 +85,8 @@ public final class ClassroomEvents {
         if (mc.player == null) return;
         var path = mc.gameDirectory.toPath().resolve("jdte/journal").resolve(mc.player.getUUID() + ".json");
         var data = JournalData.load(path);
-        data.completeLive("glow-goo", "glow-brush-v1");
-        data.save();
+        data.completeLive(course, "v1");
+        mc.player.displayClientMessage(Component.translatable(data.save() ? "jdte.journal.earned" : "jdte.journal.live.unsaved"), false);
     }
 
     private static void clear() {
@@ -110,6 +114,6 @@ public final class ClassroomEvents {
         if (lesson != null || !ready || mc.screen != null || mc.getOverlay() != null) return;
         var key = mc.level.dimension().location();
         if (key.getNamespace().equals(JDTE.MODID) && key.getPath().startsWith("workshop/brush_"))
-            lesson = new BrushLesson(mc);
+            lesson = new BrushLesson(mc, mode);
     }
 }

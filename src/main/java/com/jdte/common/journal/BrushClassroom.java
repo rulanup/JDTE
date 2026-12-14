@@ -23,14 +23,18 @@ public final class BrushClassroom {
         return Math.abs(x) <= 2 && y >= 0 && y < 3;
     }
 
-    public static boolean matches(ServerLevel level) {
+    public static boolean matches(ServerLevel level) { return mistakes(level) == 0; }
+
+    public static int mistakes(ServerLevel level) {
+        int errors = 0;
+        var chunk = level.getChunkAt(WALL);
         for (int x=-3; x<=3; x++) for (int y=-1; y<=3; y++) {
             var pos = WALL.offset(x,y,0);
-            var chunk = level.getChunkAt(pos);
+            if (!chunk.getBlockState(pos).is(target(x,y) ? Blocks.STONE_BRICKS : Blocks.WAXED_CUT_COPPER)) return -1;
             if (target(x,y) != GlowCoating.isPainted(chunk,pos)
-                    || GlowCoating.at(chunk,pos) != (target(x,y) ? 13 : 0)) return false;
+                    || GlowCoating.at(chunk,pos) != (target(x,y) ? 13 : 0)) errors++;
         }
-        return true;
+        return errors;
     }
 
     public static void build(ServerLevel level) {
@@ -43,12 +47,14 @@ public final class BrushClassroom {
         }
     }
 
-    public static void equip(ServerPlayer player) {
+    public static void equip(ServerPlayer player, int mode) {
         player.getInventory().clearContent();
-        player.getInventory().selected = 0;
-        player.getInventory().setItem(1, new ItemStack(JDTEItems.GLOW_GOO_BRUSH.get()));
+        var brush = new ItemStack(JDTEItems.GLOW_GOO_BRUSH.get());
+        if (mode == 3) brush.set(com.jdte.setup.JDTEDataComponents.BRUSH_LIGHT.get(), 13);
+        player.getInventory().selected = mode >= 2 ? 1 : 0;
+        player.getInventory().setItem(1, brush);
         player.inventoryMenu.broadcastFullState();
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(player.getInventory().selected));
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
     }

@@ -47,8 +47,9 @@ final class BrushLesson {
     boolean held;
     int scroll;
 
-    BrushLesson(Minecraft mc) {
+    BrushLesson(Minecraft mc, int mode) {
         this.mc = mc;
+        manual = mode != 0;
         connection = mc.getConnection();
         player = mc.player;
         hidden = mc.options.hideGui;
@@ -69,6 +70,11 @@ final class BrushLesson {
 
     boolean controlKey(int key, int action) {
         if (action != GLFW.GLFW_PRESS) return false;
+        if (key == GLFW.GLFW_KEY_F8 || !manual && key == GLFW.GLFW_KEY_ESCAPE) {
+            stop();
+            return true;
+        }
+        if (manual) return false;
         if (key == GLFW.GLFW_KEY_F6) {
             paused = !paused;
             input.release();
@@ -80,10 +86,6 @@ final class BrushLesson {
         }
         if (key == GLFW.GLFW_KEY_LEFT_BRACKET || key == GLFW.GLFW_KEY_RIGHT_BRACKET) {
             playbackSpeed = Math.clamp(playbackSpeed + (key == GLFW.GLFW_KEY_RIGHT_BRACKET ? 0.5f : -0.5f), 0.5f, 3.0f);
-            return true;
-        }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            stop();
             return true;
         }
         if (!manual) takeControl();
@@ -141,7 +143,9 @@ final class BrushLesson {
     }
 
     void tick() {
-        if (stopped || !connected() || manual) { if (!connected()) stop(); return; }
+        if (!connected()) stop();
+        if (stopped || manual) return;
+        if (!mc.isWindowActive()) { takeControl(); return; }
         if (paused && !stepOnce) return;
         int count;
         if (stepOnce) {
@@ -152,7 +156,11 @@ final class BrushLesson {
             count = (int) playbackBudget;
             playbackBudget -= count;
         }
-        for (int i = 0; i < count && !stopped && !manual; i++) tickFrame();
+        for (int i = 0; i < count && !stopped && !manual; i++) {
+            Step before = step;
+            tickFrame();
+            if (step != before || pointer.clickAge == 0 && step == Step.ADJUST || held && keyAge == 0) break;
+        }
     }
 
     private void tickFrame() {
