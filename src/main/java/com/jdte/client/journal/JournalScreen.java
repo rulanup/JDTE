@@ -236,7 +236,7 @@ public final class JournalScreen extends Screen {
         if (next == null) return;
         if (panel != Panel.READ) show(Panel.READ);
         article = next;
-        scene = JournalScene.forPage(id);
+        scene = JournalScene.forPage(id,next.icon());
         machines = com.jdte.common.journal.MachineCourse.all().stream()
                 .filter(course -> course.article().equals(id) && course.enabled()).toList();
         rotating = false;
@@ -465,8 +465,10 @@ public final class JournalScreen extends Screen {
             scene.draw(g, x, 37);
             hit(x, 37, 190, 94, () -> rotating = true);
             sceneButton(g, x, tr("drag"), scene::reset);
-            sceneButton(g, x+66, tr(scene.paused() ? "resume" : "pause"), scene::toggle);
-            sceneButton(g, x+127, tr(scene.cutaway() ? "all" : "base"), scene::layer);
+            if (!scene.singleMachine()) {
+                sceneButton(g, x+66, tr(scene.paused() ? "resume" : "pause"), scene::toggle);
+                sceneButton(g, x+127, tr(scene.cutaway() ? "all" : "base"), scene::layer);
+            }
         } else if (first != null) {
             var row = layout.pages.get(first).stream().filter(t -> t.kind() == JournalLayout.Kind.RECIPE).findFirst().orElseThrow();
             recipe(g, new JournalLayout.Row(row.kind(), 55, row.text(), row.target(), row.stack()), x);
@@ -502,6 +504,10 @@ public final class JournalScreen extends Screen {
             g.fill(x+97,201,x+190,222,practice ? 0xffedbd60 : 0xfff2d793);
             centered(g, tr("practice"), x+(done ? 135 : 143),207,INK);
             if (done) image(g,"completed",x+168,200,23,23,128,128);
+        } else if (scene != null && scene.singleMachine() && library.articles.containsKey("upgrades")) {
+            boolean over = hit(x,201,190,21,() -> read("upgrades",0));
+            g.fill(x,201,x+190,222,over ? 0xff347d72 : 0xff295864);
+            centered(g,tr("live.shared"),x+95,207,0xffffe7a9);
         }
         int y = 157;
         jumpButton(g, tr("details") + "  →", x, y, 190, 2);

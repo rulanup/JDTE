@@ -25,7 +25,7 @@ final class JournalScene {
     private boolean cutaway;
     private int duration = 5200;
 
-    static JournalScene forPage(String id) {
+    static JournalScene forPage(String id, String icon) {
         var scene = new JournalScene();
         switch (id) {
             case "large-greenhouse" -> scene.structure(JDTEBlocks.LARGE_GREENHOUSE_PART.get());
@@ -43,7 +43,17 @@ final class JournalScene {
                     scene.put(x, y, 0, Blocks.STONE_BRICKS.defaultBlockState(), 150 * (x + 1 + y * 3));
                 scene.put(0, 0, 1, JDTEBlocks.GLOW_GOO.get().defaultBlockState(), 1100);
             }
-            default -> { return null; }
+            default -> {
+                var item = JournalLayout.item(icon).getItem();
+                if (!(item instanceof net.minecraft.world.item.BlockItem blockItem)
+                        || !(blockItem.getBlock() instanceof com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock machine))
+                    return null;
+                var state = machine.defaultBlockState();
+                if (state.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) return null;
+                if (state.hasProperty(BlockStateProperties.FACING))
+                    state = state.setValue(BlockStateProperties.FACING,Direction.SOUTH);
+                scene.put(0,0,0,state,0);
+            }
         }
         return scene;
     }
@@ -86,6 +96,7 @@ final class JournalScene {
         pitch = Math.clamp(pitch + (float) dy, -12, 68);
     }
 
+    boolean singleMachine() { return cells.size() == 1; }
     boolean paused() { return paused >= 0; }
     boolean cutaway() { return cutaway; }
     void layer() { cutaway = !cutaway; }
@@ -102,20 +113,20 @@ final class JournalScene {
         g.fill(x, y, x+190, y+94, 0x367bb7bd);
         for (int i = 5; i < 190; i += 10) g.fill(x+i, y, x+i+1, y+94, 0x14529396);
         for (int i = 5; i < 94; i += 10) g.fill(x, y+i, x+190, y+i+1, 0x14529396);
-        g.fill(x, y+93, x+(int)(190*t/duration), y+94, 0xff438f8b);
+        if (!singleMachine()) g.fill(x, y+93, x+(int)(190*t/duration), y+94, 0xff438f8b);
         g.flush();
         var pose = g.pose();
         pose.pushPose();
-        int unit = cells.size() >= 18 ? 19 : 24;
+        int unit = singleMachine() ? 48 : cells.size() >= 18 ? 19 : 24;
         pose.translate(x+95, y+46, 110);
         pose.scale(unit, -unit, unit);
         pose.mulPose(Axis.XP.rotationDegrees(pitch));
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.translate(-.5, -1, -.5);
+        pose.translate(-.5, singleMachine() ? -.5 : -1, -.5);
         for (var cell : cells) {
             var p = cell.pos;
             if (t < cell.start || t >= cell.end || cutaway && p.getY() > 0) continue;
-            float drop = Math.max(0, 1 - (t - cell.start) / 280f);
+            float drop = singleMachine() ? 0 : Math.max(0, 1 - (t - cell.start) / 280f);
             pose.pushPose();
             pose.translate(p.getX(), p.getY() + .45 * drop * drop, p.getZ());
             renderBlock(g, cell.state);

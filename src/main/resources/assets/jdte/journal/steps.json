@@ -290,19 +290,19 @@
   },
   "life-breeder": {
     "icons": [
-      "minecraft:wheat",
       "minecraft:cow_spawn_egg",
-      "jdte:life_breeder"
+      "jdte:life_breeder",
+      "minecraft:wheat"
     ],
     "zh": [
-      "把小麦放进饲料槽。",
-      "让两头成年牛留在工作区。",
-      "选繁殖模式，出生后可切换到促进成长。"
+      "确保工作区里有两头成年牛。",
+      "接入 FE 和生命流体，选择仅繁殖。",
+      "放入两份小麦，等小牛出生。"
     ],
     "en": [
-      "Load wheat in the feed slots.",
       "Keep two adult cows in range.",
-      "Choose breeding, then promote calf growth."
+      "Supply FE and Life Fluid. Choose Breeding Only.",
+      "Add two wheat and watch for the calf."
     ]
   },
   "bio-crusher": {
@@ -461,18 +461,18 @@
   "large-greenhouse": {
     "icons": [
       "jdte:large_greenhouse",
-      "minecraft:wheat_seeds",
-      "minecraft:carrot"
+      "minecraft:barrel",
+      "minecraft:wheat_seeds"
     ],
     "zh": [
-      "清空 3×3×2 区域，一次放置成型。",
-      "把不同模板放进九条生产线。",
-      "接入 FE 和所需流体，从公共仓收取产物。"
+      "放置大棚，接入 FE 和时间流体。",
+      "东墙贴空桶。点小锤子，把东侧调成蓝色输出。",
+      "西墙贴种子桶。设西侧橙色输入，检查东桶。"
     ],
     "en": [
-      "Clear 3×3×2. Place the structure once.",
-      "Load up to nine crop templates.",
-      "Supply FE and fluid. Drain the shared store."
+      "Supply FE and Time Fluid.",
+      "Set east to blue output. Attach an empty barrel.",
+      "Supply seeds from the west. Set west to orange input."
     ]
   },
   "solar-panels": {
@@ -766,19 +766,19 @@
   },
   "eclipsealloy-wrench": {
     "icons": [
-      "jdte:eclipsealloy_wrench",
-      "jdte:greenhouse",
-      "minecraft:chest"
+      "minecraft:gold_block",
+      "minecraft:emerald_block",
+      "jdte:advanced_item_collector"
     ],
     "zh": [
-      "右键 JDT 或 JDTE 机器旋转 90 度。",
-      "潜行右键拆下机器，保留内部设置。",
-      "换个位置放回，核对库存和朝向。"
+      "拿起扳手，左键金块选第一个角。",
+      "左键绿宝石块，检查选区大小。",
+      "左键拾取器应用选区。潜行左键清除选区。"
     ],
     "en": [
-      "Right-click a JDT or JDTE machine to rotate it.",
-      "Sneak-use to pick it up with its settings.",
-      "Place it again. Check contents and facing."
+      "Left-click gold with the wrench.",
+      "Left-click emerald. Check the outline.",
+      "Left-click the collector to apply. Sneak-left-click to clear."
     ]
   },
   "time-multitool": {
@@ -919,19 +919,19 @@
   },
   "upgrades": {
     "icons": [
-      "jdte:capacity_upgrade",
-      "jdte:greenhouse",
-      "jdte:overclock_upgrade"
+      "jdte:range_upgrade",
+      "jdte:advanced_time_accelerator",
+      "jdte:ae_output_upgrade"
     ],
     "zh": [
-      "拿起一叠容量升级。",
-      "潜行右键兼容机器，连续装入同类卡。",
-      "想加速就换超频卡，先检查剩余槽位。"
+      "打开机器，把兼容的卡放进升级槽。",
+      "手持同类卡潜行右键，可以连续安装。",
+      "AE 输出卡先去无线访问点绑定。实机课可切换示例。"
     ],
     "en": [
-      "Hold a stack of Capacity cards.",
-      "Sneak-use to fill compatible slots.",
-      "Check spare slots before adding Overclock."
+      "Open the machine and place a compatible upgrade.",
+      "Sneak-use a stack to install several.",
+      "Link AE output cards first. Switch lessons for the demo."
     ]
   },
   "extended-upgrade": {
