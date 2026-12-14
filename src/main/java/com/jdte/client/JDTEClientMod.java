@@ -25,9 +25,13 @@ public class JDTEClientMod {
     public JDTEClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, JDTEClientMod::createConfigurationScreen);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::key);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::mouse);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::screen);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::beforeTick);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::tick);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomHUD::world);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomHUD::hud);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomHUD::menu);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::titleKey);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::press);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::release);

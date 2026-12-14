@@ -26,6 +26,7 @@ final class BrushLesson {
     private final LocalPlayer player;
     private final CameraType camera;
     private final BrushLessonInput input = new BrushLessonInput();
+    private final boolean hidden;
     private boolean stopped;
     private boolean verified;
     private GlowGooScreen panel;
@@ -36,11 +37,14 @@ final class BrushLesson {
     KeyMapping key;
     int keyAge;
     boolean held;
+    int scroll;
 
     BrushLesson(Minecraft mc) {
         this.mc = mc;
         server = mc.getSingleplayerServer();
         player = mc.player;
+        hidden = mc.options.hideGui;
+        mc.options.hideGui = false;
         camera = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
     }
@@ -58,6 +62,7 @@ final class BrushLesson {
     boolean endTick() {
         input.release();
         if (!stopped) return false;
+        mc.options.hideGui = hidden;
         mc.options.setCameraType(camera);
         return true;
     }
@@ -97,7 +102,6 @@ final class BrushLesson {
     void tick() {
         if (stopped || !connected()) { stop(); return; }
         var options = mc.options;
-        if (step == Step.READY && mc.screen == null && (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused())) return;
         boolean brush = (step == Step.OPEN || step == Step.ADJUST)
                 && mc.screen instanceof GlowGooScreen && (panel == null || panel == mc.screen);
         boolean bag = (step == Step.BAG || step == Step.PICKUP || step == Step.STORE || step == Step.EXIT)
@@ -186,12 +190,17 @@ final class BrushLesson {
                 input.look(player,BrushClassroom.WALL.above(),age,23);
                 if (age > 23 && age <= 35) press(options.keyDown,true);
                 if (age >= 60 && player.getZ() < BrushClassroom.START.z()-1) {
-                    press(options.keyHotbarSlots[0],false);
+                    scroll = 1;
+                    if (net.neoforged.neoforge.client.ClientHooks.onMouseScroll(mc.mouseHandler,0,scroll)) {
+                        stop();
+                        return;
+                    }
+                    player.getInventory().swapPaint(scroll);
                     next(Step.FINISH);
                 }
             }
             case FINISH -> {
-                if (age >= 32 && player.getInventory().selected == 0 && stack.isEmpty()) {
+                if (age >= 43 && player.getInventory().selected == 0 && stack.isEmpty()) {
                     press(options.keyInventory,false);
                     next(Step.BAG);
                 }

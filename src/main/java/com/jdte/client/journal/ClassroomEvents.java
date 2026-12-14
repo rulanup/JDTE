@@ -22,6 +22,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import org.lwjgl.glfw.GLFW;
 
 /** A launch request belongs to exactly one save and one integrated server. */
 public final class ClassroomEvents {
@@ -29,9 +31,12 @@ public final class ClassroomEvents {
     private static Path pending;
     private static BrushLesson lesson;
 
-    public static void key(net.neoforged.neoforge.client.event.InputEvent.Key e) {
-        if (lesson != null && e.getKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE
-                && e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) lesson.stop();
+    public static void key(InputEvent.Key e) {
+        if (lesson != null && e.getAction() == GLFW.GLFW_PRESS) lesson.stop();
+    }
+
+    public static void mouse(InputEvent.MouseButton.Pre e) {
+        if (lesson != null && e.getAction() == GLFW.GLFW_PRESS) lesson.stop();
     }
 
     public static void screen(ScreenEvent.Render.Pre e) {
@@ -119,6 +124,7 @@ public final class ClassroomEvents {
     }
 
     public static void tick(ClientTickEvent.Post event) {
+        if (!auto && pending == null && lesson == null) return;
         var mc = Minecraft.getInstance();
         if (lesson != null && lesson.endTick()) lesson = null;
         if (auto && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {

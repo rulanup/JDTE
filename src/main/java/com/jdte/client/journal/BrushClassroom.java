@@ -5,7 +5,9 @@ import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +51,9 @@ final class BrushClassroom {
                 if (!level.getBlockState(p).equals(block)) level.setBlock(p, block, Block.UPDATE_CLIENTS);
             }
         }
+        // Older workshops could drop unsupported azaleas onto the demonstration floor.
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(WALL).inflate(10, 4, 9),
+                drop -> drop.getItem().is(Blocks.FLOWERING_AZALEA.asItem())).forEach(ItemEntity::discard);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.getInventory().selected = 0;
@@ -63,11 +68,12 @@ final class BrushClassroom {
         if (z == 0 && target(x,y)) return Blocks.STONE_BRICKS;
         if (z == 0 && Math.abs(x) <= 3 && y <= 3) return Blocks.WAXED_CUT_COPPER;
         if (y == -1) {
+            if (Math.abs(x) == 5 && z == 0) return Blocks.MOSS_BLOCK;
             if (Math.abs(x) == 3) return Blocks.WAXED_OXIDIZED_CUT_COPPER;
             return Math.abs(x) <= 2 ? Blocks.SMOOTH_STONE : Blocks.POLISHED_DEEPSLATE;
         }
         if (Math.abs(x) == 4 && z == 0 && y <= 3) return Blocks.POLISHED_DEEPSLATE;
-        if (Math.abs(x) == 5 && z == 0 && y <= 1) return Blocks.FLOWERING_AZALEA;
+        if (Math.abs(x) == 5 && z == 0 && y == 0) return Blocks.FLOWERING_AZALEA;
         return Blocks.AIR;
     }
 }

@@ -42,6 +42,10 @@ final class LessonPointer {
         move(inventory.getGuiLeft()+slot.x,inventory.getGuiTop()+slot.y,16,16,frame,18);
     }
 
+    boolean settled() {
+        return width > 0 && x == left + width/2 && y == top + height/2;
+    }
+
     void click() {
         if (Minecraft.getInstance().screen != screen) return;
         clickAge = 0;
