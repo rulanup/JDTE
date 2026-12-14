@@ -155,6 +155,10 @@ public class JDTEItems {
             ITEMS.register("block_sampler", () -> new BlockSampleItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, Item> PATTERN_RESTORE_GOO =
             ITEMS.register("pattern_restore_goo", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> ROCKMARROW_SOIL = blockItem("rockmarrow_soil", JDTEBlocks.ROCKMARROW_SOIL);
+    public static final DeferredHolder<Item, BlockItem> EMBERCALYX_SOIL = blockItem("embercalyx_soil", JDTEBlocks.EMBERCALYX_SOIL);
+    public static final DeferredHolder<Item, BlockItem> STARPENDANT_SOIL = blockItem("starpendant_soil", JDTEBlocks.STARPENDANT_SOIL);
+    public static final DeferredHolder<Item, BlockItem> DUSKTIDE_SOIL = blockItem("dusktide_soil", JDTEBlocks.DUSKTIDE_SOIL);
 
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));

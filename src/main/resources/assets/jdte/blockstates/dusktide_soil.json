@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "moisture=7": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=3": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=0": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=1": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=2": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=5": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=4": {
+      "model": "jdte:block/dusktide_soil"
+    },
+    "moisture=6": {
+      "model": "jdte:block/dusktide_soil"
+    }
+  }
+}

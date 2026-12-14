@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {"item": "jdte:starpendant_goo"},
+    {"item": "minecraft:dirt"},
+    {"item": "minecraft:dirt"},
+    {"item": "minecraft:dirt"},
+    {"item": "minecraft:dirt"}
+  ],
+  "result": {"id": "jdte:starpendant_soil", "count": 4}
+}

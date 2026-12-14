@@ -37,6 +37,10 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.STARPRISM_INGOT.get());
                 output.accept(JDTEItems.STARPRISM_BLOCK.get());
                 output.accept(JDTEItems.DUSKTIDE_GOO.get());
+                output.accept(JDTEItems.ROCKMARROW_SOIL.get());
+                output.accept(JDTEItems.EMBERCALYX_SOIL.get());
+                output.accept(JDTEItems.STARPENDANT_SOIL.get());
+                output.accept(JDTEItems.DUSKTIDE_SOIL.get());
                 output.accept(JDTEItems.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get());
                 output.accept(JDTEItems.RAW_TIDE_ETCHED_ALLOY.get());
                 output.accept(JDTEItems.TIDE_ETCHED_ALLOY_INGOT.get());
