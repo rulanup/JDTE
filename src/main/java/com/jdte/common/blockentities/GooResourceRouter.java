@@ -219,7 +219,9 @@ final class GooResourceRouter<H, S> {
             }
             var to = endpoints.get(candidates.get(candidate));
             if (to == from || !to.device.available(level)) continue;
-            var side = to.device.route.input(medium).side();
+            var input = to.device.route.input(medium);
+            if (input.filter() != null && !input.filter().equals(api.id(stack))) continue;
+            var side = input.side();
             int face = side == null ? to.targetFace : side.ordinal();
             H previousTarget = null;
             for (int f = 0; f < (side == null ? 6 : 1) && budget.probe(); f++) {

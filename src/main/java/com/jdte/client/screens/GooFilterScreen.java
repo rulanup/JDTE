@@ -110,7 +110,7 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         button(g, 9, top, w / 2, text(deny ? "deny" : "allow"), !deny, x, y);
         g.drawString(font, entries.size() + "/36", 13 + w / 2, top + 5, ink, false);
         button(g, imageWidth - 48, top, 39, text("wipe"), false, x, y);
-        for (var mode : Kind.values()) {
+        for (var mode : java.util.List.of(Kind.ITEM, Kind.MOD, Kind.TAG)) {
             int k = mode.ordinal();
             button(g, 9 + k * w / 3, grid - 21, w / 3 - 1, text("kind_" + k), mode == kind, x, y);
         }

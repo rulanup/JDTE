@@ -9,6 +9,21 @@ import static com.jdte.common.blockentities.GooRoute.Medium.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GooProfileTest {
+    @Test void fluidFiltersSurviveWireAndDiskRoundTrips() {
+        var origin = net.minecraft.core.BlockPos.ZERO;
+        var water = GooFilter.resource(ResourceLocation.parse("minecraft:water"));
+        var wire = new GooWire(origin,origin.east(),FLUID,null,null,water);
+        assertTrue(wire.valid());
+        assertFalse(water.validFor(ITEM));
+        assertFalse(water.validFor(ENERGY));
+        assertEquals(wire,GooWire.load(wire.save(origin),origin));
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            wire.write(buf);
+            assertEquals(wire,GooWire.read(buf));
+        } finally { buf.release(); }
+    }
+
     @Test void portDirectionsAndSamplesRoundTrip() {
         var id = ResourceLocation.parse("mekanism:ethene");
         var profile = new GooProfile(7 << 18,1 << 18,2 << 18,

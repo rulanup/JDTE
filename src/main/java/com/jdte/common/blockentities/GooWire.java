@@ -21,7 +21,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
     }
     public static final int LIMIT = 2048;
     public boolean valid() {
-        return !from.equals(to) && (medium == Medium.ITEM || filter.empty()) && filter.valid();
+        return !from.equals(to) && filter.validFor(medium);
     }
 
     public boolean samePair(GooWire other) {

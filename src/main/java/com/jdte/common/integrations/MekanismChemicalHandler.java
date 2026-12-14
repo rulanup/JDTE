@@ -14,6 +14,9 @@ public final class MekanismChemicalHandler implements GooResourceHandler<IChemic
     public BlockCapability<IChemicalHandler, Direction> capability() { return Capabilities.CHEMICAL.block(); }
     public int tanks(IChemicalHandler handler) { return handler.getChemicalTanks(); }
     public ChemicalStack sample(IChemicalHandler handler, int tank) { return handler.getChemicalInTank(tank); }
+    public net.minecraft.resources.ResourceLocation id(ChemicalStack stack) {
+        return mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getKey(stack.getChemical());
+    }
     public long amount(ChemicalStack stack) { return stack.getAmount(); }
     public boolean same(ChemicalStack first, ChemicalStack second) { return ChemicalStack.isSameChemical(first, second); }
     public ChemicalStack extract(IChemicalHandler source, ChemicalStack sample, long amount, boolean simulate) {

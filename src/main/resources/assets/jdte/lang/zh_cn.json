@@ -1909,5 +1909,9 @@
   "jdte.jade.not_saved": "未保存",
   "jdte.screen.goo.node_help": " · Alt 定位 · 双击预览",
   "jdte.screen.goo.preview_keys": "蓝色 → 输入   橙色 ← 输出   滚轮旋转 · 点击返回",
-  "jdte.screen.goo.unknown_side": "自动探测"
+  "jdte.screen.goo.unknown_side": "自动探测",
+  "jdte.screen.goo.directions": "%s · 输入 %s · 输出 %s",
+  "jdte.screen.goo.drag_material": "拖动 %s 到目标机器 · %s",
+  "jdte.screen.goo.any_resource": "允许全部材料",
+  "jdte.screen.goo.empty_source": "源机器有产物后可指定过滤"
 }

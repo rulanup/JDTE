@@ -16,6 +16,17 @@ import net.neoforged.neoforge.items.IItemHandler;
 public final class MekanismGooIntegration {
     private MekanismGooIntegration() {}
 
+    public record Icon(net.minecraft.resources.ResourceLocation texture, int tint) {}
+
+    public static Icon icon(net.minecraft.resources.ResourceLocation id) {
+        var chemical = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.get(id);
+        return new Icon(chemical.getIcon(),chemical.getTint());
+    }
+
+    public static boolean known(net.minecraft.resources.ResourceLocation id) {
+        return mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.containsKey(id);
+    }
+
     public static int role(net.minecraft.world.level.block.entity.BlockEntity be, Medium medium, Direction side) {
         if (!(be instanceof ISideConfiguration machine) || machine.getConfig() == null) return -1;
         var type = switch (medium) {
@@ -35,7 +46,7 @@ public final class MekanismGooIntegration {
         for (int i=0;i<Math.min(4,handler.getChemicalTanks());i++) {
             var stack = handler.getChemicalInTank(i);
             if (!stack.isEmpty() && !handler.extractChemical(stack.copyWithAmount(1),Action.SIMULATE).isEmpty())
-                GooProfile.add(list, Medium.CHEMICAL, stack.getTypeRegistryName(),1 << side.ordinal());
+                GooProfile.add(list, Medium.CHEMICAL, mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getKey(stack.getChemical()),1 << side.ordinal());
         }
     }
 

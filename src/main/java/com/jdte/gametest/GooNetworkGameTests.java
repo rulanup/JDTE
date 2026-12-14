@@ -47,6 +47,36 @@ public final class GooNetworkGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void directFluidSelection(GameTestHelper helper) {
+        helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+        helper.setBlock(CORE.east(), JDTEBlocks.ADVANCED_FLUID_SENDER.get());
+        helper.setBlock(CORE.east(2), JDTEBlocks.ADVANCED_FLUID_RECEIVER.get());
+        var source = helper.absolutePos(CORE.east());
+        var dest = helper.absolutePos(CORE.east(2));
+        var level = helper.getLevel();
+        for (var pos : List.of(source,dest)) GooCoating.paint(level.getChunkAt(pos),List.of(pos),false);
+        var a = level.getCapability(Capabilities.FluidHandler.BLOCK,source,Direction.NORTH);
+        var b = level.getCapability(Capabilities.FluidHandler.BLOCK,dest,Direction.NORTH);
+        a.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        var core = (GooControllerBE) helper.getBlockEntity(CORE);
+        core.tick(level);
+        var lava = new GooWire(source,dest,GooRoute.Medium.FLUID,null,null,
+                GooFilter.resource(ResourceLocation.withDefaultNamespace("lava")));
+        helper.assertTrue(core.wire(core.revision(),List.of(lava),false),"Reject lava rule");
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(a.getFluidInTank(0).getAmount()==1000 && b.getFluidInTank(0).isEmpty(),"Water leaked");
+            var water = new GooWire(source,dest,GooRoute.Medium.FLUID,null,null,
+                    GooFilter.resource(ResourceLocation.withDefaultNamespace("water")));
+            helper.assertTrue(core.wire(core.revision(),List.of(water),false),"Reject water rule");
+        });
+        helper.runAfterDelay(18, () -> {
+            helper.assertTrue(b.getFluidInTank(0).getAmount()==1000 && a.getFluidInTank(0).isEmpty(),"No water delivered");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "solar_empty")
     public static void directMaterialSplit(GameTestHelper helper) {
         var core = setup(helper);
         var barrel = helper.absolutePos(CORE.east());

@@ -17,11 +17,11 @@ import net.minecraft.world.item.Items;
 
 public final class GooFilter {
     public static final int SIZE = 36;
-    public enum Kind { ITEM, MOD, TAG }
+    public enum Kind { ITEM, MOD, TAG, RESOURCE }
     public record Rule(Kind kind, ResourceLocation sample, ResourceLocation tag) {
         public String key() {
             return switch (kind) {
-                case ITEM -> sample.toString();
+                case ITEM, RESOURCE -> sample.toString();
                 case MOD -> "@" + sample.getNamespace();
                 case TAG -> "#" + tag;
             };
@@ -40,11 +40,29 @@ public final class GooFilter {
         this.rules = List.copyOf(rules);
         for (var rule : rules) {
             switch (rule.kind) {
+                case RESOURCE -> { /* Valid only on a typed direct wire. */ }
                 case ITEM -> items.add(BuiltInRegistries.ITEM.get(rule.sample));
                 case MOD -> mods.add(rule.sample.getNamespace());
                 case TAG -> tags.add(TagKey.create(Registries.ITEM, rule.tag));
             }
         }
+    }
+
+    public static GooFilter resource(ResourceLocation id) {
+        return new GooFilter(false,List.of(new Rule(Kind.RESOURCE,id,null)));
+    }
+
+    public boolean validFor(GooRoute.Medium medium) {
+        if (medium == GooRoute.Medium.ITEM) return valid();
+        if (empty()) return true;
+        if (deny || rules.size()!=1 || rules.getFirst().kind!=Kind.RESOURCE
+                || icon().getPath().isEmpty() || icon().toString().length()>256) return false;
+        return switch (medium) {
+            case FLUID -> BuiltInRegistries.FLUID.containsKey(icon());
+            case CHEMICAL -> net.neoforged.fml.ModList.get().isLoaded("mekanism")
+                    && com.jdte.common.integrations.MekanismGooIntegration.known(icon());
+            default -> false;
+        };
     }
 
     public static GooFilter exact(List<ResourceLocation> ids) {
@@ -99,7 +117,8 @@ public final class GooFilter {
         buf.writeByte(rules.size() | (deny ? 64 : 0));
         for (var rule : rules) {
             buf.writeEnum(rule.kind);
-            buf.writeVarInt(BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(rule.sample)));
+            if (rule.kind == Kind.RESOURCE) buf.writeUtf(rule.sample.toString(),256);
+            else buf.writeVarInt(BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(rule.sample)));
             if (rule.kind == Kind.TAG) buf.writeUtf(rule.tag.toString(), 128);
         }
     }
@@ -112,7 +131,8 @@ public final class GooFilter {
         var rules = new ArrayList<Rule>(size);
         for (int i = 0; i < size; i++) {
             var kind = buf.readEnum(Kind.class);
-            var sample = BuiltInRegistries.ITEM.getKey(BuiltInRegistries.ITEM.byId(buf.readVarInt()));
+            var sample = kind == Kind.RESOURCE ? ResourceLocation.parse(buf.readUtf(256))
+                    : BuiltInRegistries.ITEM.getKey(BuiltInRegistries.ITEM.byId(buf.readVarInt()));
             rules.add(new Rule(kind, sample, kind == Kind.TAG ? ResourceLocation.parse(buf.readUtf(128)) : null));
         }
         return new GooFilter((header & 64) != 0, rules);

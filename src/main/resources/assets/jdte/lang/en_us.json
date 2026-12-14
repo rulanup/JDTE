@@ -1909,5 +1909,9 @@
   "jdte.jade.not_saved": "Not saved",
   "jdte.screen.goo.node_help": " · Alt locate · Double-click preview",
   "jdte.screen.goo.preview_keys": "Blue → input   Orange ← output   Scroll to rotate · Click to close",
-  "jdte.screen.goo.unknown_side": "Auto probe"
+  "jdte.screen.goo.unknown_side": "Auto probe",
+  "jdte.screen.goo.directions": "%s · In %s · Out %s",
+  "jdte.screen.goo.drag_material": "Drag %s to a receiver · %s",
+  "jdte.screen.goo.any_resource": "Allow any material",
+  "jdte.screen.goo.empty_source": "Fill source to select a material"
 }

@@ -17,6 +17,7 @@ public interface GooResourceHandler<H, S> {
     S sample(H handler, int tank);
     long amount(S stack);
     boolean same(S first, S second);
+    default net.minecraft.resources.ResourceLocation id(S sample) { return null; }
     S extract(H source, S sample, long amount, boolean simulate);
     long insert(H target, S sample, long amount, boolean simulate);
     Tag save(S sample, long amount, HolderLookup.Provider registries);
@@ -44,6 +45,9 @@ public interface GooResourceHandler<H, S> {
         public BlockCapability<IFluidHandler, Direction> capability() { return Capabilities.FluidHandler.BLOCK; }
         public int tanks(IFluidHandler handler) { return handler.getTanks(); }
         public FluidStack sample(IFluidHandler handler, int tank) { return handler.getFluidInTank(tank); }
+        public net.minecraft.resources.ResourceLocation id(FluidStack stack) {
+            return net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(stack.getFluid());
+        }
         public long amount(FluidStack stack) { return stack.getAmount(); }
         public boolean same(FluidStack first, FluidStack second) { return FluidStack.isSameFluidSameComponents(first, second); }
         public FluidStack extract(IFluidHandler source, FluidStack sample, long amount, boolean simulate) {
