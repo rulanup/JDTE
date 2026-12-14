@@ -13,6 +13,14 @@ final class MachineCourseScreen extends Screen {
     private final int mode;
     private final JournalData data;
     private int index;
+    private Button replay;
+
+    private void refreshReplay() {
+        if (replay != null) {
+            replay.active = java.nio.file.Files.isRegularFile(BrushLessonTrace.path(id()));
+            replay.setMessage(Component.literal(tr(replay.active ? "live.replay" : "live.missing")));
+        }
+    }
 
     private String id() { return choices.isEmpty() ? "glow-goo" : choices.get(index).id(); }
 
@@ -30,6 +38,9 @@ final class MachineCourseScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("›"), b -> cycle(1)).bounds(x+106,y-47,20,20).build());
         }
         if (mode == 0) {
+            replay = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.pushGuiLayer(new LessonReplayScreen(id())))
+                    .bounds(x+4,y+68,102,20).build());
+            refreshReplay();
             addRenderableWidget(Button.builder(Component.literal(tr("live.record")), b -> ClassroomEvents.confirm(id(),0,true))
                     .bounds(x-106,y+68,102,20).build());
         }
@@ -39,7 +50,7 @@ final class MachineCourseScreen extends Screen {
                 .bounds(x+4,y+44,102,20).build());
     }
 
-    private void cycle(int delta) { index = Math.floorMod(index+delta,choices.size()); }
+    private void cycle(int delta) { index = Math.floorMod(index+delta,choices.size()); refreshReplay(); }
 
     @Override public void onClose() { minecraft.popGuiLayer(); }
 
