@@ -254,11 +254,6 @@
     "zh": "免除 FE 消耗并提供超频效果。时间加速器还免时间流体，其他配方原料仍需按机器规则供应。",
     "en": "Waives FE and enables overclocking. Time accelerators also skip Time Fluid costs. Check remaining recipe inputs."
   },
-  "creature_sampler": {
-    "topic": "bio-mother-rock",
-    "zh": "右键生物记录种类，或副手拿刷怪蛋对空使用。制作生物母岩直接用生命凝胶。",
-    "en": "Use on a mob or use in air with a spawn egg in the other hand to record its species. Life Goo makes mother rocks directly."
-  },
   "crystal_incubator": {
     "topic": "crystal-incubator",
     "zh": "用工作区框住母岩，留出晶簇生长面，接入 FE 和时间流体。选时运增产或精准采集保留晶簇。",

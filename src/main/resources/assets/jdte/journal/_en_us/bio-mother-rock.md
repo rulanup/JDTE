@@ -6,7 +6,6 @@ navigation:
 item_ids:
   - jdte:life_goo
   - jdte:bio_mother_rock
-  - jdte:creature_sampler
 ---
 
 # Life Goo and Bio Mother Rock

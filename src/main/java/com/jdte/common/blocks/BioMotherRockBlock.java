@@ -87,7 +87,7 @@ public final class BioMotherRockBlock extends Block implements EntityBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         var sample = stack.get(JDTEDataComponents.ENTITY_SAMPLE.get());
         if (sample != null) {
-            tooltip.add(Component.translatable("jdte.tooltip.creature_sampler.filled", sample.description()));
+            tooltip.add(Component.translatable("jdte.tooltip.bio_mother_rock.sample", sample.description()));
             sample.color().ifPresent(color -> tooltip.add(Component.translatable("item.minecraft." + color.getName() + "_dye")));
         }
     }
