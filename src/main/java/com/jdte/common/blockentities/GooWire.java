@@ -47,7 +47,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         return new GooWire(from, to, medium, exit, entry, GooFilter.read(buf), buf.readVarInt());
     }
 
-    CompoundTag save(BlockPos origin) {
+    public CompoundTag save(BlockPos origin) {
         var tag = new CompoundTag();
         tag.putLong("from", from.subtract(origin).asLong());
         tag.putLong("to", to.subtract(origin).asLong());
@@ -59,7 +59,7 @@ public record GooWire(BlockPos from, BlockPos to, Medium medium, Direction exit,
         return tag;
     }
 
-    static GooWire load(CompoundTag tag, BlockPos origin) {
+    public static GooWire load(CompoundTag tag, BlockPos origin) {
         int size = tag.getInt("count");
         if (size < 0 || size > GooFilter.SIZE) return null;
         try {

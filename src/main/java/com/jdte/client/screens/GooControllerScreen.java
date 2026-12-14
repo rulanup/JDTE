@@ -97,12 +97,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         if (index==null || index.manager!=minecraft.level.getRecipeManager()) index=new GooPlanner.Index(minecraft.level);
         return index;
     }
-    void arrangePlan() {
+    void arrangePlan(List<Row> chosen) {
         if (overview!=null) {
             overview.update();
             overview.activeChannel=0;
             overview.allMedia=true;
-            overview.arrange();
+            overview.selectBlueprint(chosen);
         }
     }
 
@@ -1061,7 +1061,45 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private Material draggingMaterial;
         private boolean allMedia = true;
 
+        private record Fold(String name,BlockPos anchor,Set<BlockPos> members) {}
+        private final Map<BlockPos,Fold> folds=new HashMap<>();
+        private Key blueprints;
+        void fold(String name,Set<BlockPos> selection) {
+            if (selection.size()<2 || selection.stream().anyMatch(p->menu.row(p)==null || folds.containsKey(p))) return;
+            var anchor=selection.stream().min(java.util.Comparator.comparingInt(p->menu.row(p).label().number())).orElseThrow();
+            var fold=new Fold(name,anchor,selection);
+            for (var pos:selection) folds.put(pos,fold);
+            group.clear();
+            selectedWires.clear();
+            paths.clear();
+            centerOn(anchor);
+            group.clear();
+            update();
+        }
+        private void expand(Fold fold) {
+            for (var pos:fold.members) folds.remove(pos);
+            group.clear();
+            group.addAll(fold.members);
+            paths.clear();
+            update();
+        }
+        void selectBlueprint(List<Row> rows) {
+            update();
+            group.clear();
+            rows.forEach(row->group.add(row.pos()));
+            selectedWires.clear();
+            arrange();
+        }
+        private BlockPos representative(BlockPos pos) {
+            var fold=folds.get(pos);
+            return fold==null?pos:fold.anchor;
+        }
+        private void library() {
+            if (waiting<0 && drag==null && editing.isEmpty()) minecraft.pushGuiLayer(
+                    new GooBlueprintScreen(menu,this,group));
+        }
         private boolean visibleWire(GooWire wire) {
+            if (!folds.isEmpty() && representative(wire.from()).equals(representative(wire.to()))) return false;
             return activeChannel == 0 && (allMedia || wire.medium() == type);
         }
 
@@ -1213,8 +1251,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private GooGraph.Path path(GooWire wire) {
             var current=paths.get(wire);
             if (current!=null) return current;
-            var a=nodes.get(wire.from());
-            var b=nodes.get(wire.to());
+            var a=nodes.get(representative(wire.from()));
+            var b=nodes.get(representative(wire.to()));
             int lane = wire.medium().ordinal();
             if (parallels.getOrDefault(new Pair(wire.from(),wire.to()),0)>1) lane+=4;
             current=GooGraph.route(a,b,nodes.values(),lane);
@@ -1316,7 +1354,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             control(imageWidth - 30, 8, 21, text("back"), this::onClose).glyph(Icon.CLOSE);
             back = control(9, footer, 20, text("previous"), () -> step(-1)).glyph(Icon.LEFT);
             forward = control(87, footer, 20, text("next"), () -> step(1)).glyph(Icon.RIGHT);
-            int width = (imageWidth - 155) / 4;
+            int width = (imageWidth - 203) / 4;
+            blueprints=control(imageWidth-193,footer,46,text("blueprints"),this::library);
+            blueprints.setTooltip(Tooltip.create(text("bp_help")));
             for (var resource : Medium.values()) {
                 int index = resource.ordinal();
                 types[index] = control(9 + width * index, footer, width - 2,label(resource), () -> {
@@ -1343,6 +1383,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 snapshot = menu.updates();
                 if (bundleRevision != menu.revision()) {
                     bundleRevision = menu.revision();
+                    if (!folds.isEmpty()) {
+                        for (var fold:new java.util.HashSet<>(folds.values())) {
+                            if (fold.members.stream().anyMatch(pos->menu.row(pos)==null)) fold.members.forEach(folds::remove);
+                        }
+                    }
                     graph = new GooGraph(menu.rows(),menu.wires());
                     paths.clear();
                     pinned.keySet().removeIf(pos->menu.row(pos)==null);
@@ -1385,7 +1430,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 rail[i].chosen = activeChannel == i;
             }
             if (!focusSeed.equals(group)) refreshFocus();
-            settings.visible = center.visible = section == Page.SPACE;
+            blueprints.visible = settings.visible = center.visible = section == Page.SPACE;
             settings.active = !group.isEmpty();
             copy.active = section == Page.SPACE && group.size() == 1;
             copy.chosen = copiedNode != null;
@@ -1477,6 +1522,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (!visibleAt(x, y)) return null;
             Row hit = null;
             for (var row : menu.rows()) {
+                if (!representative(row.pos()).equals(row.pos())) continue;
                 var point = nodes.get(row.pos());
                 if (point != null && Math.abs(worldX(x) - point.x) <= 55 && worldY(y) >= point.y-22
                         && worldY(y) <= point.y+(sampleAt(row,-48)==null ? 22 : 42)) hit = row;
@@ -1509,8 +1555,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             GooWire hit = null;
             for (var wire : menu.wires()) {
                 if (!visibleWire(wire)) continue;
-                var a = nodes.get(wire.from());
-                var b = nodes.get(wire.to());
+                var a = nodes.get(representative(wire.from()));
+                var b = nodes.get(representative(wire.to()));
                 if (a == null || b == null || !box.crosses(path(wire))) continue;
                 if (click) hit = wire;
                 else selectedWires.add(wire);
@@ -1536,15 +1582,20 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private void channelLines(GuiGraphics g) {
             for (var line : production.lines) {
                 if ((!allMedia || activeChannel!=0) && line.medium != type || activeChannel != 0 && line.channel != activeChannel || line.channel == 0 || line.senders.members.isEmpty() || line.receivers.members.isEmpty()) continue;
+                if (!folds.isEmpty()) {
+                    var folded=folds.get(line.senders.members.getFirst().pos());
+                    if (folded!=null && line.senders.members.stream().allMatch(r->folded.members.contains(r.pos()))
+                            && line.receivers.members.stream().allMatch(r->folded.members.contains(r.pos()))) continue;
+                }
                 int left = Integer.MIN_VALUE, right = Integer.MAX_VALUE, top = Integer.MAX_VALUE, low = Integer.MIN_VALUE;
                 for (var row : line.senders.members) {
-                    var p = nodes.get(row.pos());
+                    var p = nodes.get(representative(row.pos()));
                     left = Math.max(left, p.x + 55);
                     top = Math.min(top, p.y + 10);
                     low = Math.max(low, p.y + 10);
                 }
                 for (var row : line.receivers.members) {
-                    var p = nodes.get(row.pos());
+                    var p = nodes.get(representative(row.pos()));
                     right = Math.min(right, p.x - 55);
                     top = Math.min(top, p.y + 10);
                     low = Math.max(low, p.y + 10);
@@ -1557,12 +1608,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                         && line.receivers.members.stream().noneMatch(r -> focused.contains(r.pos()))) ink=0xff51565a;
                 plate(g, x, top, 2, low - top + 2, ink);
                 for (var row : line.senders.members) {
-                    var p = nodes.get(row.pos());
+                    var p = nodes.get(representative(row.pos()));
                     if (p.x + 55 < x) plate(g, p.x + 52, p.y + 10, x - p.x - 51, 2, ink);
                     else cable(g, p.x + 52, p.y + 10, x, y, ink);
                 }
                 for (var row : line.receivers.members) {
-                    var p = nodes.get(row.pos());
+                    var p = nodes.get(representative(row.pos()));
                     if (p.x - 55 > x) plate(g, x, p.y + 10, p.x - x - 52, 2, ink);
                     else cable(g, x, y, p.x - 52, p.y + 10, ink);
                 }
@@ -1594,8 +1645,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (!visibleWire(wire)) continue;
                 var bundle = bundles.get(wire.group());
                 if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
-                var a = nodes.get(wire.from());
-                var b = nodes.get(wire.to());
+                var a = nodes.get(representative(wire.from()));
+                var b = nodes.get(representative(wire.to()));
                 if (a == null || b == null) continue;
                 var badge=path(wire).badge();
                 int bx=badge.x, by=badge.y;
@@ -1622,8 +1673,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             for (var bundle : bundles.values()) drawBundle(g, bundle, ink);
             for (var wire : menu.wires()) {
                 if (!visibleWire(wire)) continue;
-                var a = nodes.get(wire.from());
-                var b = nodes.get(wire.to());
+                var a = nodes.get(representative(wire.from()));
+                var b = nodes.get(representative(wire.to()));
                 if (a == null || b == null) continue;
                 if (Math.max(a.x, b.x) < worldX(CANVAS) - 64 || Math.min(a.x, b.x) > worldX(imageWidth - 10) + 64
                         || Math.max(a.y, b.y) < worldY(36) - 24 || Math.min(a.y, b.y) > worldY(bottom) + 48) continue;
@@ -1649,8 +1700,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (!visibleWire(wire)) continue;
                 var bundle = bundles.get(wire.group());
                 if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
-                var a = nodes.get(wire.from());
-                var b = nodes.get(wire.to());
+                var a = nodes.get(representative(wire.from()));
+                var b = nodes.get(representative(wire.to()));
                 if (a == null || b == null) continue;
                 int color = selectedWires.contains(wire) ? GREEN : colors[wire.medium().ordinal()];
                 var badge=path(wire).badge();
@@ -1679,9 +1730,25 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 else cable(g, x, y, a.x - 52, a.y + 10, WHITE);
             }
             for (var row : menu.rows()) {
+                if (!representative(row.pos()).equals(row.pos())) continue;
                 var p = nodes.get(row.pos());
                 if (p.x < worldX(CANVAS) - 56 || p.x > worldX(imageWidth - 10) + 56
                         || p.y < worldY(36) - 44 || p.y > worldY(bottom) + 24) continue;
+                var fold=folds.get(row.pos());
+                if (fold!=null) {
+                    plate(g,p.x-51,p.y-22,102,46,row==hover?WHITE:0xff64c5af);
+                    plate(g,p.x-49,p.y-20,98,42,0xff204440);
+                    centered(g,Component.literal(shorten(fold.name,92)),p.x-47,p.y-14,94,WHITE);
+                    int entering=0,leaving=0;
+                    for (var link:menu.wires()) {
+                        boolean aIn=fold.members.contains(link.from()),bIn=fold.members.contains(link.to());
+                        if (aIn && !bIn) leaving++;
+                        if (!aIn && bIn) entering++;
+                    }
+                    centered(g,Component.literal(entering+" →  "+fold.members.size()+"  → "+leaving),p.x-47,p.y+5,94,0xffa9efc6);
+                    if (hover==row) hint=text("bp_expand",fold.name);
+                    continue;
+                }
                 boolean enabled = type.faces(row.faces()) != 0;
                 boolean chosen = group.contains(row.pos());
                 boolean linking = drag == Drag.SEND || drag == Drag.RECEIVE;
@@ -2043,6 +2110,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (waiting >= 0) return true;
                 var row = node(mx, my);
                 hoverWire = row == null ? badgeAt(worldX(mx), worldY(my)) : null;
+                if (row!=null && folds.containsKey(row.pos())) {
+                    expand(folds.get(row.pos()));
+                    return true;
+                }
                 origin = row == null ? null : row.pos();
                 draggingMaterial = null;
                 if (button == 0 && row != null && worldY(my) >= nodes.get(origin).y+22) {
@@ -2150,12 +2221,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (drag == null) return super.mouseReleased(x, y, button);
             int mx = (int) x - leftPos, my = (int) y - topPos;
             var hit = node(mx, my);
+            if (hit!=null && folds.containsKey(hit.pos())) hit=null;
             if (drag == Drag.BOX) {
                 if (!hasControlDown()) {
                     group.clear();
                     selectedWires.clear();
                 }
                 for (var e : nodes.entrySet()) {
+                    if (folds.containsKey(e.getKey())) continue;
                     var point = e.getValue();
                     if (point.x >= worldX(Math.min(mx, startX)) && point.x <= worldX(Math.max(mx, startX))
                             && point.y >= worldY(Math.min(my, startY)) && point.y <= worldY(Math.max(my, startY))) group.add(e.getKey());
@@ -2201,6 +2274,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (key == GLFW.GLFW_KEY_V) { pasteNodes(); return true; }
             }
             if (section==Page.SPACE && drag==null) {
+                if (key==GLFW.GLFW_KEY_B) { library(); return true; }
                 if (key==GLFW.GLFW_KEY_P) {
                     for (var pos:group) if (pinned.remove(pos)==null) pinned.put(pos,nodes.get(pos));
                     return true;

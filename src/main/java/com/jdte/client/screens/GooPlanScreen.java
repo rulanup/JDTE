@@ -174,7 +174,7 @@ public final class GooPlanScreen extends AbstractContainerScreen<GooControllerCo
             sent=false;
             if (preview.links().stream().allMatch(link->menu.wires().contains(link))) {
                 onClose();
-                parent.arrangePlan();
+                parent.arrangePlan(plan.nodes.stream().map(n->n.row).toList());
             } else preview=new GooPlanner.Preview(java.util.List.of(),"stale");
         }
     }

@@ -154,15 +154,62 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     }
 
     public boolean installPlan(int expected,List<GooWire> links) {
-        if (links.isEmpty() || links.size()>com.jdte.common.network.data.GooNetworkPayload.Plan.LIMIT
-                || expected!=revision || !(level instanceof ServerLevel server)) return false;
+        return installPlan(expected,links,Map.of());
+    }
+
+    /** Validate the whole blueprint before rebuilding the routing graph once. */
+    public boolean installPlan(int expected,List<GooWire> links,Map<BlockPos,GooRoute> routes) {
+        if (links.size()>com.jdte.common.network.data.GooNetworkPayload.Plan.LIMIT || routes.size()>64
+                || expected!=revision || !(level instanceof ServerLevel server) || wires.size()+links.size()>GooWire.LIMIT) return false;
+        var positions=new LinkedHashSet<>(routes.keySet());
+        var staged=new HashMap<>(rules);
+        for (var entry:routes.entrySet()) {
+            var pos=entry.getKey();
+            var device=devices.get(pos);
+            var route=entry.getValue();
+            if (device==null || !device.available(server) || !device.route.equals(GooRoute.DEFAULT)
+                    || removedNodes.contains(pos) || !route.valid() || route.accelerates() && !device.canAccelerate
+                    || route.logistics() && !device.supports(route)) return false;
+            staged.put(pos,new Rule(device.block,route));
+        }
+        if (staged.size()>GooLinkManager.MAX_LINKS) return false;
+        var additions=new ArrayList<GooWire>();
+        var occupied=new BitSet();
+        for (var old:wires) if (old.group()>0 && old.group()<=GooWire.LIMIT) occupied.set(old.group());
+        var groups=new HashMap<Integer,Integer>();
         for (var link : links) {
-            if (link.group()!=0 || removedNodes.contains(link.from()) || removedNodes.contains(link.to())
-                    || wires.stream().anyMatch(link::samePair)) return false;
+            if (!link.valid() || link.group()<0 || link.group()>GooWire.LIMIT
+                    || removedNodes.contains(link.from()) || removedNodes.contains(link.to())
+                    || wires.stream().anyMatch(link::samePair) || additions.stream().anyMatch(link::samePair)) return false;
             if (!usable(server,link.from(),link.medium(),link.exit(),true)
                     || !usable(server,link.to(),link.medium(),link.entry(),false)) return false;
+            positions.add(link.from());
+            positions.add(link.to());
+            int id=link.group()==0?0:groups.computeIfAbsent(link.group(),key->{
+                int free=occupied.nextClearBit(1);
+                occupied.set(free);
+                return free;
+            });
+            if (id>0) {
+                boolean from=true,to=true;
+                for (var other:additions) if (other.group()==id) {
+                    if (other.medium()!=link.medium() || !other.filter().equals(link.filter())) return false;
+                    from &= other.from().equals(link.from());
+                    to &= other.to().equals(link.to());
+                }
+                if (!from && !to) return false;
+            }
+            additions.add(link.grouped(id));
         }
-        return wire(expected,links,false,false);
+        if (!validSelection(expected,List.copyOf(positions))) return false;
+        rules.clear();
+        rules.putAll(staged);
+        routes.forEach((pos,route)->devices.get(pos).route=route);
+        wires.addAll(additions);
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
     }
 
     private boolean usable(ServerLevel server,BlockPos pos,GooRoute.Medium medium,Direction side,boolean output) {
