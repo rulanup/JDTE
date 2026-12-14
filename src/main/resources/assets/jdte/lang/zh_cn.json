@@ -681,7 +681,7 @@
   "jdte.journal.live.wire.5": "点击连线上的过滤图标",
   "jdte.journal.live.wire.6": "点击快捷栏的苹果，加入白名单",
   "jdte.journal.live.wire.7": "保存过滤，检查 8 个苹果是否全部送达",
-  "jdte.journal.live.record.confirm": "进入私人教学维度并在本机录制游戏画面和按键？画面可能包含聊天信息。演示完成后会替换本课上次录像。返回时恢复原背包。",
+  "jdte.journal.live.record.confirm": "仅在本机录制画面和按键，可能含聊天。最高 1920×1080，超出会缩小。图像数据限 64 MiB，成功才替换旧录像。返回时恢复背包。",
   "jdte.journal.live.record.saved": "教学录像已保存在本机",
   "jdte.journal.live.record.failed": "录像保存失败或超过限制，上次录像已保留。",
   "jdte.journal.live.record": "录制实机课",

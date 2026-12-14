@@ -61,9 +61,15 @@ final class JournalData {
         return lesson.signature().equals(completed.get(id));
     }
 
+    static boolean revisedLesson(String course) {
+        return course.equals("advanced_item_collector") || course.equals("large_greenhouse") || course.equals("life_breeder");
+    }
+
+    static String liveVersion(String course) { return revisedLesson(course) ? "v2" : "v1"; }
+
     boolean liveStamped(String id) {
-        return liveCompleted.contains(id + ":v1") || com.jdte.common.journal.MachineCourse.all().stream()
-                .anyMatch(course -> course.article().equals(id) && liveCompleted.contains(course.id() + ":v1"));
+        return liveCompleted.contains(id + ":" + liveVersion(id)) || com.jdte.common.journal.MachineCourse.all().stream()
+                .anyMatch(course -> course.article().equals(id) && liveCompleted.contains(course.id() + ":" + liveVersion(course.id())));
     }
 
     void completeLive(String id, String version) {

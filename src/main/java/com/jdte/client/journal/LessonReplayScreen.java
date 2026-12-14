@@ -20,6 +20,8 @@ import static com.jdte.client.journal.JournalScreen.tr;
 /** The player and current world are never used as playback targets. Only Practice opens a visit confirmation. */
 final class LessonReplayScreen extends Screen {
     private record Picture(int id, int w, int h, int[] pixels) {}
+    private final LessonFrames decoder = new LessonFrames();
+    private boolean rgb;
     private final String course;
     private final Path path;
     private final net.minecraft.client.multiplayer.ClientLevel original;
@@ -49,6 +51,7 @@ final class LessonReplayScreen extends Screen {
 
     private BrushLessonTrace.Frame[] load() {
         try {
+            try (var zip = new ZipFile(path.toFile())) { rgb = zip.getEntry("0.rgb") != null; }
             var json = new String(read(path,"trace.json",1024*1024),java.nio.charset.StandardCharsets.UTF_8);
             var track = new Gson().fromJson(json,BrushLessonTrace.Frame[].class);
             if (track == null || track.length == 0 || track.length > BrushLessonTrace.LIMIT) throw new IOException();
@@ -62,6 +65,13 @@ final class LessonReplayScreen extends Screen {
     }
 
     private Picture picture(int id) {
+        if (rgb) {
+            try (var zip = new ZipFile(path.toFile())) {
+                var img = decoder.read(zip,id);
+                return new Picture(id,img.width(),img.height(),img.argb());
+            } catch (IOException | RuntimeException e) { return null; }
+        }
+        // Legacy local JPEG archives.
         try (var stream = new javax.imageio.stream.MemoryCacheImageInputStream(
                 new ByteArrayInputStream(read(path,id+".jpg",1024*1024)))) {
             var reader = ImageIO.getImageReadersByFormatName("jpeg").next();

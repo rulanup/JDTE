@@ -93,7 +93,7 @@ public final class ClassroomEvents {
         if (mc.player == null) return;
         var path = mc.gameDirectory.toPath().resolve("jdte/journal").resolve(mc.player.getUUID() + ".json");
         var data = JournalData.load(path);
-        data.completeLive(course, "v1");
+        data.completeLive(course, JournalData.liveVersion(course));
         mc.player.displayClientMessage(Component.translatable(data.save() ? "jdte.journal.earned" : "jdte.journal.live.unsaved"), false);
     }
 

@@ -681,7 +681,7 @@
   "jdte.journal.live.wire.5": "Click the filter badge on the link.",
   "jdte.journal.live.wire.6": "Click the apple to add it to the allowlist.",
   "jdte.journal.live.wire.7": "Save and check delivery of all eight apples.",
-  "jdte.journal.live.record.confirm": "Record the private workshop locally? Game frames may include chat. Finishing replaces this lesson’s replay. Your inventory is restored on return.",
+  "jdte.journal.live.record.confirm": "Record locally, including visible chat and lesson inputs? Frames above 1920×1080 are scaled down. Image data is limited to 64 MiB. Only successful recordings replace the last replay. Your inventory is restored on return.",
   "jdte.journal.live.record.saved": "Local replay saved.",
   "jdte.journal.live.record.failed": "Recording failed or exceeded its limit. Previous replay kept.",
   "jdte.journal.live.record": "Record demo",

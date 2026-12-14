@@ -4,14 +4,12 @@ import com.google.gson.Gson;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.*;
-import javax.imageio.ImageIO;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -26,18 +24,21 @@ final class BrushLessonTrace {
     static final int LIMIT = 2400;
     private static final Gson JSON = new Gson();
     private final ArrayList<Frame> frames = new ArrayList<>();
-    private final ArrayList<byte[]> images = new ArrayList<>();
+    private final LessonFrames encoder = new LessonFrames();
+    private Path tmp;
+    private ZipOutputStream zip;
+    private int written;
     private final AtomicInteger pending = new AtomicInteger();
     private CompletableFuture<Void> tail = CompletableFuture.completedFuture(null);
     private TextureTarget target;
-    private int last = -2, image = -1, bytes;
+    private int last = -2, image = -1;
     private volatile boolean failed;
     private final Path path;
 
     static Path path(String course) {
         var mc = Minecraft.getInstance();
         return mc.gameDirectory.toPath().resolve("jdte/journal/recordings").resolve(mc.player.getUUID().toString())
-                .resolve(course + "-v2.zip");
+                .resolve(course + (JournalData.revisedLesson(course) ? "-v3.zip" : "-v2.zip"));
     }
 
     BrushLessonTrace(String course) { path = path(course); }
@@ -65,14 +66,15 @@ final class BrushLessonTrace {
     void capture(Minecraft mc) {
         if (failed || frames.isEmpty() || last == frames.size() || pending.get() >= 3) return;
         var frame = frames.getLast();
-        if (frames.size()-last < 2 && frame.input.isEmpty()) return;
+        int interval = target != null && target.width * target.height > 1280 * 720 ? 3 : 2;
+        if (frames.size()-last < interval && frame.input.isEmpty()) return;
         last = frames.size();
         var source = mc.getMainRenderTarget();
         int read = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int draw = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         try {
             if (target == null) {
-                double scale = Math.min(1,Math.min(848d/source.width,480d/source.height));
+                double scale = Math.min(1,Math.min((double)LessonFrames.WIDTH/source.width,(double)LessonFrames.HEIGHT/source.height));
                 target = new TextureTarget(Math.max(1,(int)(source.width*scale)),Math.max(1,(int)(source.height*scale)),
                         false,Minecraft.ON_OSX);
             }
@@ -99,17 +101,20 @@ final class BrushLessonTrace {
         try (pixels) {
             if (failed) return;
             int w = pixels.getWidth(), h = pixels.getHeight();
-            var rgb = new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
-            int[] data = ((java.awt.image.DataBufferInt)rgb.getRaster().getDataBuffer()).getData();
+            if (zip == null) {
+                Files.createDirectories(path.getParent());
+                tmp = Files.createTempFile(path.getParent(),"lesson-",".part");
+                zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)));
+                zip.setLevel(2);
+            }
+            byte[] rgb = new byte[3*w*h];
             for (int y=0,i=0;y<h;y++) for (int x=0;x<w;x++) {
                 int abgr = pixels.getPixelRGBA(x,y);
-                data[i++] = ((abgr & 255)<<16) | (abgr & 0xff00) | ((abgr>>16)&255);
+                rgb[i++] = (byte) abgr;
+                rgb[i++] = (byte) (abgr >> 8);
+                rgb[i++] = (byte) (abgr >> 16);
             }
-            var output = new ByteArrayOutputStream();
-            if (!ImageIO.write(rgb,"jpeg",output)) throw new IOException("No JPEG encoder");
-            bytes += output.size();
-            if (bytes > 32*1024*1024) failed = true;
-            else images.add(output.toByteArray());
+            encoder.write(zip, written++, w, h, rgb);
         } catch (IOException | RuntimeException ex) {
             failed = true;
             LogUtils.getLogger().warn("Cannot encode workshop",ex);
@@ -118,30 +123,24 @@ final class BrushLessonTrace {
 
     void finish(boolean complete) {
         if (target != null) target.destroyBuffers();
-        if (!complete) { failed = true; return; }
+        if (!complete) failed = true;
         tail.thenRunAsync(() -> {
-            Path tmp = null;
             try {
-                if (failed || images.isEmpty()) throw new IOException("Incomplete or oversized recording");
-                Files.createDirectories(path.getParent());
-                tmp = Files.createTempFile(path.getParent(),"lesson-",".part");
-                try (var zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))) {
-                    zip.putNextEntry(new ZipEntry("trace.json"));
-                    zip.write(JSON.toJson(frames).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                    zip.closeEntry();
-                    zip.setLevel(0);
-                    for (int i=0;i<images.size();i++) {
-                        zip.putNextEntry(new ZipEntry(i+".jpg"));
-                        zip.write(images.get(i));
-                        zip.closeEntry();
-                    }
+                try (var stream = zip) {
+                    if (!complete) return;
+                    if (failed || written == 0 || written != image+1) throw new IOException("Incomplete recording");
+                    stream.putNextEntry(new ZipEntry("trace.json"));
+                    stream.write(JSON.toJson(frames).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    stream.closeEntry();
                 }
                 try { Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE); }
                 catch (AtomicMoveNotSupportedException unsupported) { Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING); }
+                tmp = null;
                 notifyPlayer("saved");
             } catch (IOException | RuntimeException ex) {
                 LogUtils.getLogger().warn("Cannot save workshop replay",ex);
-                notifyPlayer("failed");
+                if (complete) notifyPlayer("failed");
+            } finally {
                 if (tmp != null) try { Files.deleteIfExists(tmp); } catch (IOException ignored) {}
             }
         },Util.ioPool());
