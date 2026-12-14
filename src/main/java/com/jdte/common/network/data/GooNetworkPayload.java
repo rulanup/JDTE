@@ -64,6 +64,30 @@ public final class GooNetworkPayload {
         }
     }
 
+    /** Unlike a marquee drag each planned link has its own medium, faces and filter. */
+    public record Plan(int menuId, int revision, List<GooWire> links) implements CustomPacketPayload {
+        public static final int LIMIT = 128;
+        public static final Type<Plan> TYPE = new Type<>(JDTE.id("goo_plan"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Plan> CODEC = StreamCodec.of((buf, plan) -> {
+            buf.writeVarInt(plan.menuId);
+            buf.writeVarInt(plan.revision);
+            buf.writeCollection(plan.links, (b,w) -> w.write(b));
+        }, buf -> {
+            int menu=buf.readVarInt(), revision=buf.readVarInt(), count=buf.readVarInt();
+            if (count<1 || count>LIMIT) throw new IllegalArgumentException("Invalid plan size");
+            var links=new java.util.ArrayList<GooWire>(count);
+            for (int i=0;i<count;i++) links.add(GooWire.read(buf));
+            return new Plan(menu,revision,List.copyOf(links));
+        });
+        @Override public Type<Plan> type() { return TYPE; }
+        public static void handle(Plan packet, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
+                        && menu.containerId == packet.menuId && menu.stillValid(player)) menu.plan(player,packet);
+            });
+        }
+    }
+
     public record Connect(int menuId, int revision, List<GooWire> changes, boolean remove, boolean bundle) implements CustomPacketPayload {
         public static final Type<Connect> TYPE = new Type<>(JDTE.id("goo_connect"));
         // A drag operation applies the same filter and faces to every selected pair.

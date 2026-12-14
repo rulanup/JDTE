@@ -153,6 +153,32 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         return mask != 0 && (side == null || (mask & (1 << side.ordinal())) != 0);
     }
 
+    public boolean installPlan(int expected,List<GooWire> links) {
+        if (links.isEmpty() || links.size()>com.jdte.common.network.data.GooNetworkPayload.Plan.LIMIT
+                || expected!=revision || !(level instanceof ServerLevel server)) return false;
+        for (var link : links) {
+            if (link.group()!=0 || removedNodes.contains(link.from()) || removedNodes.contains(link.to())
+                    || wires.stream().anyMatch(link::samePair)) return false;
+            if (!usable(server,link.from(),link.medium(),link.exit(),true)
+                    || !usable(server,link.to(),link.medium(),link.entry(),false)) return false;
+        }
+        return wire(expected,links,false,false);
+    }
+
+    private boolean usable(ServerLevel server,BlockPos pos,GooRoute.Medium medium,Direction side,boolean output) {
+        var device=devices.get(pos);
+        if (device==null || !device.available(server)) return false;
+        int mask=medium.faces(device.faceMask);
+        if (side!=null) mask &= 1<<side.ordinal();
+        if (mask==0 || !net.neoforged.fml.ModList.get().isLoaded("mekanism")) return mask!=0;
+        var be=server.getBlockEntity(pos);
+        for (var face:Direction.values()) if ((mask & (1<<face.ordinal()))!=0) {
+            int role=com.jdte.common.integrations.MekanismGooIntegration.role(be,medium,face);
+            if ((role & (output?2:1))!=0) return true;
+        }
+        return false;
+    }
+
     public boolean wire(int expected, List<GooWire> changes, boolean remove) {
         return wire(expected, changes, remove, false);
     }

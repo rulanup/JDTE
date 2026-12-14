@@ -1919,5 +1919,22 @@
   "jdte.screen.goo.focus_1": "F · 上游",
   "jdte.screen.goo.focus_2": "F · 下游",
   "jdte.screen.goo.focus_3": "F · 相邻",
-  "jdte.screen.goo.media_help": "单击只看此类线路，再点显示全部。拖动材料图标自动识别类型。"
+  "jdte.screen.goo.media_help": "单击只看此类线路，再点显示全部。拖动材料图标自动识别类型。",
+  "jdte.screen.goo.recipe": "配方",
+  "jdte.screen.goo.plan_drop": "从 JEI / EMI 拖入目标物品",
+  "jdte.screen.goo.plan_hint": "也可以点击下方快捷栏中的成品",
+  "jdte.screen.goo.supply": "原料来源",
+  "jdte.screen.goo.destination": "成品去向",
+  "jdte.screen.goo.install_plan": "应用 %s 条新连接",
+  "jdte.screen.goo.stale": "网络已变化，请返回后重新规划",
+  "jdte.screen.goo.plan_wait": "正在校验连接",
+  "jdte.screen.goo.plan_pick": "只读取样本，不消耗物品",
+  "jdte.screen.goo.plan_ready": "已就绪 · 请另接电力并核对机器模式",
+  "jdte.screen.goo.too_large": "配方循环或超出规划上限",
+  "jdte.screen.goo.no_recipe": "暂无支持的生产配方",
+  "jdte.screen.goo.installed": "所有线路都已接好",
+  "jdte.screen.goo.planner_plan": "规划",
+  "jdte.screen.goo.planner_missing": "缺少设备",
+  "jdte.screen.goo.planner_choose": "点击选机",
+  "jdte.screen.goo.planner_conflict": "连接冲突，请检查已有线路"
 }

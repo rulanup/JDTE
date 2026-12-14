@@ -12,6 +12,13 @@ import net.neoforged.fml.ModList;
 public final class JDTEEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
+        registry.addDragDropHandler(com.jdte.client.screens.GooPlanScreen.class, (screen, ingredient, x, y) -> {
+            if (ingredient.getEmiStacks().size()!=1 || !screen.dropArea().contains(x,y)) return false;
+            var item=ingredient.getEmiStacks().getFirst().getItemStack();
+            if (item.isEmpty()) return false;
+            screen.drop(item);
+            return true;
+        });
         registry.addDragDropHandler(com.jdte.client.screens.GooFilterScreen.class, (screen, ingredient, x, y) -> {
             if (!screen.canDrop() || ingredient.getEmiStacks().size() != 1) return false;
             var stack = ingredient.getEmiStacks().getFirst().getItemStack();

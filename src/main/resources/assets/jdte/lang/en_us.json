@@ -1919,5 +1919,22 @@
   "jdte.screen.goo.focus_1": "F · Upstream",
   "jdte.screen.goo.focus_2": "F · Downstream",
   "jdte.screen.goo.focus_3": "F · Neighbors",
-  "jdte.screen.goo.media_help": "Click to isolate this layer. Click again to show all. Drag a material to select its type."
+  "jdte.screen.goo.media_help": "Click to isolate this layer. Click again to show all. Drag a material to select its type.",
+  "jdte.screen.goo.recipe": "Recipe",
+  "jdte.screen.goo.plan_drop": "Drop a goal from JEI / EMI",
+  "jdte.screen.goo.plan_hint": "Or click a product in the hotbar below",
+  "jdte.screen.goo.supply": "Source",
+  "jdte.screen.goo.destination": "Destination",
+  "jdte.screen.goo.install_plan": "Apply %s new links",
+  "jdte.screen.goo.stale": "Network changed. Reopen the planner.",
+  "jdte.screen.goo.plan_wait": "Checking links",
+  "jdte.screen.goo.plan_pick": "Samples are not consumed",
+  "jdte.screen.goo.plan_ready": "Ready · Check power and machine modes",
+  "jdte.screen.goo.too_large": "Loop or plan too large",
+  "jdte.screen.goo.no_recipe": "No supported process for this goal",
+  "jdte.screen.goo.installed": "All links already exist",
+  "jdte.screen.goo.planner_plan": "Plan",
+  "jdte.screen.goo.planner_missing": "Missing device",
+  "jdte.screen.goo.planner_choose": "Select device",
+  "jdte.screen.goo.planner_conflict": "Link conflict. Check existing wires."
 }

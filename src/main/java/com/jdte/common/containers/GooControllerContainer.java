@@ -135,6 +135,17 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         broadcastChanges();
     }
 
+    public void plan(ServerPlayer player, com.jdte.common.network.data.GooNetworkPayload.Plan packet) {
+        if (player.isSpectator() || !player.mayBuild() || packet.revision()!=revision
+                || packet.links().stream().anyMatch(w -> !devices.containsKey(w.from()) || !devices.containsKey(w.to())
+                || !player.level().mayInteract(player,w.from()) || !player.level().mayInteract(player,w.to()))
+                || !controller.installPlan(revision,packet.links())) {
+            player.displayClientMessage(Component.translatable("jdte.goo.rejected"),true);
+        }
+        revision=-1;
+        broadcastChanges();
+    }
+
     public void connect(ServerPlayer player, Connect packet) {
         if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
                 || !packet.changes().stream().allMatch(w -> devices.containsKey(w.from()) && devices.containsKey(w.to())

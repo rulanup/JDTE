@@ -47,6 +47,25 @@ public final class GooNetworkGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void installProductionPlan(GameTestHelper helper) {
+        var core = setup(helper);
+        var from=helper.absolutePos(CORE.east());
+        var to=helper.absolutePos(CORE.east(3));
+        var sink=helper.absolutePos(CORE.east(4));
+        var ore=new GooWire(from,to,GooRoute.Medium.ITEM,null,Direction.UP,List.of(ResourceLocation.parse("minecraft:raw_iron")));
+        var bad=new GooWire(from,sink,GooRoute.Medium.FLUID,null,null,List.of());
+        int revision=core.revision();
+        helper.assertTrue(!core.installPlan(revision,List.of(ore,bad)) && core.wires().isEmpty(),
+                "Invalid plan partially applied");
+        var ingot=new GooWire(to,sink,GooRoute.Medium.ITEM,Direction.DOWN,null,List.of(ResourceLocation.parse("minecraft:iron_ingot")));
+        helper.assertTrue(core.installPlan(revision,List.of(ore,ingot)) && core.wires().size()==2,"Cannot install valid plan");
+        helper.assertTrue(!core.installPlan(core.revision(),List.of(ore)),"Plan must not replace existing connections");
+        helper.assertTrue(!core.installPlan(revision,List.of(new GooWire(from,sink,GooRoute.Medium.ITEM,null,null,List.of()))),
+                "Stale plan accepted");
+        helper.succeed();
+    }
+
+    @GameTest(template = "solar_empty")
     public static void directChemicalSelection(GameTestHelper helper) {
         if (!net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
             helper.succeed();

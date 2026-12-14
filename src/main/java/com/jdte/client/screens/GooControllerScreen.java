@@ -92,6 +92,20 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     public BlockPos peek() {
         return overview != null && hasAltDown() ? overview.peek : null;
     }
+    private GooPlanner.Index index;
+    GooPlanner.Index recipeIndex() {
+        if (index==null || index.manager!=minecraft.level.getRecipeManager()) index=new GooPlanner.Index(minecraft.level);
+        return index;
+    }
+    void arrangePlan() {
+        if (overview!=null) {
+            overview.update();
+            overview.activeChannel=0;
+            overview.allMedia=true;
+            overview.arrange();
+        }
+    }
+
     private Overview resume;
     private BlockPos copiedNode;
     private GooRoute copiedRoute;
@@ -1278,7 +1292,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 rail[i].setTooltip(Tooltip.create(i == 0 ? text("rail_direct") : text("rail_hint", i)));
                 rail[i].swatch = CHANNEL_COLORS[i];
             }
-            int size = (imageWidth - 223) / 3;
+            int size = (imageWidth - 223) / 4;
+            control(9+3*size,8,size-3,text("planner_plan"),()-> {
+                resume=this;
+                minecraft.setScreen(new GooPlanScreen(GooControllerScreen.this));
+            });
             copy = control(imageWidth - 213, 8, 40, text("copy"), this::copyNode);
             copy.setTooltip(Tooltip.create(text("copy_hint")));
             paste = control(imageWidth - 171, 8, 40, text("paste"), this::pasteNodes);
