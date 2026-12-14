@@ -1891,5 +1891,9 @@
   "jade.jdte.sample.palette": "地表方块样本：%s 种",
   "jade.jdte.sample.pattern": "保存的材质：%s",
   "jade.jdte.sample.bio": "生物样本：%s",
-  "jade.jdte.sample.mineral": "矿物来源：%s"
+  "jade.jdte.sample.mineral": "矿物来源：%s",
+  "item.jdte.pattern_restore_goo": "纹铸复原凝胶",
+  "item.jdte.pattern_restore_goo_fluid_bucket": "纹铸复原凝胶桶",
+  "block.jdte.pattern_restore_goo_fluid_block": "纹铸复原凝胶",
+  "jdte.goo.pattern_restore.help": "流体接触方块后会移除保存的伪装材质。"
 }

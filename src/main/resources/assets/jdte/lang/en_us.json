@@ -1891,5 +1891,9 @@
   "jade.jdte.sample.palette": "Surface palette blocks: %s",
   "jade.jdte.sample.pattern": "Stored material: %s",
   "jade.jdte.sample.bio": "Creature sample: %s",
-  "jade.jdte.sample.mineral": "Mineral source: %s"
+  "jade.jdte.sample.mineral": "Mineral source: %s",
+  "item.jdte.pattern_restore_goo": "Pattern Cleansing Goo",
+  "item.jdte.pattern_restore_goo_fluid_bucket": "Pattern Cleansing Goo Bucket",
+  "block.jdte.pattern_restore_goo_fluid_block": "Pattern Cleansing Goo",
+  "jdte.goo.pattern_restore.help": "Removes stored camouflage from blocks touched by the fluid."
 }

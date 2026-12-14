@@ -259,6 +259,10 @@ public final class GooFlowManager {
                 paint(level, pos, source);
                 continue;
             }
+            if (block.kind == GooFluid.PATTERN_RESTORE) {
+                restorePattern(level, pos);
+                continue;
+            }
             for (var face : FACES) {
                 var target = pos.relative(face);
                 if (!level.hasChunkAt(target)) continue;
@@ -271,6 +275,15 @@ public final class GooFlowManager {
         if (!paintBatch.isEmpty()) {
             paintBatch.forEach(CamouflageData::paintBatch);
             paintBatch.clear();
+        }
+    }
+
+    private static void restorePattern(ServerLevel level, BlockPos fluidPos) {
+        for (var face : FACES) {
+            BlockPos target = fluidPos.relative(face);
+            if (!level.hasChunkAt(target)) continue;
+            var chunk = level.getChunkAt(target);
+            if (CamouflageData.at(chunk, target) != null) CamouflageData.paint(chunk, target, null);
         }
     }
 }

@@ -61,6 +61,7 @@ public final class GooBucketItem extends BucketItem {
         if (kind == GooFluid.LIFE) {
             lines.add(Component.translatable("jdte.goo.life_reserve", stack.getOrDefault(JDTEDataComponents.GOO_LIFE.get(), 0)));
         }
+        if (kind == GooFluid.PATTERN_RESTORE) lines.add(Component.translatable("jdte.goo.pattern_restore.help"));
         int remaining = stack.getOrDefault(JDTEDataComponents.GOO_TIME.get(), GooFluid.DURATION);
         lines.add(Component.translatable("jdte.goo.lifetime", (remaining + 19) / 20));
     }

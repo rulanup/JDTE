@@ -153,6 +153,8 @@ public class JDTEItems {
             blockItem("sampled_stairs", JDTEBlocks.SAMPLED_STAIRS);
     public static final DeferredHolder<Item, BlockSampleItem> BLOCK_SAMPLER =
             ITEMS.register("block_sampler", () -> new BlockSampleItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> PATTERN_RESTORE_GOO =
+            ITEMS.register("pattern_restore_goo", () -> new Item(new Item.Properties()));
 
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));

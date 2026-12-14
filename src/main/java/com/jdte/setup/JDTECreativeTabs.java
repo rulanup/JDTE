@@ -69,6 +69,7 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.PHASE_BLOCK.get());
                 output.accept(JDTEItems.TIDE_GATE.get());
                 output.accept(JDTEItems.PATTERN_GOO.get());
+                output.accept(JDTEItems.PATTERN_RESTORE_GOO.get());
                 output.accept(JDTEItems.BLOCK_SAMPLER.get());
 
                 // Upgrade cards
