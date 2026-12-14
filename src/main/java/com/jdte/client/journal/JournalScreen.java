@@ -36,6 +36,7 @@ public final class JournalScreen extends Screen {
     private boolean rotating;
     private final java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.item.crafting.CraftingRecipe> recipes = new java.util.HashMap<>();
     private boolean indexed;
+    private JournalLayout.Row itemRecipe;
     private net.minecraft.world.item.ItemStack hovered;
     private long turn;
     private int direction;
@@ -250,6 +251,7 @@ public final class JournalScreen extends Screen {
         rotating = false;
         chapter = next.chapter();
         layout = new JournalLayout(font, next);
+        itemRecipe = topic == null ? null : itemRecipe(next);
         page = Math.clamp(number, 0, layout.pages.size() - 1);
         if (!single) page -= page % 2;
         data.remember(key(page));
@@ -368,8 +370,21 @@ public final class JournalScreen extends Screen {
         if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) hovered = stack;
     }
 
+    // Look up the item's own recipe once on entry. Never scan a modpack's recipe list on hover.
+    private JournalLayout.Row itemRecipe(JournalLibrary.Article entry) {
+        if (minecraft.level == null || layout.pages.getFirst().getLast().y() > 145) return null;
+        var id = net.minecraft.resources.ResourceLocation.parse(entry.icon());
+        var holder = minecraft.level.getRecipeManager().byKey(id).orElse(null);
+        if (holder == null || !(holder.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe r)
+                || r.isSpecial() || r.getIngredients().isEmpty() || r.getIngredients().size() > 9) return null;
+        var stack = JournalLayout.item(entry.icon());
+        if (!r.getResultItem(minecraft.level.registryAccess()).is(stack.getItem())) return null;
+        recipes.put(stack.getItem(), r);
+        return new JournalLayout.Row(JournalLayout.Kind.RECIPE, 166, entry.title(),entry.icon(),stack);
+    }
+
     private void recipe(GuiGraphics g, JournalLayout.Row row, int x) {
-        if (!indexed) {
+        if (!indexed && row != itemRecipe) {
             indexed = true;
             for (var h : minecraft.level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
                 var r = h.value();
@@ -474,7 +489,7 @@ public final class JournalScreen extends Screen {
     }
 
     private void workshop(int mode) {
-        if (machines.isEmpty() && mode == 1) ClassroomEvents.confirm(article.id(), mode);
+        if (machines.isEmpty() && mode == 1) ClassroomEvents.confirm("glow-goo", mode);
         else minecraft.pushGuiLayer(new MachineCourseScreen(machines,mode,data));
     }
 
@@ -503,7 +518,7 @@ public final class JournalScreen extends Screen {
         boolean edit = hit(x+144, 13, 46, 17,
                 () -> minecraft.pushGuiLayer(new LessonEditorScreen(article, lesson, data)));
         centered(g, tr("studio"), x+167, 19, edit ? RED : FADED);
-        if (!machines.isEmpty() || article.id().equals("glow-goo")) {
+        if (!machines.isEmpty() || article.id().equals("glow-goo") || article.id().equals("item-glow_goo_brush")) {
             boolean live = hit(x, 201, 94, 21, () -> workshop(0));
             g.fill(x,201,x+94,222,live ? 0xff347d72 : 0xff295864);
             centered(g, tr("live.start"), x+47,207,0xffffe7a9);
@@ -557,6 +572,7 @@ public final class JournalScreen extends Screen {
             boolean over = hit(x, 14, 190, 18, () -> read(article.id(), 0));
             if (over) g.fill(x, 29, x+190, 31, 0x99f2c461);
         }
+        if (n == 0 && itemRecipe != null) recipe(g, itemRecipe, x);
         for (var row : layout.pages.get(n)) {
             int y = row.y();
             switch (row.kind()) {

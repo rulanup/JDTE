@@ -69,6 +69,7 @@ final class JournalData {
     static String liveVersion(String course) { return revisedLesson(course) ? "v2" : "v1"; }
 
     boolean liveStamped(String id) {
+        if (id.equals("item-glow_goo_brush")) return liveStamped("glow-goo");
         if (id.startsWith("item-")) {
             String item = id.substring(5);
             return com.jdte.common.journal.MachineCourse.all().stream().anyMatch(course -> course.teaches(item)
