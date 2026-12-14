@@ -34,7 +34,7 @@ final class MachineLesson {
     MachineLesson(BrushLesson host, MachineCourse course) {
         this.course = course;
         this.host = host;
-        restoreSelection = course.task() == WRENCH ? com.jdte.client.WrenchAreaSelectionClient.beginLesson() : null;
+        restoreSelection = course.usesWrench() ? com.jdte.client.WrenchAreaSelectionClient.beginLesson() : null;
     }
 
     void close() {
@@ -61,6 +61,7 @@ final class MachineLesson {
         if (phase == Phase.FILL) return switch (course.task()) {
             case DRAW -> POS.west();
             case MILK, COLLECT -> POS.west(2).below();
+            case SENSE, SWAP -> POS.west().below();
             default -> POS;
         };
         if (phase == Phase.OPEN && course.task() == SMELT) return POS.west();
@@ -105,9 +106,9 @@ final class MachineLesson {
                 if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
                     host.press(mc.options.keyUse,false);
                     next(switch (task) {
-                        case WRENCH -> Phase.CORNER;
+                        case WRENCH, PACK -> Phase.CORNER;
                         case SURVEY -> Phase.SAMPLE;
-                        case STATION, POUR, DRAW, MILK, SMELT, CRYSTAL, AGE, COLLECT -> Phase.FILL;
+                        case STATION, POUR, DRAW, MILK, SMELT, CRYSTAL, AGE, COLLECT, SWAP, SENSE, SPRING -> Phase.FILL;
                         default -> Phase.EMPTY;
                     });
                 }
@@ -133,9 +134,9 @@ final class MachineLesson {
             case EMPTY -> {
                 if (age < 20 || !mc.level.getBlockState(POS).is(course.block())) return;
                 if (task == SURVEY && !inv.getItem(2).has(JDTEDataComponents.MINERAL_SURVEY.get())) return;
-                if ((task == STATION || task == POUR || task == DRAW || task == SMELT || task == CRYSTAL || task == AGE) && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
+                if ((task == STATION || task == POUR || task == DRAW || task == SMELT || task == CRYSTAL || task == AGE || task == SPRING) && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
                 host.press(mc.options.keyHotbarSlots[0],false);
-                next(task == SOLAR || task == AGE ? Phase.CHECK : Phase.OPEN);
+                next(task == SOLAR || task == AGE || task == SWAP || task == SENSE ? Phase.CHECK : Phase.OPEN);
             }
             case OPEN -> {
                 if (task == NETWORK && mc.screen instanceof com.jdte.client.screens.GooControllerScreen screen) {
@@ -151,8 +152,8 @@ final class MachineLesson {
                         case FEED -> Phase.BREED;
                         case HARVEST -> Phase.ROUTE;
                         case CELL -> Phase.SWITCH;
-                        case SUPPRESS, SILENCE, FREEZE, ROD, CRUSH, EXTRACT -> Phase.MODE;
-                        case POUR, DRAW, RECEIVE, MILK, SMELT, CRYSTAL, CHARGE, COLLECT -> Phase.CHECK;
+                        case SUPPRESS, SILENCE, FREEZE, ROD, CRUSH, EXTRACT, ORBS -> Phase.MODE;
+                        case POUR, DRAW, RECEIVE, MILK, SMELT, CRYSTAL, CHARGE, COLLECT, SPRING, PUMP -> Phase.CHECK;
                         default -> Phase.PICK;
                     });
                 } else if (mc.screen != null) fail();
@@ -169,6 +170,8 @@ final class MachineLesson {
                 // JDT uses InvWrapper for both inventory rows. Slot.container is a dummy there.
                 Slot slot = menu.getMenu().slots.stream().filter(s -> s.isActive() && (pick
                         ? s.getItem() == inv.getItem(2+index) && s.getItem().is(course.material(index))
+                        : task == BURN ? s instanceof com.direwolf20.justdirethings.common.containers.slots.FuelSlot
+                        && !s.hasItem() && s.mayPlace(carried)
                         : s.container != inv && s instanceof SlotItemHandler itemSlot
                         && !(itemSlot.getItemHandler() instanceof InvWrapper)
                         && !(s instanceof com.jdte.common.containers.DynamicFilterSlot)
@@ -225,6 +228,7 @@ final class MachineLesson {
                 }
                 var button = switch (menu) {
                     case com.jdte.client.screens.EntitySuppressorScreen screen -> screen.modeButton();
+                    case com.jdte.client.screens.ExtendedExperienceHolderScreen screen -> screen.collectButton();
                     case com.jdte.client.screens.RangeBlockerScreen screen -> screen.modeButton();
                     case com.jdte.client.screens.TimeFreezerScreenBase<?> screen -> screen.weatherButton();
                     case com.jdte.client.screens.ChargedLightningRodScreen screen -> screen.soundButton();
@@ -279,7 +283,7 @@ final class MachineLesson {
                 if (task == AGE) host.input.look(player,POS.west(2),age,24);
                 pointer.clickAge++;
                 if (host.verified && age >= 50) {
-                    if (task == FEED) {
+                    if (task == FEED || task == BREAK || task == PLACE_BLOCK || task == CLICK || task == EJECT || task == SPRING || task == WAKE || task == STABILIZE) {
                         menu.onClose();
                         pointer.screen = menu = null;
                         next(Phase.DONE);
@@ -292,6 +296,8 @@ final class MachineLesson {
                 }
             }
             case DONE -> {
+                if (task == BREAK || task == PLACE_BLOCK || task == CLICK || task == EJECT || task == SPRING || task == WAKE || task == STABILIZE)
+                    host.input.look(player,task == SPRING || task == STABILIZE ? POS.west().below() : POS.west(),age,24);
                 if (task == FEED) host.input.look(player,POS.east(2),age,24);
                 if (age >= (task == FEED ? 100 : 60)) {
                     if (menu != null) menu.onClose();
@@ -347,6 +353,7 @@ final class MachineLesson {
                 phase == Phase.BARREL && course.task() == SEND ? JournalScreen.tr("live.sent") :
                 phase == Phase.LINK_CARD ? JournalScreen.tr("live.link."+index) :
                 phase == Phase.ROUTE ? JournalScreen.tr("live.route."+index) :
+                phase == Phase.CORNER && index == 2 && course.task() == PACK ? goal(course).getString() :
                 phase == Phase.CORNER ? JournalScreen.tr("live.corner."+index) :
                 phase == Phase.WIRE ? JournalScreen.tr("live.wire."+index) :
                 JournalScreen.tr("live.phase."+phase.name().toLowerCase(Locale.ROOT),

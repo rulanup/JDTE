@@ -376,8 +376,8 @@
   },
   "extended_block_swapper": {
     "topic": "extended-machines",
-    "zh": "框住旧墙，将替换材料放入输入槽。给拆下的旧方块留出空间，先试换一格。",
-    "en": "Select the old wall and insert replacement blocks. Leave room for recovered material and test a single position first."
+    "zh": "配对两台替换器并分别供电。两端按相对位置交换方块，先用同一偏移量选一格，再给一端红石脉冲。",
+    "en": "Link two swappers and power both. Select a single position at the same offset on both sides, then pulse one machine to swap blocks."
   },
   "extended_clicker": {
     "topic": "extended-machines",
@@ -466,7 +466,7 @@
   },
   "extended_item_sender": {
     "topic": "item-sender",
-    "zh": "八槽放置器适合多目标分发。先用过滤页限制发出的种类，再设置输入侧和目标范围。",
+    "zh": "八槽发送器适合多目标分发。先用过滤页限制发出的种类，再设置输入侧和目标范围。",
     "en": "Use the eight-slot sender to supply multiple containers. Filter dispatched items and set the input face and area."
   },
   "extended_life_extractor": {

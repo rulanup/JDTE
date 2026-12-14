@@ -29,11 +29,24 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
         INSTALL, WRENCH, HARVEST, LINK, SEND, RECEIVE, POUR, DRAW, WAKE, STABILIZE, INFUSE, VAT, BREW, FERRICORE,
-        MILK, CRUSH, EXTRACT, SMELT, AGE, CRYSTAL, SUPPRESS, SILENCE, FREEZE, ROD, CHARGE, COLLECT }
+        MILK, CRUSH, EXTRACT, SMELT, AGE, CRYSTAL, SUPPRESS, SILENCE, FREEZE, ROD, CHARGE, COLLECT,
+        BREAK, PLACE_BLOCK, SWAP, CLICK, EJECT, SENSE, PUMP, SPRING, BURN, FUEL, ORBS, PACK }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
     static {
+        add("extended-machines", BREAK, "extended_block_breaker");
+        add("extended-machines", PLACE_BLOCK, "extended_block_placer");
+        add("extended-machines", SWAP, "extended_block_swapper");
+        add("extended-machines", CLICK, "extended_clicker");
+        add("extended-machines", EJECT, "extended_dropper");
+        add("extended-machines", SENSE, "extended_sensor");
+        add("extended-machines", PUMP, "extended_fluid_collector");
+        add("extended-machines", SPRING, "extended_fluid_placer");
+        add("extended-machines", BURN, "extended_generator");
+        add("extended-machines", FUEL, "extended_fluid_generator");
+        add("extended-machines", ORBS, "extended_experience_holder");
+        add("factory-packer", PACK, "factory_packer");
         add("bio-extractor", MILK, "advanced_bio_extractor extended_bio_extractor");
         add("bio-crusher", CRUSH, "advanced_bio_crusher extended_bio_crusher");
         add("life-extractor", EXTRACT, "advanced_life_extractor extended_life_extractor");
@@ -114,9 +127,16 @@ public record MachineCourse(String article, String id, Task task) {
         return switch (task) {
             case MILK -> Items.COW_SPAWN_EGG;
             case SMELT, AGE, CRYSTAL -> fluid("time",1000).getFluid().getBucket();
-            case COLLECT -> Items.REDSTONE_BLOCK;
+            case BREAK -> Items.IRON_PICKAXE;
+            case PLACE_BLOCK -> Items.COBBLESTONE;
+            case CLICK -> Items.IRON_AXE;
+            case EJECT -> Items.APPLE;
+            case SENSE -> Items.GOLD_BLOCK;
+            case BURN -> Items.COAL;
+            case FUEL -> BuiltInRegistries.ITEM.get(JDTE.id("flintvein_fuel_bucket"));
+            case COLLECT, SWAP -> Items.REDSTONE_BLOCK;
             case NETWORK, SEND, INFUSE -> Items.APPLE;
-            case POUR, DRAW -> Items.WATER_BUCKET;
+            case POUR, DRAW, SPRING -> Items.WATER_BUCKET;
             case WAKE -> Items.SUGAR;
             case STABILIZE -> JDTEItems.TIME_FLUID_CATALYST.get();
             case VAT -> Items.WHEAT;
@@ -132,11 +152,13 @@ public record MachineCourse(String article, String id, Task task) {
             case SPECIMEN -> index == 0 ? Items.COW_SPAWN_EGG : Items.WHEAT;
             case FEED -> Items.WHEAT;
             case LINK -> JDTEItems.AE_OUTPUT_UPGRADE.get();
-            case WRENCH -> JDTEItems.ECLIPSEALLOY_WRENCH.get();
+            case WRENCH, PACK -> JDTEItems.ECLIPSEALLOY_WRENCH.get();
             case INSTALL -> JDTEItems.RANGE_UPGRADE.get();
             default -> Items.AIR;
         };
     }
+
+    public boolean usesWrench() { return task == WRENCH || task == PACK; }
 
     public boolean card() { return task == INSTALL; }
 
@@ -165,6 +187,20 @@ public record MachineCourse(String article, String id, Task task) {
             var floor = x == 0 && z == 0 ? Blocks.WAXED_CUT_COPPER
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        switch (task) {
+            case CLICK -> level.setBlockAndUpdate(POS.west(), Blocks.OAK_LOG.defaultBlockState());
+            case BREAK -> level.setBlockAndUpdate(POS.west(), Blocks.IRON_ORE.defaultBlockState());
+            case SPRING, PUMP -> level.setBlockAndUpdate(POS.west().below(),
+                    (task == SPRING ? Blocks.AIR : Blocks.WATER).defaultBlockState());
+            case SENSE -> level.setBlockAndUpdate(POS.above(), Blocks.REDSTONE_LAMP.defaultBlockState());
+            case SWAP -> {
+                level.setBlockAndUpdate(POS.west(4),block().defaultBlockState());
+                level.setBlockAndUpdate(POS.west(4).above(),JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+                level.setBlockAndUpdate(POS.west(2),Blocks.EMERALD_BLOCK.defaultBlockState());
+                level.setBlockAndUpdate(POS.east(2),Blocks.GOLD_BLOCK.defaultBlockState());
+            }
+            default -> {}
         }
         if (task == COLLECT) {
             var pos = POS.west();
@@ -203,7 +239,7 @@ public record MachineCourse(String article, String id, Task task) {
             if (level.getBlockEntity(POS.west(2)) instanceof net.minecraft.world.Container input)
                 input.setItem(0, new ItemStack(Items.WHEAT_SEEDS, 8));
         }
-        if (task == WRENCH) {
+        if (usesWrench()) {
             level.setBlockAndUpdate(FIRST_CORNER, Blocks.GOLD_BLOCK.defaultBlockState());
             level.setBlockAndUpdate(SECOND_CORNER, Blocks.EMERALD_BLOCK.defaultBlockState());
         }
@@ -257,7 +293,7 @@ public record MachineCourse(String article, String id, Task task) {
     /** Scene supplies are loaded once, after normal multiblock placement. */
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
-        if (task != LINK && task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
+        if (task != LINK && task != NETWORK && task != SOLAR && task != CELL && task != BURN && task != FUEL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
             var power = task == CHARGE ? POS.relative(machine.getBlockState().getValue(
                     net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING))
                     : task == HARVEST || task == VAT ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
@@ -268,7 +304,24 @@ public record MachineCourse(String article, String id, Task task) {
             area.setAreaSettings(0,0,0,-1,task == STABILIZE ? -1 : 0,0,true);
         if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE area) {
             switch (task) {
-                case SMELT, CRYSTAL -> area.setAreaSettings(0,0,0,-1,0,0,true);
+                case SWAP -> {
+                    area.setAreaSettings(0,0,0,2,0,0,true);
+                    if (level.getBlockEntity(POS.west(4)) instanceof ExtendedBlockSwapperBE partner
+                            && machine instanceof ExtendedBlockSwapperBE swapper) {
+                        partner.setAreaSettings(0,0,0,2,0,0,true);
+                        swapper.handleConnection(partner.getGlobalPos());
+                    }
+                }
+                case ORBS -> {
+                    var pit = POS.west(2).below();
+                    level.setBlockAndUpdate(pit, Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(pit.below(), Blocks.SMOOTH_STONE.defaultBlockState());
+                    level.setBlockAndUpdate(pit.above(), Blocks.GLASS.defaultBlockState());
+                    area.setAreaSettings(0,0,0,-2,-1,0,true);
+                    net.minecraft.world.entity.ExperienceOrb.award(level,Vec3.atCenterOf(pit),7);
+                }
+                case PUMP, SPRING -> area.setAreaSettings(0,0,0,-1,-1,0,true);
+                case BREAK, CLICK, EJECT, PLACE_BLOCK, SENSE, SMELT, CRYSTAL -> area.setAreaSettings(0,0,0,-1,0,0,true);
                 case CHARGE -> area.setAreaSettings(0,0,0,-2,0,0,true);
                 case MILK, CRUSH, EXTRACT, AGE -> area.setAreaSettings(1,1,1,-2,0,0,true);
                 case COLLECT -> {
@@ -362,11 +415,27 @@ public record MachineCourse(String article, String id, Task task) {
         if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
             return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
         var level = player.serverLevel();
+        if (task == PACK && be instanceof FactoryPackerBE packer) {
+            return packer.getAABB(POS).equals(net.minecraft.world.phys.AABB.encapsulatingFullBlocks(FIRST_CORNER,SECOND_CORNER));
+        }
         if (task == COLLECT) return level.getBlockEntity(POS.below()) instanceof net.minecraft.world.Container barrel
                 && barrel.countItem(Items.APPLE) > 0;
         if (task == CHARGE) return level.getBlockEntity(POS.west(2)) instanceof MineralExtractorBE target
                 && target.getEnergyStorage().getEnergyStored() > 0;
         return switch (be) {
+            case ExtendedBlockBreakerBE breaker -> level.isEmptyBlock(POS.west()) && breaker.getTool().is(Items.IRON_PICKAXE);
+            case ExtendedBlockPlacerBE placer -> level.getBlockState(POS.west()).is(Blocks.COBBLESTONE);
+            case ExtendedClickerBE clicker -> level.getBlockState(POS.west()).is(Blocks.STRIPPED_OAK_LOG);
+            case ExtendedBlockSwapperBE swapper -> level.getBlockState(POS.west(2)).is(Blocks.GOLD_BLOCK)
+                    && level.getBlockState(POS.east(2)).is(Blocks.EMERALD_BLOCK);
+            case ExtendedDropperBE dropper -> !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(POS.west()).inflate(2), item -> item.getItem().is(Items.APPLE)).isEmpty();
+            case ExtendedSensorBE sensor -> sensor.emitRedstone && level.getBlockState(POS.west()).is(Blocks.GOLD_BLOCK);
+            case ExtendedFluidCollectorBE pump -> pump.getFluidTank().getFluidAmount() >= 1000;
+            case ExtendedFluidPlacerBE placer -> level.getFluidState(POS.west().below()).isSource();
+            case ExtendedGeneratorBE generator -> generator.getEnergyStorage().getEnergyStored() > 0;
+            case ExtendedFluidGeneratorBE generator -> generator.getEnergyStorage().getEnergyStored() > 0;
+            case ExtendedExperienceHolderBE holder -> holder.collectExp && holder.exp > 0;
             case BioExtractorBE extractor -> extractor.getFluidTank().getFluidAmount() >= 1000;
             case LifeExtractorBE extractor -> !extractor.getFluidTank().isEmpty();
             case BioCrusherBE crusher -> !crusher.getFluidTank().isEmpty();

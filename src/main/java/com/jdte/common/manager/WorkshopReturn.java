@@ -30,6 +30,9 @@ final class WorkshopReturn {
         saved.putBoolean("flying", player.getAbilities().flying);
         saved.putInt("mode", player.gameMode.getGameModeForPlayer().getId());
         saved.putInt("selected", inventory.selected);
+        saved.putInt("xpLevel", player.experienceLevel);
+        saved.putInt("xpTotal", player.totalExperience);
+        saved.putFloat("xpProgress", player.experienceProgress);
         saved.put("items", inventory.save(new ListTag()));
         player.getPersistentData().put(TAG, saved);
     }
@@ -56,6 +59,13 @@ final class WorkshopReturn {
         if (original != null) inv.replaceWith(original.inventory);
         else inv.load(saved.getList("items", Tag.TAG_COMPOUND));
         inv.selected = saved.getInt("selected");
+        if (saved.contains("xpLevel")) {
+            player.experienceLevel = saved.getInt("xpLevel");
+            player.totalExperience = saved.getInt("xpTotal");
+            player.experienceProgress = saved.getFloat("xpProgress");
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(
+                    player.experienceProgress, player.totalExperience, player.experienceLevel));
+        }
         player.setGameMode(GameType.byId(saved.getInt("mode")));
         player.getAbilities().flying = saved.getBoolean("flying") && player.getAbilities().mayfly;
         player.onUpdateAbilities();
