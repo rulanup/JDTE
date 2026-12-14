@@ -42,6 +42,19 @@ public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUp
     }
 
     @Override
+    protected boolean isValidInputItem(ItemStack stack) {
+        // The live mineral index exists only on the server. Allow client prediction for
+        // sample blocks and let the server validate the tier, recipe and exclusions.
+        if (level != null && level.isClientSide && stack.getItem() instanceof BlockItem block
+                && itemHandler.getStackInSlot(GEL_SLOT).getItem() instanceof BlockItem gel
+                && gel.getBlock().getClass() == CatalysisGooBlock.class) {
+            var state = block.getBlock().defaultBlockState();
+            return !state.hasBlockEntity() || block.getBlock().getClass() == CatalysisGooBlock.class;
+        }
+        return super.isValidInputItem(stack);
+    }
+
+    @Override
     protected ItemConversion findItemConversion(ItemStack input, int tier) {
         var gel = itemHandler.getStackInSlot(GEL_SLOT);
         boolean mineral = gel.getItem() instanceof BlockItem item && item.getBlock().getClass() == CatalysisGooBlock.class;

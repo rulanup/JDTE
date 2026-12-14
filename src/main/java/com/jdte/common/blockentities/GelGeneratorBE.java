@@ -670,7 +670,7 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
         return false;
     }
 
-    private boolean isValidInputItem(ItemStack stack) {
+    protected boolean isValidInputItem(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem)) {
             return false;
         }
