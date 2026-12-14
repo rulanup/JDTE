@@ -71,6 +71,7 @@ public final class TerrainGooItem extends BlockItem {
                 .apply(getBlock().defaultBlockState());
         var biome = stack.get(JDTEDataComponents.BIOME_SAMPLE.get());
         tooltip.add(biome == null ? state.getValue(TerrainGooBlock.HABITAT).label() : Component.translatable(biome.toLanguageKey("biome")));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("jdte.terrain_goo.sample"));
     }
 }

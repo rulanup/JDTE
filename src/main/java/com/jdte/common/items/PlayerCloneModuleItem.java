@@ -63,10 +63,11 @@ public final class PlayerCloneModuleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.open").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.place").withStyle(ChatFormatting.GRAY));
         var sample = stack.get(JDTEDataComponents.ENTITY_SAMPLE.get());
         tooltip.add(sample == null ? Component.translatable("jdte.clone.sample_rock")
                 : Component.translatable("jdte.clone.form", sample.description()));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
+        tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.open").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("jdte.tooltip.player_clone_module.place").withStyle(ChatFormatting.GRAY));
     }
 }

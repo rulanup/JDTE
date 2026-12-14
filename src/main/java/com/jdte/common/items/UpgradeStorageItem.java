@@ -4,7 +4,6 @@ import com.direwolf20.justdirethings.common.items.abilityupgrades.Upgrade;
 import com.jdte.common.containers.UpgradeStorageContainer;
 import com.jdte.setup.JDTEDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -128,19 +127,17 @@ public class UpgradeStorageItem extends Item {
         } else {
             tooltip.add(Component.translatable("tooltip.jdte.upgrade_storage.count", filledSlots, UpgradeStorageContainer.SLOTS)
                     .withStyle(ChatFormatting.AQUA));
+        }
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
+        if (filledSlots > 0) {
             tooltip.add(Component.translatable("tooltip.jdte.upgrade_storage.total", totalItems)
                     .withStyle(ChatFormatting.DARK_AQUA));
 
-            if (Screen.hasShiftDown()) {
-                for (ItemStack item : contents.nonEmptyItems()) {
-                    tooltip.add(Component.literal(" • ")
-                            .withStyle(ChatFormatting.DARK_GRAY)
-                            .append(item.getHoverName().copy().withStyle(ChatFormatting.GRAY))
-                            .append(Component.literal(" x" + item.getCount()).withStyle(ChatFormatting.YELLOW)));
-                }
-            } else {
-                tooltip.add(Component.translatable("tooltip.jdte.upgrade_storage.shift_hint")
-                        .withStyle(ChatFormatting.DARK_GRAY));
+            for (ItemStack item : contents.nonEmptyItems()) {
+                tooltip.add(Component.literal(" • ")
+                        .withStyle(ChatFormatting.DARK_GRAY)
+                        .append(item.getHoverName().copy().withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(" x" + item.getCount()).withStyle(ChatFormatting.YELLOW)));
             }
         }
 

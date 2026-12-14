@@ -26,6 +26,7 @@ public class UltimateMixingParallelUpgradeItem extends Item {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.jdte.ultimate_mixing_parallel_upgrade")
                 .withStyle(ChatFormatting.GRAY));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("tooltip.jdte.max", 1).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

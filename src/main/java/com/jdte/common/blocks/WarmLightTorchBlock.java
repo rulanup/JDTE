@@ -71,7 +71,8 @@ public final class WarmLightTorchBlock extends Block {
         var options = settings(stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).apply(defaultBlockState()));
         lines.add(Component.translatable("jdte.warm_light.summary", options.brightness(),
                 Component.translatable(options.falloff() ? "jdte.warm_light.fade" : "jdte.warm_light.uniform")));
-        lines.add(Component.translatable("jdte.warm_light.controls"));
+        if (com.jdte.common.items.ItemTooltipHelper.details(stack, lines))
+            lines.add(Component.translatable("jdte.warm_light.controls"));
     }
 
     public static WarmLightSettings settings(BlockState state) {

@@ -33,6 +33,7 @@ public class UltimateOverclockUpgradeItem extends UpgradeCardItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.jdte.ultimate_overclock_upgrade.wand")
                 .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
     }

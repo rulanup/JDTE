@@ -31,6 +31,7 @@ public class MixingUpgradeItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.jdte.mixing_upgrade").withStyle(ChatFormatting.GRAY));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("tooltip.jdte.max", MAX_LEVEL).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -97,8 +97,13 @@ class UltimateEssenceConversionUpgradeTest {
 
         stack.set(JDTEDataComponents.ESSENCE_CONVERSION_PATTERNS.get(), patterns);
 
+        List<Component> compact = new ArrayList<>();
+        item.appendHoverText(stack, Item.TooltipContext.EMPTY, compact, TooltipFlag.NORMAL);
+        assertEquals(2, compact.size());
+        assertEquals("justdirethings.shiftmoreinfo", ((TranslatableContents) compact.getLast().getContents()).getKey());
+
         List<Component> normalTooltip = new ArrayList<>();
-        item.appendHoverText(stack, Item.TooltipContext.EMPTY, normalTooltip, TooltipFlag.NORMAL);
+        item.appendDetails(stack, Item.TooltipContext.EMPTY, normalTooltip, TooltipFlag.NORMAL);
 
         // Max 5 patterns displayed under NORMAL flag, plus the 'more' component for remaining 3 patterns
         boolean foundMore = normalTooltip.stream().anyMatch(c ->
@@ -109,7 +114,7 @@ class UltimateEssenceConversionUpgradeTest {
         assertTrue(foundMore, "Should display '... and 3 more patterns' in normal tooltip");
 
         List<Component> advancedTooltip = new ArrayList<>();
-        item.appendHoverText(stack, Item.TooltipContext.EMPTY, advancedTooltip, TooltipFlag.ADVANCED);
+        item.appendDetails(stack, Item.TooltipContext.EMPTY, advancedTooltip, TooltipFlag.ADVANCED);
 
         // Under ADVANCED flag, limit is 10, so 8 patterns should all be displayed without 'more'
         boolean foundMoreAdvanced = advancedTooltip.stream().anyMatch(c ->

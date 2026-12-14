@@ -196,8 +196,10 @@ public final class GooBrushItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var start = stack.get(JDTEDataComponents.COATING_START.get());
         if (start != null) lines.add(Component.translatable("message.jdte.wrench_selection.first", start.pos().toShortString()));
-        if (glow) lines.add(Component.translatable("jdte.glow.brush_help", light(stack)).withStyle(ChatFormatting.GOLD));
+        if (glow) lines.add(Component.translatable("jdte.tooltip.brush_brightness", light(stack)).withStyle(ChatFormatting.GOLD));
         lines.add(description(stack).copy().withStyle(ChatFormatting.AQUA));
+        if (!ItemTooltipHelper.details(stack, lines)) return;
+        if (glow) lines.add(Component.translatable("jdte.glow.brush_help", light(stack)).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("jdte.goo.brush_help").withStyle(ChatFormatting.GRAY));
     }
 }

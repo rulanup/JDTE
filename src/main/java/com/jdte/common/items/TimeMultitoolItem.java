@@ -146,6 +146,7 @@ public class TimeMultitoolItem extends EclipseAlloyPaxel implements FluidContain
                 getSelectedSpeedMode(stack).multiplier()).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.jdte.time_multitool.fluid",
                 storedFluid, MAX_TIME_FLUID).withStyle(ChatFormatting.BLUE));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("tooltip.jdte.time_multitool.controls")
                 .withStyle(ChatFormatting.GRAY));
     }

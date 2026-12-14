@@ -101,6 +101,7 @@ public final class CloneLaborModuleItem extends Item {
         var area = stack.get(JDTEDataComponents.LABOR_AREA.get());
         if (area != null) lines.add(area.complete() ? area.description()
                 : Component.translatable("message.jdte.wrench_selection.first", area.min().toShortString()));
+        if (!ItemTooltipHelper.details(stack, lines)) return;
         lines.add(Component.translatable("jdte.clone.area_help").withStyle(ChatFormatting.GRAY));
     }
 }

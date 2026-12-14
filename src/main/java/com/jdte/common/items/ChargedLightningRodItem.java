@@ -21,6 +21,7 @@ public class ChargedLightningRodItem extends BlockItem {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.jdte.charged_lightning_rod.energy",
                 ChargedLightningRodBE.ENERGY_PER_STRIKE).withStyle(ChatFormatting.GRAY));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("tooltip.jdte.charged_lightning_rod.natural").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.jdte.charged_lightning_rod.storm").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("jdte.tooltip.charged_lightning_rod.overclock").withStyle(ChatFormatting.GRAY));

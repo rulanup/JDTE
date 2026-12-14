@@ -35,6 +35,7 @@ public class UpgradeCardItem extends Item {
         String tooltipKey = type == UpgradeType.THUNDERSTORM ? "jdte.tooltip.thunderstorm_upgrade"
                 : "tooltip.jdte." + type.getSerializedName();
         tooltip.add(Component.translatable(tooltipKey).withStyle(ChatFormatting.GRAY));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("tooltip.jdte.max", type.getMaxPerMachine()).withStyle(ChatFormatting.DARK_GRAY));
     }
 }
