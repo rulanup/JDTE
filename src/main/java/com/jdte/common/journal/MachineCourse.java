@@ -81,6 +81,7 @@ public record MachineCourse(String article, String id, Task task) {
     public Item material(int index) {
         return switch (task) {
             case NETWORK -> Items.APPLE;
+            case STATION -> JDTEFluids.LIFE_FLUID_BUCKET.get();
             case SURVEY -> JDTEItems.MINERAL_SURVEY.get();
             case MIX -> JDTEBlocks.GLOW_GOO.get().asItem();
             case GROW -> Items.WHEAT_SEEDS;
@@ -135,7 +136,7 @@ public record MachineCourse(String article, String id, Task task) {
     /** Scene supplies are loaded once, after normal multiblock placement. */
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
-        if (task != NETWORK && task != SOLAR && task != CELL && !card()) {
+        if (task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
             var power = id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
         }
@@ -198,7 +199,8 @@ public record MachineCourse(String article, String id, Task task) {
             case LootFabricatorBE loot -> contains(loot.getMachineHandler(),LootFabricatorBE.INPUT_SLOTS,null);
             case CreativeEnergyCellBE cell -> cell.isInstantTransfer() && cell.isIgnoreTransferLimit();
             case SolarPanelBE solar -> solar.canGenerate();
-            case CloneStationBE station -> station.energy.getEnergyStored() > 0;
+            case CloneStationBE station -> station.tank.getFluidAmount() >= 1000
+                    && (block() == JDTEBlocks.CLONE_CHAMBER.get() || station.energy.getEnergyStored() > 0);
             case BioFactoryBE factory -> factory.getMachineHandler().getStackInSlot(0).is(material(0));
             case LifeBreederBE breeder -> contains(breeder.getMachineHandler(),0,material(0));
             case AdvancedPotionBrewerBE brewer -> brewer.getFuel() > 0 || brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);

@@ -18,7 +18,7 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, SAMPLE, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     Phase phase = Phase.SELECT;
@@ -80,10 +80,10 @@ final class MachineLesson {
             case PLACE -> {
                 if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
                     host.press(mc.options.keyUse,false);
-                    next(task == SURVEY ? Phase.SAMPLE : Phase.EMPTY);
+                    next(task == SURVEY ? Phase.SAMPLE : task == STATION ? Phase.FILL : Phase.EMPTY);
                 }
             }
-            case SAMPLE -> {
+            case SAMPLE, FILL -> {
                 if (!mc.level.getBlockState(POS).is(course.block())) return;
                 if (inv.selected != 2) {
                     if (age >= 15) host.press(mc.options.keyHotbarSlots[2],false);
@@ -95,6 +95,7 @@ final class MachineLesson {
             case EMPTY -> {
                 if (age < 20 || !mc.level.getBlockState(POS).is(course.block())) return;
                 if (task == SURVEY && !inv.getItem(2).has(JDTEDataComponents.MINERAL_SURVEY.get())) return;
+                if (task == STATION && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
                 host.press(mc.options.keyHotbarSlots[0],false);
                 next(task == SOLAR ? Phase.CHECK : Phase.OPEN);
             }
