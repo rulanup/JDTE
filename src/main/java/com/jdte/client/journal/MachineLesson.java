@@ -57,7 +57,8 @@ final class MachineLesson {
 
     BlockPos target() {
         if (host.manual()) return host.mc.level.getBlockState(POS).is(course.block()) ? POS : POS.below();
-        if (phase == Phase.BARREL) return POS.east(2);
+        if (phase == Phase.BARREL) return course.task() == SEND ? POS.west() : POS.east(2);
+        if (phase == Phase.FILL && course.task() == DRAW) return POS.west();
         if (phase == Phase.CORNER) return index == 0 ? MachineCourse.FIRST_CORNER
                 : index == 1 ? MachineCourse.SECOND_CORNER : POS;
         if (phase == Phase.SAMPLE) return POS.north().below();
@@ -84,7 +85,7 @@ final class MachineLesson {
         var task = course.task();
         age += count;
         host.keyAge++;
-        if (age > 600 || mc.getOverlay() != null || !mc.options.getCameraType().isFirstPerson()
+        if (age > (phase == Phase.CHECK ? 2400 : 600) || mc.getOverlay() != null || !mc.options.getCameraType().isFirstPerson()
                 || mc.screen != null && mc.screen != menu && mc.screen != console && !(phase == Phase.WIRE && mc.screen instanceof com.jdte.client.screens.GooFilterScreen) && phase != Phase.OPEN && phase != Phase.BARREL
                 || menu != null && mc.screen != menu) { fail(); return; }
         switch (phase) {
@@ -97,7 +98,7 @@ final class MachineLesson {
             case PLACE -> {
                 if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
                     host.press(mc.options.keyUse,false);
-                    next(task == WRENCH ? Phase.CORNER : task == SURVEY ? Phase.SAMPLE : task == STATION ? Phase.FILL : Phase.EMPTY);
+                    next(task == WRENCH ? Phase.CORNER : task == SURVEY ? Phase.SAMPLE : task == STATION || task == POUR || task == DRAW ? Phase.FILL : Phase.EMPTY);
                 }
             }
             case CORNER -> {
@@ -121,7 +122,7 @@ final class MachineLesson {
             case EMPTY -> {
                 if (age < 20 || !mc.level.getBlockState(POS).is(course.block())) return;
                 if (task == SURVEY && !inv.getItem(2).has(JDTEDataComponents.MINERAL_SURVEY.get())) return;
-                if (task == STATION && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
+                if ((task == STATION || task == POUR || task == DRAW) && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
                 host.press(mc.options.keyHotbarSlots[0],false);
                 next(task == SOLAR ? Phase.CHECK : Phase.OPEN);
             }
@@ -134,7 +135,7 @@ final class MachineLesson {
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
-                    next(task == LINK ? Phase.LINK_CARD : task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
+                    next(task == LINK ? Phase.LINK_CARD : task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : task == POUR || task == DRAW || task == RECEIVE ? Phase.CHECK : Phase.PICK);
                 } else if (mc.screen != null) fail();
                 else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
                     openRequested = true;
@@ -152,7 +153,7 @@ final class MachineLesson {
                         : s.container != inv && s instanceof SlotItemHandler itemSlot
                         && !(itemSlot.getItemHandler() instanceof InvWrapper)
                         && !(s instanceof com.jdte.common.containers.DynamicFilterSlot)
-                        && (task != GEL || itemSlot.getSlotIndex() == index)
+                        && course.inputSlot(index,itemSlot.getSlotIndex())
                         && (!course.card() || s instanceof com.jdte.common.upgrades.UpgradeSlot)
                         && !s.hasItem() && s.mayPlace(carried))).findFirst().orElse(null);
                 if (slot == null) return;
@@ -237,7 +238,7 @@ final class MachineLesson {
                         menu.onClose();
                         pointer.screen = menu = null;
                         next(Phase.DONE);
-                    } else if (task == HARVEST) {
+                    } else if (task == HARVEST || task == SEND) {
                         menu.onClose();
                         pointer.screen = menu = null;
                         openRequested = false;
@@ -296,6 +297,8 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                phase == Phase.FILL && course.task() != STATION ? goal(course).getString() :
+                phase == Phase.BARREL && course.task() == SEND ? JournalScreen.tr("live.sent") :
                 phase == Phase.LINK_CARD ? JournalScreen.tr("live.link."+index) :
                 phase == Phase.ROUTE ? JournalScreen.tr("live.route."+index) :
                 phase == Phase.CORNER ? JournalScreen.tr("live.corner."+index) :

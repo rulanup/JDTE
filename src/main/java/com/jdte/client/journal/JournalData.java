@@ -62,7 +62,8 @@ final class JournalData {
     }
 
     static boolean revisedLesson(String course) {
-        return course.equals("advanced_item_collector") || course.equals("large_greenhouse") || course.equals("life_breeder");
+        return course.equals("bio_factory") || course.equals("advanced_potion_brewer")
+                || course.equals("advanced_item_collector") || course.equals("large_greenhouse") || course.equals("life_breeder");
     }
 
     static String liveVersion(String course) { return revisedLesson(course) ? "v2" : "v1"; }

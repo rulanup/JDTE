@@ -28,11 +28,21 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        INSTALL, WRENCH, HARVEST, LINK }
+        INSTALL, WRENCH, HARVEST, LINK, SEND, RECEIVE, POUR, DRAW, WAKE, STABILIZE, INFUSE, VAT, BREW, FERRICORE }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
     static {
+        family(SEND, "item_sender");
+        family(RECEIVE, "item_receiver");
+        family(POUR, "fluid_sender");
+        family(DRAW, "fluid_receiver");
+        family(WAKE, "glue_activator");
+        family(STABILIZE, "fluid_stabilizer");
+        add("infusion-machine", INFUSE, "advanced_infusion_machine extended_infusion_machine");
+        add("life-synthesis-vat", VAT, "life_synthesis_vat");
+        add("advanced-potion-brewer", BREW, "advanced_potion_brewer");
+        add("gel-generator", FERRICORE, "advanced_gel_generator");
         add("parasitic-goo", NETWORK, "goo_controller");
         add("mineral-extractor", SURVEY, "mineral_extractor large_mineral_extractor");
         add("fluid-mixer", MIX, "advanced_fluid_mixer extended_fluid_mixer");
@@ -51,6 +61,10 @@ public record MachineCourse(String article, String id, Task task) {
             add("upgrades", LINK, "wireless_access_point");
     }
 
+    private static void family(Task task, String name) {
+        add(name.replace('_','-'),task,"basic_"+name+" advanced_"+name+" extended_"+name);
+    }
+
     private static void add(String article, Task task, String ids) {
         for (String id : ids.split(" ")) COURSES.put(id, new MachineCourse(article, id, task));
     }
@@ -66,14 +80,21 @@ public record MachineCourse(String article, String id, Task task) {
 
     public Item material(int index) {
         return switch (task) {
-            case NETWORK -> Items.APPLE;
+            case NETWORK, SEND, INFUSE -> Items.APPLE;
+            case POUR, DRAW -> Items.WATER_BUCKET;
+            case WAKE -> Items.SUGAR;
+            case STABILIZE -> JDTEItems.TIME_FLUID_CATALYST.get();
+            case VAT -> Items.WHEAT;
+            case BREW -> index == 0 ? Items.BLAZE_POWDER : index == 1 ? Items.NETHER_WART : Items.POTION;
+            case FERRICORE -> index == 0 ? com.direwolf20.justdirethings.setup.Registration.GooBlock_Tier1_ITEM.get()
+                    : index == 1 ? Items.SUGAR : Items.IRON_BLOCK;
             case STATION -> JDTEFluids.LIFE_FLUID_BUCKET.get();
             case SURVEY -> JDTEItems.MINERAL_SURVEY.get();
             case MIX -> JDTEBlocks.GLOW_GOO.get().asItem();
             case GROW -> Items.WHEAT_SEEDS;
             case GEL -> index == 0 ? JDTEBlocks.ROCKMARROW_GOO.get().asItem() : index == 1 ? Items.SUGAR : Items.IRON_ORE;
             case LOOT -> Items.ZOMBIE_SPAWN_EGG;
-            case SPECIMEN -> Items.COW_SPAWN_EGG;
+            case SPECIMEN -> index == 0 ? Items.COW_SPAWN_EGG : Items.WHEAT;
             case FEED -> Items.WHEAT;
             case LINK -> JDTEItems.AE_OUTPUT_UPGRADE.get();
             case WRENCH -> JDTEItems.ECLIPSEALLOY_WRENCH.get();
@@ -84,7 +105,22 @@ public record MachineCourse(String article, String id, Task task) {
 
     public boolean card() { return task == INSTALL; }
 
-    public int inputs() { return task == GEL ? 3 : material(0) == Items.AIR ? 0 : 1; }
+    public int inputs() {
+        return switch (task) {
+            case GEL, FERRICORE, BREW -> 3;
+            case SPECIMEN -> 2;
+            default -> material(0) == Items.AIR ? 0 : 1;
+        };
+    }
+
+    public boolean inputSlot(int index, int slot) {
+        return switch (task) {
+            case GEL, FERRICORE, SPECIMEN -> slot == index;
+            case BREW -> slot == (index == 0 ? 4 : index == 1 ? 3 : 0);
+            default -> true;
+        };
+    }
+
 
     public static final BlockPos FIRST_CORNER = POS.east().north().below();
     public static final BlockPos SECOND_CORNER = POS.west().north(2).below();
@@ -95,6 +131,18 @@ public record MachineCourse(String article, String id, Task task) {
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+        if (task == SEND || task == RECEIVE) {
+            level.setBlockAndUpdate(POS.west(),Blocks.BARREL.defaultBlockState());
+            if (task == RECEIVE && level.getBlockEntity(POS.west()) instanceof net.minecraft.world.Container source)
+                source.setItem(0,new ItemStack(Items.APPLE,8));
+        }
+        if (task == POUR || task == DRAW) {
+            var partner = task == POUR ? JDTEBlocks.ADVANCED_FLUID_RECEIVER.get() : JDTEBlocks.ADVANCED_FLUID_SENDER.get();
+            level.setBlockAndUpdate(POS.west(),partner.defaultBlockState());
+        }
+        if (task == WAKE) level.setBlockAndUpdate(POS.west(),JDTEBlocks.ROCKMARROW_GOO.get().defaultBlockState()
+                .setValue(com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base.ALIVE,false));
+        if (task == STABILIZE) level.setBlockAndUpdate(POS.west().below(),Blocks.WATER.defaultBlockState());
         if (task == HARVEST) {
             level.setBlockAndUpdate(POS.west(2), Blocks.BARREL.defaultBlockState());
             level.setBlockAndUpdate(POS.east(2), Blocks.BARREL.defaultBlockState());
@@ -120,7 +168,12 @@ public record MachineCourse(String article, String id, Task task) {
         inventory.clearContent();
         inventory.selected = 0;
         inventory.setItem(1, new ItemStack(block()));
-        for (int i=0; i<inputs(); i++) inventory.setItem(2+i, new ItemStack(material(i), task == FEED ? 2 : 1));
+        for (int i=0; i<inputs(); i++) {
+            var stack = new ItemStack(material(i),task == FEED ? 2 : task == SEND || task == VAT ? 8 : 1);
+            if (stack.is(Items.POTION)) stack.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    new net.minecraft.world.item.alchemy.PotionContents(net.minecraft.world.item.alchemy.Potions.WATER));
+            inventory.setItem(2+i, stack);
+        }
         player.inventoryMenu.broadcastFullState();
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.setDeltaMovement(Vec3.ZERO);
@@ -151,8 +204,23 @@ public record MachineCourse(String article, String id, Task task) {
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
         if (task != LINK && task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
-            var power = task == HARVEST ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
+            var power = task == HARVEST || task == VAT ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+        }
+        if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE area
+                && switch (task) { case WAKE, STABILIZE, SEND, RECEIVE, POUR, DRAW -> true; default -> false; })
+            area.setAreaSettings(0,0,0,-1,task == STABILIZE ? -1 : 0,0,true);
+        if (machine instanceof InfusionMachineBE infuser)
+            infuser.getFluidTank().fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(),1000),EXECUTE);
+        if (machine instanceof AdvancedPotionBrewerBE brewer) brewer.getTimeFluidTank().fill(fluid("time",8000),EXECUTE);
+        if (machine instanceof BioFactoryBE factory) {
+            factory.getTimeFluidTank().fill(fluid("time",8000),EXECUTE);
+            factory.setMultiplier(8);
+        }
+        if (machine instanceof LifeSynthesisVatBE vat) {
+            vat.getNutrientTank().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER,8000),EXECUTE);
+            vat.getTimeFluidTank().fill(fluid("time",8000),EXECUTE);
+            vat.setMultiplier(8);
         }
         if (machine instanceof LifeBreederBE breeder) {
             breeder.getFluidTank().fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(), 8000), EXECUTE);
@@ -236,17 +304,40 @@ public record MachineCourse(String article, String id, Task task) {
                     && farm.getMachineHandler().getStackInSlot(0).is(Items.WHEAT_SEEDS)
                     && player.serverLevel().getBlockEntity(POS.east(2)) instanceof net.minecraft.world.Container barrel
                     && barrel.countItem(Items.WHEAT) > 0;
-            case GelGeneratorBE gel -> contains(gel.getMachineHandler(),gel.outputStart(),JDTEBlocks.MINERAL_MOTHER_ROCK.get().asItem());
+            case ItemSenderBE sender -> player.serverLevel().getBlockEntity(POS.west()) instanceof net.minecraft.world.Container out
+                    && out.countItem(Items.APPLE) == 8 && !contains(sender.getMachineHandler(),0,Items.APPLE);
+            case ItemReceiverBE receiver -> contains(receiver.getMachineHandler(),0,Items.APPLE)
+                    && player.serverLevel().getBlockEntity(POS.west()) instanceof net.minecraft.world.Container in && in.isEmpty();
+            case FluidSenderBE sender -> player.serverLevel().getBlockEntity(POS.west()) instanceof FluidReceiverBE dest
+                    && dest.getFluidTank().getFluidAmount() == 1000 && sender.getFluidTank().isEmpty();
+            case FluidReceiverBE receiver -> receiver.getFluidTank().getFluidAmount() == 1000;
+            case GlueActivatorBE activator -> {
+                var goo = player.serverLevel().getBlockState(POS.west());
+                yield goo.is(JDTEBlocks.ROCKMARROW_GOO.get())
+                        && goo.getValue(com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base.ALIVE);
+            }
+            case FluidStabilizerBE stabilizer -> player.serverLevel().getFluidState(POS.west().below()).is(fluid("time",1).getFluid());
+            case InfusionMachineBE infuser -> contains(infuser.getMachineHandler(),1,JDTEItems.LIFE_APPLE.get());
+            case LifeSynthesisVatBE vat -> vat.getLifeFluidTank().getFluidAmount() >= 250;
+            case GelGeneratorBE gel -> contains(gel.getMachineHandler(),gel.outputStart(),
+                    task == FERRICORE ? null : JDTEBlocks.MINERAL_MOTHER_ROCK.get().asItem());
             case LootFabricatorBE loot -> contains(loot.getMachineHandler(),LootFabricatorBE.INPUT_SLOTS,null);
             case CreativeEnergyCellBE cell -> cell.isInstantTransfer() && cell.isIgnoreTransferLimit();
             case SolarPanelBE solar -> solar.canGenerate();
             case CloneStationBE station -> station.tank.getFluidAmount() >= 1000
                     && (block() == JDTEBlocks.CLONE_CHAMBER.get() || station.energy.getEnergyStored() > 0);
-            case BioFactoryBE factory -> factory.getMachineHandler().getStackInSlot(0).is(material(0));
+            case BioFactoryBE factory -> factory.getProductFluidTank().getFluidAmount() >= 1000;
             case LifeBreederBE breeder -> breeder.getMode() == LifeBreederBE.Mode.BREED_ONLY
                     && !player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
                     breeder.getAABB(POS), cow -> cow.isAlive() && cow.isBaby()).isEmpty();
-            case AdvancedPotionBrewerBE brewer -> brewer.getFuel() > 0 || brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);
+            case AdvancedPotionBrewerBE brewer -> {
+                boolean brewed = false;
+                for (int i = 0; i < brewer.getMachineHandler().getSlots(); i++) {
+                    var potion = brewer.getMachineHandler().getStackInSlot(i).get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                    if (potion != null && potion.is(net.minecraft.world.item.alchemy.Potions.AWKWARD)) brewed = true;
+                }
+                yield brewed;
+            }
             default -> false;
         };
     }
