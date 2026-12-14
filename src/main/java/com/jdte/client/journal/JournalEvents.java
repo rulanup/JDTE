@@ -89,36 +89,25 @@ public final class JournalEvents {
         g.pose().popPose();
     }
 
-    private static net.minecraft.world.item.Item hudTarget;
-    private static Component prompt;
-    private static boolean withBook;
-    private static com.mojang.blaze3d.platform.InputConstants.Key binding;
-
     public static void hud(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (mc.screen != null || mc.options.hideGui || mc.player == null || mc.player.isSpectator()
-                || ClassroomEvents.current() != null || !carrying(mc)) return;
+                || !mc.player.getMainHandItem().is(JDTEItems.ENGINEERING_JOURNAL.get())
+                || ClassroomEvents.current() != null) return;
         var item = target(mc);
-        if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(JDTE.MODID)
-                || item == JDTEItems.ENGINEERING_JOURNAL.get()) return;
-        boolean book = mc.player.getMainHandItem().is(JDTEItems.ENGINEERING_JOURNAL.get())
-                && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
-                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-                && com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos())) == item;
-        if (!book && JDTEKeyMappings.JOURNAL.isUnbound()) return;
-        if (item != hudTarget || book != withBook || binding != JDTEKeyMappings.JOURNAL.getKey()) {
-            hudTarget = item;
-            withBook = book;
-            binding = JDTEKeyMappings.JOURNAL.getKey();
-            prompt = book ? Component.translatable("jdte.journal.sneak_lookup", mc.options.keyShift.getTranslatedKeyMessage(),
-                    mc.options.keyUse.getTranslatedKeyMessage(),item.getDescription())
-                    : Component.translatable("jdte.journal.world_lookup",JDTEKeyMappings.JOURNAL.getTranslatedKeyMessage(),item.getDescription());
-        }
+        if (item == JDTEItems.ENGINEERING_JOURNAL.get() || !(item instanceof net.minecraft.world.item.BlockItem)
+                || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
+                || com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos())) != item) return;
         var g = event.getGuiGraphics();
-        int x = g.guiWidth()/2, y = g.guiHeight()/2 + 22;
-        int half = mc.font.width(prompt) / 2 + 5;
-        g.fill(x-half,y-3,x+half,y+11,0xb51a2e37);
-        g.drawCenteredString(mc.font,prompt,x,y,0xffffdf91);
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(g.guiWidth()/2f + 10, g.guiHeight()/2f + 8, 0);
+        pose.scale(.72f,.72f,1);
+        g.renderItem(mc.player.getMainHandItem(),0,0);
+        var key = mc.player.isShiftKeyDown() ? mc.options.keyUse : mc.options.keyShift;
+        g.drawString(mc.font, key.getTranslatedKeyMessage(), 18, 4, 0xfff7ebc9);
+        pose.popPose();
     }
 
     // Only process tooltips actually drawn, never JEI's search index or the server's tooltip requests.
