@@ -99,6 +99,7 @@ final class JournalLayout {
             List<String[]> links = new ArrayList<>();
             while (matcher.find()) links.add(new String[]{matcher.group(1), matcher.group(2)});
             s = STRIP.matcher(matcher.replaceAll("$1")).replaceAll("");
+            if (kind == Kind.HEADING && y > 160) next();
             int linesNeeded = font.split(net.minecraft.network.chat.Component.literal(s), 182).size();
             if (linesNeeded <= 8 && y + linesNeeded * 13 > 229) next();
             wrap(kind, s, "");
@@ -108,38 +109,84 @@ final class JournalLayout {
 
     private void next() { pages.add(new ArrayList<>()); y = 40; }
 
+    record TableLine(int[] widths, List<List<String>> cells, float scale, int height, int index) {}
+    final Map<Row, TableLine> tables = new IdentityHashMap<>();
+
     private static List<String> tableCells(String line) {
-        String value = line.substring(1, line.endsWith("|") ? line.length() - 1 : line.length());
-        return Arrays.stream(value.split("\\|", -1)).map(String::strip).toList();
+        String value = line.substring(1);
+        if (value.endsWith("|")) value = value.substring(0, value.length() - 1);
+        return Arrays.stream(value.split("\\|", -1)).map(String::strip)
+                .map(cell -> STRIP.matcher(cell).replaceAll("")).toList();
     }
 
     private void addTable(List<List<String>> rows) {
         if (rows.isEmpty()) return;
-        int columns = rows.stream().mapToInt(List::size).max().orElse(0);
-        if (columns == 0) return;
+        int columns = rows.stream().mapToInt(List::size).max().orElseThrow();
+        // Keep the same column boundaries on continuation pages. Reserve enough room for numbers.
+        float scale = columns <= 2 ? 1f : columns <= 4 ? .84f : .74f;
         int[] widths = new int[columns];
-        for (List<String> row : rows) {
-            for (int col = 0; col < columns; col++) {
-                String value = col < row.size() ? row.get(col) : "";
-                widths[col] = Math.max(widths[col], Math.min(94, font.width(value) + 8));
+        int[] preferred = new int[columns];
+        for (var row : rows) {
+            for (int c = 0; c < row.size(); c++) {
+                int width = (int) Math.ceil(font.width(row.get(c)) * scale) + 6;
+                preferred[c] = Math.max(preferred[c], width);
             }
         }
-        int total = Arrays.stream(widths).sum();
-        while (total > 190) {
-            int widest = 0;
-            for (int col = 1; col < columns; col++) if (widths[col] > widths[widest]) widest = col;
-            if (widths[widest] <= 30) break;
-            widths[widest]--;
-            total--;
+        int remaining = 190;
+        while (remaining > 0) {
+            int before = remaining;
+            for (int c = 0; c < columns && remaining > 0; c++) {
+                if (widths[c] >= preferred[c]) continue;
+                widths[c]++;
+                remaining--;
+            }
+            if (before == remaining) break;
         }
-        String columnWidths = Arrays.toString(widths);
-        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-            if (y + 19 > 229) next();
-            List<String> cells = rows.get(rowIndex);
-            String packed = String.join("\u001f", java.util.stream.IntStream.range(0, columns)
-                    .mapToObj(col -> col < cells.size() ? cells.get(col) : "").toList());
-            add(Kind.TABLE, packed, (rowIndex == 0 ? "H" : "R") + columnWidths, ItemStack.EMPTY, 19);
+        // Distribute spare space evenly on short numeric tables.
+        for (int c = 0; c < columns; c++)
+            widths[c] += remaining / columns + (c < remaining % columns ? 1 : 0);
+        var lines = new ArrayList<TableLine>();
+        int total = 0;
+        for (var row : rows) {
+            var cells = new ArrayList<List<String>>();
+            int depth = 1;
+            for (int c = 0; c < columns; c++) {
+                var cell = new ArrayList<String>();
+                String text = c < row.size() ? row.get(c) : "";
+                int limit = Math.max(1, (int) ((widths[c] - 5) / scale));
+                while (!text.isEmpty()) {
+                    String part = font.plainSubstrByWidth(text, limit);
+                    if (part.isEmpty()) part = text.substring(0, Character.charCount(text.codePointAt(0)));
+                    if (part.length() < text.length()) {
+                        int space = part.lastIndexOf(' ');
+                        if (space > 0 && (space >= part.length()/2 || Character.isDigit(text.charAt(space + 1))))
+                            part = part.substring(0, space);
+                    }
+                    cell.add(part);
+                    text = text.substring(part.length()).stripLeading();
+                }
+                cells.add(cell);
+                depth = Math.max(depth, cell.size());
+            }
+            int height = (int) Math.ceil(11 * depth * scale) + 5;
+            lines.add(new TableLine(widths,cells,scale,height,lines.size()));
+            total += height;
         }
+        var header = lines.getFirst();
+        int firstPair = header.height + (lines.size() > 1 ? lines.get(1).height : 0);
+        if (y + (total <= 189 ? total : firstPair) > 229 && y > 40) next();
+        for (var line : lines) {
+            if (line.index > 0 && y + line.height > 229) {
+                next();
+                tableLine(header);
+            }
+            tableLine(line);
+        }
+    }
+
+    private void tableLine(TableLine line) {
+        add(Kind.TABLE, "", "", ItemStack.EMPTY, line.height);
+        tables.put(pages.getLast().getLast(), line);
     }
 
     private void wrap(Kind kind, String s, String target) {

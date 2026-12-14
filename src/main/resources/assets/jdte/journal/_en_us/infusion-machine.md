@@ -68,11 +68,21 @@ Life Apples immediately heal 20 health and permanently strengthen the player wit
 
 All milestones repeat at every multiple, so 2000 apples grant the 1000-apple reward twice.
 
-| Example | Maximum Health | Armor | Toughness | Life Fluid | Energy |
-|---------|----------------|-------|-----------|------------|--------|
-| 1000 apples | +114% | +15 | +15 | 1000 B | 500,000 FE |
-| At least +10 armor (670) | Formula result | +10.05 | +10.05 | 670 B | 335,000 FE |
-| At least +100 armor (6670) | Formula result | +100.05 | +100.05 | 6670 B | 3,335,000 FE |
+## Total bonuses
+
+| Apples | Max health | Armor | Toughness |
+|---|---|---|---|
+| 670 | +9.2% | +10.05 | +10.05 |
+| 1000 | +114% | +15 | +15 |
+| 6670 | +693.2% | +100.05 | +100.05 |
+
+## Total infusion costs
+
+| Apples | Life Fluid | Energy |
+|---|---|---|
+| 670 | 670 B | 335,000 FE |
+| 1000 | 1000 B | 500,000 FE |
+| 6670 | 6670 B | 3,335,000 FE |
 
 ### Universal Spawn Egg Infusion
 

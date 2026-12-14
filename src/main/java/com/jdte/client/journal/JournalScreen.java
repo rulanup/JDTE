@@ -617,23 +617,29 @@ public final class JournalScreen extends Screen {
     }
 
     private void tableRow(GuiGraphics g, JournalLayout.Row row, int x) {
-        String spec = row.target();
-        boolean heading = spec.startsWith("H");
-        String[] widthParts = spec.substring(1).replace("[", "").replace("]", "").split(",\\s*");
-        String[] cells = row.text().split(java.util.regex.Pattern.quote(String.valueOf('\u001f')), -1);
-        int y = row.y();
-        g.fill(x, y - 2, x + 190, y + 17, heading ? 0x8875a99d : (y / 19 % 2 == 0 ? 0x38a2bca9 : 0x247f9c94));
-        int cx = x + 3;
-        for (int i = 0; i < widthParts.length && i < cells.length; i++) {
-            int width;
-            try { width = Integer.parseInt(widthParts[i]); }
-            catch (NumberFormatException ignored) { break; }
-            if (i > 0) g.fill(cx - 3, y - 1, cx - 2, y + 16, 0x40806d56);
-            String cell = fit(cells[i], Math.max(8, width - 8));
-            label(g, cell, cx, y + 3, heading ? 0xff183f3c : INK);
+        var line = layout.tables.get(row);
+        boolean heading = line.index() == 0;
+        int y = row.y(), bottom = y + line.height();
+        g.fill(x, y, x + 190, bottom, heading ? 0x8875a99d : (line.index() % 2 == 0 ? 0x38a2bca9 : 0x18ffffff));
+        int cx = x;
+        for (int i = 0; i < line.widths().length; i++) {
+            int width = line.widths()[i];
+            if (i > 0) g.fill(cx, y, cx + 1, bottom, 0x40806d56);
+            var lines = line.cells().get(i);
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(cx, y + (line.height() - 11 * lines.size() * line.scale()) / 2f + 1, 0);
+            pose.scale(line.scale(), line.scale(), 1);
+            int cellWidth = (int)(width / line.scale());
+            for (int l = 0; l < lines.size(); l++) {
+                String text = lines.get(l);
+                int left = heading || i > 0 && line.widths().length > 2 ? (cellWidth - font.width(text)) / 2 : 3;
+                label(g, text, left, l * 11, heading ? 0xff183f3c : INK);
+            }
+            pose.popPose();
             cx += width;
         }
-        g.fill(x, y + 16, x + 190, y + 17, 0x30806d56);
+        g.fill(x, bottom - 1, x + 190, bottom, 0x30806d56);
     }
 
     private void content(GuiGraphics g) {
