@@ -1,4 +1,6 @@
 {
+  "jdte.journal.world_lookup": "[%s] 查阅 · %s",
+  "jdte.journal.sneak_lookup": "[%s + %s] 查阅 · %s",
   "jdte.screen.goo.locate": "定位",
   "jdte.screen.goo.locate_hint": "定位选中设备并显示编号",
   "jdte.screen.goo.highlight": "全亮",

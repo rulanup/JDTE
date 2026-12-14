@@ -38,6 +38,65 @@ public final class JournalEvents {
                 stack -> stack.is(JDTEItems.ENGINEERING_JOURNAL.get()));
     }
 
+    private static boolean documented(ItemStack stack) {
+        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(JDTE.MODID);
+    }
+
+    private static net.minecraft.world.item.Item target(Minecraft mc) {
+        if (mc.level != null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            var target = com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos()));
+            if (target != net.minecraft.world.item.Items.AIR) return target;
+        }
+        return mc.player.getMainHandItem().getItem();
+    }
+
+    public static void slots(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground event) {
+        var mc = Minecraft.getInstance();
+        if (JDTEKeyMappings.JOURNAL.isUnbound() || !carrying(mc)) return;
+        var screen = event.getContainerScreen();
+        var g = event.getGuiGraphics();
+        g.pose().pushPose();
+        g.pose().translate(0,0,210);
+        // Foreground coordinates are relative to the menu. Draw a small bookmark, clear of stack counts.
+        for (var slot : screen.getMenu().slots) {
+            if (!slot.isActive() || slot.x < 0 || slot.y < 0 || slot.x > screen.getXSize() || slot.y > screen.getYSize()
+                    || !documented(slot.getItem())) continue;
+            int x = slot.x + 12, y = slot.y;
+            g.fill(x-1,y-1,x+5,y+5,0xff173d48);
+            g.fill(x,y,x+4,y+4,0xffffcf65);
+            g.fill(x+1,y+3,x+3,y+5,0xff173d48);
+        }
+        g.pose().popPose();
+    }
+
+    private static net.minecraft.world.item.Item hudTarget;
+    private static Component prompt;
+    private static boolean withBook;
+    private static com.mojang.blaze3d.platform.InputConstants.Key binding;
+
+    public static void hud(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        var mc = Minecraft.getInstance();
+        if (mc.screen != null || mc.options.hideGui || mc.player == null || mc.player.isSpectator()
+                || ClassroomEvents.current() != null || !carrying(mc)) return;
+        var item = target(mc);
+        if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(JDTE.MODID)
+                || item == JDTEItems.ENGINEERING_JOURNAL.get()) return;
+        boolean book = mc.player.getMainHandItem().is(JDTEItems.ENGINEERING_JOURNAL.get());
+        if (!book && JDTEKeyMappings.JOURNAL.isUnbound()) return;
+        if (item != hudTarget || book != withBook || binding != JDTEKeyMappings.JOURNAL.getKey()) {
+            hudTarget = item;
+            withBook = book;
+            binding = JDTEKeyMappings.JOURNAL.getKey();
+            prompt = book ? Component.translatable("jdte.journal.sneak_lookup", mc.options.keyShift.getTranslatedKeyMessage(),
+                    mc.options.keyUse.getTranslatedKeyMessage(),item.getDescription())
+                    : Component.translatable("jdte.journal.world_lookup",JDTEKeyMappings.JOURNAL.getTranslatedKeyMessage(),item.getDescription());
+        }
+        var g = event.getGuiGraphics();
+        int x = g.guiWidth()/2, y = g.guiHeight()/2 + 22;
+        g.drawCenteredString(mc.font,prompt,x,y,0xffffdf91);
+    }
+
     // Only process tooltips actually drawn, never JEI's search index or the server's tooltip requests.
     public static void tooltip(RenderTooltipEvent.GatherComponents event) {
         var mc = Minecraft.getInstance();
@@ -93,7 +152,8 @@ public final class JournalEvents {
             }
         }
         while (JDTEKeyMappings.JOURNAL.consumeClick()) {
-            if (mc.player != null && mc.screen == null) JournalScreen.lookup(id(mc.player.getMainHandItem()));
+            if (mc.player != null && mc.screen == null) JournalScreen.lookup(carrying(mc)
+                    ? BuiltInRegistries.ITEM.getKey(target(mc)).toString() : id(mc.player.getMainHandItem()));
         }
     }
 }

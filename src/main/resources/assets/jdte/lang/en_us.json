@@ -1,4 +1,6 @@
 {
+  "jdte.journal.world_lookup": "[%s] Read about %s",
+  "jdte.journal.sneak_lookup": "[%s + %s] Read about %s",
   "jdte.screen.goo.locate": "Pin",
   "jdte.screen.goo.locate_hint": "Locate selected devices by code",
   "jdte.screen.goo.highlight": "All",

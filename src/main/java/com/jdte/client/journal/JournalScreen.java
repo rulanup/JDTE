@@ -52,7 +52,7 @@ public final class JournalScreen extends Screen {
     private JournalLayout.Row copied;
     private long copyUntil;
 
-    static void lookup(String item) {
+    public static void lookup(String item) {
         var mc = Minecraft.getInstance();
         var page = JournalLibrary.get().byItem.get(item);
         var screen = new JournalScreen();
