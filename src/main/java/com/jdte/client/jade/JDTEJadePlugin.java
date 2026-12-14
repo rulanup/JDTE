@@ -8,6 +8,10 @@ import com.jdte.common.blockentities.AdvancedEnergyTransmitterBE;
 import com.jdte.common.blockentities.GreenhouseBE;
 import com.jdte.common.blockentities.LargeGreenhouseBE;
 import com.jdte.common.blockentities.BioMotherRockBE;
+import com.jdte.common.blockentities.SampledStairsBE;
+import com.jdte.common.blocks.BioPodBlock;
+import com.jdte.common.blocks.MineralCrystalClusterBlock;
+import com.jdte.common.blocks.SampledStairsBlock;
 import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.common.blockentities.PatternGooBE;
 import com.jdte.common.blockentities.TerrainGooBE;
@@ -116,6 +120,8 @@ public class JDTEJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhousePartBlock.class);
         registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, TerrainGooBE.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, BioPodBlock.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, SampledStairsBE.class);
         registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, PatternGooBE.class);
         registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, BioMotherRockBE.class);
         registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, MineralGrowthBE.class);
@@ -142,6 +148,9 @@ public class JDTEJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhousePartBlock.class);
         registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, TerrainGooBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, BioPodBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, SampledStairsBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, MineralCrystalClusterBlock.class);
         registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, PatternGooBlock.class);
         registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, BioMotherRockBlock.class);
         registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, MineralMotherRockBlock.class);
@@ -155,11 +164,20 @@ public class JDTEJadePlugin implements IWailaPlugin {
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
             var blockEntity = accessor.getBlockEntity();
+            if (accessor.getBlock() instanceof BioPodBlock) {
+                var support = accessor.getPosition().relative(accessor.getBlockState().getValue(BioPodBlock.FACING).getOpposite());
+                if (!accessor.getLevel().hasChunkAt(support)) return;
+                blockEntity = accessor.getLevel().getBlockEntity(support);
+            }
             if (blockEntity instanceof TerrainGooBE terrain) {
                 data.putString(TYPE, "terrain");
                 var biome = terrain.biomeSample();
                 data.putString(VALUE, biome == null ? "" : biome.toString());
                 data.putInt(DETAIL, terrain.paletteSize());
+                data.putInt("jdte_progress", terrain.progressPercent());
+            } else if (blockEntity instanceof SampledStairsBE stairs && stairs.sample() != null) {
+                data.putString(TYPE, "pattern");
+                data.putString(VALUE, stairs.sample().toString());
             } else if (blockEntity instanceof PatternGooBE pattern) {
                 data.putString(TYPE, "pattern");
                 data.putString(VALUE, pattern.sample() == null ? "" : pattern.sample().toString());
@@ -179,34 +197,27 @@ public class JDTEJadePlugin implements IWailaPlugin {
             String type = data.getString(TYPE);
             String value = data.getString(VALUE);
             if (value.isBlank()) return;
-            Component sample;
+            var id = ResourceLocation.tryParse(value);
+            if (id == null) return;
+            Component sample = switch (type) {
+                case "terrain" -> Component.translatableWithFallback(id.toLanguageKey("biome"),value);
+                case "bio" -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id)
+                        .map(entity -> entity.getDescription()).orElse(Component.literal(value));
+                case "mineral", "pattern" -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(id)
+                        .<Component>map(block -> block.getName()).orElse(Component.literal(value));
+                default -> null;
+            };
+            if (sample == null) return;
+            if (type.equals("bio") && !data.getString(DETAIL).isBlank())
+                sample = sample.copy().append(" · ").append(Component.translatable("block.minecraft." + data.getString(DETAIL) + "_wool"));
+            tooltip.add(Component.translatable("jade.jdte.sample." + type, sample));
             if (type.equals("terrain")) {
-                ResourceLocation id = ResourceLocation.tryParse(value);
-                sample = id == null ? Component.literal(value) : Component.translatable(id.toLanguageKey("biome"));
-                tooltip.add(Component.translatable("jade.jdte.sample.terrain", sample));
                 int count = data.getInt(DETAIL);
                 if (count > 0) tooltip.add(Component.translatable("jade.jdte.sample.palette", count));
-                return;
+                tooltip.add(Component.translatable("jdte.jade.terrain_progress", data.getInt("jdte_progress")));
             }
-            if (type.equals("pattern")) {
-                ResourceLocation id = ResourceLocation.tryParse(value);
-                sample = id == null ? Component.literal(value) : Component.translatable("block." + id.getNamespace() + "." + id.getPath());
-                tooltip.add(Component.translatable("jade.jdte.sample.pattern", sample));
-                return;
-            }
-            if (type.equals("bio")) {
-                ResourceLocation id = ResourceLocation.tryParse(value);
-                sample = id == null ? Component.literal(value) : Component.translatable("entity." + id.getNamespace() + "." + id.getPath());
-                String color = data.getString(DETAIL);
-                if (!color.isBlank()) sample = Component.literal(sample.getString() + " · " + color);
-                tooltip.add(Component.translatable("jade.jdte.sample.bio", sample));
-                return;
-            }
-            if (type.equals("mineral")) {
-                ResourceLocation id = ResourceLocation.tryParse(value);
-                sample = id == null ? Component.literal(value) : Component.translatable("block." + id.getNamespace() + "." + id.getPath());
-                tooltip.add(Component.translatable("jade.jdte.sample.mineral", sample));
-            }
+            if (accessor.getPlayer().isShiftKeyDown())
+                tooltip.add(Component.literal(value).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
 
         @Override

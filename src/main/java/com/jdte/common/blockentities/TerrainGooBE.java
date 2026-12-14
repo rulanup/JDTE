@@ -43,6 +43,8 @@ public final class TerrainGooBE extends BlockEntity {
 
     public ResourceLocation biomeSample() { return biome; }
 
+    public int progressPercent() { return Math.clamp(cursor, 0, 256) * 100 / 256; }
+
     public int paletteSize() { return palette.size(); }
 
     @Override
