@@ -70,3 +70,14 @@ Growth follows budding amethyst: one chance in five per random tick, one random 
 ## Storage blocks
 
 Craft nine matching ingots into a block. Place the block in a crafting grid to recover all nine ingots.
+
+## Goo soil
+
+Craft one goo and four dirt into four blocks of soil. Sow directly without irrigation. Each random tick on the soil gives the crop above extra growth attempts. Crops still need sufficient light.
+
+| Goo | Extra attempts |
+|---|---|
+| Rockmarrow | 1 |
+| Embercalyx | 2 |
+| Starpendant | 3 |
+| Dusktide | 4 |

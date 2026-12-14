@@ -17,3 +17,11 @@ Baked models resolve connected textures using the painted neighborhood. Separate
 
 <RecipeFor id="jdte:block_sampler" />
 <RecipeFor id="jdte:pattern_goo" />
+
+## Restore a surface
+
+Remove active Pattern Goo first. Combine Pattern Goo with a clay ball. Place the result next to the disguised blocks and feed Nether Wart. After about eight seconds, all six adjacent blocks regain their original appearance.
+
+For a wall, mix the restoring goo with 1 B of Polymorphic Fluid and pour from above. The flow clears every surface it touches, including corners and floors.
+
+<RecipeFor id="jdte:pattern_restore_goo" />

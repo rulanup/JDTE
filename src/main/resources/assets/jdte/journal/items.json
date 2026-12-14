@@ -291,7 +291,7 @@
   },
   "dusktide_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份暮潮凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 4 次，仍需满足作物的光照等条件。",
+    "zh": "用一份晦潮凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 4 次，仍需满足作物的光照等条件。",
     "en": "Craft four with one Dusktide Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 4 extra growth attempts. Light requirements still apply."
   },
   "eclipsealloy_wrench": {
@@ -926,7 +926,7 @@
   },
   "starpendant_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份星坠凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 3 次，仍需满足作物的光照等条件。",
+    "zh": "用一份垂星凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 3 次，仍需满足作物的光照等条件。",
     "en": "Craft four with one Starpendant Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 3 extra growth attempts. Light requirements still apply."
   },
   "starprism_block": {

@@ -17,3 +17,11 @@ item_ids:
 
 <RecipeFor id="jdte:block_sampler" />
 <RecipeFor id="jdte:pattern_goo" />
+
+## 恢复原貌
+
+先移开还在工作的纹铸凝胶。把纹铸凝胶和黏土球合成复原凝胶，贴着需要复原的方块放置，再喂下界疣。约八秒后，六面相邻的方块恢复原材质。
+
+大面积墙面可以用流体混合器，将复原凝胶与 1 B 多态流体混合。沿墙顶浇下，流体接触到的方块就会复原。注意墙角和地板也会接触流体。
+
+<RecipeFor id="jdte:pattern_restore_goo" />
