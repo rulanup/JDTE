@@ -32,6 +32,8 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private final BlockPos origin;
     private final GooControllerBE controller;
     private final Map<BlockPos, Row> devices = new LinkedHashMap<>();
+    private BlockPos inspect;
+    public BlockPos inspect() { return inspect; }
     private int revision = -1;
     private int links;
     private int updates;
@@ -42,6 +44,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
 
     public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
         this(id, inventory, null, data.readBlockPos(), null);
+        if (data.readableBytes() >= Long.BYTES) inspect = data.readBlockPos();
     }
 
     public GooControllerContainer(int id, Inventory inventory, GooControllerBE controller) {

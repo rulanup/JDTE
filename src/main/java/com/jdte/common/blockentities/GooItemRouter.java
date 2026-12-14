@@ -149,6 +149,7 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
+        GooProfile profile = GooProfile.EMPTY;
         int number, virtualTicks, faceMask;
         long lastAccelerated = Long.MIN_VALUE;
         boolean emptyEnergy;

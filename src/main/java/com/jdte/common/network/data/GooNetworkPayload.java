@@ -34,9 +34,10 @@ public final class GooNetworkPayload {
         buf.writeUtf(row.label().alias(), GooControllerBE.NAME_LENGTH);
         buf.writeByte(row.label().color());
         buf.writeVarInt(row.activity());
+        row.profile().write(buf);
     }, buf -> new Row(buf.readBlockPos(), BuiltInRegistries.BLOCK.byId(buf.readVarInt()), GooRoute.read(buf),
             buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), buf.readVarInt()));
+            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), buf.readVarInt(), com.jdte.common.blockentities.GooProfile.read(buf)));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, GooWire> WIRE =

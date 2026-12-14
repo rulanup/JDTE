@@ -37,7 +37,11 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         public String code() { return number < 10 ? "#0" + number : "#" + number; }
     }
     public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                      boolean inherit, Label label, int activity) {
+                      boolean inherit, Label label, int activity, GooProfile profile) {
+        public Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
+                   boolean inherit, Label label, int activity) {
+            this(pos, block, route, faces, canAccelerate, moving, inherit, label, activity, GooProfile.EMPTY);
+        }
         public boolean sent(GooRoute.Medium medium) { return (activity & (1 << medium.ordinal())) != 0; }
         public boolean waiting(GooRoute.Medium medium) { return (activity & (16 << medium.ordinal())) != 0; }
         public boolean received(GooRoute.Medium medium) { return (activity & (256 << medium.ordinal())) != 0; }
@@ -46,6 +50,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private record Identity(Block block, Label label) {}
     private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
     private final Set<BlockPos> removedNodes = new LinkedHashSet<>();
+
+    public boolean containsNode(BlockPos pos) {
+        return devices.containsKey(pos) && !removedNodes.contains(pos);
+    }
 
     public List<BlockPos> removedNodes() {
         return removedNodes.stream().filter(devices::containsKey).toList();
@@ -241,7 +249,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public int size() { return network == null ? 0 : network.links().size(); }
     public Status status() { return status; }
 
-    private int monitorCursor;
+    private int monitorCursor, profileCursor;
     private long lastMonitor = Long.MIN_VALUE;
 
     public List<Row> rows() {
@@ -252,8 +260,11 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         lastMonitor = now;
         int index = 0;
         for (var device : devices.values()) {
+            int current = index++;
             if (removedNodes.contains(device.pos)) continue;
-            boolean sampleEnergy = Math.floorMod(index++ - monitorCursor, devices.size()) < window;
+            if (window > 0 && Math.floorMod(current - profileCursor, devices.size()) < 8 && level instanceof ServerLevel server)
+                device.profile = GooProfile.inspect(server,device.pos,device.faceMask);
+            boolean sampleEnergy = Math.floorMod(current - monitorCursor, devices.size()) < window;
             int faces = device.faceMask;
             int activity = device.activity(now);
             var energy = device.route.energy().input();
@@ -274,8 +285,9 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             }
             if (device.emptyEnergy) activity |= 4096;
             rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
-                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label, activity));
+                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label, activity, device.profile));
         }
+        if (window > 0) profileCursor = (profileCursor + 8) % devices.size();
         if (window > 0) monitorCursor = (monitorCursor + window) % devices.size();
         return rows;
     }

@@ -148,8 +148,21 @@ public final class GooNetworkOverlay {
     }
 
     static void render(RenderLevelStageEvent event) {
-        if (view == View.OFF || event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         var mc = Minecraft.getInstance();
+        if (mc.screen instanceof com.jdte.client.screens.GooControllerScreen editor && editor.peek()!=null) {
+            var point=editor.peek();
+            var camera=event.getCamera().getPosition();
+            var pose=event.getPoseStack();
+            var buffers=mc.renderBuffers().bufferSource();
+            pose.pushPose();
+            pose.translate(-camera.x,-camera.y,-camera.z);
+            LevelRenderer.renderLineBox(pose,buffers.getBuffer(LINES),new AABB(point).inflate(.04),.3f,1f,.55f,1f);
+            buffers.endBatch(LINES);
+            pose.popPose();
+            return;
+        }
+        if (view == View.OFF) return;
         var level = mc.level;
         if (level == null || mc.screen != null || mc.options.hideGui) return;
         if (level.hasChunkAt(origin) && !level.getBlockState(origin).is(JDTEBlocks.GOO_CONTROLLER.get())) {

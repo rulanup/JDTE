@@ -1906,5 +1906,8 @@
   "jdte.tooltip.pattern_restore_goo": "Feed Nether Wart to clear adjacent camouflage.",
   "config.jade.plugin_jdte.sample_data": "Goo and Mother Rock Samples",
   "jdte.jade.terrain_progress": "Chunk conversion: %s%%",
-  "jdte.jade.not_saved": "Not saved"
+  "jdte.jade.not_saved": "Not saved",
+  "jdte.screen.goo.node_help": " · Alt locate · Double-click preview",
+  "jdte.screen.goo.preview_keys": "Blue → input   Orange ← output   Scroll to rotate · Click to close",
+  "jdte.screen.goo.unknown_side": "Auto probe"
 }

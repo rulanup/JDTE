@@ -25,8 +25,20 @@ public final class GooTerminalItem extends Item {
         var level = context.getLevel();
         var pos = context.getClickedPos();
         var player = context.getPlayer();
-        if (player == null || !player.isShiftKeyDown() || !(level.getBlockEntity(pos) instanceof GooControllerBE)) {
-            return InteractionResult.PASS;
+        if (player == null || !player.isShiftKeyDown()) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof GooControllerBE)) {
+            var target = stack.get(JDTEDataComponents.GOO_TERMINAL_TARGET.get());
+            if (target == null || !target.dimension().equals(level.dimension()) || level.getBlockEntity(pos) == null)
+                return InteractionResult.PASS;
+            if (!level.isClientSide) {
+                if (level.hasChunkAt(target.pos()) && level.mayInteract(player, target.pos()) && level.mayInteract(player,pos)
+                        && level.getBlockEntity(target.pos()) instanceof GooControllerBE core && core.containsNode(pos)) {
+                    player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
+                            new GooControllerContainer(id, inventory, core, context.getHand()), stack.getHoverName()),
+                            buf -> { buf.writeBlockPos(target.pos()); buf.writeBlockPos(pos); });
+                } else player.displayClientMessage(Component.translatable("jdte.screen.goo.unlinked"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!player.mayBuild() || !level.mayInteract(player, pos)) return InteractionResult.FAIL;
         if (!level.isClientSide) {
