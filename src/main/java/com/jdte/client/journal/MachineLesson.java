@@ -19,7 +19,7 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, BREED, ROUTE, BARREL, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, BREED, LINK_CARD, ROUTE, BARREL, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     private final Runnable restoreSelection;
@@ -27,7 +27,7 @@ final class MachineLesson {
     int age, index;
     private AbstractContainerScreen<?> menu;
     private net.minecraft.client.gui.screens.Screen console;
-    private int dragX, dragY;
+    private int dragX, dragY, cardSlot;
     private int originAge;
     private boolean openRequested;
 
@@ -134,7 +134,7 @@ final class MachineLesson {
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
-                    next(task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
+                    next(task == LINK ? Phase.LINK_CARD : task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
                 } else if (mc.screen != null) fail();
                 else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
                     openRequested = true;
@@ -172,6 +172,25 @@ final class MachineLesson {
                     pointer.click();
                     next(++index == 2 ? Phase.CHECK : Phase.SWITCH);
                 }
+            }
+            case LINK_CARD -> {
+                // AE2 owns both link slots. Only interact with the displayed slots and wait for a real link.
+                var slots = menu.getMenu().slots;
+                var carried = menu.getMenu().getCarried();
+                Slot slot = switch (index) {
+                    case 0 -> slots.stream().filter(s -> s.getItem().is(course.material(0))).findFirst().orElse(null);
+                    case 1 -> carried.is(course.material(0)) ? slots.stream()
+                            .filter(s -> s.index < 3 && s.mayPlace(carried)).findFirst().orElse(null) : null;
+                    case 2 -> slots.stream().filter(s -> s.getItem().is(course.material(0))
+                            && com.jdte.common.integrations.ae2.AEOutputNetwork.isLinked(s.getItem())).findFirst().orElse(null);
+                    default -> carried.is(course.material(0)) ? slots.get(cardSlot) : null;
+                };
+                if (slot == null || !slot.isActive()) return;
+                pointer.move(menu.getGuiLeft()+slot.x,menu.getGuiTop()+slot.y,16,16,Math.max(1,age-6),20);
+                if (age < 46 || !pointer.settled()) return;
+                if (index == 0) cardSlot = slot.index;
+                pointer.click();
+                next(++index == 4 ? Phase.CHECK : Phase.LINK_CARD);
             }
             case BREED -> {
                 if (!(menu instanceof com.jdte.client.screens.LifeBreederScreen screen)) { fail(); return; }
@@ -277,6 +296,7 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                phase == Phase.LINK_CARD ? JournalScreen.tr("live.link."+index) :
                 phase == Phase.ROUTE ? JournalScreen.tr("live.route."+index) :
                 phase == Phase.CORNER ? JournalScreen.tr("live.corner."+index) :
                 phase == Phase.WIRE ? JournalScreen.tr("live.wire."+index) :

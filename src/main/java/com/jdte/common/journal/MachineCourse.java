@@ -28,7 +28,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        INSTALL, WRENCH, HARVEST }
+        INSTALL, WRENCH, HARVEST, LINK }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
@@ -47,6 +47,8 @@ public record MachineCourse(String article, String id, Task task) {
         add("bio-factory", SPECIMEN, "bio_factory");
         add("eclipsealloy-wrench", WRENCH, "advanced_item_collector");
         add("upgrades", INSTALL, "advanced_time_accelerator");
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2"))
+            add("upgrades", LINK, "wireless_access_point");
     }
 
     private static void add(String article, Task task, String ids) {
@@ -55,7 +57,9 @@ public record MachineCourse(String article, String id, Task task) {
 
     public static MachineCourse find(String id) { return COURSES.get(id); }
     public static Collection<MachineCourse> all() { return Collections.unmodifiableCollection(COURSES.values()); }
-    public Block block() { return BuiltInRegistries.BLOCK.get(JDTE.id(id)); }
+    public Block block() {
+        return BuiltInRegistries.BLOCK.get(task == LINK ? ResourceLocation.fromNamespaceAndPath("ae2", id) : JDTE.id(id));
+    }
     public boolean enabled() {
         return block().asItem() != Items.AIR && JDTEContentControl.current().isBlockEnabled(block());
     }
@@ -71,6 +75,7 @@ public record MachineCourse(String article, String id, Task task) {
             case LOOT -> Items.ZOMBIE_SPAWN_EGG;
             case SPECIMEN -> Items.COW_SPAWN_EGG;
             case FEED -> Items.WHEAT;
+            case LINK -> JDTEItems.AE_OUTPUT_UPGRADE.get();
             case WRENCH -> JDTEItems.ECLIPSEALLOY_WRENCH.get();
             case INSTALL -> JDTEItems.RANGE_UPGRADE.get();
             default -> Items.AIR;
@@ -145,7 +150,7 @@ public record MachineCourse(String article, String id, Task task) {
     /** Scene supplies are loaded once, after normal multiblock placement. */
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
-        if (task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
+        if (task != LINK && task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
             var power = task == HARVEST ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
         }
@@ -202,6 +207,12 @@ public record MachineCourse(String article, String id, Task task) {
     public boolean matches(ServerPlayer player) {
         var be = player.serverLevel().getBlockEntity(POS);
         if (be == null || !be.getBlockState().is(block())) return false;
+        if (task == LINK) {
+            for (var stack : player.getInventory().items) {
+                if (stack.is(material(0)) && com.jdte.common.integrations.ae2.AEOutputNetwork.isLinked(stack)) return true;
+            }
+            return false;
+        }
         if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
             return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
         return switch (be) {
