@@ -34,6 +34,10 @@ public final class ClassroomEvents {
                 && e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) lesson.stop();
     }
 
+    public static void screen(ScreenEvent.Render.Pre e) {
+        if (lesson != null) LessonPointer.render(e);
+    }
+
     public static void beforeTick(ClientTickEvent.Pre event) {
         if (lesson != null) lesson.tick();
     }

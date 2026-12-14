@@ -35,6 +35,11 @@ public final class GlowGooScreen extends Screen {
         return preview ? (confirm ? done : decrease) : null;
     }
 
+    /** Stable targets for the real brush screen, including after GUI scale changes. */
+    public Button lightDecreaseButton() { return decrease; }
+    public Button confirmButton() { return done; }
+    public int selectedLight() { return value; }
+
     public Button previewIncrease() { return preview ? increase : null; }
     public int previewLight() { return value; }
 

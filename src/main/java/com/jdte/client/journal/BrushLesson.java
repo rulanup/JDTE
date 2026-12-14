@@ -6,6 +6,7 @@ import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,10 +16,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.lwjgl.glfw.GLFW;
 
 /** Runs only after a successful classroom reset. The world, inventory and screens remain authoritative. */
 final class BrushLesson {
-    enum Step { READY, SELECT, AIM_AIR, OPEN, ADJUST, SYNC, FIRST, DIAGONAL, CHECK, BACK, FINISH, DONE }
+    enum Step { READY, SELECT, AIM_AIR, OPEN, ADJUST, SYNC, FIRST, DIAGONAL, CHECK, BACK, FINISH, BAG, PICKUP, STORE, EXIT, DONE }
     private final Minecraft mc;
     private final IntegratedServer server;
     private final LocalPlayer player;
@@ -27,6 +29,8 @@ final class BrushLesson {
     private boolean stopped;
     private boolean verified;
     private GlowGooScreen panel;
+    private InventoryScreen inventory;
+    final LessonPointer pointer = new LessonPointer();
     Step step = Step.READY;
     int age;
     KeyMapping key;
@@ -94,10 +98,13 @@ final class BrushLesson {
         if (stopped || !connected()) { stop(); return; }
         var options = mc.options;
         if (step == Step.READY && mc.screen == null && (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused())) return;
-        if (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused()
+        boolean brush = (step == Step.OPEN || step == Step.ADJUST)
+                && mc.screen instanceof GlowGooScreen && (panel == null || panel == mc.screen);
+        boolean bag = (step == Step.BAG || step == Step.PICKUP || step == Step.STORE || step == Step.EXIT)
+                && mc.screen instanceof InventoryScreen && (inventory == null || inventory == mc.screen);
+        if (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused() && !bag
                 || !options.getCameraType().isFirstPerson()
-                || mc.screen != null && !((step == Step.OPEN || step == Step.ADJUST)
-                    && mc.screen instanceof GlowGooScreen && (panel == null || panel == mc.screen))) {
+                || mc.screen != null && !brush && !bag) {
             player.displayClientMessage(Component.translatable("jdte.journal.live.stopped"), true);
             stop();
             return;
@@ -134,11 +141,24 @@ final class BrushLesson {
             case OPEN -> {
                 if (mc.screen instanceof GlowGooScreen glow) {
                     panel = glow;
+                    pointer.enter(glow);
                     next(Step.ADJUST);
                 }
             }
             case ADJUST -> {
-                if (mc.screen == null) next(Step.SYNC);
+                if (!brush) { stop(); return; }
+                var button = age <= 63 ? panel.lightDecreaseButton() : panel.confirmButton();
+                pointer.move(button.getX(),button.getY(),button.getWidth(),button.getHeight(),
+                        age <= 63 ? age : age-63,22);
+                if (age == 30 || age == 52 || age == 94) {
+                    int expected = age == 30 ? 15 : age == 52 ? 14 : 13;
+                    if (panel.selectedLight() != expected || !button.isMouseOver(pointer.x,pointer.y)) { stop(); return; }
+                    pointer.click();
+                    if (age == 94) {
+                        pointer.screen = null;
+                        next(Step.SYNC);
+                    }
+                }
             }
             case SYNC -> {
                 if (age >= 14 && stack.is(JDTEItems.GLOW_GOO_BRUSH.get()) && GooBrushItem.light(stack) == 13) next(Step.FIRST);
@@ -171,7 +191,40 @@ final class BrushLesson {
                 }
             }
             case FINISH -> {
-                if (age >= 20 && player.getInventory().selected == 0 && stack.isEmpty()) {
+                if (age >= 32 && player.getInventory().selected == 0 && stack.isEmpty()) {
+                    press(options.keyInventory,false);
+                    next(Step.BAG);
+                }
+            }
+            case BAG -> {
+                if (mc.screen instanceof InventoryScreen inv) {
+                    inventory = inv;
+                    pointer.enter(inv);
+                    next(Step.PICKUP);
+                }
+            }
+            case PICKUP, STORE -> {
+                if (!bag) { stop(); return; }
+                boolean pickup = step == Step.PICKUP;
+                var menu = inventory.getMenu();
+                var slot = menu.slots.stream().filter(s -> s.container == player.getInventory()
+                        && s.getContainerSlot() == (pickup ? 1 : 9)).findFirst().orElse(null);
+                if (slot == null) { stop(); return; }
+                pointer.move(inventory,slot,age);
+                if (age == (pickup ? 45 : 28)) {
+                    if (pickup ? !slot.getItem().is(JDTEItems.GLOW_GOO_BRUSH.get()) || !menu.getCarried().isEmpty()
+                            : slot.hasItem() || !menu.getCarried().is(JDTEItems.GLOW_GOO_BRUSH.get())) { stop(); return; }
+                    pointer.click();
+                    next(pickup ? Step.STORE : Step.EXIT);
+                }
+            }
+            case EXIT -> {
+                if (!bag) { stop(); return; }
+                pointer.clickAge++;
+                if (age >= 23 && inventory.getMenu().getCarried().isEmpty()
+                        && player.getInventory().getItem(9).is(JDTEItems.GLOW_GOO_BRUSH.get())) {
+                    inventory.keyPressed(GLFW.GLFW_KEY_ESCAPE,0,0);
+                    pointer.screen = null;
                     player.displayClientMessage(Component.translatable("jdte.journal.live.success"), true);
                     next(Step.DONE);
                 }
