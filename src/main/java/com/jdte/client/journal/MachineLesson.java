@@ -1,0 +1,165 @@
+package com.jdte.client.journal;
+
+import com.jdte.client.screens.CreativeEnergyCellScreen;
+import com.jdte.common.journal.MachineCourse;
+import com.jdte.setup.JDTEDataComponents;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import java.util.Locale;
+import static com.jdte.common.journal.MachineCourse.POS;
+import static com.jdte.common.journal.MachineCourse.Task.*;
+
+final class MachineLesson {
+    enum Phase { SELECT, PLACE, SAMPLE, EMPTY, OPEN, PICK, INSERT, SWITCH, CHECK, DONE }
+    final MachineCourse course;
+    private final BrushLesson host;
+    Phase phase = Phase.SELECT;
+    int age, index;
+    private AbstractContainerScreen<?> menu;
+
+    MachineLesson(BrushLesson host, MachineCourse course) {
+        this.course = course;
+        this.host = host;
+    }
+
+    private void next(Phase p) { phase = p; age = 0; }
+
+    static Component goal(MachineCourse course) {
+        return Component.translatable("jdte.journal.live.goal." +
+                (course.card() ? "card" : course.task().name().toLowerCase(Locale.ROOT)),course.material(0).getDescription());
+    }
+
+    BlockPos target() { return phase == Phase.PLACE || phase == Phase.SELECT ? POS.below() : POS; }
+
+    private boolean aim(BlockPos pos) {
+        var mc = host.mc;
+        host.input.look(mc.player,pos,age,26);
+        return age >= 42 && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && hit.getBlockPos().equals(pos) && (pos.equals(POS) || hit.getDirection() == Direction.UP);
+    }
+
+    private void fail() {
+        host.mc.player.displayClientMessage(Component.translatable("jdte.journal.live.timeout",course.id()+" / "+phase),false);
+        host.stop();
+    }
+
+    void tick(int count) {
+        var mc = host.mc;
+        var player = mc.player;
+        var inv = player.getInventory();
+        var pointer = host.pointer;
+        var task = course.task();
+        age += count;
+        host.keyAge++;
+        if (age > 600 || mc.getOverlay() != null || !mc.options.getCameraType().isFirstPerson()
+                || mc.screen != null && mc.screen != menu && phase != Phase.OPEN
+                || menu != null && mc.screen != menu) { fail(); return; }
+        switch (phase) {
+            case SELECT -> {
+                if (age >= 30 && inv.getItem(1).is(course.block().asItem()) && mc.level.isLoaded(POS)) {
+                    host.press(mc.options.keyHotbarSlots[1],false);
+                    next(Phase.PLACE);
+                }
+            }
+            case PLACE -> {
+                if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
+                    host.press(mc.options.keyUse,false);
+                    next(task == SURVEY ? Phase.SAMPLE : Phase.EMPTY);
+                }
+            }
+            case SAMPLE -> {
+                if (!mc.level.getBlockState(POS).is(course.block())) return;
+                if (inv.selected != 2) {
+                    if (age >= 15) host.press(mc.options.keyHotbarSlots[2],false);
+                } else if (age >= 40) {
+                    host.press(mc.options.keyUse,false);
+                    next(Phase.EMPTY);
+                }
+            }
+            case EMPTY -> {
+                if (age < 20 || !mc.level.getBlockState(POS).is(course.block())) return;
+                if (task == SURVEY && !inv.getItem(2).has(JDTEDataComponents.MINERAL_SURVEY.get())) return;
+                host.press(mc.options.keyHotbarSlots[0],false);
+                next(task == SOLAR ? Phase.CHECK : Phase.OPEN);
+            }
+            case OPEN -> {
+                if (mc.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() == player.containerMenu
+                        && player.containerMenu != player.inventoryMenu) {
+                    menu = screen;
+                    pointer.enter(menu);
+                    next(task == CELL ? Phase.SWITCH : Phase.PICK);
+                } else if (mc.screen != null) fail();
+                else if (player.getMainHandItem().isEmpty() && aim(POS) && age < 42 + count) {
+                    host.press(mc.options.keyUse,false);
+                    if (task == STATION) next(Phase.CHECK);
+                }
+            }
+            case PICK, INSERT -> {
+                var carried = menu.getMenu().getCarried();
+                boolean pick = phase == Phase.PICK;
+                if (pick && !carried.isEmpty() || !pick && !carried.is(course.material(index))) return;
+                Slot slot = menu.getMenu().slots.stream().filter(s -> s.isActive() && (pick
+                        ? s.container == inv && s.getContainerSlot() == 2+index && s.getItem().is(course.material(index))
+                        : s.container != inv && s instanceof net.neoforged.neoforge.items.SlotItemHandler
+                        && !s.hasItem() && s.mayPlace(carried))).findFirst().orElse(null);
+                if (slot == null) return;
+                pointer.move(menu.getGuiLeft()+slot.x,menu.getGuiTop()+slot.y,16,16,Math.max(1,age-6),20);
+                if (age < 38 || !pointer.settled()) return;
+                pointer.click();
+                if (pick) next(Phase.INSERT);
+                else if (++index == course.inputs()) next(Phase.CHECK);
+                else next(Phase.PICK);
+            }
+            case SWITCH -> {
+                if (!(menu instanceof CreativeEnergyCellScreen screen)) { fail(); return; }
+                if (index == 1 && !screen.getMenu().isInstantTransfer()) return;
+                var button = screen.optionButton(index == 1);
+                pointer.move(button.getX(),button.getY(),button.getWidth(),button.getHeight(),Math.max(1,age-6),20);
+                if (age >= 40 && pointer.settled()) {
+                    pointer.click();
+                    next(++index == 2 ? Phase.CHECK : Phase.SWITCH);
+                }
+            }
+            case CHECK -> {
+                pointer.clickAge++;
+                if (host.verified && age >= 50) next(Phase.DONE);
+            }
+            case DONE -> {
+                if (age >= 60) {
+                    if (menu != null) menu.onClose();
+                    host.stop();
+                }
+            }
+        }
+    }
+
+    void draw(GuiGraphics g) {
+        var font = host.mc.font;
+        String controls = host.manual() ? JournalScreen.tr("live.takeover.hud") :
+                JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
+        String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
+                host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                JournalScreen.tr("live.phase."+phase.name().toLowerCase(Locale.ROOT),
+                        course.material(index).getDescription(),index+1);
+        String key = host.key != null && host.keyAge < 16 ? host.key.getTranslatedKeyMessage().getString()
+                : host.pointer.clickAge < 12 ? JournalScreen.tr("live.gui") : "";
+        int w = g.guiWidth(), h = g.guiHeight();
+        var lines = font.split(Component.literal(hint),Math.min(350,w-20));
+        int y = host.mc.screen == null ? h-62 : h-6;
+        g.fill(2,2,Math.min(w-2,font.width(controls)+14),18,0xe0163040);
+        g.drawString(font,font.plainSubstrByWidth(controls,w-12),7,6,0xffffe7a9,false);
+        if (!host.manual() && !key.isEmpty()) g.drawString(font,"[ "+key+" ]",8,22,0xffffce70);
+        for (int i=0;i<lines.size();i++) {
+            int top = y-11*(lines.size()-i);
+            int half = font.width(lines.get(i))/2+6;
+            g.fill(w/2-half,top-2,w/2+half,top+9,0xee163040);
+            g.drawCenteredString(font,lines.get(i),w/2,top,0xffffefd4);
+        }
+    }
+}

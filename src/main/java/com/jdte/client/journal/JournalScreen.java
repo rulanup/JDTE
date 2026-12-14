@@ -30,6 +30,7 @@ public final class JournalScreen extends Screen {
     private JournalLayout layout;
     private int page;
     private JournalScene scene;
+    private List<com.jdte.common.journal.MachineCourse> machines = List.of();
     private boolean rotating;
     private final java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.item.crafting.CraftingRecipe> recipes = new java.util.HashMap<>();
     private boolean indexed;
@@ -236,6 +237,8 @@ public final class JournalScreen extends Screen {
         if (panel != Panel.READ) show(Panel.READ);
         article = next;
         scene = JournalScene.forPage(id);
+        machines = com.jdte.common.journal.MachineCourse.all().stream()
+                .filter(course -> course.article().equals(id) && course.enabled()).toList();
         rotating = false;
         chapter = next.chapter();
         layout = new JournalLayout(font, next);
@@ -451,6 +454,11 @@ public final class JournalScreen extends Screen {
         return super.mouseReleased(mx, my, button);
     }
 
+    private void workshop(int mode) {
+        if (machines.isEmpty()) ClassroomEvents.confirm(article.id(), mode);
+        else minecraft.pushGuiLayer(new MachineCourseScreen(machines,mode,data));
+    }
+
     private void overview(GuiGraphics g, int x) {
         var first = layout.locations.get(JournalLayout.Kind.RECIPE);
         if (scene != null) {
@@ -474,11 +482,11 @@ public final class JournalScreen extends Screen {
         boolean edit = hit(x+144, 13, 46, 17,
                 () -> minecraft.pushGuiLayer(new LessonEditorScreen(article, lesson, data)));
         centered(g, tr("studio"), x+167, 19, edit ? RED : FADED);
-        if (article.id().equals("glow-goo")) {
-            boolean live = hit(x, 201, 94, 21, () -> ClassroomEvents.confirm(article.id(), 0));
+        if (!machines.isEmpty() || article.id().equals("glow-goo")) {
+            boolean live = hit(x, 201, 94, 21, () -> workshop(0));
             g.fill(x,201,x+94,222,live ? 0xff347d72 : 0xff295864);
             centered(g, tr("live.start"), x+47,207,0xffffe7a9);
-            boolean practice = hit(x+97,201,93,21, () -> ClassroomEvents.confirm(article.id(), 1));
+            boolean practice = hit(x+97,201,93,21, () -> workshop(1));
             g.fill(x+97,201,x+190,222,practice ? 0xffedbd60 : 0xfff2d793);
             boolean done = data.liveStamped(article.id());
             centered(g, tr("practice"),x+(done ? 135 : 143),207,INK);

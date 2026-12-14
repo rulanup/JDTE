@@ -62,7 +62,8 @@ final class JournalData {
     }
 
     boolean liveStamped(String id) {
-        return liveCompleted.stream().anyMatch(key -> key.startsWith(id + ":"));
+        return liveCompleted.contains(id + ":v1") || com.jdte.common.journal.MachineCourse.all().stream()
+                .anyMatch(course -> course.article().equals(id) && liveCompleted.contains(course.id() + ":v1"));
     }
 
     void completeLive(String id, String version) {

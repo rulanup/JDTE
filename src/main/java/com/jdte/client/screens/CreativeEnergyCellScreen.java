@@ -115,6 +115,8 @@ public class CreativeEnergyCellScreen extends BaseMachineScreen<CreativeEnergyCe
         return screen;
     }
 
+    public GrayscaleButton optionButton(boolean limit) { return limit ? limitButton : instantButton; }
+
     public GrayscaleButton previewTarget(boolean limit) {
         return preview ? (limit ? limitButton : instantButton) : null;
     }

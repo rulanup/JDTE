@@ -94,7 +94,7 @@ final class WorkshopDimension {
         }
     }
 
-    static WorkshopDimension open(MinecraftServer server) throws IOException {
+    static WorkshopDimension open(MinecraftServer server, boolean daylight) throws IOException {
         // Recycle keys only after complete removal. NeoForge keeps a timing array for every seen key.
         int slot = 0;
         while (server.getLevel(key(slot)) != null) slot++;
@@ -113,7 +113,7 @@ final class WorkshopDimension {
         rules.getRule(GameRules.RULE_RANDOMTICKING).set(0, null);
         var data = new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()) {
             @Override public GameRules getGameRules() { return rules; }
-            @Override public long getDayTime() { return 12600; }
+            @Override public long getDayTime() { return daylight ? 6000 : 12600; }
             @Override public boolean isRaining() { return false; }
             @Override public boolean isThundering() { return false; }
         };

@@ -114,6 +114,6 @@ public final class ClassroomEvents {
         if (lesson != null || !ready || mc.screen != null || mc.getOverlay() != null) return;
         var key = mc.level.dimension().location();
         if (key.getNamespace().equals(JDTE.MODID) && key.getPath().startsWith("workshop/brush_"))
-            lesson = new BrushLesson(mc, mode);
+            lesson = new BrushLesson(mc, mode, course);
     }
 }

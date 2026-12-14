@@ -23,11 +23,12 @@ import org.lwjgl.glfw.GLFW;
 /** Runs only after a successful classroom reset. The world, inventory and screens remain authoritative. */
 final class BrushLesson {
     enum Step { READY, SELECT, AIM_AIR, OPEN, ADJUST, SYNC, FIRST, DIAGONAL, CHECK, BACK, FINISH, BAG, PICKUP, STORE, EXIT, DONE }
-    private final Minecraft mc;
+    final MachineLesson machine;
+    final Minecraft mc;
     private final ClientPacketListener connection;
     private final LocalPlayer player;
     private final CameraType camera;
-    private final BrushLessonInput input = new BrushLessonInput();
+    final BrushLessonInput input = new BrushLessonInput();
     private final boolean hidden;
     private boolean stopped;
     private boolean manual;
@@ -36,7 +37,7 @@ final class BrushLesson {
     private float playbackSpeed = 1.0f;
     private float playbackBudget;
     private final BrushLessonTrace trace = new BrushLessonTrace();
-    private boolean verified;
+    boolean verified;
     private GlowGooScreen panel;
     private InventoryScreen inventory;
     final LessonPointer pointer = new LessonPointer();
@@ -47,8 +48,10 @@ final class BrushLesson {
     boolean held;
     int scroll;
 
-    BrushLesson(Minecraft mc, int mode) {
+    BrushLesson(Minecraft mc, int mode, String course) {
         this.mc = mc;
+        var model = com.jdte.common.journal.MachineCourse.find(course);
+        machine = model == null ? null : new MachineLesson(this,model);
         manual = mode != 0;
         connection = mc.getConnection();
         player = mc.player;
@@ -124,7 +127,7 @@ final class BrushLesson {
         age = 0;
     }
 
-    private void press(KeyMapping mapping, boolean hold) {
+    void press(KeyMapping mapping, boolean hold) {
         key = mapping;
         held = hold;
         keyAge = 0;
@@ -139,7 +142,7 @@ final class BrushLesson {
 
     void verified() {
         verified = true;
-        player.displayClientMessage(Component.translatable("jdte.journal.live.success"), true);
+        player.displayClientMessage(Component.translatable(machine == null ? "jdte.journal.live.success" : "jdte.journal.live.checked"), true);
     }
 
     void tick() {
@@ -155,6 +158,10 @@ final class BrushLesson {
             playbackBudget += playbackSpeed;
             count = (int) playbackBudget;
             playbackBudget -= count;
+        }
+        if (machine != null) {
+            if (count > 0) machine.tick(count);
+            return;
         }
         for (int i = 0; i < count && !stopped && !manual; i++) {
             Step before = step;

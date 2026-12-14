@@ -1,0 +1,181 @@
+package com.jdte.common.journal;
+
+import com.jdte.JDTE;
+import com.jdte.common.blockentities.*;
+import com.jdte.common.content.JDTEContentControl;
+import com.jdte.common.upgrades.UpgradeHelper;
+import com.jdte.setup.JDTEBlocks;
+import com.jdte.setup.JDTEDataComponents;
+import com.jdte.setup.JDTEFluids;
+import com.jdte.setup.JDTEItems;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.IItemHandler;
+import static com.jdte.common.journal.MachineCourse.Task.*;
+import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+
+/** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
+public record MachineCourse(String article, String id, Task task) {
+    public enum Task { SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
+        CAPACITY, RANGE, FORTUNE, GENERATOR, STORM, BREW }
+    public static final BlockPos POS = BrushClassroom.WALL;
+    private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
+
+    static {
+        add("mineral-extractor", SURVEY, "mineral_extractor large_mineral_extractor");
+        add("fluid-mixer", MIX, "advanced_fluid_mixer extended_fluid_mixer");
+        add("greenhouse", GROW, "greenhouse");
+        add("large-greenhouse", GROW, "large_greenhouse");
+        add("gel-generator", GEL, "extended_gel_generator");
+        add("gel-generator", FORTUNE, "advanced_gel_generator");
+        add("loot-fabricator", LOOT, "loot_fabricator");
+        add("creative-energy-cell", CELL, "creative_energy_cell");
+        add("solar-panels", SOLAR, "concentrated_solar_panel singularity_solar_panel stellar_fusion_solar_panel dimensional_collapse_solar_panel creative_solar_panel");
+        add("player-clone", STATION, "clone_chamber clone_life_support");
+        add("life-breeder", FEED, "life_breeder");
+        add("bio-factory", SPECIMEN, "bio_factory");
+        add("crystal-incubator", FORTUNE, "crystal_incubator");
+        add("charged-lightning-rod", STORM, "charged_lightning_rod");
+        add("advanced-potion-brewer", BREW, "advanced_potion_brewer");
+        add("extended-machines", GENERATOR, "extended_generator extended_fluid_generator");
+        add("extended-machines", RANGE, "extended_clicker extended_block_breaker extended_block_placer extended_block_swapper extended_dropper extended_sensor extended_fluid_collector extended_fluid_placer");
+        add("extended-machines", CAPACITY, "extended_experience_holder");
+        add("advanced-energy-transmitter", RANGE, "advanced_energy_transmitter extended_energy_transmitter");
+        add("bio-extractor", RANGE, "advanced_bio_extractor extended_bio_extractor");
+        add("life-extractor", CAPACITY, "advanced_life_extractor extended_life_extractor");
+        add("infusion-machine", CAPACITY, "advanced_infusion_machine extended_infusion_machine");
+        add("bio-crusher", CAPACITY, "advanced_bio_crusher extended_bio_crusher");
+        add("life-synthesis-vat", CAPACITY, "life_synthesis_vat");
+        add("time-accelerator", RANGE, "basic_time_accelerator advanced_time_accelerator extended_time_accelerator");
+        add("entity-accelerator", RANGE, "advanced_entity_accelerator extended_entity_accelerator");
+        add("time-freezer", CAPACITY, "time_freezer extended_time_freezer");
+        for (String name : List.of("factory_packer", "advanced_item_collector", "entity_suppressor", "range_blocker"))
+            add(name.replace('_','-'), RANGE, name);
+        for (String name : List.of("item_sender","item_receiver","fluid_sender","fluid_receiver","glue_activator","fluid_stabilizer")) {
+            add(name.replace('_','-'), CAPACITY, "basic_" + name + " advanced_" + name + " extended_" + name);
+        }
+    }
+
+    private static void add(String article, Task task, String ids) {
+        for (String id : ids.split(" ")) COURSES.put(id, new MachineCourse(article, id, task));
+    }
+
+    public static MachineCourse find(String id) { return COURSES.get(id); }
+    public static Collection<MachineCourse> all() { return Collections.unmodifiableCollection(COURSES.values()); }
+    public Block block() { return BuiltInRegistries.BLOCK.get(JDTE.id(id)); }
+    public boolean enabled() {
+        return block().asItem() != Items.AIR && JDTEContentControl.current().isBlockEnabled(block());
+    }
+
+    public Item material(int index) {
+        return switch (task) {
+            case SURVEY -> JDTEItems.MINERAL_SURVEY.get();
+            case MIX -> JDTEBlocks.GLOW_GOO.get().asItem();
+            case GROW -> Items.WHEAT_SEEDS;
+            case GEL -> index == 0 ? JDTEBlocks.ROCKMARROW_GOO.get().asItem() : index == 1 ? Items.SUGAR : Items.IRON_ORE;
+            case LOOT -> Items.ZOMBIE_SPAWN_EGG;
+            case SPECIMEN -> Items.COW_SPAWN_EGG;
+            case FEED -> Items.WHEAT;
+            case BREW -> Items.BLAZE_POWDER;
+            case RANGE, CAPACITY, FORTUNE, GENERATOR -> BuiltInRegistries.ITEM.get(JDTE.id(task.name().toLowerCase(Locale.ROOT) + "_upgrade"));
+            case STORM -> JDTEItems.THUNDERSTORM_UPGRADE.get();
+            default -> Items.AIR;
+        };
+    }
+
+    public boolean card() {
+        return switch (task) {
+            case RANGE, CAPACITY, FORTUNE, GENERATOR, STORM -> true;
+            default -> false;
+        };
+    }
+
+    public int inputs() { return task == GEL ? 3 : material(0) == Items.AIR ? 0 : 1; }
+
+    public void build(ServerLevel level) {
+        for (int x=-6; x<=6; x++) for (int z=-7; z<=5; z++) {
+            var floor = x == 0 && z == 0 ? Blocks.WAXED_CUT_COPPER
+                    : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
+            level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        if (task == CELL) level.setBlockAndUpdate(POS.east(), JDTEBlocks.MINERAL_EXTRACTOR.get().defaultBlockState());
+
+    }
+
+    public void equip(ServerPlayer player) {
+        var inventory = player.getInventory();
+        inventory.clearContent();
+        inventory.selected = 0;
+        inventory.setItem(1, new ItemStack(block()));
+        for (int i=0; i<inputs(); i++) inventory.setItem(2+i, new ItemStack(material(i)));
+        player.inventoryMenu.broadcastFullState();
+        player.connection.send(new ClientboundSetCarriedItemPacket(0));
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+    }
+
+    /** Scene supplies are loaded once, after normal multiblock placement. */
+    public void supply(ServerLevel level) {
+        var machine = level.getBlockEntity(POS);
+        if (task != SOLAR && task != CELL && !card()) {
+            var power = id.startsWith("large_") ? POS.east(2) : POS.east();
+            level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+        }
+        if (machine instanceof FluidMixerBE mixer)
+            mixer.inputTankA.fill(fluid("polymorphic",1000), EXECUTE);
+        if (machine instanceof GreenhouseBE greenhouse) greenhouse.getFluidTank().fill(fluid("time",8000), EXECUTE);
+        if (machine instanceof LargeGreenhouseBE greenhouse) greenhouse.getFluidTank().fill(fluid("time",8000), EXECUTE);
+        if (machine instanceof LootFabricatorBE loot) {
+            loot.lifeFluidTank.fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(),8000), EXECUTE);
+            loot.timeFluidTank.fill(fluid("time",8000), EXECUTE);
+        }
+    }
+
+    private static FluidStack fluid(String name, int amount) {
+        return new FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath(
+                "justdirethings", name + "_fluid_source")), amount);
+    }
+
+    private static boolean contains(IItemHandler handler, int from, Item expected) {
+        if (handler == null) return false;
+        for (int i=from; i<handler.getSlots(); i++) {
+            var stack = handler.getStackInSlot(i);
+            if (!stack.isEmpty() && (expected == null || stack.is(expected))) return true;
+        }
+        return false;
+    }
+
+    public boolean matches(ServerPlayer player) {
+        var be = player.serverLevel().getBlockEntity(POS);
+        if (be == null || !be.getBlockState().is(block())) return false;
+        if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
+            return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
+        return switch (be) {
+            case MineralExtractorBE extractor -> extractor.getMachineHandler().getStackInSlot(0).has(JDTEDataComponents.MINERAL_SURVEY.get())
+                    && extractor.isSurveySource() && contains(extractor.getMachineHandler(),extractor.outputStartSlot(),null);
+            case FluidMixerBE mixer -> mixer.outputTank.getFluidAmount() >= 1000 &&
+                    mixer.outputTank.getFluid().is(BuiltInRegistries.FLUID.get(JDTE.id("glow_goo_fluid_source")));
+            case GreenhouseBE farm -> contains(farm.getMachineHandler(),GreenhouseBE.OUTPUT_START_SLOT,null);
+            case LargeGreenhouseBE farm -> contains(farm.getMachineHandler(),LargeGreenhouseBE.OUTPUT_START_SLOT,null);
+            case GelGeneratorBE gel -> contains(gel.getMachineHandler(),gel.outputStart(),JDTEBlocks.MINERAL_MOTHER_ROCK.get().asItem());
+            case LootFabricatorBE loot -> contains(loot.getMachineHandler(),LootFabricatorBE.INPUT_SLOTS,null);
+            case CreativeEnergyCellBE cell -> cell.isInstantTransfer() && cell.isIgnoreTransferLimit();
+            case SolarPanelBE solar -> solar.canGenerate();
+            case CloneStationBE station -> station.energy.getEnergyStored() > 0;
+            case BioFactoryBE factory -> factory.getMachineHandler().getStackInSlot(0).is(material(0));
+            case LifeBreederBE breeder -> contains(breeder.getMachineHandler(),0,material(0));
+            case AdvancedPotionBrewerBE brewer -> brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);
+            default -> false;
+        };
+    }
+}

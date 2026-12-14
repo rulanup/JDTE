@@ -49,7 +49,8 @@ final class BrushLessonInput {
             fromYaw = player.getYRot();
             fromPitch = player.getXRot();
         }
-        Vec3 delta = target.getCenter().add(0,0,-.5).subtract(player.getEyePosition());
+        Vec3 delta = target.getCenter().add(0,target.getY() < player.getY() ? .5 : 0,
+                target.getY() < player.getY() ? 0 : -.5).subtract(player.getEyePosition());
         float yaw = (float) Math.toDegrees(Math.atan2(-delta.x,delta.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance()));
         float u = ease((float) tick/duration);

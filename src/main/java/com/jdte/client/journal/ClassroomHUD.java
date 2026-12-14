@@ -22,7 +22,7 @@ public final class ClassroomHUD {
     public static void world(RenderLevelStageEvent e) {
         var lesson = ClassroomEvents.current();
         if (lesson == null || e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
-        BlockPos where = lesson.manual() ? null : switch (lesson.step) {
+        BlockPos where = lesson.machine != null ? lesson.machine.target() : lesson.manual() ? null : switch (lesson.step) {
             case FIRST -> BrushClassroom.FIRST;
             case DIAGONAL -> BrushClassroom.LAST;
             default -> null;
@@ -48,6 +48,7 @@ public final class ClassroomHUD {
         var lesson = ClassroomEvents.current();
         if (lesson == null) return;
         var g = event.getGuiGraphics();
+        if (lesson.manual() && lesson.machine != null) { lesson.machine.draw(g); return; }
         if (lesson.manual()) {
             g.fill(8, 8, Math.min(g.guiWidth()-8, 290), 27, INK);
             g.drawString(Minecraft.getInstance().font,label("takeover.hud"),14,14,PAPER,false);
@@ -93,6 +94,7 @@ public final class ClassroomHUD {
     }
 
     private static void draw(GuiGraphics g, BrushLesson lesson, boolean menu) {
+        if (lesson.machine != null) { lesson.machine.draw(g); return; }
         var mc = Minecraft.getInstance();
         var font = mc.font;
         if (lesson.manual()) {

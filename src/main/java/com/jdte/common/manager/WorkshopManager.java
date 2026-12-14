@@ -1,6 +1,7 @@
 package com.jdte.common.manager;
 
 import com.jdte.common.journal.BrushClassroom;
+import com.jdte.common.journal.MachineCourse;
 import com.jdte.common.network.data.WorkshopPayload;
 import com.jdte.common.player.PlayerCloneData;
 import com.jdte.setup.JDTEAttachments;
@@ -26,10 +27,13 @@ public final class WorkshopManager {
         int ticks;
         boolean leaving;
         boolean verified;
+        boolean supplied;
+        final MachineCourse machine;
 
         Visit(Request request, WorkshopDimension room, WorkshopReturn home) {
             id = request.visit;
             course = request.course;
+            machine = MachineCourse.find(course);
             mode = request.mode;
             this.room = room;
             this.home = home;
@@ -62,7 +66,10 @@ public final class WorkshopManager {
             if (preparing != null && preparing.player == player && preparing.visit == packet.visit()) cancelLoading();
             waiting.removeIf(r -> r.player == player && r.visit == packet.visit());
         } else if (packet.action() == WorkshopPayload.ENTER) {
-            if (!packet.course().equals("glow-goo") || packet.mode() < 0 || packet.mode() > WorkshopPayload.ADJUSTED
+            var machine = MachineCourse.find(packet.course());
+            boolean valid = packet.course().equals("glow-goo") ? packet.mode() <= WorkshopPayload.ADJUSTED
+                    : machine != null && machine.enabled() && packet.mode() <= WorkshopPayload.PRACTICE;
+            if (!valid || packet.mode() < 0
                     || visit != null || preparing != null && preparing.player == player || waiting.stream().anyMatch(r -> r.player == player)
                     || cooldown.getOrDefault(player, 0) > player.getServer().getTickCount()) {
                 send(player, packet.visit(), WorkshopPayload.FAILED);
@@ -110,7 +117,7 @@ public final class WorkshopManager {
                 return;
             }
             try {
-                loading = WorkshopDimension.open(request.player.getServer());
+                loading = WorkshopDimension.open(request.player.getServer(), !request.course.equals("glow-goo"));
                 preparing = request;
                 elapsed = 0;
             } catch (IOException | RuntimeException ex) {
@@ -128,7 +135,9 @@ public final class WorkshopManager {
             return;
         }
         try {
-            BrushClassroom.build(room.level);
+            var machine = MachineCourse.find(request.course);
+            if (machine == null) BrushClassroom.build(room.level);
+            else machine.build(room.level);
             var visit = new Visit(request, room, new WorkshopReturn(p));
             active.put(p, visit);
             travelling = p;
@@ -137,7 +146,8 @@ public final class WorkshopManager {
             if (p.serverLevel() == room.level) {
                 p.setGameMode(GameType.SURVIVAL);
                 if (p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
-                    BrushClassroom.equip(p, visit.mode);
+                    if (machine == null) BrushClassroom.equip(p, visit.mode);
+                    else machine.equip(p);
                     send(p, visit.id, WorkshopPayload.READY);
                     return;
                 }
@@ -195,6 +205,18 @@ public final class WorkshopManager {
                     || player.serverLevel() != visit.room.level || !player.isAlive()) {
                 finished = player;
                 break;
+            }
+            if (visit.machine != null && !visit.verified && visit.ticks % 5 == 0) {
+                var level = visit.room.level;
+                if (!level.isLoaded(MachineCourse.POS) || !level.getBlockState(MachineCourse.POS).is(visit.machine.block())) continue;
+                if (!visit.supplied) {
+                    visit.machine.supply(level);
+                    visit.supplied = true;
+                }
+                if (visit.machine.matches(player)) {
+                    visit.verified = true;
+                    send(player,visit.id,WorkshopPayload.VERIFIED);
+                }
             }
         }
         if (finished != null) leave(finished);
