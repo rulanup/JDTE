@@ -47,6 +47,50 @@ public final class GooNetworkGameTests {
     }
 
     @GameTest(template = "solar_empty")
+    public static void directChemicalSelection(GameTestHelper helper) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
+            helper.succeed();
+            return;
+        }
+        ChemicalTest.run(helper);
+    }
+
+    private static final class ChemicalTest {
+        static void run(GameTestHelper helper) {
+            helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
+            var tank = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_chemical_tank"));
+            var source = helper.absolutePos(CORE.east());
+            var dest = helper.absolutePos(CORE.east(2));
+            var level = helper.getLevel();
+            for (var pos : List.of(source,dest)) {
+                level.setBlockAndUpdate(pos,tank.defaultBlockState());
+                level.getBlockEntity(pos).applyComponentsFromItemStack(new ItemStack(tank));
+                GooCoating.paint(level.getChunkAt(pos),List.of(pos),false);
+            }
+            var a = ((mekanism.common.tile.TileEntityChemicalTank)level.getBlockEntity(source)).getChemicalTank();
+            var b = ((mekanism.common.tile.TileEntityChemicalTank)level.getBlockEntity(dest)).getChemicalTank();
+            var id=ResourceLocation.parse("mekanism:oxygen");
+            a.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.get(id),1000));
+            var core = (GooControllerBE) helper.getBlockEntity(CORE);
+            core.tick(level);
+            var wrong = new GooWire(source,dest,GooRoute.Medium.CHEMICAL,null,null,
+                    GooFilter.resource(ResourceLocation.parse("mekanism:hydrogen")));
+            helper.assertTrue(core.wire(core.revision(), List.of(wrong),false),"Hydrogen filter rejected");
+            helper.runAfterDelay(8, () -> {
+                helper.assertTrue(a.getStored()==1000 && b.isEmpty(),"Oxygen leaked");
+                var row=core.rows().stream().filter(r -> r.pos().equals(source)).findFirst().orElseThrow();
+                helper.assertTrue(row.profile().samples().stream().anyMatch(m -> m.id().equals(id)), "Oxygen not detected");
+                var wire=new GooWire(source,dest,GooRoute.Medium.CHEMICAL,null,null,GooFilter.resource(id));
+                helper.assertTrue(core.wire(core.revision(),List.of(wire),false),"Oxygen filter rejected");
+            });
+            helper.runAfterDelay(18, () -> {
+                helper.assertTrue(a.isEmpty() && b.getStored()==1000,"Filtered oxygen not delivered");
+                helper.succeed();
+            });
+        }
+    }
+
+    @GameTest(template = "solar_empty")
     public static void directFluidSelection(GameTestHelper helper) {
         helper.setBlock(CORE, JDTEBlocks.GOO_CONTROLLER.get());
         helper.setBlock(CORE.east(), JDTEBlocks.ADVANCED_FLUID_SENDER.get());
