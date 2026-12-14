@@ -488,6 +488,11 @@ public final class JournalScreen extends Screen {
         }
         int y = 157;
         jumpButton(g, tr("details") + "  →", x, y, 190, 2);
+        if (article.id().equals("glow-goo")) {
+            boolean live = hit(x+66, y+22, 124, 18, ClassroomEvents::confirm);
+            g.fill(x+66, y+22, x+190, y+39, live ? 0xffefd48c : 0x65efd48c);
+            centered(g, tr("live.start"), x+128, y+26, RED);
+        }
         int dx = 0;
         for (var kind : List.of(JournalLayout.Kind.RECIPE, JournalLayout.Kind.CODE, JournalLayout.Kind.FORMULA)) {
             Integer at = layout.locations.get(kind);
