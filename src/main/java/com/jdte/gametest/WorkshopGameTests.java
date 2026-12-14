@@ -49,6 +49,43 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "solar_empty", timeoutTicks = 400)
+    public static void machineLessons(GameTestHelper helper) {
+        var home = helper.getLevel();
+        var p = visitor(home, "WorkshopTech");
+        p.setPos(helper.absolutePos(BlockPos.ZERO.above()).getCenter());
+        home.addNewPlayer(p);
+        var pos = com.jdte.common.journal.MachineCourse.POS;
+        var survey = com.jdte.common.journal.MachineCourse.find("mineral_extractor");
+        WorkshopManager.request(p, new WorkshopPayload(12, WorkshopPayload.ENTER,survey.id(),WorkshopPayload.PRACTICE));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(p.serverLevel() != home, "Machine workshop not ready"))
+                .thenExecute(() -> {
+                    var level = p.serverLevel();
+                    var invalid = new java.util.ArrayList<String>();
+                    for (var course : com.jdte.common.journal.MachineCourse.all()) {
+                        if (!course.enabled()) { invalid.add(course.id()); continue; }
+                        if (!course.card()) continue;
+                        level.setBlockAndUpdate(pos,course.block().defaultBlockState());
+                        if (!(level.getBlockEntity(pos) instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE machine)
+                                || course.inputs() != 1 || !com.jdte.common.upgrades.UpgradeHelper.getUpgradeHandler(machine)
+                                .isItemValid(0,new ItemStack(course.material(0)))) invalid.add(course.id());
+                        level.removeBlock(pos,false);
+                    }
+                    helper.assertTrue(invalid.isEmpty(), "Invalid machine courses " + invalid);
+                    helper.assertTrue(p.getInventory().getItem(1).is(survey.block().asItem()),"Wrong machine in slot 2");
+                    p.getInventory().selected = 2;
+                    var stack = p.getMainHandItem();
+                    stack.use(level,p,net.minecraft.world.InteractionHand.MAIN_HAND);
+                    level.setBlockAndUpdate(pos,survey.block().defaultBlockState());
+                    var extractor = (com.jdte.common.blockentities.MineralExtractorBE)level.getBlockEntity(pos);
+                    helper.assertTrue(!survey.matches(p),"Unstarted machine passed");
+                    helper.assertTrue(extractor.getMachineHandler().insertItem(0,stack.copy(),false).isEmpty(),"Survey rejected");
+                }).thenWaitUntil(() -> helper.assertTrue(survey.matches(p),"No FE-only output with survey"))
+                .thenExecute(() -> WorkshopManager.request(p, new WorkshopPayload(12,WorkshopPayload.LEAVE)))
+                .thenWaitUntil(() -> helper.assertTrue(p.serverLevel() == home, "Did not return from machine workshop"))
+                .thenExecute(() -> remove(p)).thenSucceed();
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 400)
     public static void independentVisits(GameTestHelper helper) {
         var home = helper.getLevel();
         var first = visitor(home, "WorkshopA");
