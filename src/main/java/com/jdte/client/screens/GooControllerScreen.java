@@ -764,6 +764,30 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         g.pose().popPose();
     }
 
+    /** Resolve live screen-space targets without changing the editor or its selection. */
+    public net.minecraft.client.renderer.Rect2i lessonTarget(int step, BlockPos source, BlockPos destination) {
+        int x, y;
+        if (step <= 2) {
+            if (step > 0 && overview == null) return null;
+            var button = step == 0 ? overviewKey : overview.rail[step == 1 ? 1 : 0];
+            x = button.getX()+button.getWidth()/2;
+            y = button.getY()+button.getHeight()/2;
+        } else {
+            if (overview == null || overview.waiting >= 0 || overview.activeChannel != 0) return null;
+            var a = overview.nodes.get(source);
+            var b = overview.nodes.get(destination);
+            if (a == null || b == null) return null;
+            int dx = step == 3 ? a.x()+48 : step == 4 ? b.x() : (a.x()+b.x())/2;
+            int dy = step == 3 ? a.y()+10 : step == 4 ? b.y()
+                    : b.x()-a.x() < 122 ? Math.min(a.y(),b.y())-26 : (a.y()+b.y())/2+10;
+            if (step == 5 && overview.badgeAt(dx,dy) == null) return null;
+            x = leftPos+overview.cx()+Math.round(dx*overview.zoom);
+            y = topPos+overview.cy()+Math.round(dy*overview.zoom);
+        }
+        return new net.minecraft.client.renderer.Rect2i(Math.round((x-width/2f)*guiScale+width/2f)-4,
+                Math.round((y-height/2f)*guiScale+height/2f)-4,8,8);
+    }
+
     private double localX(double x) { return (x - width / 2.0) / guiScale + width / 2.0; }
     private double localY(double y) { return (y - height / 2.0) / guiScale + height / 2.0; }
 

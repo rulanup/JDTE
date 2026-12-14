@@ -52,6 +52,11 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
 
     private int gridLeft() { return (imageWidth - pitch * 9) / 2; }
 
+    public Rect2i lessonTarget(boolean save) {
+        return save ? new Rect2i(leftPos+imageWidth-46,topPos+imageHeight-24,36,18)
+                : new Rect2i(leftPos+gridLeft()+2*pitch,topPos+inventory+3*pitch,pitch,pitch);
+    }
+
     public Rect2i area(int i) {
         return new Rect2i(leftPos + gridLeft() + i % 9 * pitch, topPos + grid + i / 9 * pitch, pitch, pitch);
     }

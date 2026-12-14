@@ -16,12 +16,15 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, SAMPLE, EMPTY, OPEN, PICK, INSERT, SWITCH, CHECK, DONE }
+    enum Phase { SELECT, PLACE, SAMPLE, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     Phase phase = Phase.SELECT;
     int age, index;
     private AbstractContainerScreen<?> menu;
+    private net.minecraft.client.gui.screens.Screen console;
+    private int dragX, dragY;
+    private int originAge;
 
     MachineLesson(BrushLesson host, MachineCourse course) {
         this.course = course;
@@ -58,7 +61,7 @@ final class MachineLesson {
         age += count;
         host.keyAge++;
         if (age > 600 || mc.getOverlay() != null || !mc.options.getCameraType().isFirstPerson()
-                || mc.screen != null && mc.screen != menu && phase != Phase.OPEN
+                || mc.screen != null && mc.screen != menu && mc.screen != console && !(phase == Phase.WIRE && mc.screen instanceof com.jdte.client.screens.GooFilterScreen) && phase != Phase.OPEN
                 || menu != null && mc.screen != menu) { fail(); return; }
         switch (phase) {
             case SELECT -> {
@@ -89,7 +92,11 @@ final class MachineLesson {
                 next(task == SOLAR ? Phase.CHECK : Phase.OPEN);
             }
             case OPEN -> {
-                if (mc.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() == player.containerMenu
+                if (task == NETWORK && mc.screen instanceof com.jdte.client.screens.GooControllerScreen screen) {
+                    console = screen;
+                    pointer.enter(screen);
+                    next(Phase.WIRE);
+                } else if (mc.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() == player.containerMenu
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
@@ -126,6 +133,7 @@ final class MachineLesson {
                     next(++index == 2 ? Phase.CHECK : Phase.SWITCH);
                 }
             }
+            case WIRE -> wire();
             case CHECK -> {
                 pointer.clickAge++;
                 if (host.verified && age >= 50) next(Phase.DONE);
@@ -133,9 +141,42 @@ final class MachineLesson {
             case DONE -> {
                 if (age >= 60) {
                     if (menu != null) menu.onClose();
+                    if (console != null && console == mc.screen) console.onClose();
                     host.stop();
                 }
             }
+        }
+    }
+
+    private void wire() {
+        var screen = host.mc.screen;
+        var p = host.pointer;
+        var rect = index <= 5 && screen == console
+                ? ((com.jdte.client.screens.GooControllerScreen) console).lessonTarget(index,POS.east(),POS.west())
+                : index >= 6 && screen instanceof com.jdte.client.screens.GooFilterScreen filter
+                ? filter.lessonTarget(index == 7) : null;
+        if (rect == null) return;
+        if (p.screen != screen) p.enter(screen);
+        if (originAge == 0) originAge = age;
+        int t = age - originAge + 1;
+        p.move(rect.getX(),rect.getY(),rect.getWidth(),rect.getHeight(),t,24);
+        if (index == 4) {
+            screen.mouseDragged(p.x,p.y,0,p.x-dragX,p.y-dragY);
+            dragX = p.x;
+            dragY = p.y;
+        }
+        if (t < 40) return;
+        if (index == 3) {
+            screen.mouseClicked(p.x,p.y,0);
+            dragX = p.x;
+            dragY = p.y;
+            p.clickAge = 0;
+        } else if (index == 4) screen.mouseReleased(p.x,p.y,0);
+        else p.click();
+        originAge = age = 0;
+        if (++index == 8) {
+            p.enter(console);
+            next(Phase.CHECK);
         }
     }
 
@@ -145,9 +186,11 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                phase == Phase.WIRE ? JournalScreen.tr("live.wire."+index) :
                 JournalScreen.tr("live.phase."+phase.name().toLowerCase(Locale.ROOT),
                         course.material(index).getDescription(),index+1);
-        String key = host.key != null && host.keyAge < 16 ? host.key.getTranslatedKeyMessage().getString()
+        String key = phase == Phase.WIRE && index == 4 ? JournalScreen.tr("live.hold")+" "+JournalScreen.tr("live.gui") :
+                host.key != null && host.keyAge < 16 ? host.key.getTranslatedKeyMessage().getString()
                 : host.pointer.clickAge < 12 ? JournalScreen.tr("live.gui") : "";
         int w = g.guiWidth(), h = g.guiHeight();
         var lines = font.split(Component.literal(hint),Math.min(350,w-20));

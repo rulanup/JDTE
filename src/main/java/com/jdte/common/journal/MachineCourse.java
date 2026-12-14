@@ -26,12 +26,13 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
-    public enum Task { SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
+    public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
         CAPACITY, RANGE, FORTUNE, GENERATOR, STORM, BREW }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
     static {
+        add("parasitic-goo", NETWORK, "goo_controller");
         add("mineral-extractor", SURVEY, "mineral_extractor large_mineral_extractor");
         add("fluid-mixer", MIX, "advanced_fluid_mixer extended_fluid_mixer");
         add("greenhouse", GROW, "greenhouse");
@@ -79,6 +80,7 @@ public record MachineCourse(String article, String id, Task task) {
 
     public Item material(int index) {
         return switch (task) {
+            case NETWORK -> Items.APPLE;
             case SURVEY -> JDTEItems.MINERAL_SURVEY.get();
             case MIX -> JDTEBlocks.GLOW_GOO.get().asItem();
             case GROW -> Items.WHEAT_SEEDS;
@@ -108,6 +110,12 @@ public record MachineCourse(String article, String id, Task task) {
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+        if (task == NETWORK) {
+            for (var pos : List.of(POS.east(),POS.west())) {
+                level.setBlockAndUpdate(pos,Blocks.BARREL.defaultBlockState());
+                com.jdte.common.blocks.GooCoating.paint(level.getChunkAt(pos),List.of(pos),false);
+            }
+        }
         if (task == CELL) level.setBlockAndUpdate(POS.east(), JDTEBlocks.MINERAL_EXTRACTOR.get().defaultBlockState());
 
     }
@@ -127,7 +135,7 @@ public record MachineCourse(String article, String id, Task task) {
     /** Scene supplies are loaded once, after normal multiblock placement. */
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
-        if (task != SOLAR && task != CELL && !card()) {
+        if (task != NETWORK && task != SOLAR && task != CELL && !card()) {
             var power = id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
         }
@@ -155,12 +163,31 @@ public record MachineCourse(String article, String id, Task task) {
         return false;
     }
 
+    public boolean filtered(ServerLevel level) {
+        return level.getBlockEntity(POS) instanceof GooControllerBE controller
+                && controller.wires().stream().anyMatch(w -> w.from().equals(POS.east()) && w.to().equals(POS.west())
+                && w.filter().exactOnly() && w.filter().rules().size() == 1 && w.filter().accepts(Items.APPLE));
+    }
+
+    public void stock(ServerLevel level) {
+        if (level.getBlockEntity(POS.east()) instanceof net.minecraft.world.Container source) {
+            source.setItem(0,new ItemStack(Items.APPLE,8));
+            source.setItem(1,new ItemStack(Items.COBBLESTONE,8));
+            source.setChanged();
+        }
+    }
+
     public boolean matches(ServerPlayer player) {
         var be = player.serverLevel().getBlockEntity(POS);
         if (be == null || !be.getBlockState().is(block())) return false;
         if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
             return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
         return switch (be) {
+            case GooControllerBE core -> filtered(player.serverLevel())
+                    && player.serverLevel().getBlockEntity(POS.east()) instanceof net.minecraft.world.Container source
+                    && player.serverLevel().getBlockEntity(POS.west()) instanceof net.minecraft.world.Container destination
+                    && source.countItem(Items.COBBLESTONE) == 8 && destination.countItem(Items.APPLE) == 8
+                    && destination.countItem(Items.COBBLESTONE) == 0;
             case MineralExtractorBE extractor -> extractor.getMachineHandler().getStackInSlot(0).has(JDTEDataComponents.MINERAL_SURVEY.get())
                     && extractor.isSurveySource() && contains(extractor.getMachineHandler(),extractor.outputStartSlot(),null);
             case FluidMixerBE mixer -> mixer.outputTank.getFluidAmount() >= 1000 &&

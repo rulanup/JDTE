@@ -28,6 +28,7 @@ public final class WorkshopManager {
         boolean leaving;
         boolean verified;
         boolean supplied;
+        boolean stocked;
         final MachineCourse machine;
 
         Visit(Request request, WorkshopDimension room, WorkshopReturn home) {
@@ -212,6 +213,10 @@ public final class WorkshopManager {
                 if (!visit.supplied) {
                     visit.machine.supply(level);
                     visit.supplied = true;
+                }
+                if (visit.machine.task() == MachineCourse.Task.NETWORK && !visit.stocked && visit.machine.filtered(level)) {
+                    visit.machine.stock(level);
+                    visit.stocked = true;
                 }
                 if (visit.machine.matches(player)) {
                     visit.verified = true;
