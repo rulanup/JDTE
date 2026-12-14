@@ -1,9 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "#side",
-    "top": "minecraft:block/farmland",
-    "side": "minecraft:block/dirt"
+    "particle": "#side"
   },
   "elements": [
     {
@@ -18,82 +16,34 @@
         16
       ],
       "faces": {
+        "up": {
+          "texture": "#top",
+          "tintindex": 0
+        },
         "down": {
-          "texture": "minecraft:block/dirt",
+          "texture": "#side",
+          "tintindex": 0,
           "cullface": "down"
         },
-        "up": {
-          "texture": "#top"
-        },
-        "north": {
-          "texture": "minecraft:block/dirt",
-          "cullface": "north"
-        },
-        "south": {
-          "texture": "minecraft:block/dirt",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "minecraft:block/dirt",
-          "cullface": "west"
-        },
-        "east": {
-          "texture": "minecraft:block/dirt",
-          "cullface": "east"
-        }
-      }
-    },
-    {
-      "from": [
-        -0.01,
-        11,
-        -0.01
-      ],
-      "to": [
-        16.01,
-        14,
-        16.01
-      ],
-      "faces": {
         "north": {
           "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            7
-          ],
+          "tintindex": 0,
           "cullface": "north"
         },
         "south": {
           "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            7
-          ],
+          "tintindex": 0,
           "cullface": "south"
-        },
-        "east": {
-          "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            7
-          ],
-          "cullface": "east"
         },
         "west": {
           "texture": "#side",
-          "uv": [
-            0,
-            4,
-            16,
-            7
-          ],
+          "tintindex": 0,
           "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "tintindex": 0,
+          "cullface": "east"
         }
       }
     }

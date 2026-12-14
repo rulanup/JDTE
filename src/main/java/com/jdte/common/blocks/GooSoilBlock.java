@@ -26,6 +26,15 @@ public final class GooSoilBlock extends FarmBlock {
         registerDefaultState(defaultBlockState().setValue(MOISTURE, MAX_MOISTURE));
     }
 
+    public int tint() {
+        return switch (tier) {
+            case 1 -> 0xffe2ffc4;
+            case 2 -> 0xffffab91;
+            case 3 -> 0xffbabaff;
+            default -> 0xffd199ff;
+        };
+    }
+
     private static boolean isCrop(BlockState plant) {
         return plant.getBlock() instanceof CropBlock || plant.is(BlockTags.CROPS);
     }

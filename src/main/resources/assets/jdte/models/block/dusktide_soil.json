@@ -1,7 +1,7 @@
 {
   "parent": "jdte:block/template_goo_soil",
   "textures": {
-    "top": "jdte:block/dusktide_goo_top",
-    "side": "jdte:block/dusktide_goo_side"
+    "side": "justdirethings:block/goosoilside_tier4",
+    "top": "justdirethings:block/goofarmland_tier4_moist"
   }
 }

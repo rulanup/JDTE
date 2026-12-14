@@ -47,8 +47,14 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class JDTEClientSetup {
+    private static java.util.List<com.jdte.common.blocks.GooSoilBlock> soils() {
+        return java.util.List.of(com.jdte.setup.JDTEBlocks.ROCKMARROW_SOIL.get(), com.jdte.setup.JDTEBlocks.EMBERCALYX_SOIL.get(),
+                com.jdte.setup.JDTEBlocks.STARPENDANT_SOIL.get(), com.jdte.setup.JDTEBlocks.DUSKTIDE_SOIL.get());
+    }
+
     @SubscribeEvent
     public static void registerMineralBlockColors(RegisterColorHandlersEvent.Block event) {
+        for (var soil : soils()) event.register((state, level, pos, tint) -> soil.tint(), soil);
         MineralGrowthColors.registerBlocks(event);
         BioGrowthColors.registerBlocks(event);
         SampledStairsModel.registerBlockColor(event);
@@ -59,6 +65,7 @@ public class JDTEClientSetup {
         var bucketColor = new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors();
         for (var goo : com.jdte.common.fluid.GooFluid.values()) event.register(bucketColor, goo.bucket.get());
         for (var fuel : com.jdte.setup.JDTEFluids.FUELS) event.register(bucketColor, fuel.bucket.get());
+        for (var soil : soils()) event.register((stack, tint) -> soil.tint(), soil);
         MineralGrowthColors.registerItems(event);
         BioGrowthColors.registerItems(event);
         SampledStairsModel.registerItemColor(event);
