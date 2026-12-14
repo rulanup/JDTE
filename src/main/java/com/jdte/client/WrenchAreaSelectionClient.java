@@ -192,6 +192,16 @@ public final class WrenchAreaSelectionClient {
         event.getGuiGraphics().drawCenteredString(minecraft.font, text, x, y, 0x55FF55);
     }
 
+    /** Keep the visitor's own selection separate from the temporary classroom. */
+    public static Runnable beginLesson() {
+        BlockPos oldFirst = firstCorner, oldSecond = secondCorner;
+        clearSelection();
+        return () -> {
+            firstCorner = oldFirst;
+            secondCorner = oldSecond;
+        };
+    }
+
     public static void clearSelection() {
         firstCorner = null;
         secondCorner = null;

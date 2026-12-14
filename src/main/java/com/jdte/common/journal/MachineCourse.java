@@ -27,7 +27,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        INSTALL }
+        INSTALL, WRENCH }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
@@ -44,6 +44,7 @@ public record MachineCourse(String article, String id, Task task) {
         add("player-clone", STATION, "clone_chamber clone_life_support");
         add("life-breeder", FEED, "life_breeder");
         add("bio-factory", SPECIMEN, "bio_factory");
+        add("eclipsealloy-wrench", WRENCH, "advanced_item_collector");
         add("upgrades", INSTALL, "advanced_time_accelerator");
     }
 
@@ -69,6 +70,7 @@ public record MachineCourse(String article, String id, Task task) {
             case LOOT -> Items.ZOMBIE_SPAWN_EGG;
             case SPECIMEN -> Items.COW_SPAWN_EGG;
             case FEED -> Items.WHEAT;
+            case WRENCH -> JDTEItems.ECLIPSEALLOY_WRENCH.get();
             case INSTALL -> JDTEItems.RANGE_UPGRADE.get();
             default -> Items.AIR;
         };
@@ -78,11 +80,18 @@ public record MachineCourse(String article, String id, Task task) {
 
     public int inputs() { return task == GEL ? 3 : material(0) == Items.AIR ? 0 : 1; }
 
+    public static final BlockPos FIRST_CORNER = POS.east().north().below();
+    public static final BlockPos SECOND_CORNER = POS.west().north(2).below();
+
     public void build(ServerLevel level) {
         for (int x=-6; x<=6; x++) for (int z=-7; z<=5; z++) {
             var floor = x == 0 && z == 0 ? Blocks.WAXED_CUT_COPPER
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        if (task == WRENCH) {
+            level.setBlockAndUpdate(FIRST_CORNER, Blocks.GOLD_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(SECOND_CORNER, Blocks.EMERALD_BLOCK.defaultBlockState());
         }
         if (task == NETWORK) {
             for (var pos : List.of(POS.east(),POS.west())) {
@@ -177,6 +186,11 @@ public record MachineCourse(String article, String id, Task task) {
         if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
             return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
         return switch (be) {
+            case AdvancedItemCollectorBE collector -> {
+                var area = collector.getAreaAffectingData();
+                yield area.xRadius == 1 && area.yRadius == 0 && area.zRadius == .5
+                        && area.xOffset == 0 && area.yOffset == -1 && area.zOffset == -2;
+            }
             case GooControllerBE core -> filtered(player.serverLevel())
                     && player.serverLevel().getBlockEntity(POS.east()) instanceof net.minecraft.world.Container source
                     && player.serverLevel().getBlockEntity(POS.west()) instanceof net.minecraft.world.Container destination

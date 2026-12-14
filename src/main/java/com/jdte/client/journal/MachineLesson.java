@@ -18,9 +18,10 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
+    private final Runnable restoreSelection;
     Phase phase = Phase.SELECT;
     int age, index;
     private AbstractContainerScreen<?> menu;
@@ -32,6 +33,11 @@ final class MachineLesson {
     MachineLesson(BrushLesson host, MachineCourse course) {
         this.course = course;
         this.host = host;
+        restoreSelection = course.task() == WRENCH ? com.jdte.client.WrenchAreaSelectionClient.beginLesson() : null;
+    }
+
+    void close() {
+        if (restoreSelection != null) restoreSelection.run();
     }
 
     String stage() { return phase.name() + "/" + index; }
@@ -50,6 +56,8 @@ final class MachineLesson {
 
     BlockPos target() {
         if (host.manual()) return host.mc.level.getBlockState(POS).is(course.block()) ? POS : POS.below();
+        if (phase == Phase.CORNER) return index == 0 ? MachineCourse.FIRST_CORNER
+                : index == 1 ? MachineCourse.SECOND_CORNER : POS;
         if (phase == Phase.SAMPLE) return POS.north().below();
         return phase == Phase.PLACE || phase == Phase.SELECT ? POS.below() : POS;
     }
@@ -87,7 +95,16 @@ final class MachineLesson {
             case PLACE -> {
                 if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
                     host.press(mc.options.keyUse,false);
-                    next(task == SURVEY ? Phase.SAMPLE : task == STATION ? Phase.FILL : Phase.EMPTY);
+                    next(task == WRENCH ? Phase.CORNER : task == SURVEY ? Phase.SAMPLE : task == STATION ? Phase.FILL : Phase.EMPTY);
+                }
+            }
+            case CORNER -> {
+                if (!mc.level.getBlockState(POS).is(course.block())) return;
+                if (inv.selected != 2) {
+                    if (age >= 15) host.press(mc.options.keyHotbarSlots[2],false);
+                } else if (player.getMainHandItem().is(course.material(0)) && aim(target())) {
+                    host.press(mc.options.keyAttack,false);
+                    next(++index == 3 ? Phase.CHECK : Phase.CORNER);
                 }
             }
             case SAMPLE, FILL -> {
@@ -209,6 +226,7 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                phase == Phase.CORNER ? JournalScreen.tr("live.corner."+index) :
                 phase == Phase.WIRE ? JournalScreen.tr("live.wire."+index) :
                 JournalScreen.tr("live.phase."+phase.name().toLowerCase(Locale.ROOT),
                         course.material(index).getDescription(),index+1);

@@ -131,6 +131,7 @@ final class BrushLesson {
             } else if (recordTick && connected()) trace.sample(this);
         }
         if (!stopped) return false;
+        if (machine != null) machine.close();
         mc.options.hideGui = hidden;
         mc.options.setCameraType(camera);
         return true;
