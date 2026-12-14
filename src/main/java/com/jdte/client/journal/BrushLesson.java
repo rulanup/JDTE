@@ -1,5 +1,7 @@
 package com.jdte.client.journal;
 
+import com.jdte.common.journal.BrushClassroom;
+
 import com.jdte.client.screens.GlowGooScreen;
 import com.jdte.common.items.GooBrushItem;
 import com.jdte.setup.JDTEDataComponents;
@@ -10,7 +12,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -22,7 +24,7 @@ import org.lwjgl.glfw.GLFW;
 final class BrushLesson {
     enum Step { READY, SELECT, AIM_AIR, OPEN, ADJUST, SYNC, FIRST, DIAGONAL, CHECK, BACK, FINISH, BAG, PICKUP, STORE, EXIT, DONE }
     private final Minecraft mc;
-    private final IntegratedServer server;
+    private final ClientPacketListener connection;
     private final LocalPlayer player;
     private final CameraType camera;
     private final BrushLessonInput input = new BrushLessonInput();
@@ -41,7 +43,7 @@ final class BrushLesson {
 
     BrushLesson(Minecraft mc) {
         this.mc = mc;
-        server = mc.getSingleplayerServer();
+        connection = mc.getConnection();
         player = mc.player;
         hidden = mc.options.hideGui;
         mc.options.hideGui = false;
@@ -50,7 +52,7 @@ final class BrushLesson {
     }
 
     private boolean connected() {
-        return mc.getSingleplayerServer() == server && !server.isPublished() && player == mc.player
+        return mc.getConnection() == connection && player == mc.player
                 && player.level() == mc.level && player.isAlive() && mc.getConnection() != null;
     }
 
@@ -86,17 +88,8 @@ final class BrushLesson {
                 && b.getBlockPos().equals(pos) && b.getDirection() == Direction.NORTH;
     }
 
-    private void verify() {
-        server.execute(() -> {
-            if (server.isStopped() || server.isPublished()) return;
-            boolean ok = BrushClassroom.matches(server.overworld());
-            mc.execute(() -> {
-                if (!stopped && connected()) {
-                    verified = ok;
-                    LogUtils.getLogger().info("Brush classroom server check: {}", ok);
-                }
-            });
-        });
+    void verified() {
+        verified = true;
     }
 
     void tick() {
@@ -183,8 +176,7 @@ final class BrushLesson {
                 }
             }
             case CHECK -> {
-                if (start == null && !verified && age % 10 == 0) verify();
-                if (verified && age >= 27) next(Step.BACK);
+                if (start == null && verified && age >= 27) next(Step.BACK);
             }
             case BACK -> {
                 input.look(player,BrushClassroom.WALL.above(),age,23);

@@ -1,6 +1,7 @@
 package com.jdte.common.network;
 
 import com.jdte.JDTE;
+import com.jdte.common.network.data.WorkshopPayload;
 import com.jdte.common.network.data.AdvancedEnergyTransmitterPayload;
 import com.jdte.common.network.data.AdvancedEnergyTransmitterBindingPayload;
 import com.jdte.common.network.data.AdvancedUpgradeStorageActionPayload;
@@ -91,6 +92,12 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class JDTEPacketHandler {
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(JDTE.MODID);
+        registrar.playBidirectional(WorkshopPayload.TYPE, WorkshopPayload.CODEC, (packet, context) ->
+                context.enqueueWork(() -> {
+                    if (context.flow().isClientbound()) com.jdte.client.journal.ClassroomEvents.receive(packet);
+                    else if (context.player() instanceof net.minecraft.server.level.ServerPlayer player)
+                        com.jdte.common.manager.WorkshopManager.request(player, packet);
+                }));
         registrar.playToServer(GooNetworkPayload.Nodes.TYPE, GooNetworkPayload.Nodes.CODEC, GooNetworkPayload.Nodes::handle);
         registrar.playToServer(GooNetworkPayload.Connect.TYPE, GooNetworkPayload.Connect.CODEC, GooNetworkPayload.Connect::handle);
         registrar.playToServer(GooNetworkPayload.Channel.TYPE, GooNetworkPayload.Channel.CODEC, GooNetworkPayload.Channel::handle);

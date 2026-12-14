@@ -123,6 +123,8 @@ public final class GooBrushItem extends Item {
         for (var entry : batches.entrySet()) total += glow
                 ? GlowCoating.paint(entry.getKey(), entry.getValue(), erase ? 0 : brightness)
                 : GooCoating.paint(entry.getKey(), entry.getValue(), erase);
+        if (glow && total > 0 && player instanceof net.minecraft.server.level.ServerPlayer owner)
+            com.jdte.common.manager.WorkshopManager.painted(owner);
         return total;
     }
 

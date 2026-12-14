@@ -83,10 +83,6 @@ neoForge {
             jvmArgument "-Xmx${clientHeap}"
             jvmArgument "-XX:ActiveProcessorCount=${Math.min(8, Runtime.runtime.availableProcessors())}"
             programArguments.addAll '--username', 'JDTEDev'
-            if (providers.gradleProperty('jdteLesson').isPresent()) {
-                gameDirectory = file('build/jdte-lesson')
-                systemProperty 'jdte.lesson.launch', 'glow'
-            }
             sourceSet = sourceSets.clientRuntime
         }
 

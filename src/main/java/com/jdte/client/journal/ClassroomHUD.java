@@ -1,5 +1,7 @@
 package com.jdte.client.journal;
 
+import com.jdte.common.journal.BrushClassroom;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;

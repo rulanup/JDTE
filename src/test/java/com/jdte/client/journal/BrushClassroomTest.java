@@ -1,23 +1,11 @@
 package com.jdte.client.journal;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import com.jdte.common.journal.BrushClassroom;
 
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BrushClassroomTest {
-    @Test void ordinarySaveIsNeverAClassroom(@TempDir Path root) throws Exception {
-        var folder = root.resolve(BrushClassroom.SAVE);
-        assertFalse(ClassroomEvents.owned(folder));
-        Files.createDirectory(folder);
-        Files.createFile(folder.resolve("level.dat"));
-        assertFalse(ClassroomEvents.owned(folder));
-        Files.createFile(folder.resolve("jdte-brush-classroom-v1"));
-        assertTrue(ClassroomEvents.owned(folder));
-    }
-
     @Test void cameraAndPointerEaseWaitAndStopAtTheirTargets() {
         assertEquals(0f, BrushLessonInput.ease(-10f / 48));
         assertEquals(1f, BrushLessonInput.ease(83f / 48));
