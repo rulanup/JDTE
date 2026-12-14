@@ -553,6 +553,7 @@
   "jdte.journal.chapters": "章 节 索 引",
   "jdte.journal.intro": "从一团凝胶开始，搭起你的第一座工厂。",
   "jdte.journal.lookup": "按住 [%s] 查阅凝胶工程手记",
+  "jdte.journal.topic": "相关专题 · %s →",
   "jdte.journal.tip": "翻开右侧标签，挑一件想做的事。",
   "jdte.journal.chapter.0": "初识凝胶",
   "jdte.journal.copy": "复制",

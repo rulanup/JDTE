@@ -25,6 +25,8 @@ public final class JournalScreen extends Screen {
     private float scale;
     private boolean single;
     private int chapter = -1;
+    private int contentsPage;
+    private static final int ROWS = 9;
     private JournalLibrary library;
     private JournalLibrary.Article article;
     private JournalLayout layout;
@@ -226,6 +228,7 @@ public final class JournalScreen extends Screen {
         if (next < -1 || next >= COLORS.length) return;
         show(Panel.READ);
         turn(Integer.compare(next, chapter));
+        contentsPage = next == chapter && article != null ? Math.max(0,library.chapters.get(chapter).indexOf(article)/ROWS) : 0;
         chapter = next;
         article = null;
         page = 0;
@@ -236,9 +239,14 @@ public final class JournalScreen extends Screen {
         if (next == null) return;
         if (panel != Panel.READ) show(Panel.READ);
         article = next;
-        scene = JournalScene.forPage(id,next.icon());
+        String topic = library.topics.get(id);
+        String item = next.icon().substring(next.icon().indexOf(':')+1);
+        String preview = topic != null && (item.equals("large_mineral_extractor")
+                || item.equals("large_greenhouse") || item.equals("life_synthesis_vat")) ? topic : id;
+        scene = JournalScene.forPage(preview,next.icon());
         machines = com.jdte.common.journal.MachineCourse.all().stream()
-                .filter(course -> course.article().equals(id) && course.enabled()).toList();
+                .filter(course -> (topic == null ? course.article().equals(id) : course.id().equals(item))
+                        && course.enabled()).toList();
         rotating = false;
         chapter = next.chapter();
         layout = new JournalLayout(font, next);
@@ -256,7 +264,7 @@ public final class JournalScreen extends Screen {
         }
         if (article == null) {
             if (chapter >= 0 && sign > 0 && !library.chapters.get(chapter).isEmpty()) {
-                read(library.chapters.get(chapter).getFirst().id(), 0);
+                read(library.chapters.get(chapter).get(contentsPage*ROWS).id(), 0);
             } else visit(chapter + sign);
             return;
         }
@@ -330,7 +338,11 @@ public final class JournalScreen extends Screen {
         label(g, "0" + (chapter + 1) + "   " + tr("chapter." + chapter), x, 21, RED);
         g.fill(x, 34, x + 191, 35, 0xffc5ae87);
         int y = 42;
-        for (var entry : library.chapters.get(chapter)) {
+        var entries = library.chapters.get(chapter);
+        int last = Math.max(0, (entries.size()-1)/ROWS);
+        contentsPage = Math.clamp(contentsPage,0,last);
+        for (int i=contentsPage*ROWS; i<Math.min(entries.size(),(contentsPage+1)*ROWS);i++) {
+            var entry = entries.get(i);
             boolean over = hit(x, y - 1, 192, 19, () -> read(entry.id(), 0));
             if (over) g.fill(x, y - 1, x + 192, y + 17, 0x60f3c459);
             g.renderItem(JournalLayout.item(entry.icon()), x, y);
@@ -339,6 +351,13 @@ public final class JournalScreen extends Screen {
             label(g, fit(entry.title(), done ? 143 : 163), x + 22, y + 4, over ? RED : INK);
             if (done) image(g, "completed", x+172, y-1, 18, 18, 128,128);
             y += 20;
+        }
+        if (last > 0) {
+            centered(g,(contentsPage+1)+" / "+(last+1),x+95,227,FADED);
+            if (contentsPage > 0 && hit(x,220,60,20,() -> contentsPage--)) g.fill(x,220,x+60,240,0x50f8c962);
+            if (contentsPage < last && hit(x+130,220,60,20,() -> contentsPage++)) g.fill(x+130,220,x+190,240,0x50f8c962);
+            if (contentsPage > 0) centered(g,"◀",x+28,227,INK);
+            if (contentsPage < last) centered(g,"▶",x+160,227,INK);
         }
     }
 
@@ -510,6 +529,14 @@ public final class JournalScreen extends Screen {
             centered(g,tr("live.shared"),x+95,207,0xffffe7a9);
         }
         int y = 157;
+        String topic = library.topics.get(article.id());
+        if (topic != null) {
+            var target = library.articles.get(topic);
+            boolean hover = hit(x,y,190,19,() -> read(topic,0));
+            g.fill(x,y,x+190,y+19,hover ? 0x66edbd60 : 0x307bb7bd);
+            centered(g,fit(tr("topic",target.title()),184),x+95,y+6,INK);
+            return;
+        }
         jumpButton(g, tr("details") + "  →", x, y, 190, 2);
 
         int dx = 0;
@@ -643,7 +670,9 @@ public final class JournalScreen extends Screen {
 
     @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
         if (panel == Panel.EDIT) return editor.mouseScrolled(x, y, dx, dy);
-        if (dy != 0) step(dy < 0 ? 1 : -1);
+        if (dy != 0 && panel == Panel.READ && article == null && chapter >= 0 && library.chapters.get(chapter).size() > ROWS)
+            contentsPage = Math.clamp(contentsPage+(dy < 0 ? 1 : -1),0,(library.chapters.get(chapter).size()-1)/ROWS);
+        else if (dy != 0) step(dy < 0 ? 1 : -1);
         return true;
     }
 

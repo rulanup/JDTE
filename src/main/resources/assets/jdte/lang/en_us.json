@@ -553,6 +553,7 @@
   "jdte.journal.chapters": "CHAPTERS",
   "jdte.journal.intro": "Grow your first factory from a blob of goo.",
   "jdte.journal.lookup": "Hold [%s] to read the Engineering Journal",
+  "jdte.journal.topic": "Topic · %s →",
   "jdte.journal.tip": "Pick a chapter to get started.",
   "jdte.journal.chapter.0": "Getting started",
   "jdte.journal.copy": "Copy",

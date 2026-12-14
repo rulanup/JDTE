@@ -29,6 +29,13 @@ final class JournalLayout {
     JournalLayout(Font font, JournalLibrary.Article article) {
         this.font = font;
         next();
+        if (JournalLibrary.get().topics.containsKey(article.id())) {
+            illustrated = true;
+            add(Kind.FIGURE,article.title(),article.icon(),item(article.icon()),29);
+            wrap(Kind.TEXT,article.body(),"");
+            next();
+            return;
+        }
         var steps = JournalLibrary.get().steps.get(article.id());
         if (steps != null) {
             illustrated = true;

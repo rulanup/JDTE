@@ -19,6 +19,7 @@ final class JournalLibrary {
     final Map<String, List<Step>> steps = new HashMap<>();
     final Map<String, Article> articles = new LinkedHashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
+    final Map<String, String> topics = new HashMap<>();
     final Map<String, String> byItem = new HashMap<>();
     final List<List<Article>> chapters = new ArrayList<>();
     private static JournalLibrary cached;
@@ -96,18 +97,48 @@ final class JournalLibrary {
         } catch (IOException | RuntimeException ex) {
             LogUtils.getLogger().warn("Cannot load journal chapters", ex);
         }
+        try {
+            var entries = JsonParser.parseString(read(resources, JDTE.id("journal/items.json"))).getAsJsonObject();
+            for (var row : entries.entrySet()) {
+                try {
+                    String name = row.getKey();
+                    var data = row.getValue().getAsJsonObject();
+                    var topic = Objects.requireNonNull(articles.get(data.get("topic").getAsString()));
+                    String icon = JDTE.id(name).toString();
+                    var stack = JournalLayout.item(icon);
+                    if (stack.isEmpty()) continue;
+                    String id = "item-" + name;
+                    String title = stack.getHoverName().getString();
+                    String zh = data.get("zh").getAsString(), en = data.get("en").getAsString();
+                    var entry = new Article(id,title,icon,topic.chapter(),List.of(icon),chinese ? zh : en,
+                            (name + " " + zh + " " + en).toLowerCase(Locale.ROOT));
+                    articles.put(id,entry);
+                    chapters.get(entry.chapter()).add(entry);
+                    topics.put(id,topic.id());
+                    byItem.put(icon,id);
+                } catch (RuntimeException ex) {
+                    LogUtils.getLogger().warn("Invalid journal entry {}",row.getKey(),ex);
+                }
+            }
+        } catch (IOException | RuntimeException ex) {
+            LogUtils.getLogger().warn("Cannot load item pages",ex);
+        }
     }
 
     List<Article> search(String query) {
         String q = query.strip().toLowerCase(Locale.ROOT);
         var result = new ArrayList<Article>();
+        var exact = new ArrayList<Article>();
         var others = new ArrayList<Article>();
         for (var entry : articles.values()) {
-            if (q.isEmpty() || entry.title().toLowerCase(Locale.ROOT).contains(q)
+            if (topics.containsKey(entry.id()) && (entry.title().equalsIgnoreCase(q)
+                    || entry.icon().equals(q) || entry.icon().equals("jdte:"+q))) exact.add(entry);
+            else if (q.isEmpty() || entry.title().toLowerCase(Locale.ROOT).contains(q)
                     || aliases.getOrDefault(entry.id(), "").contains(q) || entry.items().contains(q)) result.add(entry);
             else if (entry.keywords().contains(q) || steps.getOrDefault(entry.id(), List.of()).stream()
                     .anyMatch(s -> s.text().toLowerCase(Locale.ROOT).contains(q))) others.add(entry);
         }
+        result.addAll(0,exact);
         result.addAll(others);
         return result;
     }
