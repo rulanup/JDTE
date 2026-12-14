@@ -60,7 +60,8 @@ public final class WorkshopGameTests {
                 .thenExecute(() -> {
                     helper.assertTrue(p.level().getBlockState(BrushClassroom.WALL).is(machine.block()), "Missing controller");
                     helper.assertTrue(!machine.matches(p) && p.getInventory().getItem(1).isEmpty()
-                            && p.getInventory().getItem(2).is(Items.WHEAT_SEEDS), "Checkpoint contains completed work");
+                            && p.level().getBlockEntity(BrushClassroom.WALL.west(2)) instanceof net.minecraft.world.Container input
+                            && input.countItem(Items.WHEAT_SEEDS) == 8, "Checkpoint contains completed work");
                     WorkshopManager.request(p, new WorkshopPayload(15,WorkshopPayload.LEAVE));
                 }).thenWaitUntil(() -> helper.assertTrue(p.serverLevel() == home, "Did not leave checkpoint"))
                 .thenExecute(() -> remove(p)).thenSucceed();

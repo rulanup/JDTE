@@ -2,6 +2,7 @@ package com.jdte.common.journal;
 
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.*;
+import com.jdte.common.autoioconfig.AutoIoConfigHelper;
 import com.jdte.common.content.JDTEContentControl;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEBlocks;
@@ -27,7 +28,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        INSTALL, WRENCH }
+        INSTALL, WRENCH, HARVEST }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
@@ -36,7 +37,7 @@ public record MachineCourse(String article, String id, Task task) {
         add("mineral-extractor", SURVEY, "mineral_extractor large_mineral_extractor");
         add("fluid-mixer", MIX, "advanced_fluid_mixer extended_fluid_mixer");
         add("greenhouse", GROW, "greenhouse");
-        add("large-greenhouse", GROW, "large_greenhouse");
+        add("large-greenhouse", HARVEST, "large_greenhouse");
         add("gel-generator", GEL, "extended_gel_generator");
         add("loot-fabricator", LOOT, "loot_fabricator");
         add("creative-energy-cell", CELL, "creative_energy_cell");
@@ -89,6 +90,12 @@ public record MachineCourse(String article, String id, Task task) {
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+        if (task == HARVEST) {
+            level.setBlockAndUpdate(POS.west(2), Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(POS.east(2), Blocks.BARREL.defaultBlockState());
+            if (level.getBlockEntity(POS.west(2)) instanceof net.minecraft.world.Container input)
+                input.setItem(0, new ItemStack(Items.WHEAT_SEEDS, 8));
+        }
         if (task == WRENCH) {
             level.setBlockAndUpdate(FIRST_CORNER, Blocks.GOLD_BLOCK.defaultBlockState());
             level.setBlockAndUpdate(SECOND_CORNER, Blocks.EMERALD_BLOCK.defaultBlockState());
@@ -139,7 +146,7 @@ public record MachineCourse(String article, String id, Task task) {
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
         if (task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
-            var power = id.startsWith("large_") ? POS.east(2) : POS.east();
+            var power = task == HARVEST ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
         }
         if (machine instanceof FluidMixerBE mixer)
@@ -201,7 +208,11 @@ public record MachineCourse(String article, String id, Task task) {
             case FluidMixerBE mixer -> mixer.outputTank.getFluidAmount() >= 1000 &&
                     mixer.outputTank.getFluid().is(BuiltInRegistries.FLUID.get(JDTE.id("glow_goo_fluid_source")));
             case GreenhouseBE farm -> contains(farm.getMachineHandler(),GreenhouseBE.OUTPUT_START_SLOT,null);
-            case LargeGreenhouseBE farm -> contains(farm.getMachineHandler(),LargeGreenhouseBE.OUTPUT_START_SLOT,null);
+            case LargeGreenhouseBE farm -> AutoIoConfigHelper.getInputMask(farm) == (1 << 2)
+                    && AutoIoConfigHelper.getOutputMask(farm) == (1 << 3)
+                    && farm.getMachineHandler().getStackInSlot(0).is(Items.WHEAT_SEEDS)
+                    && player.serverLevel().getBlockEntity(POS.east(2)) instanceof net.minecraft.world.Container barrel
+                    && barrel.countItem(Items.WHEAT) > 0;
             case GelGeneratorBE gel -> contains(gel.getMachineHandler(),gel.outputStart(),JDTEBlocks.MINERAL_MOTHER_ROCK.get().asItem());
             case LootFabricatorBE loot -> contains(loot.getMachineHandler(),LootFabricatorBE.INPUT_SLOTS,null);
             case CreativeEnergyCellBE cell -> cell.isInstantTransfer() && cell.isIgnoreTransferLimit();

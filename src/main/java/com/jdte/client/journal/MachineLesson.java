@@ -14,11 +14,12 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import java.util.Locale;
+import static com.jdte.client.screens.util.AutoIoConfigPanelHelper.*;
 import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, ROUTE, BARREL, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     private final Runnable restoreSelection;
@@ -56,6 +57,7 @@ final class MachineLesson {
 
     BlockPos target() {
         if (host.manual()) return host.mc.level.getBlockState(POS).is(course.block()) ? POS : POS.below();
+        if (phase == Phase.BARREL) return POS.east(2);
         if (phase == Phase.CORNER) return index == 0 ? MachineCourse.FIRST_CORNER
                 : index == 1 ? MachineCourse.SECOND_CORNER : POS;
         if (phase == Phase.SAMPLE) return POS.north().below();
@@ -66,7 +68,7 @@ final class MachineLesson {
         var mc = host.mc;
         host.input.look(mc.player,pos,age,26);
         return age >= 42 && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                && hit.getBlockPos().equals(pos) && (pos.equals(POS) || hit.getDirection() == Direction.UP);
+                && hit.getBlockPos().equals(pos) && (pos.getY() == POS.getY() || hit.getDirection() == Direction.UP);
     }
 
     private void fail() {
@@ -83,7 +85,7 @@ final class MachineLesson {
         age += count;
         host.keyAge++;
         if (age > 600 || mc.getOverlay() != null || !mc.options.getCameraType().isFirstPerson()
-                || mc.screen != null && mc.screen != menu && mc.screen != console && !(phase == Phase.WIRE && mc.screen instanceof com.jdte.client.screens.GooFilterScreen) && phase != Phase.OPEN
+                || mc.screen != null && mc.screen != menu && mc.screen != console && !(phase == Phase.WIRE && mc.screen instanceof com.jdte.client.screens.GooFilterScreen) && phase != Phase.OPEN && phase != Phase.BARREL
                 || menu != null && mc.screen != menu) { fail(); return; }
         switch (phase) {
             case SELECT -> {
@@ -132,7 +134,7 @@ final class MachineLesson {
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
-                    next(task == CELL ? Phase.SWITCH : Phase.PICK);
+                    next(task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
                 } else if (mc.screen != null) fail();
                 else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
                     openRequested = true;
@@ -171,10 +173,45 @@ final class MachineLesson {
                     next(++index == 2 ? Phase.CHECK : Phase.SWITCH);
                 }
             }
+            case ROUTE -> {
+                if (!(menu instanceof com.jdte.client.MachineScreenAreaProvider provider)) { fail(); return; }
+                var regions = provider.jdte$getAutoIoConfigExtraAreas();
+                if (regions.isEmpty() || index > 0 && regions.size() < 2) return;
+                var rect = regions.getFirst();
+                int x = rect.getX(), y = rect.getY();
+                if (index > 0) {
+                    var panel = regions.get(1);
+                    int side = index <= 3 ? SIDE_EAST : SIDE_WEST;
+                    x = getSideX(panel.getX(),side);
+                    y = getSideY(panel.getY(),side);
+                }
+                pointer.move(x,y,BUTTON_SIZE,BUTTON_SIZE,Math.max(1,age-6),20);
+                if (age >= 40 && pointer.settled()) {
+                    pointer.click();
+                    next(++index == 6 ? Phase.CHECK : Phase.ROUTE);
+                }
+            }
+            case BARREL -> {
+                if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen screen) {
+                    menu = screen;
+                    pointer.enter(menu);
+                    next(Phase.DONE);
+                } else if (!openRequested && aim(target())) {
+                    host.press(mc.options.keyUse,false);
+                    openRequested = true;
+                }
+            }
             case WIRE -> wire();
             case CHECK -> {
                 pointer.clickAge++;
-                if (host.verified && age >= 50) next(Phase.DONE);
+                if (host.verified && age >= 50) {
+                    if (task == HARVEST) {
+                        menu.onClose();
+                        pointer.screen = menu = null;
+                        openRequested = false;
+                        next(Phase.BARREL);
+                    } else next(Phase.DONE);
+                }
             }
             case DONE -> {
                 if (age >= 60) {
@@ -226,6 +263,7 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
+                phase == Phase.ROUTE ? JournalScreen.tr("live.route."+index) :
                 phase == Phase.CORNER ? JournalScreen.tr("live.corner."+index) :
                 phase == Phase.WIRE ? JournalScreen.tr("live.wire."+index) :
                 JournalScreen.tr("live.phase."+phase.name().toLowerCase(Locale.ROOT),

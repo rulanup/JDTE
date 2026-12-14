@@ -219,8 +219,8 @@ public abstract class BaseMachineScreenMixin extends AbstractContainerScreenMixi
         return List.copyOf(areas);
     }
 
-    @Unique
-    private List<Rect2i> jdte$getAutoIoConfigExtraAreas() {
+    @Override
+    public List<Rect2i> jdte$getAutoIoConfigExtraAreas() {
         if (!jdte$hasIoConfigTarget()) {
             return Collections.emptyList();
         }
