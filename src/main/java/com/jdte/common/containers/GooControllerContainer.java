@@ -40,6 +40,8 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     private int snapshots;
     private long nextSync;
     private long peak;
+    private Map<Integer,Long> rates=Map.of();
+    public long rate(int key) { return rates.getOrDefault(key,0L); }
     private Status status = Status.ONLINE;
 
     public GooControllerContainer(int id, Inventory inventory, RegistryFriendlyByteBuf data) {
@@ -192,9 +194,12 @@ public final class GooControllerContainer extends AbstractContainerMenu {
             if (full || !row.equals(devices.get(row.pos()))) changed.add(row);
         }
         long currentPeak = controller.peakPerTick();
-        if (!full && changed.isEmpty() && status == controller.status() && peak == currentPeak) return;
-        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed, full ? controller.wires() : List.of(),
-                full ? controller.removedNodes() : List.of());
+        var currentWires=full ? controller.wires() : wires;
+        var latest=controller.rates(currentWires);
+        boolean sendRates=full || !latest.equals(rates);
+        if (!full && !sendRates && changed.isEmpty() && status == controller.status() && peak == currentPeak) return;
+        var view = new View(containerId, controller.revision(), controller.status(), controller.size(), currentPeak, full, changed, full ? currentWires : List.of(),
+                full ? controller.removedNodes() : List.of(),sendRates?latest:null);
         receive(view);
         PacketDistributor.sendToPlayer(player, view);
     }
@@ -212,6 +217,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
         status = view.status();
         links = view.links();
         peak = view.peak();
-        if (view.full() || !view.rows().isEmpty()) updates++;
+        if (view.rates()!=null) rates=view.rates();
+        if (view.full() || !view.rows().isEmpty() || view.rates()!=null) updates++;
     }
 }

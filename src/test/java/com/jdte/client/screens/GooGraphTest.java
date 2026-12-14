@@ -31,6 +31,24 @@ final class GooGraphTest {
         assertEquals(5,graph.arrange(true).values().stream().map(p->p.x).distinct().count());
     }
 
+    @Test void largeGraphRemainsBounded() {
+        var rows=new java.util.ArrayList<GooControllerBE.Row>();
+        var wires=new java.util.ArrayList<GooWire>();
+        for (int i=0;i<1024;i++) {
+            rows.add(row(i));
+            wires.add(wire(i,(i+1)%1024));
+            wires.add(wire(i,(i+32)%1024));
+        }
+        var graph=new GooGraph(rows,wires);
+        var map=graph.arrange(false);
+        var index=new GooGraph.Obstacles(map.values());
+        for (var wire:wires) {
+            var path=GooGraph.route(map.get(wire.from()),map.get(wire.to()),index,0);
+            assertTrue(path.points().size()<=6);
+        }
+        assertEquals(1024,graph.walk(Set.of(BlockPos.ZERO),true).size());
+    }
+
     @Test void detourAvoidsIntermediateDevice() {
         var a=new GooGraph.Point(-176,0);
         var b=new GooGraph.Point(176,0);

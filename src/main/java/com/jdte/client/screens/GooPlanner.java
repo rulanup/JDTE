@@ -41,6 +41,7 @@ final class GooPlanner {
     static final class Index {
         private final Map<Key,List<Step>> recipes=new HashMap<>();
         final RecipeManager manager;
+        final int generation=GooPlanScreen.generation();
         Index(Level level) {
             manager=level.getRecipeManager();
             boolean mek=ModList.get().isLoaded("mekanism");

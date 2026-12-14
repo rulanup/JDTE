@@ -50,6 +50,8 @@ public record GooProfile(int known, int inputs, int outputs, List<Material> samp
         boolean mek = ModList.get().isLoaded("mekanism");
         for (var medium : Medium.values()) {
             int mask = medium.faces(faces);
+            Object previous=null;
+            int previousBit=0;
             for (var side : FACES) {
                 int bit = 1 << side.ordinal();
                 if ((mask & bit) == 0) continue;
@@ -68,6 +70,9 @@ public record GooProfile(int known, int inputs, int outputs, List<Material> samp
                 if (medium == Medium.ITEM) {
                     var items = level.getCapability(Capabilities.ItemHandler.BLOCK,pos,side);
                     if (items == null) continue;
+                    if (items==previous) { reuse(materials,medium,previousBit,bit); continue; }
+                    previous=items;
+                    previousBit=bit;
                     for (int i=0;i<Math.min(items.getSlots(),8);i++) {
                         var stack = items.getStackInSlot(i);
                         if (!stack.isEmpty() && !items.extractItem(i,1,true).isEmpty())
@@ -76,6 +81,9 @@ public record GooProfile(int known, int inputs, int outputs, List<Material> samp
                 } else if (medium == Medium.FLUID) {
                     var fluids = level.getCapability(Capabilities.FluidHandler.BLOCK,pos,side);
                     if (fluids == null) continue;
+                    if (fluids==previous) { reuse(materials,medium,previousBit,bit); continue; }
+                    previous=fluids;
+                    previousBit=bit;
                     for (int i=0;i<Math.min(fluids.getTanks(),4);i++) {
                         var fluid = fluids.getFluidInTank(i);
                         if (!fluid.isEmpty() && !fluids.drain(fluid.copyWithAmount(1),
@@ -86,6 +94,15 @@ public record GooProfile(int known, int inputs, int outputs, List<Material> samp
             }
         }
         return new GooProfile(known,inputs,outputs,List.copyOf(materials));
+    }
+
+    // A barrel or tank commonly exposes the same handler for all six faces.
+    private static void reuse(List<Material> samples, Medium medium, int oldBit, int bit) {
+        for (int i=0;i<samples.size();i++) {
+            var sample=samples.get(i);
+            if (sample.medium==medium && (sample.sides & oldBit)!=0)
+                samples.set(i,new Material(medium,sample.id,sample.sides | bit));
+        }
     }
 
     public static void add(List<Material> list, Medium medium, ResourceLocation id, int bit) {

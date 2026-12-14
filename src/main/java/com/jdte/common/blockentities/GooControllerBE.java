@@ -308,6 +308,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final long[] traffic = new long[20];
     private int sample;
 
+    public Map<Integer,Long> rates(List<GooWire> visible) {
+        return router.traffic.snapshot(level.getGameTime(),visible);
+    }
+
     public long peakPerTick() {
         long peak = 0;
         for (long count : traffic) peak = Math.max(peak, count);
@@ -341,11 +345,11 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             int faces = device.faceMask;
             int activity = device.activity(now);
             var energy = device.route.energy().input();
-            if (sampleEnergy && device.route.logistics() && energy.channel() > 0
+            if (sampleEnergy && routed.contains(device.pos) && GooRoute.Medium.ENERGY.faces(faces)!=0
                     && level instanceof ServerLevel server && server.hasChunkAt(device.pos)) {
                 device.emptyEnergy = false;
                 int mask = GooRoute.Medium.ENERGY.faces(faces);
-                if (energy.side() != null) mask &= 1 << energy.side().ordinal();
+                if (energy.channel()>0 && energy.side() != null) mask &= 1 << energy.side().ordinal();
                 while (mask != 0) {
                     int face = Integer.numberOfTrailingZeros(mask);
                     mask &= mask - 1;

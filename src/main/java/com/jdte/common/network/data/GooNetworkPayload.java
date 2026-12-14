@@ -70,6 +70,14 @@ public final class GooNetworkPayload {
             this(menuId,revision,links,java.util.Map.of());
         }
         public static final int LIMIT = 128;
+        // Check the actual encoded payload once on Apply, including long modded tags.
+        public boolean fits(net.minecraft.core.RegistryAccess registries) {
+            var buffer=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),registries);
+            try {
+                CODEC.encode(buffer,this);
+                return buffer.readableBytes()<=30*1024;
+            } finally { buffer.release(); }
+        }
         public static final Type<Plan> TYPE = new Type<>(JDTE.id("goo_plan"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Plan> CODEC = StreamCodec.of((buf, plan) -> {
             buf.writeVarInt(plan.menuId);
@@ -139,7 +147,7 @@ public final class GooNetworkPayload {
     }
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
-    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires, List<BlockPos> removed) implements CustomPacketPayload {
+    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires, List<BlockPos> removed, java.util.Map<Integer,Long> rates) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(JDTE.id("goo_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of((buf, view) -> {
             buf.writeVarInt(view.menuId);
@@ -151,8 +159,22 @@ public final class GooNetworkPayload {
             ROWS.encode(buf, view.rows);
             WIRES.encode(buf, view.wires);
             POSITIONS.encode(buf, view.removed);
+            buf.writeBoolean(view.rates!=null);
+            if (view.rates!=null) {
+                buf.writeVarInt(view.rates.size());
+                view.rates.forEach((key,value)-> { buf.writeVarInt(key); buf.writeVarLong(value); });
+            }
         }, buf -> new View(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Status.class), buf.readVarInt(),
-                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf), POSITIONS.decode(buf)));
+                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf), POSITIONS.decode(buf),readRates(buf)));
+
+        private static java.util.Map<Integer,Long> readRates(RegistryFriendlyByteBuf buf) {
+            if (!buf.readBoolean()) return null;
+            int count=buf.readVarInt();
+            if (count<0 || count>GooWire.LIMIT+32) throw new IllegalArgumentException("Invalid rate count");
+            var result=new java.util.HashMap<Integer,Long>();
+            for (int i=0;i<count;i++) result.put(buf.readVarInt(),buf.readVarLong());
+            return java.util.Map.copyOf(result);
+        }
 
         @Override public Type<View> type() { return TYPE; }
 

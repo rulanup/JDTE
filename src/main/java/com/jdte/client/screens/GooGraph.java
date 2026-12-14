@@ -132,8 +132,41 @@ final class GooGraph {
 
     record Path(List<Point> points, Point badge) {}
 
-    // All automatic rows share the same gutters. Check moved nodes too before choosing a detour.
-    static Path route(Point a, Point b, Collection<Point> nodes, int lane) {
+    /** For each orthogonal segment only search the band of rows or columns it touches. */
+    static final class Obstacles {
+        private final Point[] byX,byY;
+        Obstacles(Collection<Point> points) {
+            byX=points.toArray(Point[]::new);
+            byY=byX.clone();
+            Arrays.sort(byX,Comparator.comparingInt(p->p.x));
+            Arrays.sort(byY,Comparator.comparingInt(p->p.y));
+        }
+        boolean clear(int x,int y,int u,int v) {
+            boolean vertical=x==u;
+            var sorted=vertical?byX:byY;
+            int start=vertical?x-51:y-43;
+            int end=vertical?x+51:y+24;
+            int low=0,high=sorted.length;
+            while (low<high) {
+                int mid=(low+high)>>>1;
+                if ((vertical?sorted[mid].x:sorted[mid].y)<=start) low=mid+1;
+                else high=mid;
+            }
+            int minX=Math.min(x,u), maxX=Math.max(x,u), minY=Math.min(y,v), maxY=Math.max(y,v);
+            for (int i=low;i<sorted.length;i++) {
+                var p=sorted[i];
+                if ((vertical?p.x:p.y)>=end) break;
+                if (minX<p.x+51 && maxX>p.x-51 && minY<p.y+43 && maxY>p.y-24) return false;
+            }
+            return true;
+        }
+    }
+
+    static Path route(Point a,Point b,Collection<Point> nodes,int lane) {
+        return route(a,b,new Obstacles(nodes),lane);
+    }
+
+    static Path route(Point a, Point b, Obstacles nodes, int lane) {
         int x=a.x+52, y=a.y+10, tx=b.x-52, ty=b.y+10;
         boolean parallel=lane>=4;
         int shift=(lane%4-1)*5;
@@ -142,14 +175,14 @@ final class GooGraph {
         path.add(new Point(x,y));
         Point badge;
         int mid=(x+tx)/2+shift;
-        if (parallel && tx-x>=60 && y==ty && clear(nodes,left,y-24,right,y-24)) {
+        if (parallel && tx-x>=60 && y==ty && nodes.clear(left,y-24,right,y-24)) {
             int offset=switch (lane%4) { case 0 -> -24; case 1 -> 0; case 2 -> 24; default -> -48; };
             path.add(new Point(left,y));
             path.add(new Point(left,y+offset));
             path.add(new Point(right,y+offset));
             path.add(new Point(right,ty));
             badge=new Point((x+tx)/2,y+offset);
-        } else if (tx-x>=40 && clear(nodes,x,y,mid,y) && clear(nodes,mid,y,mid,ty) && clear(nodes,mid,ty,tx,ty)) {
+        } else if (tx-x>=40 && nodes.clear(x,y,mid,y) && nodes.clear(mid,y,mid,ty) && nodes.clear(mid,ty,tx,ty)) {
             path.add(new Point(mid,y));
             path.add(new Point(mid,ty));
             badge=new Point(mid,(y+ty)/2);
@@ -157,9 +190,9 @@ final class GooGraph {
             int top=Math.min(a.y,b.y)-42+shift;
             int bottom=Math.max(a.y,b.y)+58+shift;
             int bend=top;
-            if (!clear(nodes,left,top,right,top) && clear(nodes,left,bottom,right,bottom)) bend=bottom;
-            else if (!clear(nodes,left,top,right,top)) {
-                for (var p:nodes) bend=Math.min(bend,p.y-40+shift);
+            if (!nodes.clear(left,top,right,top) && nodes.clear(left,bottom,right,bottom)) bend=bottom;
+            else if (!nodes.clear(left,top,right,top)) {
+                if (nodes.byY.length>0) bend=Math.min(bend,nodes.byY[0].y-40+shift);
             }
             path.add(new Point(left,y));
             path.add(new Point(left,bend));
@@ -169,11 +202,5 @@ final class GooGraph {
         }
         path.add(new Point(tx,ty));
         return new Path(List.copyOf(path),badge);
-    }
-
-    private static boolean clear(Collection<Point> nodes, int x,int y,int u,int v) {
-        int minX=Math.min(x,u), maxX=Math.max(x,u), minY=Math.min(y,v), maxY=Math.max(y,v);
-        for (var p:nodes) if (minX<p.x+51 && maxX>p.x-51 && minY<p.y+43 && maxY>p.y-24) return false;
-        return true;
     }
 }

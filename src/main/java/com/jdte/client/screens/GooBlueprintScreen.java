@@ -138,10 +138,12 @@ final class GooBlueprintScreen extends Screen {
         if (waiting>=0 || revision!=menu.revision()) return;
         check();
         if (!apply.active) return;
+        var packet=new Plan(menu.containerId,revision,mapping.links(),mapping.routes());
+        if (!packet.fits(minecraft.level.registryAccess())) { notice=text("packet_limit"); return; }
         waiting=menu.snapshots();
         apply.active=false;
         remove.active=false;
-        PacketDistributor.sendToServer(new Plan(menu.containerId,revision,mapping.links(),mapping.routes()));
+        PacketDistributor.sendToServer(packet);
     }
     @Override public void tick() {
         if (minecraft.player==null || minecraft.player.containerMenu!=menu) { onClose(); return; }

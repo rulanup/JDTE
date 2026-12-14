@@ -16,6 +16,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import static com.jdte.client.screens.GooControllerScreen.*;
 
 public final class GooPlanScreen extends AbstractContainerScreen<GooControllerContainer> {
+    private static int generation;
+    public static void invalidateRecipes() { generation++; }
+    static int generation() { return generation; }
+    private int plannedGeneration;
     private final GooControllerScreen parent;
     private final int revision;
     private int scroll, capacity;
@@ -48,6 +52,7 @@ public final class GooPlanScreen extends AbstractContainerScreen<GooControllerCo
 
     private void choose(int option) {
         scroll=0;
+        plannedGeneration=generation;
         plan=new GooPlanner(parent.recipeIndex(),menu.rows(),GooPlanner.Key.item(target),option);
         preview=plan.preview(menu.wires());
     }
@@ -130,9 +135,9 @@ public final class GooPlanScreen extends AbstractContainerScreen<GooControllerCo
         pose.popPose();
     }
 
-    private boolean ready() { return !sent && menu.revision()==revision && preview!=null && preview.issue().isEmpty(); }
+    private boolean ready() { return !sent && plannedGeneration==generation && menu.revision()==revision && preview!=null && preview.issue().isEmpty(); }
     private String message() {
-        if (menu.revision()!=revision) return text("stale").getString();
+        if (menu.revision()!=revision || plan!=null && plannedGeneration!=generation) return text("stale").getString();
         if (sent) return text("plan_wait").getString();
         if (preview==null) return text("plan_pick").getString();
         return text(preview.issue().isEmpty()?"plan_ready":preview.issue()).getString()

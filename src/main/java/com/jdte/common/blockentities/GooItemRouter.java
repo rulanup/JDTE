@@ -149,6 +149,7 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
+        GooTraffic.Meter directMeter;
         GooProfile profile = GooProfile.EMPTY;
         private final net.minecraft.resources.ResourceLocation[] lastProduct;
         void product(GooRoute.Medium type, net.minecraft.resources.ResourceLocation id) {
@@ -360,10 +361,19 @@ final class GooItemRouter {
             return channel;
         });
         var input = new GooRoute.Port(line, wire.entry(), null).withRules(wire.filter());
-        add(endpoint(to, medium, new GooRoute.Ports(input, GooRoute.OFF)));
+        var dest=endpoint(to,medium,new GooRoute.Ports(input,GooRoute.OFF));
+        dest.directMeter=traffic.bind(wire);
+        add(dest);
     }
 
     // Charge for unsuccessful scans too. Finish an in-flight transfer before yielding to the next tick.
+    final GooTraffic traffic=new GooTraffic();
+
+    void delivered(Device from,Device to,GooRoute.Medium medium,long now,long accepted) {
+        if (to.directMeter!=null) to.directMeter.add(now,accepted);
+        else traffic.add(medium,from.route.output(medium).channel(),now,accepted);
+    }
+
     void recordBatch() { batches++; }
 
     boolean probe() {
@@ -804,6 +814,7 @@ final class GooItemRouter {
     // A zero limit queries capacity only. Actual delivery always validates the current face and slot again.
     private int deliver(ServerLevel level, Device from, IItemHandler source, int slot, ItemStack stack, Device to, int limit, Dispatch scan) {
         if (to.owner == from.owner || !to.available(level)) return 0;
+        if (to.directMeter!=null) to.directMeter.offer(level.getGameTime());
         var side = to.route.input().side();
         int start = side == null ? to.preferredFace : side.ordinal();
         // Ranked strategies must exhaust a candidate before advancing to a lower-ranked one.
@@ -861,6 +872,7 @@ final class GooItemRouter {
                 if (accepted <= 0) return 0;
                 from.lastSent = level.getGameTime();
                 from.record(to, GooRoute.Medium.ITEM, from.lastSent);
+                delivered(from,to,GooRoute.Medium.ITEM,from.lastSent,accepted);
                 from.product(GooRoute.Medium.ITEM, BuiltInRegistries.ITEM.getKey(stack.getItem()));
                 to.retryAt = 0;
                 moved += accepted;

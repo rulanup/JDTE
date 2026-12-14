@@ -13,7 +13,9 @@ import net.minecraft.world.level.block.Block;
 
 /** Group ports by channel instead of building a quadratic graph for shared buses. */
 final class GooProductionLines {
-    record Fault(Row row, Medium medium, String key) {}
+    record Fault(Row row, Medium medium, String key, com.jdte.common.blockentities.GooWire wire) {
+        Fault(Row row,Medium medium,String key) { this(row,medium,key,null); }
+    }
     final List<Fault> faults = new ArrayList<>();
     final List<Line> lines = new ArrayList<>();
 
@@ -36,11 +38,54 @@ final class GooProductionLines {
         final Group senders = new Group();
         final Group receivers = new Group();
         boolean active;
+        long rate;
+        com.jdte.common.blockentities.GooWire wire;
 
         Line(Medium medium, int channel) {
             this.medium = medium;
             this.channel = channel;
         }
+    }
+
+    void measure(com.jdte.common.containers.GooControllerContainer menu) {
+        for (var line:lines) {
+            line.rate=menu.rate(com.jdte.common.blockentities.GooTraffic.channel(line.medium,line.channel));
+            line.active=line.rate>0;
+        }
+        for (int i=0;i<menu.wires().size();i++) {
+            var wire=menu.wires().get(i);
+            var from=menu.row(wire.from());
+            var to=menu.row(wire.to());
+            var medium=wire.medium();
+            if (from==null || to==null) {
+                if (from!=null || to!=null) faults.add(new Fault(from!=null?from:to,medium,"lost_node"));
+                continue;
+            }
+            var line=new Line(medium,0);
+            line.wire=wire;
+            line.senders.add(from);
+            line.receivers.add(to);
+            line.rate=menu.rate(com.jdte.common.blockentities.GooTraffic.direct(i));
+            line.active=line.rate>0;
+            lines.add(line);
+            if (from.lacksEnergy()) faults.add(new Fault(from,Medium.ENERGY,"no_power"));
+            if (to.lacksEnergy()) faults.add(new Fault(to,Medium.ENERGY,"no_power"));
+            if (!supports(from,medium,true,wire.exit())) faults.add(new Fault(from,medium,"bad_output"));
+            else if (!supports(to,medium,false,wire.entry())) faults.add(new Fault(to,medium,"bad_input"));
+            else if (line.rate<0) faults.add(new Fault(to,medium,"blocked",wire));
+            else if (line.rate==0 && !wire.filter().empty() && from.waiting(medium)
+                    && from.profile().samples().stream().anyMatch(s->s.medium()==medium)
+                    && from.profile().samples().stream().noneMatch(s->s.medium()==medium && (medium==Medium.ITEM
+                    ? wire.filter().accepts(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(s.id()))
+                    : s.id().equals(wire.filter().icon())))) faults.add(new Fault(from,medium,"filter_miss",wire));
+        }
+        var seen=new HashSet<Fault>();
+        faults.removeIf(f->!seen.add(f));
+    }
+
+    private static boolean supports(Row row,Medium medium,boolean out,net.minecraft.core.Direction side) {
+        int allowed=row.profile().allowed(medium,row.faces(),out);
+        return side==null?allowed!=0:(allowed & 1<<side.ordinal())!=0;
     }
 
     GooProductionLines(Collection<Row> rows) {
