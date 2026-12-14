@@ -1,3 +1,6 @@
 {
-  "parent": "jdte:block/glow_goo"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jdte:item/glow_goo"
+  }
 }

@@ -10,10 +10,12 @@ import glob
 import io
 import json
 import os
+import sys
 import zipfile
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/main/resources/assets/jdte/textures")
 JAR_GLOB = os.path.expanduser(
@@ -27,25 +29,25 @@ def hexes(*values):
 # Dark -> light ramps.
 PALETTES = {
     "rockvein_iron": hexes("#1c2220", "#353f3a", "#56645a", "#7d8f7c", "#a9b9a0", "#d6e0c8", "#f4f8ea"),
-    "ashbloom_gold": hexes("#2e1208", "#5e2410", "#9a4418", "#cf6f22", "#eda03a", "#f9cd6a", "#fff3b8"),
+    "ashbloom_gold": hexes("#2a160e", "#4c2816", "#74401f", "#9a5a2a", "#bd7c3c", "#d6a060", "#ead0a0"),
     "starprism": hexes("#151c38", "#2a3d6e", "#46679e", "#6e98cc", "#a2c8ec", "#d4ecff", "#ffffff"),
     "tide_etched_alloy": hexes("#1c1222", "#36243e", "#57405e", "#7c6282", "#a588a6", "#cbb0c6", "#eedce8"),
-    "flintvein_coal": hexes("#0b0d0b", "#171c17", "#263026", "#3c4836", "#5e6646", "#9a8f52", "#d8c470"),
-    "scarlet_ember": hexes("#160404", "#3c0a0a", "#721510", "#ae2c16", "#e05a20", "#fb9a3a", "#ffd878"),
-    "starcrown_coal": hexes("#05071a", "#0d1636", "#172a64", "#22489e", "#3478d0", "#6cb6f0", "#c4f0ff"),
-    "dusk_eclipse_ember": hexes("#0a0410", "#1e0c30", "#381658", "#5a2488", "#8840c0", "#b878e8", "#ecc8ff"),
+    "flintvein_coal": hexes("#0f1010", "#1b1d1c", "#2a2d2b", "#3d413d", "#565a52", "#76765f", "#9a9472"),
+    "scarlet_ember": hexes("#140b0e", "#26121a", "#3e1c23", "#5e2a28", "#87392c", "#ab5038", "#c9785a"),
+    "starcrown_coal": hexes("#0b0f1c", "#141c30", "#1f2c48", "#2e4264", "#425c84", "#6080a6", "#8fa8c8"),
+    "dusk_eclipse_ember": hexes("#0e0a12", "#1a1222", "#281c34", "#3a2848", "#4f3862", "#6a4f80", "#8c74a0"),
     # Goo
     "rockmarrow_goo": hexes("#181b15", "#2c3226", "#46503b", "#677356", "#8f9a76", "#bcc49e", "#e4e8cc"),
-    "embercalyx_goo": hexes("#240c04", "#4c1a08", "#80300c", "#b85414", "#e08024", "#f6b44c", "#ffe29a"),
+    "embercalyx_goo": hexes("#22100a", "#3e1e12", "#5e2e1a", "#80442a", "#a2603c", "#c28456", "#dcae84"),
     "starpendant_goo": hexes("#0e1426", "#1c2a48", "#2e4672", "#4a6a9c", "#7496c4", "#a8c6e6", "#e0f0ff"),
     "dusktide_goo": hexes("#160e1c", "#2a1c34", "#44304e", "#64496c", "#8a6890", "#b493b4", "#e0c8dc"),
-    "morph_goo": hexes("#061816", "#0c2c2a", "#14484a", "#1e6a6a", "#30948c", "#5ec4b2", "#b2f0de"),
+    "morph_goo": hexes("#0a1716", "#132826", "#1e3e3b", "#2c5653", "#40726b", "#5e9289", "#8cb8ad"),
     "pattern_goo": hexes("#1c140c", "#342618", "#523e26", "#745a38", "#9a7c52", "#c2a678", "#ead6aa"),
-    "life_goo": hexes("#240a10", "#46141e", "#6e2230", "#9a3644", "#c4565c", "#e48880", "#fcc4b4"),
+    "life_goo": hexes("#1e0c10", "#3a161c", "#5a2430", "#7c3844", "#9c5058", "#bc7474", "#d8a0a0"),
     "terrain_goo_blank": hexes("#181208", "#2c2214", "#463620", "#644e30", "#866a44", "#ac9062", "#d6be92"),
     "terrain_goo_frost": hexes("#101c2a", "#1e3246", "#344f68", "#52748e", "#7ea0b6", "#b2cede", "#eaf8ff"),
     "terrain_goo_mycelium": hexes("#160e18", "#2a1c2c", "#42304a", "#5e4866", "#7e6684", "#a28ca4", "#d2c2d0"),
-    "terrain_goo_reef": hexes("#081a1c", "#0e3036", "#164e52", "#267068", "#3e9680", "#e07a6a", "#ffc0a8"),
+    "terrain_goo_reef": hexes("#0c1a1c", "#14302f", "#1e4844", "#2c605a", "#3e7a70", "#6a948a", "#a8b8ac"),
     "parasitic_goo": hexes("#0e1406", "#1c280c", "#304214", "#4a621c", "#6a8826", "#9cb63a", "#d6ec7c"),
     "glow_goo": hexes("#3a2404", "#6a4408", "#a06c10", "#d0981c", "#f0c43a", "#fce67a", "#fffbd6"),
     # Devices
@@ -57,11 +59,11 @@ PALETTES = {
 }
 
 GLOW = {
-    "cyan": hexes("#1a6a72", "#2eb2b8", "#6ef2ec", "#e0fffa"),
-    "teal": hexes("#126058", "#22a08a", "#5ee0c0", "#d0fff0"),
-    "green": hexes("#2a6a12", "#4ea81c", "#8ee83a", "#e4ffb8"),
-    "violet": hexes("#4a1a78", "#8a3ad0", "#c888ff", "#f4e0ff"),
-    "amber": hexes("#7a3a08", "#c06a12", "#f6a82a", "#fff0a0"),
+    "cyan": hexes("#24606a", "#3e9aa2", "#7ccfd0", "#d4f4f2"),
+    "teal": hexes("#1e5a52", "#348a7a", "#6cc0a8", "#cceee0"),
+    "green": hexes("#2e5a22", "#4e8a36", "#86bc5e", "#d6f0c0"),
+    "violet": hexes("#462a66", "#74509c", "#a888cc", "#e8dcf4"),
+    "amber": hexes("#6a3e16", "#a0662a", "#d29a50", "#f4e2b4"),
 }
 
 MATERIALS = {
@@ -224,10 +226,9 @@ def goo(jdt):
             tops.append(frame)
         save(stack(tops), "block", f"{name}_top", meta)
         save(dormant(jdt, pal), "block", f"{name}_dormant")
-    for name in ["life_goo", "parasitic_goo", "glow_goo",
+    for name in ["life_goo",
                  "terrain_goo_blank", "terrain_goo_frost", "terrain_goo_mycelium", "terrain_goo_reef"]:
         save(goo_strip(jdt, PALETTES[name]), "block", name, meta)
-    save(dormant(jdt, PALETTES["parasitic_goo"]), "block", "parasitic_goo_paused")
 
 
 def mother_rocks(jdt):
@@ -238,139 +239,7 @@ def mother_rocks(jdt):
          "bio_mother_rock")
 
 
-# --------------------------------------------------------------------------------------------- devices
-
-def framed_panel(jdt, palette):
-    """JDT metal block frame (eclipse alloy) recoloured: bevelled border + inset panel."""
-    return gradient_map(jdt.image("block/eclipsealloy_block"), palette)
-
-
-def border_mask(size=16):
-    return lambda x, y: x < 2 or y < 2 or x >= size - 2 or y >= size - 2
-
-
-def connected(base, panel_fill, open_center):
-    """4x4 atlas indexed by ConnectedPhaseModel: bit0 top, bit1 right, bit2 bottom, bit3 left linked."""
-    atlas = Image.new("RGBA", (64, 64))
-    for tile in range(16):
-        top, right, bottom, left = (tile >> 0) & 1, (tile >> 1) & 1, (tile >> 2) & 1, (tile >> 3) & 1
-        img = base.copy()
-        for y in range(16):
-            for x in range(16):
-                linked = (top and y < 2) or (bottom and y >= 14) or (left and x < 2) or (right and x >= 14)
-                corner = (x < 2 or x >= 14) and (y < 2 or y >= 14)
-                if not linked:
-                    continue
-                if corner:
-                    # keep a corner post only where both touching sides are unlinked
-                    vertical = (y < 2 and top) or (y >= 14 and bottom)
-                    horizontal = (x < 2 and left) or (x >= 14 and right)
-                    if not (vertical and horizontal):
-                        continue
-                img.putpixel((x, y), panel_fill(x, y))
-        atlas.paste(img, ((tile & 3) * 16, (tile >> 2) * 16))
-    return atlas
-
-
-def gate(jdt, name, palette, glow, emblem):
-    panel = framed_panel(jdt, palette)
-    closed = panel.copy()
-    draw(closed, emblem, {"a": glow[0], "b": glow[1], "c": glow[2], "d": glow[3]}, 3, 3)
-    fill = lambda x, y: closed.getpixel((4 + (x % 8), 4 + (y % 8)))
-    save(closed, "block", name)
-    save(connected(closed, lambda x, y: panel.getpixel((7, 7)), False), "block", f"{name}_connected")
-    # Open state: only the frame remains, with glowing corner studs.
-    opened = Image.new("RGBA", (16, 16))
-    inside = border_mask()
-    for y in range(16):
-        for x in range(16):
-            if inside(x, y):
-                opened.putpixel((x, y), panel.getpixel((x, y)))
-    for x, y in [(1, 1), (14, 1), (1, 14), (14, 14)]:
-        opened.putpixel((x, y), glow[2] + (255,))
-    save(opened, "block", f"{name}_open")
-    save(connected(opened, lambda x, y: (0, 0, 0, 0), True), "block", f"{name}_open_connected")
-
-
-PHASE_EMBLEM = [
-    "..........",
-    "....aa....",
-    "...abba...",
-    "..abccba..",
-    ".abcddcba.",
-    ".abcddcba.",
-    "..abccba..",
-    "...abba...",
-    "....aa....",
-    "..........",
-]
-TIDE_EMBLEM = [
-    "..........",
-    "..........",
-    ".bb...bb..",
-    "bccb.bccb.",
-    "a..bcb..bc",
-    "..........",
-    ".bb...bb..",
-    "bccb.bccb.",
-    "a..bcb..bc",
-    "..........",
-]
-CONTROLLER = [
-    "....aa....",
-    "...abba...",
-    "..ab..ba..",
-    ".ab.cc.ba.",
-    "ab.cddc.ba",
-    "ab.cddc.ba",
-    ".ab.cc.ba.",
-    "..ab..ba..",
-    "...abba...",
-    "....aa....",
-]
-
-
-def devices(jdt):
-    gate(jdt, "phase_block", PALETTES["phase"], GLOW["cyan"], PHASE_EMBLEM)
-    gate(jdt, "tide_gate", PALETTES["tide"], GLOW["teal"], TIDE_EMBLEM)
-    controller = framed_panel(jdt, PALETTES["goo_controller"])
-    g = GLOW["green"]
-    draw(controller, CONTROLLER, {"a": g[0], "b": g[1], "c": g[2], "d": g[3]}, 3, 3)
-    save(controller, "block", "goo_controller")
-
-
-def tools(jdt):
-    # Brushes: JDT time wand body with a goo-coloured bristle head instead of the crystal.
-    wand = jdt.image("item/time_wand")
-    for name, head in [("goo_brush", PALETTES["rockmarrow_goo"]), ("glow_goo_brush", PALETTES["glow_goo"])]:
-        img = wand.copy()
-        px = img.load()
-        for y in range(16):
-            for x in range(16):
-                p = px[x, y]
-                if p[3] and p[1] > p[0] + 20 and p[1] > p[2] + 20:  # green crystal pixels
-                    t = (lum(p) - 40) / 200
-                    px[x, y] = ramp(head, 0.35 + t * 0.65) + (p[3],)
-        save(img, "item", name)
-    # Terminal: JDT machine settings copier body, goo-green screen.
-    copier = jdt.image("item/machine_settings_copier")
-    px = copier.load()
-    for y in range(16):
-        for x in range(16):
-            p = px[x, y]
-            if p[3] and p[1] > p[0] + 25 and p[1] > p[2] + 10:
-                px[x, y] = ramp(GLOW["green"], (lum(p) - 60) / 170) + (p[3],)
-    save(copier, "item", "goo_terminal")
-    # Block sampler: JDT polymorphic wand recoloured slate with a cyan sampling tip.
-    sampler = gradient_map(jdt.image("item/polymorphic_wand"), PALETTES["goo_controller"])
-    tip = jdt.image("item/polymorphic_wand")
-    spx, tpx = sampler.load(), tip.load()
-    for y in range(16):
-        for x in range(16):
-            p = tpx[x, y]
-            if p[3] and x + (15 - y) >= 22:  # upper-right head
-                spx[x, y] = ramp(GLOW["cyan"], lum(p) / 255) + (p[3],)
-    save(sampler, "item", "block_sampler")
+from jdte_sprites import devices, tools, goo_patches, clone_items  # noqa: E402
 
 
 def main():
@@ -380,6 +249,8 @@ def main():
     mother_rocks(jdt)
     devices(jdt)
     tools(jdt)
+    goo_patches(jdt)
+    clone_items(jdt)
 
 
 if __name__ == "__main__":

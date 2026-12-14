@@ -1,3 +1,6 @@
 {
-  "parent": "jdte:block/parasitic_goo"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jdte:item/parasitic_goo"
+  }
 }
