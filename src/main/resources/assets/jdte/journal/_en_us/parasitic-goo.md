@@ -76,6 +76,25 @@ Enable item input, then use Stock in to select up to four items. Three iron and 
 
 Box-select nodes and drag a link to share a filter. Click the ×N badge to edit. Separate drags keep separate filters. Click a line, Ctrl-click more or box-select segments from empty space. Node centers take precedence. Backspace, Delete or Disconnect cuts selected lines. Ctrl+C / Ctrl+V copies settings. Delete removes selected nodes.
 
+## Drag a material
+
+Drag an output icon to another machine to make a direct link filtered by item, fluid or chemical. Redstone stands for energy. Drag an arrow for unfiltered transfer. Click a medium once to isolate it and again to show all layers.
+
+Fluid and chemical links each carry one optional material filter. Click a badge to choose from available outputs or clear the filter. If the machine is empty, you can wire it first and filter it once the product appears.
+
+## Find a device
+
+Sneak-use a bound terminal on a connected machine. Hold Alt over a node to locate it. Double-click the header for a local preview and scroll to rotate. Blue marks inputs and orange marks outputs in world directions. Auto probe means the side permissions are unknown.
+
+## Layout
+
+| Key | Action |
+|---|---|
+| R | Arrange by processing stage |
+| Shift + R | Arrange by world position |
+| P | Pin or unpin selection |
+| F | Cycle upstream, downstream, neighbors and all |
+
 ## Production and faults
 
 Production groups senders and receivers by channel. Green indicates output within 20 ticks. Diagnostics show missing sides or peers, empty energy buffers and waiting goods. Check filters, stock targets and free space. Click to configure or right-click to locate.

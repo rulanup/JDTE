@@ -1913,5 +1913,11 @@
   "jdte.screen.goo.directions": "%s · In %s · Out %s",
   "jdte.screen.goo.drag_material": "Drag %s to a receiver · %s",
   "jdte.screen.goo.any_resource": "Allow any material",
-  "jdte.screen.goo.empty_source": "Fill source to select a material"
+  "jdte.screen.goo.empty_source": "Fill source to select a material",
+  "jdte.screen.goo.arrange_help": "R flow · Shift + R world · P pin · F focus",
+  "jdte.screen.goo.spatial": "World",
+  "jdte.screen.goo.focus_1": "F · Upstream",
+  "jdte.screen.goo.focus_2": "F · Downstream",
+  "jdte.screen.goo.focus_3": "F · Neighbors",
+  "jdte.screen.goo.media_help": "Click to isolate this layer. Click again to show all. Drag a material to select its type."
 }

@@ -1913,5 +1913,11 @@
   "jdte.screen.goo.directions": "%s · 输入 %s · 输出 %s",
   "jdte.screen.goo.drag_material": "拖动 %s 到目标机器 · %s",
   "jdte.screen.goo.any_resource": "允许全部材料",
-  "jdte.screen.goo.empty_source": "源机器有产物后可指定过滤"
+  "jdte.screen.goo.empty_source": "源机器有产物后可指定过滤",
+  "jdte.screen.goo.arrange_help": "R 工序布局 · Shift + R 空间布局 · P 固定所选 · F 切换聚焦",
+  "jdte.screen.goo.spatial": "空间",
+  "jdte.screen.goo.focus_1": "F · 上游",
+  "jdte.screen.goo.focus_2": "F · 下游",
+  "jdte.screen.goo.focus_3": "F · 相邻",
+  "jdte.screen.goo.media_help": "单击只看此类线路，再点显示全部。拖动材料图标自动识别类型。"
 }
