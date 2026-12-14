@@ -1680,6 +1680,8 @@
   "jdte.tooltip.crafting_pattern.anvil": "Bind to an Essence Conversion Upgrade at an anvil for 1 level",
   "jdte.tooltip.essence_conversion.automatic": "Auto-converts essence with a single recipe",
   "jdte.tooltip.essence_conversion.configured": "Patterns take priority and share ingredients in turn",
+  "jdte.tooltip.essence_conversion.bound": "Bound patterns %s",
+  "jdte.tooltip.essence_conversion.limit": "Pattern limit %s",
   "jdte.tooltip.essence_conversion.patterns": "Crafting patterns: %s/%s",
   "jdte.tooltip.essence_conversion.more": "  ... and %s more patterns",
   "jdte.tooltip.essence_conversion.pattern": "Pattern %s → %s ×%s",

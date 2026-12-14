@@ -32,9 +32,14 @@ public final class EssenceConversionUpgradeItem extends UpgradeCardItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int count = Math.min(stack.getOrDefault(JDTEDataComponents.ESSENCE_CONVERSION_PATTERNS.get(), List.of()).size(), patternLimit);
-        tooltip.add(Component.translatable("jdte.tooltip.essence_conversion.patterns", count, patternLimit)
+        boolean compactLimit = patternLimit == Integer.MAX_VALUE;
+        tooltip.add((compactLimit ? Component.translatable("jdte.tooltip.essence_conversion.bound", count)
+                : Component.translatable("jdte.tooltip.essence_conversion.patterns", count, patternLimit))
                 .withStyle(ChatFormatting.AQUA));
-        if (ItemTooltipHelper.details(stack, tooltip)) appendDetails(stack, context, tooltip, flag);
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
+        if (compactLimit) tooltip.add(Component.translatable("jdte.tooltip.essence_conversion.limit", patternLimit)
+                .withStyle(ChatFormatting.DARK_GRAY));
+        appendDetails(stack, context, tooltip, flag);
     }
 
     void appendDetails(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {

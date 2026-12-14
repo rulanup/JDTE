@@ -1680,6 +1680,8 @@
   "jdte.tooltip.crafting_pattern.anvil": "铁砧绑定精华转化升级，消耗样板和 1 级经验",
   "jdte.tooltip.essence_conversion.automatic": "自动转化只有一种配方的精华",
   "jdte.tooltip.essence_conversion.configured": "优先按样板合成，共用原料时轮换",
+  "jdte.tooltip.essence_conversion.bound": "已绑定样板 %s",
+  "jdte.tooltip.essence_conversion.limit": "样板上限 %s",
   "jdte.tooltip.essence_conversion.patterns": "合成样板：%s/%s",
   "jdte.tooltip.essence_conversion.more": "  ... 以及其他 %s 个样板",
   "jdte.tooltip.essence_conversion.pattern": "样板 %s → %s ×%s",

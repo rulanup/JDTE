@@ -100,6 +100,9 @@ class UltimateEssenceConversionUpgradeTest {
         List<Component> compact = new ArrayList<>();
         item.appendHoverText(stack, Item.TooltipContext.EMPTY, compact, TooltipFlag.NORMAL);
         assertEquals(2, compact.size());
+        var summary = (TranslatableContents) compact.getFirst().getContents();
+        assertEquals("jdte.tooltip.essence_conversion.bound", summary.getKey());
+        assertEquals(8, summary.getArgs()[0]);
         assertEquals("justdirethings.shiftmoreinfo", ((TranslatableContents) compact.getLast().getContents()).getKey());
 
         List<Component> normalTooltip = new ArrayList<>();
