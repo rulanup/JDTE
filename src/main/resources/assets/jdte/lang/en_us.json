@@ -1886,5 +1886,10 @@
   "jdte.screen.player_clone.action_failed": "Clone actions stopped after an interaction failed.",
   "jdte.screen.player_clone.record_started": "Recording started. Open Clone Controls again to save. Maximum length is five minutes.",
   "jdte.screen.player_clone.record_finished": "Recording ended. View the clip in Clone Controls.",
-  "jdte.screen.player_clone.record_hud": "Recording · %s to save"
+  "jdte.screen.player_clone.record_hud": "Recording · %s to save",
+  "jade.jdte.sample.terrain": "Target biome: %s",
+  "jade.jdte.sample.palette": "Surface palette blocks: %s",
+  "jade.jdte.sample.pattern": "Stored material: %s",
+  "jade.jdte.sample.bio": "Creature sample: %s",
+  "jade.jdte.sample.mineral": "Mineral source: %s"
 }

@@ -41,6 +41,10 @@ public final class TerrainGooBE extends BlockEntity {
 
     public TerrainGooBE(BlockPos pos, BlockState state) { super(JDTEBlockEntities.TERRAIN_GOO.get(), pos, state); }
 
+    public ResourceLocation biomeSample() { return biome; }
+
+    public int paletteSize() { return palette.size(); }
+
     @Override
     public void onLoad() {
         super.onLoad();

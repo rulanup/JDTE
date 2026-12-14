@@ -1886,5 +1886,10 @@
   "jdte.screen.player_clone.action_failed": "分身交互异常，动作已停止。",
   "jdte.screen.player_clone.record_started": "已开始录制。重新打开分身控制面板即可保存，最多录制五分钟。",
   "jdte.screen.player_clone.record_finished": "录制已结束，可在分身控制面板查看片段。",
-  "jdte.screen.player_clone.record_hud": "正在录制 · 按 %s 保存"
+  "jdte.screen.player_clone.record_hud": "正在录制 · 按 %s 保存",
+  "jade.jdte.sample.terrain": "目标群系：%s",
+  "jade.jdte.sample.palette": "地表方块样本：%s 种",
+  "jade.jdte.sample.pattern": "保存的材质：%s",
+  "jade.jdte.sample.bio": "生物样本：%s",
+  "jade.jdte.sample.mineral": "矿物来源：%s"
 }
