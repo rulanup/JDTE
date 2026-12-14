@@ -21,6 +21,11 @@ public final class ClassroomEvents {
     private static BrushLesson lesson;
     private static String course;
     private static int mode;
+    private static boolean recording;
+
+    public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (lesson != null) lesson.capture();
+    }
 
     private ClassroomEvents() {}
 
@@ -42,7 +47,9 @@ public final class ClassroomEvents {
 
     static BrushLesson current() { return lesson; }
 
-    static void confirm(String id, int start) {
+    static void confirm(String id,int start) { confirm(id,start,false); }
+
+    static void confirm(String id, int start, boolean record) {
         var mc = Minecraft.getInstance();
         var original = mc.level;
         if (original == null || connection != null) return;
@@ -52,8 +59,9 @@ public final class ClassroomEvents {
             mc.setScreen(null);
             course = id;
             mode = start;
+            recording = record;
             start(mc);
-        }, Component.translatable("jdte.journal.live.title"), Component.translatable("jdte.journal.live.confirm")));
+        }, Component.translatable("jdte.journal.live.title"), Component.translatable(record ? "jdte.journal.live.record.confirm" : "jdte.journal.live.confirm")));
     }
 
     static void start(Minecraft mc) {
@@ -114,6 +122,6 @@ public final class ClassroomEvents {
         if (lesson != null || !ready || mc.screen != null || mc.getOverlay() != null) return;
         var key = mc.level.dimension().location();
         if (key.getNamespace().equals(JDTE.MODID) && key.getPath().startsWith("workshop/brush_"))
-            lesson = new BrushLesson(mc, mode, course);
+            lesson = new BrushLesson(mc, mode, course, recording);
     }
 }

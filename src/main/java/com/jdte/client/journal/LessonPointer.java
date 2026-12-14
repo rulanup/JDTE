@@ -49,6 +49,8 @@ final class LessonPointer {
     void click() {
         if (Minecraft.getInstance().screen != screen) return;
         clickAge = 0;
+        var current = ClassroomEvents.current();
+        if (current != null) current.action = "click 0 @"+x+","+y;
         screen.afterMouseAction();
         if (!ClientHooks.onScreenMouseClickedPre(screen,x,y,0)) {
             boolean handled = screen.mouseClicked(x,y,0);

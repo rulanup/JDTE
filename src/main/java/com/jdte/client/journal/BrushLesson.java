@@ -36,7 +36,9 @@ final class BrushLesson {
     private boolean stepOnce;
     private float playbackSpeed = 1.0f;
     private float playbackBudget;
-    private final BrushLessonTrace trace = new BrushLessonTrace();
+    private BrushLessonTrace trace;
+    String action = "";
+    private boolean finished;
     boolean verified;
     private GlowGooScreen panel;
     private InventoryScreen inventory;
@@ -48,11 +50,12 @@ final class BrushLesson {
     boolean held;
     int scroll;
 
-    BrushLesson(Minecraft mc, int mode, String course) {
+    BrushLesson(Minecraft mc, int mode, String course, boolean record) {
         this.mc = mc;
         var model = com.jdte.common.journal.MachineCourse.find(course);
         machine = model == null ? null : new MachineLesson(this,model);
         manual = mode != 0;
+        if (record && !manual) trace = new BrushLessonTrace(course);
         connection = mc.getConnection();
         player = mc.player;
         hidden = mc.options.hideGui;
@@ -69,6 +72,13 @@ final class BrushLesson {
     void stop() {
         stopped = true;
         input.release();
+    }
+
+    void finish() { finished = true; stop(); }
+
+    void capture() {
+        if (trace != null && !manual && !paused && !stopped && connected() && mc.isWindowActive()
+                && mc.getOverlay() == null && (mc.screen == null || mc.screen == pointer.screen)) trace.capture(mc);
     }
 
     boolean controlKey(int key, int action) {
@@ -114,7 +124,12 @@ final class BrushLesson {
 
     boolean endTick() {
         input.release();
-        if (stopped) trace.save(mc);
+        if (trace != null) {
+            if (stopped || manual) {
+                trace.finish(finished && verified);
+                trace = null;
+            } else if (recordTick && connected()) trace.sample(this);
+        }
         if (!stopped) return false;
         mc.options.hideGui = hidden;
         mc.options.setCameraType(camera);
@@ -128,6 +143,7 @@ final class BrushLesson {
     }
 
     void press(KeyMapping mapping, boolean hold) {
+        action = (hold ? "hold " : "tap ") + mapping.getName();
         key = mapping;
         held = hold;
         keyAge = 0;
@@ -145,11 +161,15 @@ final class BrushLesson {
         player.displayClientMessage(Component.translatable(machine == null ? "jdte.journal.live.success" : "jdte.journal.live.checked"), true);
     }
 
+    private boolean recordTick;
     void tick() {
+        action = held && keyAge == 0 && key != null ? "release "+key.getName() : "";
+        recordTick = false;
         if (!connected()) stop();
         if (stopped || manual) return;
         if (!mc.isWindowActive()) { takeControl(); return; }
         if (paused && !stepOnce) return;
+        recordTick = true;
         int count;
         if (stepOnce) {
             count = 1;
@@ -190,7 +210,7 @@ final class BrushLesson {
             stop();
             return;
         }
-        trace.capture(player, step, mc, BrushLessonTrace.KeyState.of(key, keyAge));
+
         keyAge++;
         var stack = player.getMainHandItem();
         var start = stack.get(JDTEDataComponents.COATING_START.get());
@@ -261,6 +281,7 @@ final class BrushLesson {
                 input.look(player,BrushClassroom.WALL.above(),age,23);
                 if (age > 23 && age <= 35) press(options.keyDown,true);
                 if (age >= 60 && player.getZ() < BrushClassroom.START.z()-1) {
+                    action = "wheel +1";
                     scroll = 1;
                     if (net.neoforged.neoforge.client.ClientHooks.onMouseScroll(mc.mouseHandler,0,scroll)) {
                         stop();
@@ -303,13 +324,14 @@ final class BrushLesson {
                 pointer.clickAge++;
                 if (age >= 23 && inventory.getMenu().getCarried().isEmpty()
                         && player.getInventory().getItem(9).is(JDTEItems.GLOW_GOO_BRUSH.get())) {
+                    action = "escape";
                     inventory.keyPressed(GLFW.GLFW_KEY_ESCAPE,0,0);
                     pointer.screen = null;
                     player.displayClientMessage(Component.translatable("jdte.journal.live.success"), true);
                     next(Step.DONE);
                 }
             }
-            case DONE -> { if (age >= 56) stop(); }
+            case DONE -> { if (age >= 56) finish(); }
         }
     }
 }

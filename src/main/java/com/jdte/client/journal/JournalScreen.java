@@ -455,7 +455,7 @@ public final class JournalScreen extends Screen {
     }
 
     private void workshop(int mode) {
-        if (machines.isEmpty()) ClassroomEvents.confirm(article.id(), mode);
+        if (machines.isEmpty() && mode == 1) ClassroomEvents.confirm(article.id(), mode);
         else minecraft.pushGuiLayer(new MachineCourseScreen(machines,mode,data));
     }
 

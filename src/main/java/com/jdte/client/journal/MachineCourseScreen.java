@@ -14,6 +14,8 @@ final class MachineCourseScreen extends Screen {
     private final JournalData data;
     private int index;
 
+    private String id() { return choices.isEmpty() ? "glow-goo" : choices.get(index).id(); }
+
     MachineCourseScreen(List<MachineCourse> choices, int mode, JournalData data) {
         super(Component.literal(tr(mode == 0 ? "live.start" : "practice")));
         this.choices = choices;
@@ -27,7 +29,11 @@ final class MachineCourseScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("‹"), b -> cycle(-1)).bounds(x-126,y-47,20,20).build());
             addRenderableWidget(Button.builder(Component.literal("›"), b -> cycle(1)).bounds(x+106,y-47,20,20).build());
         }
-        addRenderableWidget(Button.builder(title, b -> ClassroomEvents.confirm(choices.get(index).id(),mode))
+        if (mode == 0) {
+            addRenderableWidget(Button.builder(Component.literal(tr("live.record")), b -> ClassroomEvents.confirm(id(),0,true))
+                    .bounds(x-106,y+68,102,20).build());
+        }
+        addRenderableWidget(Button.builder(title, b -> ClassroomEvents.confirm(id(),mode))
                 .bounds(x-106,y+44,102,20).build());
         addRenderableWidget(Button.builder(Component.literal(tr("return_book")), b -> onClose())
                 .bounds(x+4,y+44,102,20).build());
@@ -39,11 +45,18 @@ final class MachineCourseScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mx, int my, float partial) {
         int x = width/2, y = height/2;
-        var course = choices.get(index);
-        g.fill(x-136,y-78,x+136,y+76,0xfff7edce);
+        var course = choices.isEmpty() ? null : choices.get(index);
+        g.fill(x-136,y-78,x+136,y+94,0xfff7edce);
         g.fill(x-136,y-78,x+136,y-56,0xff295864);
-        g.drawCenteredString(font,title.getString()+"   "+(index+1)+" / "+choices.size()
-                +(data.liveStamped(course.id()) ? "  ✓" : ""),x,y-71,0xffffe7a9);
+        g.drawCenteredString(font,title.getString()+"   "+(index+1)+" / "+Math.max(1,choices.size())
+                +(data.liveStamped(id()) ? "  ✓" : ""),x,y-71,0xffffe7a9);
+        if (course == null) {
+            var brush = com.jdte.setup.JDTEItems.GLOW_GOO_BRUSH.get();
+            g.renderItem(brush.getDefaultInstance(),x-8,y-25);
+            g.drawWordWrap(font,Component.literal(tr("live.task")),x-112,y+4,224,0xff295864);
+            super.render(g,mx,my,partial);
+            return;
+        }
         String name = font.plainSubstrByWidth(course.block().getName().getString(),202);
         g.drawString(font,name,x-font.width(name)/2,y-41,0xff203f55,false);
         int start = x - 8 - course.inputs()*12;

@@ -31,6 +31,8 @@ final class MachineLesson {
         this.host = host;
     }
 
+    String stage() { return phase.name() + "/" + index; }
+
     private void next(Phase p) { phase = p; age = 0; }
 
     static Component goal(MachineCourse course) {
@@ -142,7 +144,7 @@ final class MachineLesson {
                 if (age >= 60) {
                     if (menu != null) menu.onClose();
                     if (console != null && console == mc.screen) console.onClose();
-                    host.stop();
+                    host.finish();
                 }
             }
         }
@@ -161,17 +163,19 @@ final class MachineLesson {
         int t = age - originAge + 1;
         p.move(rect.getX(),rect.getY(),rect.getWidth(),rect.getHeight(),t,24);
         if (index == 4) {
+            host.action = "drag 0";
             screen.mouseDragged(p.x,p.y,0,p.x-dragX,p.y-dragY);
             dragX = p.x;
             dragY = p.y;
         }
         if (t < 40) return;
         if (index == 3) {
+            host.action = "down 0";
             screen.mouseClicked(p.x,p.y,0);
             dragX = p.x;
             dragY = p.y;
             p.clickAge = 0;
-        } else if (index == 4) screen.mouseReleased(p.x,p.y,0);
+        } else if (index == 4) { host.action = "up 0"; screen.mouseReleased(p.x,p.y,0); }
         else p.click();
         originAge = age = 0;
         if (++index == 8) {
