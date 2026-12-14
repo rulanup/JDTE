@@ -30,6 +30,12 @@ final class BrushLesson {
     private final BrushLessonInput input = new BrushLessonInput();
     private final boolean hidden;
     private boolean stopped;
+    private boolean manual;
+    private boolean paused;
+    private boolean stepOnce;
+    private float playbackSpeed = 1.0f;
+    private float playbackBudget;
+    private final BrushLessonTrace trace = new BrushLessonTrace();
     private boolean verified;
     private GlowGooScreen panel;
     private InventoryScreen inventory;
@@ -61,8 +67,49 @@ final class BrushLesson {
         input.release();
     }
 
+    boolean controlKey(int key, int action) {
+        if (action != GLFW.GLFW_PRESS) return false;
+        if (key == GLFW.GLFW_KEY_F6) {
+            paused = !paused;
+            input.release();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_F7) {
+            if (paused && !manual) stepOnce = true;
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_LEFT_BRACKET || key == GLFW.GLFW_KEY_RIGHT_BRACKET) {
+            playbackSpeed = Math.clamp(playbackSpeed + (key == GLFW.GLFW_KEY_RIGHT_BRACKET ? 0.5f : -0.5f), 0.5f, 3.0f);
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            stop();
+            return true;
+        }
+        if (!manual) takeControl();
+        return false;
+    }
+
+    void mouseControl(int action) {
+        if (action == GLFW.GLFW_PRESS && !manual) takeControl();
+    }
+
+    private void takeControl() {
+        manual = true;
+        paused = false;
+        stepOnce = false;
+        input.release();
+        pointer.screen = null;
+        player.displayClientMessage(Component.translatable("jdte.journal.live.takeover"), false);
+    }
+
+    boolean manual() { return manual; }
+    boolean paused() { return paused; }
+    float playbackSpeed() { return playbackSpeed; }
+
     boolean endTick() {
         input.release();
+        if (stopped) trace.save(mc);
         if (!stopped) return false;
         mc.options.hideGui = hidden;
         mc.options.setCameraType(camera);
@@ -90,9 +137,25 @@ final class BrushLesson {
 
     void verified() {
         verified = true;
+        player.displayClientMessage(Component.translatable("jdte.journal.live.success"), true);
     }
 
     void tick() {
+        if (stopped || !connected() || manual) { if (!connected()) stop(); return; }
+        if (paused && !stepOnce) return;
+        int count;
+        if (stepOnce) {
+            count = 1;
+            stepOnce = false;
+        } else {
+            playbackBudget += playbackSpeed;
+            count = (int) playbackBudget;
+            playbackBudget -= count;
+        }
+        for (int i = 0; i < count && !stopped && !manual; i++) tickFrame();
+    }
+
+    private void tickFrame() {
         if (stopped || !connected()) { stop(); return; }
         var options = mc.options;
         boolean brush = (step == Step.OPEN || step == Step.ADJUST)
@@ -112,6 +175,7 @@ final class BrushLesson {
             stop();
             return;
         }
+        trace.capture(player, step, mc, BrushLessonTrace.KeyState.of(key, keyAge));
         keyAge++;
         var stack = player.getMainHandItem();
         var start = stack.get(JDTEDataComponents.COATING_START.get());

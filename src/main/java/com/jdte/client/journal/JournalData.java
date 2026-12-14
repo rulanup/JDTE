@@ -14,6 +14,7 @@ final class JournalData {
     Set<String> bookmarks = new LinkedHashSet<>();
     Map<String, String> notes = new LinkedHashMap<>();
     Map<String, String> completed = new HashMap<>();
+    Set<String> liveCompleted = new HashSet<>();
     Map<String, String> drafts = new LinkedHashMap<>();
     List<String> history = new ArrayList<>();
 
@@ -24,6 +25,7 @@ final class JournalData {
                 var saved = JSON.fromJson(Files.readString(path), JournalData.class);
                 if (saved == null || saved.bookmarks == null || saved.notes == null || saved.history == null || saved.drafts == null || saved.completed == null)
                     throw new IOException("Incomplete journal");
+                if (saved.liveCompleted == null) saved.liveCompleted = new HashSet<>();
                 data = saved;
             } catch (IOException | RuntimeException e) {
                 LogUtils.getLogger().warn("Unable to read journal {}", path, e);
@@ -57,6 +59,15 @@ final class JournalData {
 
     boolean stamped(String id, JournalLesson lesson) {
         return lesson.signature().equals(completed.get(id));
+    }
+
+    boolean liveStamped(String id) {
+        return liveCompleted.stream().anyMatch(key -> key.startsWith(id + ":"));
+    }
+
+    void completeLive(String id, String version) {
+        liveCompleted.add(id + ":" + version);
+        dirty = true;
     }
 
     boolean stamp(String id, JournalLesson lesson) {

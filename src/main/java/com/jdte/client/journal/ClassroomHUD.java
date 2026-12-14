@@ -46,8 +46,14 @@ public final class ClassroomHUD {
 
     public static void menu(ScreenEvent.Render.Post event) {
         var lesson = ClassroomEvents.current();
-        if (lesson == null || event.getScreen() != lesson.pointer.screen) return;
+        if (lesson == null) return;
         var g = event.getGuiGraphics();
+        if (lesson.manual()) {
+            g.fill(8, 8, Math.min(g.guiWidth()-8, 290), 27, INK);
+            g.drawString(Minecraft.getInstance().font,label("takeover.hud"),14,14,PAPER,false);
+            return;
+        }
+        if (event.getScreen() != lesson.pointer.screen) return;
         g.pose().pushPose();
         g.pose().translate(0,0,600);
         draw(g,lesson,true);
@@ -70,8 +76,8 @@ public final class ClassroomHUD {
         }
         g.pose().popPose();
     }
-    private static String label(String key) {
-        return Component.translatable("jdte.journal.live."+key).getString();
+    private static String label(String key, Object... args) {
+        return Component.translatable("jdte.journal.live."+key, args).getString();
     }
 
     private static int chapter(Step step) {
@@ -154,7 +160,11 @@ public final class ClassroomHUD {
             }
             if (upcoming) verb = label("next");
         }
-        if (!menu) g.drawString(font,label("interrupt"),12,41,PAPER);
+        if (!menu) {
+            String controls = lesson.manual() ? label("takeover.hud")
+                    : label("controls", lesson.paused() ? label("paused") : String.format(Locale.ROOT, "%.1fx", lesson.playbackSpeed()));
+            g.drawString(font,font.plainSubstrByWidth(controls,w-24),12,41,PAPER);
+        }
         if (!verb.isEmpty()) {
             int y = menu ? 41 : w < 410 ? (h < 275 ? 90 : 55) : h-36;
             int len = font.width(verb)+12;

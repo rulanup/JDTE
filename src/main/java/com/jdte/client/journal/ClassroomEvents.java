@@ -23,11 +23,11 @@ public final class ClassroomEvents {
     private ClassroomEvents() {}
 
     public static void key(InputEvent.Key e) {
-        if (lesson != null && e.getAction() == GLFW.GLFW_PRESS) lesson.stop();
+        if (lesson != null) lesson.controlKey(e.getKey(), e.getAction());
     }
 
     public static void mouse(InputEvent.MouseButton.Pre e) {
-        if (lesson != null && e.getAction() == GLFW.GLFW_PRESS) lesson.stop();
+        if (lesson != null) lesson.mouseControl(e.getAction());
     }
 
     public static void screen(ScreenEvent.Render.Pre e) {
@@ -67,6 +67,7 @@ public final class ClassroomEvents {
             case WorkshopPayload.READY -> ready = true;
             case WorkshopPayload.VERIFIED -> {
                 if (lesson != null) lesson.verified();
+                completeLiveLesson(mc);
             }
             case WorkshopPayload.CLOSED, WorkshopPayload.FAILED -> {
                 if (packet.action() == WorkshopPayload.FAILED && mc.player != null)
@@ -74,6 +75,14 @@ public final class ClassroomEvents {
                 clear();
             }
         }
+    }
+
+    private static void completeLiveLesson(Minecraft mc) {
+        if (mc.player == null) return;
+        var path = mc.gameDirectory.toPath().resolve("jdte/journal").resolve(mc.player.getUUID() + ".json");
+        var data = JournalData.load(path);
+        data.completeLive("glow-goo", "glow-brush-v1");
+        data.save();
     }
 
     private static void clear() {

@@ -332,7 +332,7 @@ public final class JournalScreen extends Screen {
             if (over) g.fill(x, y - 1, x + 192, y + 17, 0x60f3c459);
             g.renderItem(JournalLayout.item(entry.icon()), x, y);
             var lesson = library.lessons.get(entry.id());
-            boolean done = lesson != null && data.stamped(entry.id(), lesson);
+            boolean done = data.liveStamped(entry.id()) || lesson != null && data.stamped(entry.id(), lesson);
             label(g, fit(entry.title(), done ? 143 : 163), x + 22, y + 4, over ? RED : INK);
             if (done) image(g, "completed", x+172, y-1, 18, 18, 128,128);
             y += 20;
@@ -475,7 +475,7 @@ public final class JournalScreen extends Screen {
                 () -> minecraft.pushGuiLayer(new LessonEditorScreen(article, lesson, data)));
         centered(g, tr("studio"), x+167, 19, edit ? RED : FADED);
         if (lesson != null) {
-            boolean done = data.stamped(article.id(), lesson);
+            boolean done = data.liveStamped(article.id()) || data.stamped(article.id(), lesson);
             boolean over = hit(x, 201, 94, 21, () -> minecraft.pushGuiLayer(
                     new JournalLessonScreen(article.title(), lesson, article.id(), data)));
             g.fill(x, 201, x+94, 222, over ? 0xff347d72 : 0xff295864);

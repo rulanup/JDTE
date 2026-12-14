@@ -62,7 +62,7 @@ final class LessonPointer {
 
     static void render(ScreenEvent.Render.Pre event) {
         var lesson = ClassroomEvents.current();
-        if (lesson == null || lesson.pointer.screen != event.getScreen() || Minecraft.getInstance().screen != event.getScreen()) return;
+        if (lesson == null || lesson.manual() || lesson.pointer.screen != event.getScreen() || Minecraft.getInstance().screen != event.getScreen()) return;
         var pointer = lesson.pointer;
         event.setCanceled(true);
         pointer.screen.renderWithTooltip(event.getGuiGraphics(),pointer.x,pointer.y,event.getPartialTick());
