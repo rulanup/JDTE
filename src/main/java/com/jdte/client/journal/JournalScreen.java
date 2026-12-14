@@ -588,6 +588,7 @@ public final class JournalScreen extends Screen {
                     boolean over = hit(x, y, 188, 12, () -> read(row.target(), 0));
                     label(g, row.text(), x, y, over ? RED : 0xff167478);
                 }
+                case TABLE -> tableRow(g, row, x);
                 case HEADING -> {
                     g.fill(x, y + 7, x + font.width(row.text()) + 5, y + 12, 0x85f8c95f);
                     label(g, row.text(), x + 2, y + 2, INK);
@@ -613,6 +614,26 @@ public final class JournalScreen extends Screen {
             label(g, title, x + 190 - font.width(title), 235, edit || data.notes.containsKey(k) ? RED : FADED);
         }
         centered(g, (n+1) + " / " + (layout.illustrated && n < 2 ? 2 : layout.pages.size()), x + 94, 235, FADED);
+    }
+
+    private void tableRow(GuiGraphics g, JournalLayout.Row row, int x) {
+        String spec = row.target();
+        boolean heading = spec.startsWith("H");
+        String[] widthParts = spec.substring(1).replace("[", "").replace("]", "").split(",\\s*");
+        String[] cells = row.text().split(java.util.regex.Pattern.quote(String.valueOf('\u001f')), -1);
+        int y = row.y();
+        g.fill(x, y - 2, x + 190, y + 17, heading ? 0x8875a99d : (y / 19 % 2 == 0 ? 0x38a2bca9 : 0x247f9c94));
+        int cx = x + 3;
+        for (int i = 0; i < widthParts.length && i < cells.length; i++) {
+            int width;
+            try { width = Integer.parseInt(widthParts[i]); }
+            catch (NumberFormatException ignored) { break; }
+            if (i > 0) g.fill(cx - 3, y - 1, cx - 2, y + 16, 0x40806d56);
+            String cell = fit(cells[i], Math.max(8, width - 8));
+            label(g, cell, cx, y + 3, heading ? 0xff183f3c : INK);
+            cx += width;
+        }
+        g.fill(x, y + 16, x + 190, y + 17, 0x30806d56);
     }
 
     private void content(GuiGraphics g) {

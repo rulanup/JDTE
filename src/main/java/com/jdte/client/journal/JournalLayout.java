@@ -81,9 +81,17 @@ final class JournalLayout {
             Kind kind = mode;
             if (s.startsWith("##")) { kind = Kind.HEADING; s = s.replaceFirst("^#+\\s*", ""); }
             if (s.startsWith("|")) {
-                if (s.matches("[|\\s:-]+")) continue;
-                kind = Kind.TABLE;
-                s = s.replaceAll("^\\||\\|$", "").replaceAll("\\s*\\|\\s*", "  ·  ");
+                var table = new ArrayList<List<String>>();
+                while (i < lines.size()) {
+                    String tableLine = lines.get(i).strip();
+                    if (!tableLine.startsWith("|")) break;
+                    List<String> cells = tableCells(tableLine);
+                    if (!cells.isEmpty() && !cells.stream().allMatch(cell -> cell.matches(":?-{3,}:?"))) table.add(cells);
+                    i++;
+                }
+                i--;
+                addTable(table);
+                continue;
             }
             if (s.startsWith("> ")) { s = s.substring(2); kind = Kind.NOTE; }
             if (s.startsWith("- ")) s = "• " + s.substring(2);
@@ -99,6 +107,40 @@ final class JournalLayout {
     }
 
     private void next() { pages.add(new ArrayList<>()); y = 40; }
+
+    private static List<String> tableCells(String line) {
+        String value = line.substring(1, line.endsWith("|") ? line.length() - 1 : line.length());
+        return Arrays.stream(value.split("\\|", -1)).map(String::strip).toList();
+    }
+
+    private void addTable(List<List<String>> rows) {
+        if (rows.isEmpty()) return;
+        int columns = rows.stream().mapToInt(List::size).max().orElse(0);
+        if (columns == 0) return;
+        int[] widths = new int[columns];
+        for (List<String> row : rows) {
+            for (int col = 0; col < columns; col++) {
+                String value = col < row.size() ? row.get(col) : "";
+                widths[col] = Math.max(widths[col], Math.min(94, font.width(value) + 8));
+            }
+        }
+        int total = Arrays.stream(widths).sum();
+        while (total > 190) {
+            int widest = 0;
+            for (int col = 1; col < columns; col++) if (widths[col] > widths[widest]) widest = col;
+            if (widths[widest] <= 30) break;
+            widths[widest]--;
+            total--;
+        }
+        String columnWidths = Arrays.toString(widths);
+        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
+            if (y + 19 > 229) next();
+            List<String> cells = rows.get(rowIndex);
+            String packed = String.join("\u001f", java.util.stream.IntStream.range(0, columns)
+                    .mapToObj(col -> col < cells.size() ? cells.get(col) : "").toList());
+            add(Kind.TABLE, packed, (rowIndex == 0 ? "H" : "R") + columnWidths, ItemStack.EMPTY, 19);
+        }
+    }
 
     private void wrap(Kind kind, String s, String target) {
         int width = kind == Kind.TEXT ? 190 : 182;
