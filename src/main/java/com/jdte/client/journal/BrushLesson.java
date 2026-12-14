@@ -1,0 +1,182 @@
+package com.jdte.client.journal;
+
+import com.jdte.client.screens.GlowGooScreen;
+import com.jdte.common.items.GooBrushItem;
+import com.jdte.setup.JDTEDataComponents;
+import com.jdte.setup.JDTEItems;
+import com.mojang.logging.LogUtils;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+/** Runs only after a successful classroom reset. The world, inventory and screens remain authoritative. */
+final class BrushLesson {
+    enum Step { READY, SELECT, AIM_AIR, OPEN, ADJUST, SYNC, FIRST, DIAGONAL, CHECK, BACK, FINISH, DONE }
+    private final Minecraft mc;
+    private final IntegratedServer server;
+    private final LocalPlayer player;
+    private final CameraType camera;
+    private final BrushLessonInput input = new BrushLessonInput();
+    private boolean stopped;
+    private boolean verified;
+    private GlowGooScreen panel;
+    Step step = Step.READY;
+    int age;
+    KeyMapping key;
+    int keyAge;
+    boolean held;
+
+    BrushLesson(Minecraft mc) {
+        this.mc = mc;
+        server = mc.getSingleplayerServer();
+        player = mc.player;
+        camera = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+    }
+
+    private boolean connected() {
+        return mc.getSingleplayerServer() == server && !server.isPublished() && player == mc.player
+                && player.level() == mc.level && player.isAlive() && mc.getConnection() != null;
+    }
+
+    void stop() {
+        stopped = true;
+        input.release();
+    }
+
+    boolean endTick() {
+        input.release();
+        if (!stopped) return false;
+        mc.options.setCameraType(camera);
+        return true;
+    }
+
+    private void next(Step value) {
+        LogUtils.getLogger().info("Brush lesson {} -> {} ({} ticks)",step,value,age);
+        step = value;
+        age = 0;
+    }
+
+    private void press(KeyMapping mapping, boolean hold) {
+        key = mapping;
+        held = hold;
+        keyAge = 0;
+        if (hold) input.hold(mapping);
+        else input.click(mapping);
+    }
+
+    private boolean hit(BlockPos pos) {
+        return mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
+                && b.getBlockPos().equals(pos) && b.getDirection() == Direction.NORTH;
+    }
+
+    private void verify() {
+        server.execute(() -> {
+            if (server.isStopped() || server.isPublished()) return;
+            boolean ok = BrushClassroom.matches(server.overworld());
+            mc.execute(() -> {
+                if (!stopped && connected()) {
+                    verified = ok;
+                    LogUtils.getLogger().info("Brush classroom server check: {}", ok);
+                }
+            });
+        });
+    }
+
+    void tick() {
+        if (stopped || !connected()) { stop(); return; }
+        var options = mc.options;
+        if (step == Step.READY && mc.screen == null && (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused())) return;
+        if (!mc.isWindowActive() || mc.getOverlay() != null || mc.isPaused()
+                || !options.getCameraType().isFirstPerson()
+                || mc.screen != null && !((step == Step.OPEN || step == Step.ADJUST)
+                    && mc.screen instanceof GlowGooScreen && (panel == null || panel == mc.screen))) {
+            player.displayClientMessage(Component.translatable("jdte.journal.live.stopped"), true);
+            stop();
+            return;
+        }
+        if (++age > 240) {
+            LogUtils.getLogger().warn("Brush lesson timed out during {}", step);
+            player.displayClientMessage(Component.translatable("jdte.journal.live.timeout", step.name()), false);
+            stop();
+            return;
+        }
+        keyAge++;
+        var stack = player.getMainHandItem();
+        var start = stack.get(JDTEDataComponents.COATING_START.get());
+        switch (step) {
+            case READY -> {
+                if (age > 35 && player.position().distanceTo(BrushClassroom.START) < .1
+                        && player.getInventory().selected == 0 && mc.level.isLoaded(BrushClassroom.FIRST)
+                        && player.getInventory().getItem(1).is(JDTEItems.GLOW_GOO_BRUSH.get())) {
+                    press(options.keyHotbarSlots[1],false);
+                    next(Step.SELECT);
+                }
+            }
+            case SELECT -> {
+                if (age >= 32 && player.getInventory().selected == 1 && stack.is(JDTEItems.GLOW_GOO_BRUSH.get())
+                        && GooBrushItem.isArea(stack) && start == null) next(Step.AIM_AIR);
+            }
+            case AIM_AIR -> {
+                input.look(player,BrushClassroom.WALL.above(5),age,27);
+                if (age >= 46 && mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.MISS) {
+                    press(options.keyAttack,false);
+                    next(Step.OPEN);
+                }
+            }
+            case OPEN -> {
+                if (mc.screen instanceof GlowGooScreen glow) {
+                    panel = glow;
+                    next(Step.ADJUST);
+                }
+            }
+            case ADJUST -> {
+                if (mc.screen == null) next(Step.SYNC);
+            }
+            case SYNC -> {
+                if (age >= 14 && stack.is(JDTEItems.GLOW_GOO_BRUSH.get()) && GooBrushItem.light(stack) == 13) next(Step.FIRST);
+            }
+            case FIRST, DIAGONAL -> {
+                boolean first = step == Step.FIRST;
+                if (!stack.is(JDTEItems.GLOW_GOO_BRUSH.get()) || !GooBrushItem.isArea(stack)
+                        || GooBrushItem.light(stack) != 13 || player.isShiftKeyDown()) { stop(); return; }
+                var pos = first ? BrushClassroom.FIRST : BrushClassroom.LAST;
+                if (!first && (start == null || !start.pos().equals(BrushClassroom.FIRST))) {
+                    if (age > 35) stop();
+                    return;
+                }
+                input.look(player,pos,first ? age : age-10,first ? 37 : 48);
+                if (age >= (first ? 58 : 83) && hit(pos)) {
+                    press(options.keyUse,false);
+                    next(first ? Step.DIAGONAL : Step.CHECK);
+                }
+            }
+            case CHECK -> {
+                if (start == null && !verified && age % 10 == 0) verify();
+                if (verified && age >= 27) next(Step.BACK);
+            }
+            case BACK -> {
+                input.look(player,BrushClassroom.WALL.above(),age,23);
+                if (age > 23 && age <= 35) press(options.keyDown,true);
+                if (age >= 60 && player.getZ() < BrushClassroom.START.z()-1) {
+                    press(options.keyHotbarSlots[0],false);
+                    next(Step.FINISH);
+                }
+            }
+            case FINISH -> {
+                if (age >= 20 && player.getInventory().selected == 0 && stack.isEmpty()) {
+                    player.displayClientMessage(Component.translatable("jdte.journal.live.success"), true);
+                    next(Step.DONE);
+                }
+            }
+            case DONE -> { if (age >= 56) stop(); }
+        }
+    }
+}

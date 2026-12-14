@@ -24,6 +24,8 @@ import java.util.Locale;
 public class JDTEClientMod {
     public JDTEClientMod(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, JDTEClientMod::createConfigurationScreen);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::key);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::beforeTick);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::tick);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.ClassroomEvents::titleKey);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::press);

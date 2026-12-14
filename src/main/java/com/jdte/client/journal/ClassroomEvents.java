@@ -27,6 +27,19 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class ClassroomEvents {
     private static boolean auto = "glow".equals(System.getProperty("jdte.lesson.launch"));
     private static Path pending;
+    private static BrushLesson lesson;
+
+    public static void key(net.neoforged.neoforge.client.event.InputEvent.Key e) {
+        if (lesson != null && e.getKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE
+                && e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) lesson.stop();
+    }
+
+    public static void beforeTick(ClientTickEvent.Pre event) {
+        if (lesson != null) lesson.tick();
+    }
+
+    static BrushLesson current() { return lesson; }
+
     private static boolean preparing;
     private static int wait;
     private static final String MARKER = "jdte-brush-classroom-v1";
@@ -103,6 +116,7 @@ public final class ClassroomEvents {
 
     public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
+        if (lesson != null && lesson.endTick()) lesson = null;
         if (auto && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
             auto = false;
             launch(mc);
@@ -136,6 +150,7 @@ public final class ClassroomEvents {
                 if (server != mc.getSingleplayerServer() || mc.player != player) return;
                 if (!ready) { fail(mc); return; }
                 LogUtils.getLogger().info("JDTE classroom ready");
+                lesson = new BrushLesson(mc);
             });
         });
     }
