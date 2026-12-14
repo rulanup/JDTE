@@ -675,6 +675,8 @@
   "jdte.journal.live.from.1": "从头练习",
   "jdte.journal.live.from.2": "从调光开始",
   "jdte.journal.live.from.3": "从选角开始",
+  "jdte.journal.live.from.4": "从放好机器开始",
+  "jdte.journal.live.retry_place": "未能预放机器，先用第 2 格在铜砖上放置。本次为分段练习。",
   "jdte.journal.live.start": "实机教学",
   "jdte.journal.live.title": "私人教学维度",
   "jdte.journal.live.confirm": "进入临时教学维度？你会留在当前服务器，暂时使用教学背包。演示结束或中止后会回到原位，恢复原背包并删除本次场景。",

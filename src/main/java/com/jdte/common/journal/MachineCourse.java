@@ -133,6 +133,26 @@ public record MachineCourse(String article, String id, Task task) {
         player.fallDistance = 0;
     }
 
+    /** Recreate the initial machine using its placement hooks, never copy a live menu or player NBT. */
+    public void prepareCheckpoint(ServerPlayer player) {
+        var inv = player.getInventory();
+        inv.selected = 1;
+        try {
+            var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atBottomCenterOf(POS),
+                    net.minecraft.core.Direction.UP,POS.below(),false);
+            inv.getSelected().useOn(new net.minecraft.world.item.context.UseOnContext(
+                    player,net.minecraft.world.InteractionHand.MAIN_HAND,hit));
+            if (!player.serverLevel().getBlockState(POS).is(block())) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "jdte.journal.live.retry_place"),false);
+            }
+        } finally {
+            inv.selected = 0;
+            player.inventoryMenu.broadcastFullState();
+            player.connection.send(new ClientboundSetCarriedItemPacket(0));
+        }
+    }
+
     /** Scene supplies are loaded once, after normal multiblock placement. */
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);

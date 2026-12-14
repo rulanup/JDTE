@@ -35,6 +35,11 @@ final class MachineLesson {
 
     String stage() { return phase.name() + "/" + index; }
 
+    int checkpoint() {
+        return course.task() != SOLAR && host.mc.level.getBlockState(POS).is(course.block())
+                ? com.jdte.common.network.data.WorkshopPayload.PLACED : 1;
+    }
+
     private void next(Phase p) { phase = p; age = 0; }
 
     static Component goal(MachineCourse course) {
@@ -43,6 +48,7 @@ final class MachineLesson {
     }
 
     BlockPos target() {
+        if (host.manual()) return host.mc.level.getBlockState(POS).is(course.block()) ? POS : POS.below();
         if (phase == Phase.SAMPLE) return POS.north().below();
         return phase == Phase.PLACE || phase == Phase.SELECT ? POS.below() : POS;
     }

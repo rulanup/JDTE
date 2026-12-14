@@ -108,6 +108,9 @@ final class LessonReplayScreen extends Screen {
 
     private int checkpoint() {
         int checkpoint = frames[frame].checkpoint();
+        var machine = com.jdte.common.journal.MachineCourse.find(course);
+        if (machine != null && machine.task() != com.jdte.common.journal.MachineCourse.Task.SOLAR
+                && checkpoint == com.jdte.common.network.data.WorkshopPayload.PLACED) return checkpoint;
         return course.equals("glow-goo") && (checkpoint == 2 || checkpoint == 3) ? checkpoint : 1;
     }
 

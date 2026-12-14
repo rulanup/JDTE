@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** The client can only request its own visit. Only the server chooses the dimension and validates the wall. */
 public record WorkshopPayload(int visit, int action, String course, int mode) implements CustomPacketPayload {
-    public static final int DEMO = 0, PRACTICE = 1, EQUIPPED = 2, ADJUSTED = 3;
+    public static final int DEMO = 0, PRACTICE = 1, EQUIPPED = 2, ADJUSTED = 3, PLACED = 4;
     public WorkshopPayload(int visit, int action) {
         this(visit, action, "glow-goo", DEMO);
     }

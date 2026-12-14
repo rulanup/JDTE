@@ -49,7 +49,7 @@ final class BrushLessonTrace {
         var hit = mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK ? b : null;
         var pointer = host.pointer;
         String stage = host.machine == null ? host.step.name() : host.machine.stage();
-        int checkpoint = host.machine != null ? 0 : switch(host.step) {
+        int checkpoint = host.machine != null ? host.machine.checkpoint() : switch(host.step) {
             case READY, SELECT -> 0;
             case AIM_AIR, OPEN, ADJUST, SYNC -> 2;
             default -> 3;

@@ -675,6 +675,8 @@
   "jdte.journal.live.from.1": "Practice",
   "jdte.journal.live.from.2": "Set brightness",
   "jdte.journal.live.from.3": "Pick corners",
+  "jdte.journal.live.from.4": "After placement",
+  "jdte.journal.live.retry_place": "Place the machine from slot 2 on copper to resume this practice segment.",
   "jdte.journal.live.start": "Live demo",
   "jdte.journal.live.title": "Private workshop",
   "jdte.journal.live.confirm": "Enter a private dimension on this server with a temporary inventory? Finishing or stopping returns you and your inventory, then removes the workshop.",

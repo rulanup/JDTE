@@ -49,6 +49,24 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "solar_empty", timeoutTicks = 400)
+    public static void resumeMachineLesson(GameTestHelper helper) {
+        var home = helper.getLevel();
+        var p = visitor(home, "WorkshopResume");
+        p.setPos(helper.absolutePos(BlockPos.ZERO.above()).getCenter());
+        home.addNewPlayer(p);
+        var machine = com.jdte.common.journal.MachineCourse.find("large_greenhouse");
+        WorkshopManager.request(p, new WorkshopPayload(15, WorkshopPayload.ENTER, machine.id(), WorkshopPayload.PLACED));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(p.serverLevel() != home, "Could not resume"))
+                .thenExecute(() -> {
+                    helper.assertTrue(p.level().getBlockState(BrushClassroom.WALL).is(machine.block()), "Missing controller");
+                    helper.assertTrue(!machine.matches(p) && p.getInventory().getItem(1).isEmpty()
+                            && p.getInventory().getItem(2).is(Items.WHEAT_SEEDS), "Checkpoint contains completed work");
+                    WorkshopManager.request(p, new WorkshopPayload(15,WorkshopPayload.LEAVE));
+                }).thenWaitUntil(() -> helper.assertTrue(p.serverLevel() == home, "Did not leave checkpoint"))
+                .thenExecute(() -> remove(p)).thenSucceed();
+    }
+
+    @GameTest(template = "solar_empty", timeoutTicks = 400)
     public static void machineLessons(GameTestHelper helper) {
         var home = helper.getLevel();
         var p = visitor(home, "WorkshopTech");

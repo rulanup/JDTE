@@ -69,7 +69,8 @@ public final class WorkshopManager {
         } else if (packet.action() == WorkshopPayload.ENTER) {
             var machine = MachineCourse.find(packet.course());
             boolean valid = packet.course().equals("glow-goo") ? packet.mode() <= WorkshopPayload.ADJUSTED
-                    : machine != null && machine.enabled() && packet.mode() <= WorkshopPayload.PRACTICE;
+                    : machine != null && machine.enabled() && (packet.mode() <= WorkshopPayload.PRACTICE
+                    || packet.mode() == WorkshopPayload.PLACED && machine.task() != MachineCourse.Task.SOLAR);
             if (!valid || packet.mode() < 0
                     || visit != null || preparing != null && preparing.player == player || waiting.stream().anyMatch(r -> r.player == player)
                     || cooldown.getOrDefault(player, 0) > player.getServer().getTickCount()) {
@@ -148,7 +149,10 @@ public final class WorkshopManager {
                 p.setGameMode(GameType.SURVIVAL);
                 if (p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
                     if (machine == null) BrushClassroom.equip(p, visit.mode);
-                    else machine.equip(p);
+                    else {
+                        machine.equip(p);
+                        if (visit.mode == WorkshopPayload.PLACED) machine.prepareCheckpoint(p);
+                    }
                     send(p, visit.id, WorkshopPayload.READY);
                     return;
                 }
