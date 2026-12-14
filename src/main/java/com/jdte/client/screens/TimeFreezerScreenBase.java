@@ -15,6 +15,8 @@ public abstract class TimeFreezerScreenBase<T extends BaseMachineContainer> exte
     private Button timeButton;
     private Button weatherButton;
 
+    public Button weatherButton() { return weatherButton; }
+
     protected TimeFreezerScreenBase(T container, Inventory inv, Component name) {
         super(container, inv, name);
         if (baseMachineBE instanceof TimeFreezerBE freezer) {

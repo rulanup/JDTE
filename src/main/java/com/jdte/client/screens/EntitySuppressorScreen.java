@@ -40,6 +40,8 @@ public class EntitySuppressorScreen extends BaseMachineScreen<EntitySuppressorCo
     private int target;
     private boolean blacklist;
     private ToggleButton modeButton;
+
+    public ToggleButton modeButton() { return modeButton; }
     private ToggleButton targetButton;
     private ToggleButton listButton;
 

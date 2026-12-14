@@ -31,6 +31,8 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
 
     private GrayscaleButton renderButton;
     private GrayscaleButton soundButton;
+
+    public GrayscaleButton soundButton() { return soundButton; }
     private boolean render;
     private boolean sound;
 

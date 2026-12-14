@@ -27,6 +27,10 @@ public abstract class LifeExtractorScreen<T extends LifeExtractorContainer> exte
     private int modeBtnX;
     private int modeBtnY;
 
+    public net.minecraft.client.renderer.Rect2i modeBounds() {
+        return new net.minecraft.client.renderer.Rect2i(modeBtnX, modeBtnY, 16, 16);
+    }
+
     protected LifeExtractorScreen(T container, Inventory inv, Component name) {
         super(container, inv, name);
     }

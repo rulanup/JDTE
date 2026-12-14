@@ -38,6 +38,10 @@ public abstract class BioCrusherScreen<T extends BioCrusherContainer> extends Ba
     private int modeBtnX;
     private int modeBtnY;
 
+    public net.minecraft.client.renderer.Rect2i modeBounds() {
+        return new net.minecraft.client.renderer.Rect2i(modeBtnX, modeBtnY, 16, 16);
+    }
+
     protected BioCrusherScreen(T container, Inventory inv, Component name) {
         super(container, inv, name);
     }

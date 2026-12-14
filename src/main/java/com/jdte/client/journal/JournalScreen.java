@@ -245,7 +245,7 @@ public final class JournalScreen extends Screen {
                 || item.equals("large_greenhouse") || item.equals("life_synthesis_vat")) ? topic : id;
         scene = JournalScene.forPage(preview,next.icon());
         machines = com.jdte.common.journal.MachineCourse.all().stream()
-                .filter(course -> (topic == null ? course.article().equals(id) : course.id().equals(item))
+                .filter(course -> (topic == null ? course.article().equals(id) : course.teaches(item))
                         && course.enabled()).toList();
         rotating = false;
         chapter = next.chapter();

@@ -69,6 +69,11 @@ final class JournalData {
     static String liveVersion(String course) { return revisedLesson(course) ? "v2" : "v1"; }
 
     boolean liveStamped(String id) {
+        if (id.startsWith("item-")) {
+            String item = id.substring(5);
+            return com.jdte.common.journal.MachineCourse.all().stream().anyMatch(course -> course.teaches(item)
+                    && liveCompleted.contains(course.id() + ":" + liveVersion(course.id())));
+        }
         return liveCompleted.contains(id + ":" + liveVersion(id)) || com.jdte.common.journal.MachineCourse.all().stream()
                 .anyMatch(course -> course.article().equals(id) && liveCompleted.contains(course.id() + ":" + liveVersion(course.id())));
     }

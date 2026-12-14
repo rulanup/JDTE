@@ -19,7 +19,7 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, BREED, LINK_CARD, ROUTE, BARREL, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, MODE, BREED, LINK_CARD, ROUTE, BARREL, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     private final Runnable restoreSelection;
@@ -58,7 +58,13 @@ final class MachineLesson {
     BlockPos target() {
         if (host.manual()) return host.mc.level.getBlockState(POS).is(course.block()) ? POS : POS.below();
         if (phase == Phase.BARREL) return course.task() == SEND ? POS.west() : POS.east(2);
-        if (phase == Phase.FILL && course.task() == DRAW) return POS.west();
+        if (phase == Phase.FILL) return switch (course.task()) {
+            case DRAW -> POS.west();
+            case MILK, COLLECT -> POS.west(2).below();
+            default -> POS;
+        };
+        if (phase == Phase.OPEN && course.task() == SMELT) return POS.west();
+        if (phase == Phase.OPEN && course.task() == CHARGE) return POS.west(2);
         if (phase == Phase.CORNER) return index == 0 ? MachineCourse.FIRST_CORNER
                 : index == 1 ? MachineCourse.SECOND_CORNER : POS;
         if (phase == Phase.SAMPLE) return POS.north().below();
@@ -98,7 +104,12 @@ final class MachineLesson {
             case PLACE -> {
                 if (inv.selected == 1 && player.getMainHandItem().is(course.block().asItem()) && aim(POS.below())) {
                     host.press(mc.options.keyUse,false);
-                    next(task == WRENCH ? Phase.CORNER : task == SURVEY ? Phase.SAMPLE : task == STATION || task == POUR || task == DRAW ? Phase.FILL : Phase.EMPTY);
+                    next(switch (task) {
+                        case WRENCH -> Phase.CORNER;
+                        case SURVEY -> Phase.SAMPLE;
+                        case STATION, POUR, DRAW, MILK, SMELT, CRYSTAL, AGE, COLLECT -> Phase.FILL;
+                        default -> Phase.EMPTY;
+                    });
                 }
             }
             case CORNER -> {
@@ -122,9 +133,9 @@ final class MachineLesson {
             case EMPTY -> {
                 if (age < 20 || !mc.level.getBlockState(POS).is(course.block())) return;
                 if (task == SURVEY && !inv.getItem(2).has(JDTEDataComponents.MINERAL_SURVEY.get())) return;
-                if ((task == STATION || task == POUR || task == DRAW) && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
+                if ((task == STATION || task == POUR || task == DRAW || task == SMELT || task == CRYSTAL || task == AGE) && !inv.getItem(2).is(net.minecraft.world.item.Items.BUCKET)) return;
                 host.press(mc.options.keyHotbarSlots[0],false);
-                next(task == SOLAR ? Phase.CHECK : Phase.OPEN);
+                next(task == SOLAR || task == AGE ? Phase.CHECK : Phase.OPEN);
             }
             case OPEN -> {
                 if (task == NETWORK && mc.screen instanceof com.jdte.client.screens.GooControllerScreen screen) {
@@ -135,9 +146,17 @@ final class MachineLesson {
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
-                    next(task == LINK ? Phase.LINK_CARD : task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : task == POUR || task == DRAW || task == RECEIVE ? Phase.CHECK : Phase.PICK);
+                    next(switch (task) {
+                        case LINK -> Phase.LINK_CARD;
+                        case FEED -> Phase.BREED;
+                        case HARVEST -> Phase.ROUTE;
+                        case CELL -> Phase.SWITCH;
+                        case SUPPRESS, SILENCE, FREEZE, ROD, CRUSH, EXTRACT -> Phase.MODE;
+                        case POUR, DRAW, RECEIVE, MILK, SMELT, CRYSTAL, CHARGE, COLLECT -> Phase.CHECK;
+                        default -> Phase.PICK;
+                    });
                 } else if (mc.screen != null) fail();
-                else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
+                else if (player.getMainHandItem().isEmpty() && !openRequested && aim(target())) {
                     openRequested = true;
                     host.press(mc.options.keyUse,false);
                     if (task == STATION) next(Phase.CHECK);
@@ -193,6 +212,31 @@ final class MachineLesson {
                 pointer.click();
                 next(++index == 4 ? Phase.CHECK : Phase.LINK_CARD);
             }
+            case MODE -> {
+                if (task == CRUSH || task == EXTRACT) {
+                    var rect = menu instanceof com.jdte.client.screens.BioCrusherScreen<?> crusher
+                            ? crusher.modeBounds() : ((com.jdte.client.screens.LifeExtractorScreen<?>) menu).modeBounds();
+                    pointer.move(rect.getX(),rect.getY(),rect.getWidth(),rect.getHeight(),Math.max(1,age-6),20);
+                    if (age >= 50 && pointer.settled()) {
+                        pointer.click();
+                        next(Phase.CHECK);
+                    }
+                    return;
+                }
+                var button = switch (menu) {
+                    case com.jdte.client.screens.EntitySuppressorScreen screen -> screen.modeButton();
+                    case com.jdte.client.screens.RangeBlockerScreen screen -> screen.modeButton();
+                    case com.jdte.client.screens.TimeFreezerScreenBase<?> screen -> screen.weatherButton();
+                    case com.jdte.client.screens.ChargedLightningRodScreen screen -> screen.soundButton();
+                    default -> null;
+                };
+                if (button == null) return;
+                pointer.move(button.getX(),button.getY(),button.getWidth(),button.getHeight(),Math.max(1,age-6),20);
+                if (age >= 50 && pointer.settled()) {
+                    pointer.click();
+                    next(task == SILENCE && ++index < 2 ? Phase.MODE : Phase.CHECK);
+                }
+            }
             case BREED -> {
                 if (!(menu instanceof com.jdte.client.screens.LifeBreederScreen screen)) { fail(); return; }
                 var button = screen.modeButton();
@@ -232,6 +276,7 @@ final class MachineLesson {
             }
             case WIRE -> wire();
             case CHECK -> {
+                if (task == AGE) host.input.look(player,POS.west(2),age,24);
                 pointer.clickAge++;
                 if (host.verified && age >= 50) {
                     if (task == FEED) {
@@ -297,7 +342,8 @@ final class MachineLesson {
                 JournalScreen.tr("live.controls",host.paused() ? JournalScreen.tr("live.paused") : host.playbackSpeed()+"×");
         String hint = host.verified && (host.manual() || phase == Phase.DONE) ? JournalScreen.tr("live.checked") :
                 host.manual() || phase == Phase.CHECK ? goal(course).getString() :
-                phase == Phase.FILL && course.task() != STATION ? goal(course).getString() :
+                phase == Phase.MODE || phase == Phase.OPEN && (course.task() == CHARGE || course.task() == SMELT)
+                        || phase == Phase.FILL && course.task() != STATION ? goal(course).getString() :
                 phase == Phase.BARREL && course.task() == SEND ? JournalScreen.tr("live.sent") :
                 phase == Phase.LINK_CARD ? JournalScreen.tr("live.link."+index) :
                 phase == Phase.ROUTE ? JournalScreen.tr("live.route."+index) :

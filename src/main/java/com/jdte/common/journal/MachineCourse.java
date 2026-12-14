@@ -28,11 +28,25 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** IDs are an allowlist shared with the client. No block, item or NBT comes from a request. */
 public record MachineCourse(String article, String id, Task task) {
     public enum Task { NETWORK, SURVEY, MIX, GROW, GEL, LOOT, CELL, SOLAR, STATION, FEED, SPECIMEN,
-        INSTALL, WRENCH, HARVEST, LINK, SEND, RECEIVE, POUR, DRAW, WAKE, STABILIZE, INFUSE, VAT, BREW, FERRICORE }
+        INSTALL, WRENCH, HARVEST, LINK, SEND, RECEIVE, POUR, DRAW, WAKE, STABILIZE, INFUSE, VAT, BREW, FERRICORE,
+        MILK, CRUSH, EXTRACT, SMELT, AGE, CRYSTAL, SUPPRESS, SILENCE, FREEZE, ROD, CHARGE, COLLECT }
     public static final BlockPos POS = BrushClassroom.WALL;
     private static final Map<String, MachineCourse> COURSES = new LinkedHashMap<>();
 
     static {
+        add("bio-extractor", MILK, "advanced_bio_extractor extended_bio_extractor");
+        add("bio-crusher", CRUSH, "advanced_bio_crusher extended_bio_crusher");
+        add("life-extractor", EXTRACT, "advanced_life_extractor extended_life_extractor");
+        add("time-accelerator", SMELT, "basic_time_accelerator accelerate_furnace extended_time_accelerator");
+        add("entity-accelerator", AGE, "advanced_entity_accelerator extended_entity_accelerator");
+        add("crystal-incubator", CRYSTAL, "crystal_incubator");
+        add("entity-suppressor", SUPPRESS, "entity_suppressor");
+        add("range-blocker", SILENCE, "range_blocker");
+        add("time-freezer", FREEZE, "time_freezer extended_time_freezer");
+        add("charged-lightning-rod", ROD, "charged_lightning_rod");
+        add("advanced-energy-transmitter", CHARGE, "advanced_energy_transmitter");
+        add("extended-machines", CHARGE, "extended_energy_transmitter");
+        add("advanced-item-collector", COLLECT, "collect_drops");
         family(SEND, "item_sender");
         family(RECEIVE, "item_receiver");
         family(POUR, "fluid_sender");
@@ -71,8 +85,26 @@ public record MachineCourse(String article, String id, Task task) {
 
     public static MachineCourse find(String id) { return COURSES.get(id); }
     public static Collection<MachineCourse> all() { return Collections.unmodifiableCollection(COURSES.values()); }
+    // Keep the original installation and wrench replay IDs separate from the new production lessons.
+    public String machineId() {
+        return switch (id) {
+            case "accelerate_furnace" -> "advanced_time_accelerator";
+            case "collect_drops" -> "advanced_item_collector";
+            default -> id;
+        };
+    }
+
+    public boolean teaches(String item) {
+        return switch (task) {
+            case LINK -> item.equals("ae_output_upgrade") || item.equals("advanced_ae_output_upgrade");
+            case WRENCH -> item.equals("eclipsealloy_wrench");
+            case INSTALL -> item.equals("range_upgrade");
+            default -> machineId().equals(item);
+        };
+    }
+
     public Block block() {
-        return BuiltInRegistries.BLOCK.get(task == LINK ? ResourceLocation.fromNamespaceAndPath("ae2", id) : JDTE.id(id));
+        return BuiltInRegistries.BLOCK.get(task == LINK ? ResourceLocation.fromNamespaceAndPath("ae2", id) : JDTE.id(machineId()));
     }
     public boolean enabled() {
         return block().asItem() != Items.AIR && JDTEContentControl.current().isBlockEnabled(block());
@@ -80,6 +112,9 @@ public record MachineCourse(String article, String id, Task task) {
 
     public Item material(int index) {
         return switch (task) {
+            case MILK -> Items.COW_SPAWN_EGG;
+            case SMELT, AGE, CRYSTAL -> fluid("time",1000).getFluid().getBucket();
+            case COLLECT -> Items.REDSTONE_BLOCK;
             case NETWORK, SEND, INFUSE -> Items.APPLE;
             case POUR, DRAW -> Items.WATER_BUCKET;
             case WAKE -> Items.SUGAR;
@@ -130,6 +165,25 @@ public record MachineCourse(String article, String id, Task task) {
             var floor = x == 0 && z == 0 ? Blocks.WAXED_CUT_COPPER
                     : Math.abs(x) == 3 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.SMOOTH_STONE;
             level.setBlock(POS.offset(x,-1,z), floor.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        if (task == COLLECT) {
+            var pos = POS.west();
+            level.setBlockAndUpdate(pos, Blocks.DROPPER.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.DropperBlock.FACING, net.minecraft.core.Direction.NORTH));
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container dropper)
+                dropper.setItem(0,new ItemStack(Items.APPLE));
+        }
+        if (task == SMELT) {
+            level.setBlockAndUpdate(POS.west(), Blocks.FURNACE.defaultBlockState());
+            if (level.getBlockEntity(POS.west()) instanceof net.minecraft.world.Container furnace) {
+                furnace.setItem(0, new ItemStack(Items.RAW_IRON, 3));
+                furnace.setItem(1, new ItemStack(Items.COAL));
+            }
+        }
+        if (task == CHARGE) level.setBlockAndUpdate(POS.west(2), JDTEBlocks.MINERAL_EXTRACTOR.get().defaultBlockState());
+        if (task == CRYSTAL) {
+            level.setBlockAndUpdate(POS.west(), Blocks.BUDDING_AMETHYST.defaultBlockState());
+            level.setBlockAndUpdate(POS.west().above(), Blocks.AMETHYST_CLUSTER.defaultBlockState());
         }
         if (task == SEND || task == RECEIVE) {
             level.setBlockAndUpdate(POS.west(),Blocks.BARREL.defaultBlockState());
@@ -204,12 +258,36 @@ public record MachineCourse(String article, String id, Task task) {
     public void supply(ServerLevel level) {
         var machine = level.getBlockEntity(POS);
         if (task != LINK && task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
-            var power = task == HARVEST || task == VAT ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
+            var power = task == CHARGE ? POS.relative(machine.getBlockState().getValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING))
+                    : task == HARVEST || task == VAT ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
         }
         if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE area
                 && switch (task) { case WAKE, STABILIZE, SEND, RECEIVE, POUR, DRAW -> true; default -> false; })
             area.setAreaSettings(0,0,0,-1,task == STABILIZE ? -1 : 0,0,true);
+        if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE area) {
+            switch (task) {
+                case SMELT, CRYSTAL -> area.setAreaSettings(0,0,0,-1,0,0,true);
+                case CHARGE -> area.setAreaSettings(0,0,0,-2,0,0,true);
+                case MILK, CRUSH, EXTRACT, AGE -> area.setAreaSettings(1,1,1,-2,0,0,true);
+                case COLLECT -> {
+                    level.setBlockAndUpdate(POS.below(), Blocks.BARREL.defaultBlockState());
+                    area.setAreaSettings(2,2,2,0,0,-2,true);
+                }
+                default -> {}
+            }
+        }
+        if (machine instanceof AdvancedEntityAcceleratorBE accelerator) accelerator.setMultiplier(16);
+        if (task == AGE || task == EXTRACT || task == CRUSH) {
+            var calf = net.minecraft.world.entity.EntityType.COW.create(level);
+            if (calf != null) {
+                calf.moveTo(Vec3.atBottomCenterOf(POS.west(2)));
+                if (task == AGE) calf.setAge(-800);
+                calf.setNoAi(true);
+                level.addFreshEntity(calf);
+            }
+        }
         if (machine instanceof InfusionMachineBE infuser)
             infuser.getFluidTank().fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(),1000),EXECUTE);
         if (machine instanceof AdvancedPotionBrewerBE brewer) brewer.getTimeFluidTank().fill(fluid("time",8000),EXECUTE);
@@ -283,7 +361,24 @@ public record MachineCourse(String article, String id, Task task) {
         }
         if (card() && be instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE base)
             return contains(UpgradeHelper.getUpgradeHandler(base),0,material(0));
+        var level = player.serverLevel();
+        if (task == COLLECT) return level.getBlockEntity(POS.below()) instanceof net.minecraft.world.Container barrel
+                && barrel.countItem(Items.APPLE) > 0;
+        if (task == CHARGE) return level.getBlockEntity(POS.west(2)) instanceof MineralExtractorBE target
+                && target.getEnergyStorage().getEnergyStored() > 0;
         return switch (be) {
+            case BioExtractorBE extractor -> extractor.getFluidTank().getFluidAmount() >= 1000;
+            case LifeExtractorBE extractor -> !extractor.getFluidTank().isEmpty();
+            case BioCrusherBE crusher -> !crusher.getFluidTank().isEmpty();
+            case EntitySuppressorBE suppressor -> suppressor.getMode() == EntitySuppressorBE.Mode.BLOCK_ENTITY;
+            case RangeBlockerBE blocker -> blocker.getMode() == RangeBlockerBE.Mode.SILENCE;
+            case TimeFreezerBE freezer -> !freezer.isWeatherFreezeEnabled() && freezer.isTimeFreezeEnabled();
+            case ChargedLightningRodBE rod -> !rod.isLightningSoundEnabled() && rod.isLightningRenderEnabled();
+            case CrystalIncubatorBE incubator -> contains(incubator.getMachineHandler(),0,Items.AMETHYST_SHARD);
+            case TimeAcceleratorBE accelerator -> level.getBlockEntity(POS.west()) instanceof net.minecraft.world.Container furnace
+                    && furnace.countItem(Items.IRON_INGOT) == 3 && !accelerator.getFluidTank().isEmpty();
+            case AdvancedEntityAcceleratorBE accelerator -> !level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                    accelerator.getAABB(POS), cow -> cow.isAlive() && !cow.isBaby()).isEmpty();
             case AdvancedItemCollectorBE collector -> {
                 var area = collector.getAreaAffectingData();
                 yield area.xRadius == 1 && area.yRadius == 0 && area.zRadius == .5

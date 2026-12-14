@@ -21,8 +21,8 @@
   },
   "advanced_energy_transmitter": {
     "topic": "advanced-energy-transmitter",
-    "zh": "供电后把用电设备放在正上方一格，确认充电再扩大范围。支持绑定玩家，为随身物品充电。",
-    "en": "Supply FE and put a consumer one block above. Expand the area after confirming charge. Link players for portable charging."
+    "zh": "电源要贴着发射器的朝向面。将用电设备圈进工作区，检查储能条。也能绑定玩家，给随身物品充电。",
+    "en": "Connect power to the facing side and include the receiver in the work area. You can also link a player to charge carried items."
   },
   "advanced_entity_accelerator": {
     "topic": "entity-accelerator",
@@ -391,8 +391,8 @@
   },
   "extended_energy_transmitter": {
     "topic": "extended-machines",
-    "zh": "将电源接入传输器，设置范围和过滤目标。沿用 JDT 无线供电规则，八个升级槽可扩展覆盖面。",
-    "en": "Connect power and set area filters. This JDT-style wireless transmitter has eight upgrade slots for expanding coverage."
+    "zh": "把电源贴在传输器的朝向面，用范围和过滤器指定供电设备。八个升级槽可扩展覆盖面。",
+    "en": "Connect FE to the facing side. Select devices by area and filter. Use the eight upgrade slots to extend coverage."
   },
   "extended_entity_accelerator": {
     "topic": "entity-accelerator",
