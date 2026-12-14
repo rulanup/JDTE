@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import java.util.Locale;
@@ -40,7 +42,10 @@ final class MachineLesson {
                 (course.card() ? "card" : course.task().name().toLowerCase(Locale.ROOT)),course.material(0).getDescription());
     }
 
-    BlockPos target() { return phase == Phase.PLACE || phase == Phase.SELECT ? POS.below() : POS; }
+    BlockPos target() {
+        if (phase == Phase.SAMPLE) return POS.north().below();
+        return phase == Phase.PLACE || phase == Phase.SELECT ? POS.below() : POS;
+    }
 
     private boolean aim(BlockPos pos) {
         var mc = host.mc;
@@ -82,7 +87,7 @@ final class MachineLesson {
                 if (!mc.level.getBlockState(POS).is(course.block())) return;
                 if (inv.selected != 2) {
                     if (age >= 15) host.press(mc.options.keyHotbarSlots[2],false);
-                } else if (age >= 40) {
+                } else if (aim(target())) {
                     host.press(mc.options.keyUse,false);
                     next(Phase.EMPTY);
                 }
@@ -113,9 +118,15 @@ final class MachineLesson {
                 var carried = menu.getMenu().getCarried();
                 boolean pick = phase == Phase.PICK;
                 if (pick && !carried.isEmpty() || !pick && !carried.is(course.material(index))) return;
+                // JDT uses InvWrapper for both inventory rows. Slot.container is a dummy there.
                 Slot slot = menu.getMenu().slots.stream().filter(s -> s.isActive() && (pick
-                        ? s.container == inv && s.getContainerSlot() == 2+index && s.getItem().is(course.material(index))
-                        : s.container != inv && s instanceof net.neoforged.neoforge.items.SlotItemHandler
+                        ? s.getItem() == inv.getItem(2+index) && s.getItem().is(course.material(index))
+                        : s.container != inv && s instanceof SlotItemHandler itemSlot
+                        && !(itemSlot.getItemHandler() instanceof InvWrapper)
+                        && !(s instanceof com.jdte.common.containers.DynamicFilterSlot)
+                        && (task != BREW || itemSlot.getSlotIndex() == 4)
+                        && (task != GEL || itemSlot.getSlotIndex() == index)
+                        && (!course.card() || s instanceof com.jdte.common.upgrades.UpgradeSlot)
                         && !s.hasItem() && s.mayPlace(carried))).findFirst().orElse(null);
                 if (slot == null) return;
                 pointer.move(menu.getGuiLeft()+slot.x,menu.getGuiTop()+slot.y,16,16,Math.max(1,age-6),20);

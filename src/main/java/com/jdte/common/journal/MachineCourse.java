@@ -201,7 +201,7 @@ public record MachineCourse(String article, String id, Task task) {
             case CloneStationBE station -> station.energy.getEnergyStored() > 0;
             case BioFactoryBE factory -> factory.getMachineHandler().getStackInSlot(0).is(material(0));
             case LifeBreederBE breeder -> contains(breeder.getMachineHandler(),0,material(0));
-            case AdvancedPotionBrewerBE brewer -> brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);
+            case AdvancedPotionBrewerBE brewer -> brewer.getFuel() > 0 || brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);
             default -> false;
         };
     }
