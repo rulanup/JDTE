@@ -70,7 +70,7 @@ public final class GooNetworkGameTests {
             var a = ((mekanism.common.tile.TileEntityChemicalTank)level.getBlockEntity(source)).getChemicalTank();
             var b = ((mekanism.common.tile.TileEntityChemicalTank)level.getBlockEntity(dest)).getChemicalTank();
             var id=ResourceLocation.parse("mekanism:oxygen");
-            a.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.get(id),1000));
+            a.setStack(new mekanism.api.chemical.ChemicalStack(mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(id).orElseThrow(),1000));
             var core = (GooControllerBE) helper.getBlockEntity(CORE);
             core.tick(level);
             var wrong = new GooWire(source,dest,GooRoute.Medium.CHEMICAL,null,null,

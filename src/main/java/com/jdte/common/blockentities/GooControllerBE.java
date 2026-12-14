@@ -263,7 +263,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             int current = index++;
             if (removedNodes.contains(device.pos)) continue;
             if (window > 0 && Math.floorMod(current - profileCursor, devices.size()) < 8 && level instanceof ServerLevel server)
-                device.profile = GooProfile.inspect(server,device.pos,device.faceMask);
+                device.inspect(server);
             boolean sampleEnergy = Math.floorMod(current - monitorCursor, devices.size()) < window;
             int faces = device.faceMask;
             int activity = device.activity(now);

@@ -3,6 +3,7 @@ package com.jdte.common.integrations;
 import com.jdte.common.blockentities.GooProfile;
 import com.jdte.common.blockentities.GooRoute.Medium;
 import mekanism.common.lib.transmitter.TransmissionType;
+import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.api.Action;
 import mekanism.api.inventory.IMekanismInventory;
@@ -35,9 +36,18 @@ public final class MekanismGooIntegration {
             case FLUID -> TransmissionType.FLUID;
             case CHEMICAL -> TransmissionType.CHEMICAL;
         };
-        if (machine.getConfig().getConfig(type) == null) return -1;
+        var config = machine.getConfig().getConfig(type);
+        if (config == null) return -1;
         var info = machine.getConfig().getSlotInfo(type,side);
-        return info == null ? 0 : (info.canInput()?1:0) | (info.canOutput()?2:0);
+        if (info == null) return 0;
+        // MEK allows manual interaction on some opposite-side tanks. Use the configured
+        // automation role, and never suggest the charging slot as a product port.
+        if (medium == Medium.ITEM && info == config.getSlotInfo(DataType.ENERGY)) return 0;
+        if (info == config.getSlotInfo(DataType.INPUT) || info == config.getSlotInfo(DataType.INPUT_1)
+                || info == config.getSlotInfo(DataType.INPUT_2)) return info.canInput()?1:0;
+        if (info == config.getSlotInfo(DataType.OUTPUT) || info == config.getSlotInfo(DataType.OUTPUT_1)
+                || info == config.getSlotInfo(DataType.OUTPUT_2)) return info.canOutput()?2:0;
+        return (info.canInput()?1:0) | (info.canOutput()?2:0);
     }
 
     public static void sample(ServerLevel level, BlockPos pos, Direction side, java.util.List<GooProfile.Material> list) {

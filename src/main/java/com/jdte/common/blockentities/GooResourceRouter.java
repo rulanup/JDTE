@@ -284,6 +284,7 @@ final class GooResourceRouter<H, S> {
         if (accepted > 0) {
             from.lastSent = level.getGameTime();
             from.device.record(to.device, medium, from.lastSent);
+            if (medium != Medium.ENERGY) from.device.product(medium,api.id(stack));
             budget.recordBatch();
         }
         return accepted;

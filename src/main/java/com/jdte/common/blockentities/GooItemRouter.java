@@ -150,6 +150,22 @@ final class GooItemRouter {
         final Block block;
         final boolean canAccelerate;
         GooProfile profile = GooProfile.EMPTY;
+        private final net.minecraft.resources.ResourceLocation[] lastProduct;
+        void product(GooRoute.Medium type, net.minecraft.resources.ResourceLocation id) {
+            owner.lastProduct[type.ordinal()] = id;
+        }
+
+        void inspect(ServerLevel level) {
+            var snapshot = GooProfile.inspect(level,pos,faceMask);
+            var samples = new java.util.ArrayList<>(snapshot.samples());
+            for (var medium : GooRoute.Medium.values()) {
+                var product = lastProduct[medium.ordinal()];
+                if (product == null || samples.size() >= 6 || samples.stream().anyMatch(s -> s.medium()==medium)) continue;
+                int sides=snapshot.allowed(medium,faceMask,true);
+                if (sides!=0) samples.add(new GooProfile.Material(medium,product,sides));
+            }
+            profile = new GooProfile(snapshot.known(),snapshot.inputs(),snapshot.outputs(),List.copyOf(samples));
+        }
         int number, virtualTicks, faceMask;
         long lastAccelerated = Long.MIN_VALUE;
         boolean emptyEnergy;
@@ -200,6 +216,7 @@ final class GooItemRouter {
 
         Device(ServerLevel level, BlockPos pos, GooRoute route) {
             owner = this;
+            lastProduct = new net.minecraft.resources.ResourceLocation[4];
             faces = new EnumMap<>(Direction.class);
             this.pos = pos;
             this.block = level.getBlockState(pos).getBlock();
@@ -218,6 +235,7 @@ final class GooItemRouter {
 
         // Private channels have independent cursors but share physical capabilities and activity.
         Device(Device base, GooRoute route) {
+            lastProduct = base.lastProduct;
             owner = base;
             this.route = route;
             pos = base.pos;
@@ -843,6 +861,7 @@ final class GooItemRouter {
                 if (accepted <= 0) return 0;
                 from.lastSent = level.getGameTime();
                 from.record(to, GooRoute.Medium.ITEM, from.lastSent);
+                from.product(GooRoute.Medium.ITEM, BuiltInRegistries.ITEM.getKey(stack.getItem()));
                 to.retryAt = 0;
                 moved += accepted;
                 batches++;
