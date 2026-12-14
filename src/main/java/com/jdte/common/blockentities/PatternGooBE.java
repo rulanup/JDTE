@@ -80,7 +80,8 @@ public final class PatternGooBE extends CatalysisGooBE {
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        sample = ResourceLocation.tryParse(tag.getString("sample"));
+        sample = tag.contains("sample") ? ResourceLocation.tryParse(tag.getString("sample")) : null;
+        if (sample != null && sample.getPath().isBlank()) sample = null;
     }
 
     @Override

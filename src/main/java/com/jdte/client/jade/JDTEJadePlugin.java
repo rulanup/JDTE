@@ -175,10 +175,10 @@ public class JDTEJadePlugin implements IWailaPlugin {
                 data.putString(VALUE, biome == null ? "" : biome.toString());
                 data.putInt(DETAIL, terrain.paletteSize());
                 data.putInt("jdte_progress", terrain.progressPercent());
-            } else if (blockEntity instanceof SampledStairsBE stairs && stairs.sample() != null) {
+            } else if (blockEntity instanceof SampledStairsBE stairs) {
                 data.putString(TYPE, "pattern");
-                data.putString(VALUE, stairs.sample().toString());
-            } else if (blockEntity instanceof PatternGooBE pattern) {
+                if (stairs.sample() != null) data.putString(VALUE, stairs.sample().toString());
+            } else if (blockEntity instanceof PatternGooBE pattern && !accessor.getBlockState().is(com.jdte.setup.JDTEBlocks.PATTERN_RESTORE_GOO.get())) {
                 data.putString(TYPE, "pattern");
                 data.putString(VALUE, pattern.sample() == null ? "" : pattern.sample().toString());
             } else if (blockEntity instanceof BioMotherRockBE bio && bio.sample() != null) {
@@ -196,9 +196,12 @@ public class JDTEJadePlugin implements IWailaPlugin {
             CompoundTag data = accessor.getServerData();
             String type = data.getString(TYPE);
             String value = data.getString(VALUE);
-            if (value.isBlank()) return;
+            if (type.isEmpty()) return;
             var id = ResourceLocation.tryParse(value);
-            if (id == null) return;
+            if (id == null || id.getPath().isBlank()) {
+                tooltip.add(Component.translatable("jade.jdte.sample." + type, Component.translatable("jdte.jade.not_saved")));
+                return;
+            }
             Component sample = switch (type) {
                 case "terrain" -> Component.translatableWithFallback(id.toLanguageKey("biome"),value);
                 case "bio" -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id)

@@ -1905,5 +1905,6 @@
   "fluid_type.jdte.pattern_restore_goo_fluid_type": "纹铸复原凝胶流体",
   "jdte.tooltip.pattern_restore_goo": "喂食下界疣，清除相邻方块的纹铸伪装。",
   "config.jade.plugin_jdte.sample_data": "凝胶与母岩样本",
-  "jdte.jade.terrain_progress": "区块转化进度：%s%%"
+  "jdte.jade.terrain_progress": "区块转化进度：%s%%",
+  "jdte.jade.not_saved": "未保存"
 }

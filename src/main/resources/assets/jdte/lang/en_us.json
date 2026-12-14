@@ -1905,5 +1905,6 @@
   "fluid_type.jdte.pattern_restore_goo_fluid_type": "Pattern Restore Goo Fluid",
   "jdte.tooltip.pattern_restore_goo": "Feed Nether Wart to clear adjacent camouflage.",
   "config.jade.plugin_jdte.sample_data": "Goo and Mother Rock Samples",
-  "jdte.jade.terrain_progress": "Chunk conversion: %s%%"
+  "jdte.jade.terrain_progress": "Chunk conversion: %s%%",
+  "jdte.jade.not_saved": "Not saved"
 }

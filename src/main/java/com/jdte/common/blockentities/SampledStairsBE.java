@@ -56,7 +56,8 @@ public final class SampledStairsBE extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ResourceLocation previous = sample;
-        sample = ResourceLocation.tryParse(tag.getString("sample"));
+        sample = tag.contains("sample") ? ResourceLocation.tryParse(tag.getString("sample")) : null;
+        if (sample != null && sample.getPath().isBlank()) sample = null;
         if (level != null && level.isClientSide && !Objects.equals(previous, sample)) {
             requestModelDataUpdate();
             var state = getBlockState();
