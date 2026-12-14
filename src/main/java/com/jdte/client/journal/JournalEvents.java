@@ -48,7 +48,26 @@ public final class JournalEvents {
             var target = com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos()));
             if (target != net.minecraft.world.item.Items.AIR) return target;
         }
-        return mc.player.getMainHandItem().getItem();
+        var main = mc.player.getMainHandItem();
+        if (documented(main) && !main.is(JDTEItems.ENGINEERING_JOURNAL.get())) return main.getItem();
+        var off = mc.player.getOffhandItem();
+        return documented(off) && !off.is(JDTEItems.ENGINEERING_JOURNAL.get()) ? off.getItem() : main.getItem();
+    }
+
+    // Consume inspection before useItemOn sends a packet. A server menu would replace the journal.
+    public static void inspect(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem()) return;
+        var mc = Minecraft.getInstance();
+        if (mc.screen != null || mc.player == null || mc.level == null || mc.player.isSpectator()
+                || !(mc.player.isShiftKeyDown() || mc.options.keyShift.isDown())
+                || !mc.player.getItemInHand(event.getHand()).is(JDTEItems.ENGINEERING_JOURNAL.get())
+                || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return;
+        var target = com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos()));
+        if (target == net.minecraft.world.item.Items.AIR) return;
+        event.setSwingHand(false);
+        event.setCanceled(true);
+        JournalScreen.lookup(BuiltInRegistries.ITEM.getKey(target).toString());
     }
 
     public static void slots(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground event) {
@@ -57,7 +76,7 @@ public final class JournalEvents {
         var screen = event.getContainerScreen();
         var g = event.getGuiGraphics();
         g.pose().pushPose();
-        g.pose().translate(0,0,210);
+        g.pose().translate(0,0,320);
         // Foreground coordinates are relative to the menu. Draw a small bookmark, clear of stack counts.
         for (var slot : screen.getMenu().slots) {
             if (!slot.isActive() || slot.x < 0 || slot.y < 0 || slot.x > screen.getXSize() || slot.y > screen.getYSize()
@@ -82,7 +101,10 @@ public final class JournalEvents {
         var item = target(mc);
         if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(JDTE.MODID)
                 || item == JDTEItems.ENGINEERING_JOURNAL.get()) return;
-        boolean book = mc.player.getMainHandItem().is(JDTEItems.ENGINEERING_JOURNAL.get());
+        boolean book = mc.player.getMainHandItem().is(JDTEItems.ENGINEERING_JOURNAL.get())
+                && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && com.jdte.common.items.EngineeringJournalItem.target(mc.level.getBlockState(hit.getBlockPos())) == item;
         if (!book && JDTEKeyMappings.JOURNAL.isUnbound()) return;
         if (item != hudTarget || book != withBook || binding != JDTEKeyMappings.JOURNAL.getKey()) {
             hudTarget = item;
@@ -94,6 +116,8 @@ public final class JournalEvents {
         }
         var g = event.getGuiGraphics();
         int x = g.guiWidth()/2, y = g.guiHeight()/2 + 22;
+        int half = mc.font.width(prompt) / 2 + 5;
+        g.fill(x-half,y-3,x+half,y+11,0xb51a2e37);
         g.drawCenteredString(mc.font,prompt,x,y,0xffffdf91);
     }
 

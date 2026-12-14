@@ -36,6 +36,7 @@ public class JDTEClientMod {
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::frame);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::slots);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::hud);
+        NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::inspect);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::tooltip);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::mousePress);
         NeoForge.EVENT_BUS.addListener(com.jdte.client.journal.JournalEvents::mouseRelease);
