@@ -19,7 +19,7 @@ import static com.jdte.common.journal.MachineCourse.POS;
 import static com.jdte.common.journal.MachineCourse.Task.*;
 
 final class MachineLesson {
-    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, ROUTE, BARREL, WIRE, CHECK, DONE }
+    enum Phase { SELECT, PLACE, CORNER, SAMPLE, FILL, EMPTY, OPEN, PICK, INSERT, SWITCH, BREED, ROUTE, BARREL, WIRE, CHECK, DONE }
     final MachineCourse course;
     private final BrushLesson host;
     private final Runnable restoreSelection;
@@ -134,7 +134,7 @@ final class MachineLesson {
                         && player.containerMenu != player.inventoryMenu) {
                     menu = screen;
                     pointer.enter(menu);
-                    next(task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
+                    next(task == FEED ? Phase.BREED : task == HARVEST ? Phase.ROUTE : task == CELL ? Phase.SWITCH : Phase.PICK);
                 } else if (mc.screen != null) fail();
                 else if (player.getMainHandItem().isEmpty() && !openRequested && aim(POS)) {
                     openRequested = true;
@@ -173,6 +173,15 @@ final class MachineLesson {
                     next(++index == 2 ? Phase.CHECK : Phase.SWITCH);
                 }
             }
+            case BREED -> {
+                if (!(menu instanceof com.jdte.client.screens.LifeBreederScreen screen)) { fail(); return; }
+                var button = screen.modeButton();
+                pointer.move(button.getX(),button.getY(),button.getWidth(),button.getHeight(),Math.max(1,age-6),20);
+                if (age >= 50 && pointer.settled()) {
+                    pointer.click();
+                    next(Phase.PICK);
+                }
+            }
             case ROUTE -> {
                 if (!(menu instanceof com.jdte.client.MachineScreenAreaProvider provider)) { fail(); return; }
                 var regions = provider.jdte$getAutoIoConfigExtraAreas();
@@ -205,7 +214,11 @@ final class MachineLesson {
             case CHECK -> {
                 pointer.clickAge++;
                 if (host.verified && age >= 50) {
-                    if (task == HARVEST) {
+                    if (task == FEED) {
+                        menu.onClose();
+                        pointer.screen = menu = null;
+                        next(Phase.DONE);
+                    } else if (task == HARVEST) {
                         menu.onClose();
                         pointer.screen = menu = null;
                         openRequested = false;
@@ -214,7 +227,8 @@ final class MachineLesson {
                 }
             }
             case DONE -> {
-                if (age >= 60) {
+                if (task == FEED) host.input.look(player,POS.east(2),age,24);
+                if (age >= (task == FEED ? 100 : 60)) {
                     if (menu != null) menu.onClose();
                     if (console != null && console == mc.screen) console.onClose();
                     host.finish();

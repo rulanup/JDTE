@@ -115,7 +115,7 @@ public record MachineCourse(String article, String id, Task task) {
         inventory.clearContent();
         inventory.selected = 0;
         inventory.setItem(1, new ItemStack(block()));
-        for (int i=0; i<inputs(); i++) inventory.setItem(2+i, new ItemStack(material(i)));
+        for (int i=0; i<inputs(); i++) inventory.setItem(2+i, new ItemStack(material(i), task == FEED ? 2 : 1));
         player.inventoryMenu.broadcastFullState();
         player.connection.send(new ClientboundSetCarriedItemPacket(0));
         player.setDeltaMovement(Vec3.ZERO);
@@ -148,6 +148,18 @@ public record MachineCourse(String article, String id, Task task) {
         if (task != NETWORK && task != SOLAR && task != CELL && block() != JDTEBlocks.CLONE_CHAMBER.get() && !card()) {
             var power = task == HARVEST ? POS.above(2) : id.startsWith("large_") ? POS.east(2) : POS.east();
             level.setBlockAndUpdate(power, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+        }
+        if (machine instanceof LifeBreederBE breeder) {
+            breeder.getFluidTank().fill(new FluidStack(JDTEFluids.LIFE_FLUID_SOURCE.get(), 8000), EXECUTE);
+            breeder.setAreaSettings(1, 1, 1, 2, 0, 0, true);
+            for (int z : new int[]{-1, 1}) {
+                var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+                if (cow == null) continue;
+                var pen = POS.east(2).south(z);
+                cow.moveTo(pen.getX()+.5, pen.getY(), pen.getZ()+.5, 90, 0);
+                cow.setNoAi(true);
+                level.addFreshEntity(cow);
+            }
         }
         if (machine instanceof FluidMixerBE mixer)
             mixer.inputTankA.fill(fluid("polymorphic",1000), EXECUTE);
@@ -220,7 +232,9 @@ public record MachineCourse(String article, String id, Task task) {
             case CloneStationBE station -> station.tank.getFluidAmount() >= 1000
                     && (block() == JDTEBlocks.CLONE_CHAMBER.get() || station.energy.getEnergyStored() > 0);
             case BioFactoryBE factory -> factory.getMachineHandler().getStackInSlot(0).is(material(0));
-            case LifeBreederBE breeder -> contains(breeder.getMachineHandler(),0,material(0));
+            case LifeBreederBE breeder -> breeder.getMode() == LifeBreederBE.Mode.BREED_ONLY
+                    && !player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                    breeder.getAABB(POS), cow -> cow.isAlive() && cow.isBaby()).isEmpty();
             case AdvancedPotionBrewerBE brewer -> brewer.getFuel() > 0 || brewer.getMachineHandler().getStackInSlot(4).is(Items.BLAZE_POWDER);
             default -> false;
         };
