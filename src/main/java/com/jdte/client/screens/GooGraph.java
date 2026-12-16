@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 
 /** Build once per topology revision. A shared channel costs one vertex, not one edge per pair. */
 final class GooGraph {
-    static final int WIDTH = 176, HEIGHT = 100;
+    static final int WIDTH = 176, HEIGHT = 100, LOW = 43;
     static final class Point {
         final int x,y;
         Point(int x,int y) { this.x=x; this.y=y; }
@@ -56,7 +56,13 @@ final class GooGraph {
         return result;
     }
 
-    Map<BlockPos,Point> arrange(boolean spatial) {
+    Map<BlockPos,Point> arrange(boolean spatial) { return arrange(spatial,p->LOW); }
+
+    /** {@code low} is the distance from a node origin to its lower edge. Taller nodes get more room. */
+    Map<BlockPos,Point> arrange(boolean spatial, java.util.function.ToIntFunction<BlockPos> low) {
+        java.util.function.ToIntFunction<BlockPos> pitch=p->Math.max(HEIGHT,low.applyAsInt(p)+57);
+        int tallest=HEIGHT;
+        if (spatial) for (var p:devices) tallest=Math.max(tallest,pitch.applyAsInt(p));
         var layers=new TreeMap<Integer,List<BlockPos>>();
         if (spatial) {
             for (var p:devices) layers.computeIfAbsent(p.getX(),k->new ArrayList<>()).add(p);
@@ -117,13 +123,14 @@ final class GooGraph {
                 }
                 return n==0 ? 0 : sum/n;
             }));
-            int y=-(column.size()/2)*HEIGHT;
+            int y=0;
+            for (int i=0;i<column.size()/2;i++) y-=spatial?tallest:pitch.applyAsInt(column.get(i));
             int lastZ=Integer.MIN_VALUE;
             for (var p:column) {
-                if (spatial && p.getZ()!=lastZ) y=depths.get(p.getZ())*HEIGHT;
+                if (spatial && p.getZ()!=lastZ) y=depths.get(p.getZ())*tallest;
                 result.put(p,new Point(x,y));
                 lastZ=p.getZ();
-                y+=HEIGHT;
+                y+=spatial?tallest:pitch.applyAsInt(p);
             }
             x+=WIDTH;
         }
@@ -132,19 +139,38 @@ final class GooGraph {
 
     record Path(List<Point> points, Point badge) {}
 
+    /** Where a link meets a node: {@code dy} below the origin, on a node reaching {@code low} below it. */
+    record Anchor(Point node,int dy,int low) {}
+
     /** For each orthogonal segment only search the band of rows or columns it touches. */
     static final class Obstacles {
-        private final Point[] byX,byY;
+        private record Body(int x,int y,int low) {}
+        private final Body[] byX,byY;
+        private int tallest=LOW;
         Obstacles(Collection<Point> points) {
-            byX=points.toArray(Point[]::new);
-            byY=byX.clone();
-            Arrays.sort(byX,Comparator.comparingInt(p->p.x));
-            Arrays.sort(byY,Comparator.comparingInt(p->p.y));
+            byX=points.stream().map(p->new Body(p.x,p.y,LOW)).toArray(Body[]::new);
+            byY=sort();
+        }
+        Obstacles(Map<BlockPos,Point> nodes, java.util.function.ToIntFunction<BlockPos> low) {
+            byX=new Body[nodes.size()];
+            int i=0;
+            for (var e:nodes.entrySet()) {
+                var body=new Body(e.getValue().x,e.getValue().y,low.applyAsInt(e.getKey()));
+                tallest=Math.max(tallest,body.low);
+                byX[i++]=body;
+            }
+            byY=sort();
+        }
+        private Body[] sort() {
+            var other=byX.clone();
+            Arrays.sort(byX,Comparator.comparingInt(Body::x));
+            Arrays.sort(other,Comparator.comparingInt(Body::y));
+            return other;
         }
         boolean clear(int x,int y,int u,int v) {
             boolean vertical=x==u;
             var sorted=vertical?byX:byY;
-            int start=vertical?x-51:y-43;
+            int start=vertical?x-51:y-tallest;
             int end=vertical?x+51:y+24;
             int low=0,high=sorted.length;
             while (low<high) {
@@ -156,7 +182,7 @@ final class GooGraph {
             for (int i=low;i<sorted.length;i++) {
                 var p=sorted[i];
                 if ((vertical?p.x:p.y)>=end) break;
-                if (minX<p.x+51 && maxX>p.x-51 && minY<p.y+43 && maxY>p.y-24) return false;
+                if (minX<p.x+51 && maxX>p.x-51 && minY<p.y+p.low && maxY>p.y-24) return false;
             }
             return true;
         }
@@ -167,7 +193,13 @@ final class GooGraph {
     }
 
     static Path route(Point a, Point b, Obstacles nodes, int lane) {
-        int x=a.x+52, y=a.y+10, tx=b.x-52, ty=b.y+10;
+        return route(new Anchor(a,10,LOW),new Anchor(b,10,LOW),nodes,lane);
+    }
+
+    static Path route(Anchor from, Anchor to, Obstacles nodes, int lane) {
+        var a=from.node;
+        var b=to.node;
+        int x=a.x+52, y=a.y+from.dy, tx=b.x-52, ty=b.y+to.dy;
         boolean parallel=lane>=4;
         int shift=(lane%4-1)*5;
         int left=x+19+shift, right=tx-19+shift;
@@ -188,7 +220,7 @@ final class GooGraph {
             badge=new Point(mid,(y+ty)/2);
         } else {
             int top=Math.min(a.y,b.y)-42+shift;
-            int bottom=Math.max(a.y,b.y)+58+shift;
+            int bottom=Math.max(a.y+from.low,b.y+to.low)+15+shift;
             int bend=top;
             if (!nodes.clear(left,top,right,top) && nodes.clear(left,bottom,right,bottom)) bend=bottom;
             else if (!nodes.clear(left,top,right,top)) {

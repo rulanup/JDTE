@@ -1898,6 +1898,7 @@
   "jdte.screen.goo.unknown_side": "自动探测",
   "jdte.screen.goo.directions": "%s · 输入 %s · 输出 %s",
   "jdte.screen.goo.drag_material": "拖动 %s 到目标机器 · %s",
+  "jdte.screen.goo.input_port": "%s 输入 · 由连入的线路决定 · %s",
   "jdte.screen.goo.any_resource": "允许全部材料",
   "jdte.screen.goo.empty_source": "源机器有产物后可指定过滤",
   "jdte.screen.goo.arrange_help": "R 工序布局 · Shift + R 空间布局 · P 固定所选 · F 切换聚焦",

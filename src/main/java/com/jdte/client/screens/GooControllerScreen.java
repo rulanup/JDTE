@@ -1072,14 +1072,60 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             g.blit(x,y,0,16,16,sprite,((tint>>16)&255)/255f,((tint>>8)&255)/255f,(tint&255)/255f,1);
         }
 
-        private Material sampleAt(Row row, int offset) {
-            if (offset < -48 || offset >= 48) return null;
-            int index = (offset+48)/16;
-            var samples = row.profile().samples();
-            if (index < samples.size()) return samples.get(index);
-            if (index == samples.size() && row.profile().allowed(Medium.ENERGY,row.faces(),true)!=0)
-                return new Material(Medium.ENERGY,JDTE.id("energy"),63);
-            return null;
+        private final Map<BlockPos,GooPorts> ports = new HashMap<>();
+        private final Map<Material,Integer> inks = new HashMap<>();
+
+        private GooPorts ports(BlockPos pos) { return ports.getOrDefault(pos,GooPorts.EMPTY); }
+
+        /** Rebuild the material ports. Returns true when a node changed height. */
+        private boolean refreshPorts() {
+            var outgoing = new HashMap<BlockPos,List<GooWire>>();
+            var incoming = new HashMap<BlockPos,List<GooWire>>();
+            for (var wire : menu.wires()) {
+                outgoing.computeIfAbsent(wire.from(),k->new java.util.ArrayList<>()).add(wire);
+                incoming.computeIfAbsent(wire.to(),k->new java.util.ArrayList<>()).add(wire);
+            }
+            boolean resized = false;
+            ports.keySet().removeIf(pos -> menu.row(pos)==null);
+            for (var row : menu.rows()) {
+                var next = new GooPorts(row,outgoing.getOrDefault(row.pos(),List.of()),incoming.getOrDefault(row.pos(),List.of()));
+                var old = ports.put(row.pos(),next);
+                resized |= old==null || old.low()!=next.low();
+            }
+            return resized;
+        }
+
+        /** The colour of the material itself; a link without a single material keeps its medium colour. */
+        private int ink(Material material, Medium medium) {
+            if (material==null) return colors[medium.ordinal()];
+            if (material.medium()==Medium.ENERGY) return colors[Medium.ENERGY.ordinal()];
+            return inks.computeIfAbsent(new Material(material.medium(),material.id(),0), key -> {
+                try {
+                    net.minecraft.client.renderer.texture.TextureAtlasSprite sprite;
+                    int tint = -1;
+                    if (key.medium()==Medium.ITEM) {
+                        sprite = minecraft.getItemRenderer().getModel(BuiltInRegistries.ITEM.get(key.id()).getDefaultInstance(),
+                                null,null,0).getParticleIcon();
+                    } else {
+                        ResourceLocation texture;
+                        if (key.medium()==Medium.FLUID) {
+                            var ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(BuiltInRegistries.FLUID.get(key.id()));
+                            texture = ext.getStillTexture();
+                            tint = ext.getTintColor();
+                        } else {
+                            var chemical = com.jdte.common.integrations.MekanismGooIntegration.icon(key.id());
+                            texture = chemical.texture();
+                            tint = chemical.tint();
+                        }
+                        if ((tint & 0xffffff)!=0xffffff) return GooPorts.legible(tint);
+                        sprite = minecraft.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(texture);
+                    }
+                    var art = sprite;
+                    return GooPorts.legible(GooPorts.average(art.contents().width(),art.contents().height(),(x,y)->art.getPixelRGBA(0,x,y)));
+                } catch (RuntimeException | LinkageError missing) {
+                    return colors[key.medium().ordinal()];
+                }
+            });
         }
 
         private boolean compatible(Row row, boolean output) {
@@ -1195,12 +1241,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private GooGraph.Path path(GooWire wire) {
             var current=paths.get(wire);
             if (current!=null) return current;
-            var a=nodes.get(wire.from());
-            var b=nodes.get(wire.to());
+            var material=GooPorts.material(wire);
+            var source=ports(wire.from());
+            var target=ports(wire.to());
             int lane = wire.medium().ordinal();
             if (parallels.getOrDefault(new Pair(wire.from(),wire.to()),0)>1) lane+=4;
-            if (obstacles==null) obstacles=new GooGraph.Obstacles(nodes.values());
-            current=GooGraph.route(a,b,obstacles,lane);
+            if (obstacles==null) obstacles=new GooGraph.Obstacles(nodes,pos->ports(pos).low());
+            current=GooGraph.route(new GooGraph.Anchor(nodes.get(wire.from()),GooPorts.dy(source.output(material)),source.low()),
+                    new GooGraph.Anchor(nodes.get(wire.to()),GooPorts.dy(target.input(material)),target.low()),obstacles,lane);
             paths.put(wire,current);
             return current;
         }
@@ -1233,7 +1281,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 left = Math.min(left, point.x - 59);
                 right = Math.max(right, point.x + 59);
                 top = Math.min(top, point.y - 27);
-                low = Math.max(low, point.y + 28);
+                low = Math.max(low, point.y + ports(outgoing ? wire.to() : wire.from()).low() + 5);
             }
             g.fill(left, top, right, low, (ink & 0xffffff) | 0x10000000);
             g.renderOutline(left, top, right - left, low - top, (ink & 0xffffff) | 0x99000000);
@@ -1325,10 +1373,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     }
                 }
                 production = new GooChannelLines(menu.rows());
+                boolean resized = refreshPorts();
+                paths.clear();
+                obstacles=null;
                 group.removeIf(pos -> menu.row(pos) == null);
                 if (!selectedWires.isEmpty()) selectedWires.retainAll(new java.util.HashSet<>(menu.wires()));
                 if (drag != null && origin != null && menu.row(origin) == null) drag = null;
                 if (nodes.size() != menu.rows().size() || menu.rows().stream().anyMatch(r -> !nodes.containsKey(r.pos()))) arrange();
+                else if (resized) place();
             }
             for (var resource : Medium.values()) {
                 var key = types[resource.ordinal()];
@@ -1387,23 +1439,30 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     menu.containerId, menu.revision(), positions, restore, null));
         }
 
-        private void arrange() {
+        // Nodes grow as machines reveal materials. Give them room without moving the view.
+        private void place() {
             if (graph==null) graph=new GooGraph(menu.rows(),menu.wires());
+            if (ports.isEmpty()) refreshPorts();
             nodes.clear();
             obstacles=null;
             paths.clear();
-            nodes.putAll(graph.arrange(spatial));
+            nodes.putAll(graph.arrange(spatial,pos->ports(pos).low()));
             nodes.putAll(manual);
             nodes.putAll(pinned);
+        }
+
+        private void arrange() {
+            place();
             int minX=0,maxX=0,minY=0,maxY=0;
-            for (var p:nodes.values()) {
+            for (var e:nodes.entrySet()) {
+                var p=e.getValue();
                 minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
-                minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
+                minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y+ports(e.getKey()).low()-22);
             }
             zoom=Math.clamp(Math.min((imageWidth-CANVAS-22f)/(maxX-minX+124),
-                    (bottom-44f)/(maxY-minY+84)),.375f,1f);
+                    (bottom-44f)/(maxY-minY+64)),.375f,1f);
             panX=-Math.round((minX+maxX)*zoom/2);
-            panY=-Math.round((minY+maxY+16)*zoom/2);
+            panY=-Math.round((minY+maxY)*zoom/2);
             center.setMessage(text(spatial?"spatial":"arrange"));
         }
 
@@ -1419,7 +1478,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             for (var row : menu.rows()) {
                 var point = nodes.get(row.pos());
                 if (point != null && Math.abs(worldX(x) - point.x) <= 55 && worldY(y) >= point.y-22
-                        && worldY(y) <= point.y+(sampleAt(row,-48)==null ? 22 : 42)) hit = row;
+                        && worldY(y) <= point.y+ports(row.pos()).low()) hit = row;
             }
             return hit;
         }
@@ -1566,12 +1625,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 var b = nodes.get(wire.to());
                 if (a == null || b == null) continue;
                 if (Math.max(a.x, b.x) < worldX(CANVAS) - 64 || Math.min(a.x, b.x) > worldX(imageWidth - 10) + 64
-                        || Math.max(a.y, b.y) < worldY(36) - 24 || Math.min(a.y, b.y) > worldY(bottom) + 48) continue;
+                        || Math.max(a.y, b.y) < worldY(36) - 160 || Math.min(a.y, b.y) > worldY(bottom) + 48) continue;
                 boolean related=related(wire);
                 if (hover!=null && drag==null && group.isEmpty())
                     related=wire.from().equals(hover.pos()) || wire.to().equals(hover.pos());
                 int color = selectedWires.contains(wire) ? GREEN
-                        : related && selectedWires.isEmpty() ? colors[wire.medium().ordinal()] : 0xff64696b;
+                        : related && selectedWires.isEmpty() ? ink(GooPorts.material(wire),wire.medium()) : 0xff64696b;
                 var points=path(wire).points();
                 for (int i=1;i<points.size();i++) {
                     var prev=points.get(i-1);
@@ -1582,7 +1641,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     plate(g,lx-1,ly-1,w+2,h+2,0xff161b1d);
                     plate(g,lx,ly,w,h,color);
                 }
-                for (int i=0;i<4;i++) plate(g,b.x-55-i,b.y+10-i,1,1+2*i,color);
+                var end=points.getLast();
+                for (int i=0;i<4;i++) plate(g,end.x-3-i,end.y-i,1,1+2*i,color);
             }
             // Draw badges after all branches so a crossing cannot cover the shared editor.
             for (var wire : menu.wires()) {
@@ -1592,7 +1652,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 var a = nodes.get(wire.from());
                 var b = nodes.get(wire.to());
                 if (a == null || b == null) continue;
-                int color = selectedWires.contains(wire) ? GREEN : colors[wire.medium().ordinal()];
+                int color = selectedWires.contains(wire) ? GREEN : ink(GooPorts.material(wire),wire.medium());
                 var badge=path(wire).badge();
                 int bx=badge.x, by=badge.y;
                 if (!focused.isEmpty() && !related(wire)) continue;
@@ -1615,13 +1675,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
             if (drag == Drag.SEND || drag == Drag.RECEIVE) {
                 var a = nodes.get(origin);
-                if (drag == Drag.SEND) cable(g, a.x + 52, a.y + 10, x, y, WHITE);
+                if (drag == Drag.SEND) cable(g, a.x + 52, a.y + GooPorts.dy(ports(origin).output(draggingMaterial)), x, y,
+                        draggingMaterial==null ? WHITE : ink(draggingMaterial,type));
                 else cable(g, x, y, a.x - 52, a.y + 10, WHITE);
             }
             for (var row : menu.rows()) {
                 var p = nodes.get(row.pos());
                 if (p.x < worldX(CANVAS) - 56 || p.x > worldX(imageWidth - 10) + 56
-                        || p.y < worldY(36) - 44 || p.y > worldY(bottom) + 24) continue;
+                        || p.y < worldY(36) - ports(row.pos()).low() - 2 || p.y > worldY(bottom) + 24) continue;
                 boolean enabled = type.faces(row.faces()) != 0;
                 boolean chosen = group.contains(row.pos());
                 boolean linking = drag == Drag.SEND || drag == Drag.RECEIVE;
@@ -1665,20 +1726,27 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (row == hover) hint = y > p.y && enabled
                         ? text("directions",label(type),sides(row,type,false),sides(row,type,true))
                         : Component.literal(displayName(row) + " · " + row.pos().toShortString()).append(text("node_help"));
-                if (sampleAt(row,-48)!=null) {
-                    plate(g,p.x-50,p.y+22,100,20,edge);
-                    plate(g,p.x-48,p.y+22,96,18,0xff252d30);
-                    for (int i=0;i<6;i++) {
-                        int sx=p.x-48+i*16;
-                        var sample=sampleAt(row,i*16-48);
-                        if (sample==null) break;
-                        materialIcon(g,sample,sx,p.y+22);
-                        plate(g,sx,p.y+38,15,2,colors[sample.medium().ordinal()]);
-                        if (row == hover && y>=p.y+22 && x>=sx && x<sx+16)
-                            hint=text("drag_material",materialName(sample),label(sample.medium()));
+                var io=ports(row.pos());
+                if (io.rows()>0) {
+                    int top=p.y+GooPorts.TOP;
+                    plate(g,p.x-50,top,100,io.rows()*GooPorts.PITCH+2,edge);
+                    plate(g,p.x-48,top,96,io.rows()*GooPorts.PITCH,0xff252d30);
+                    for (int i=0;i<io.rows();i++) {
+                        boolean input=i<io.inputs.size();
+                        var sample=io.at(i);
+                        int line=top+i*GooPorts.PITCH;
+                        boolean over=row==hover && drag==null && y>=line && y<line+GooPorts.PITCH;
+                        if (over) plate(g,p.x-48,line,96,GooPorts.PITCH,0xff3a4a46);
+                        materialIcon(g,sample,input?p.x-47:p.x+31,line);
+                        var title=shorten(materialName(sample),74);
+                        g.drawString(font,title,input?p.x-29:p.x+29-font.width(title),line+4,over?WHITE:0xffd4dcdc,false);
+                        // Each material has its own connector, tinted like the link that leaves it.
+                        plate(g,input?p.x-54:p.x+48,line+5,6,6,EDGE);
+                        plate(g,input?p.x-53:p.x+49,line+6,4,4,ink(sample,sample.medium()));
+                        if (over) hint=text(input?"input_port":"drag_material",materialName(sample),label(sample.medium()));
                     }
                 }
-                if (linking && !candidate && !row.pos().equals(origin) || !focused.isEmpty() && focus!=3 && !focused.contains(row.pos())) plate(g,p.x-50,p.y-22,100,64,0x990c1112);
+                if (linking && !candidate && !row.pos().equals(origin) || !focused.isEmpty() && focus!=3 && !focused.contains(row.pos())) plate(g,p.x-50,p.y-22,100,24+io.low(),0x990c1112);
             }
             g.pose().popPose();
             if (drag == Drag.BOX) {
@@ -1935,9 +2003,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 hoverWire = row == null ? badgeAt(worldX(mx), worldY(my)) : null;
                 origin = row == null ? null : row.pos();
                 draggingMaterial = null;
-                if (button == 0 && row != null && worldY(my) >= nodes.get(origin).y+22) {
+                if (button == 0 && row != null && worldY(my) >= nodes.get(origin).y+GooPorts.TOP) {
                     lastNode=null;
-                    draggingMaterial=sampleAt(row,worldX(mx)-nodes.get(origin).x);
+                    var io=ports(origin);
+                    int index=(worldY(my)-nodes.get(origin).y-GooPorts.TOP)/GooPorts.PITCH;
+                    // Input ports are filled in by incoming links; only outputs start a new one.
+                    draggingMaterial=index>=io.inputs.size() && index<io.rows() ? io.at(index) : null;
                     if (draggingMaterial==null) return true;
                     type=draggingMaterial.medium();
                     activeChannel=0;

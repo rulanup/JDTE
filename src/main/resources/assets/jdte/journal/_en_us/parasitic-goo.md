@@ -78,7 +78,7 @@ Box-select nodes and drag a link to share a filter. Click the ×N badge to edit.
 
 ## Drag a material
 
-Drag an output icon to another machine to make a direct link filtered by item, fluid or chemical. Redstone stands for energy. Drag an arrow for unfiltered transfer. Click a medium once to isolate it and again to show all layers.
+Each node lists one port per material. Drag an output port on the right to another machine. The link is filtered to that material and adds a matching input port on the left of the receiver. Links take the colour of their material. Redstone stands for energy. Drag an arrow for unfiltered transfer through the shared port in the node body. Click a medium once to isolate it and again to show all layers.
 
 Fluid and chemical links each carry one optional material filter. Click a badge to choose from available outputs or clear the filter. If the machine is empty, you can wire it first and filter it once the product appears.
 

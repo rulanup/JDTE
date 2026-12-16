@@ -1898,6 +1898,7 @@
   "jdte.screen.goo.unknown_side": "Auto probe",
   "jdte.screen.goo.directions": "%s · In %s · Out %s",
   "jdte.screen.goo.drag_material": "Drag %s to a receiver · %s",
+  "jdte.screen.goo.input_port": "%s input · set by incoming links · %s",
   "jdte.screen.goo.any_resource": "Allow any material",
   "jdte.screen.goo.empty_source": "Fill source to select a material",
   "jdte.screen.goo.arrange_help": "R flow · Shift + R world · P pin · F focus",
