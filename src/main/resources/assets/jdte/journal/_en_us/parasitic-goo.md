@@ -95,30 +95,6 @@ Sneak-use a bound terminal on a connected machine. Hold Alt over a node to locat
 | P | Pin or unpin selection |
 | F | Cycle upstream, downstream, neighbors and all |
 
-## Plan a production line
-
-Open Plan in the node editor. Drop a finished item from JEI or EMI or click the hotbar below. Scroll through steps and click a row to cycle assignments. The top-right button changes the final recipe where alternatives exist. Review before applying.
-
-The planner reads current smelting, infusion and fluid mixing recipes, plus Mekanism crushing, enriching, reactions, separation and rotary conversion. Supply any unresolved inputs. Conflicting connections are never replaced.
-
-### HDPE sheets
-
-Connect bio fuel, continuous water, two reaction chambers, a separator, a rotary condensentrator, an enrichment chamber and an output barrel. The separator supplies both hydrogen and oxygen. The first reactor supplies substrate and ethene.
-
-Power machines separately. Set the rotary machine to chemical-to-fluid mode. Adjacent machines can auto-eject hydrogen into the converter. Disable unintended ejection and clear incompatible contents before restarting.
-
-## Folding and blueprints
-
-Select devices and press B. Fold changes only the current view. The three counts show incoming links, devices and outgoing links. Click to expand. A local blueprint stores block types, ports, channels, distribution and internal direct connections. It excludes inventories, external links and native machine settings.
-
-Select idle devices before opening the library. Check the matches, click to swap identical machines and apply. Shared buses are remapped to unused channels. Each of the 32 local slots supports 64 devices and 128 direct links.
-
-## Production and faults
-
-Rates show accepted deliveries during the previous complete 20 game ticks, per channel or direct link. Hover for exact totals. Allow one sampling period after editing.
-
-Hover a diagnostic to check port roles, filters and power. Blocked means an attempted delivery did not complete. Check capacity, desired stock and recipe restrictions. Idle lines alone are not faults. Click to configure or right-click to locate.
-
 ## Goo Terminal
 
 Sneak-use the terminal on a controller. Use in air to open its network while the controller is loaded in the same dimension. Keep holding the terminal during use.

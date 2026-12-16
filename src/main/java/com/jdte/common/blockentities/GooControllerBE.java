@@ -37,15 +37,11 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         public String code() { return number < 10 ? "#0" + number : "#" + number; }
     }
     public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                      boolean inherit, Label label, int activity, GooProfile profile) {
+                      boolean inherit, Label label, GooProfile profile) {
         public Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                   boolean inherit, Label label, int activity) {
-            this(pos, block, route, faces, canAccelerate, moving, inherit, label, activity, GooProfile.EMPTY);
+                   boolean inherit, Label label) {
+            this(pos, block, route, faces, canAccelerate, moving, inherit, label, GooProfile.EMPTY);
         }
-        public boolean sent(GooRoute.Medium medium) { return (activity & (1 << medium.ordinal())) != 0; }
-        public boolean waiting(GooRoute.Medium medium) { return (activity & (16 << medium.ordinal())) != 0; }
-        public boolean received(GooRoute.Medium medium) { return (activity & (256 << medium.ordinal())) != 0; }
-        public boolean lacksEnergy() { return (activity & 4096) != 0; }
     }
     private record Identity(Block block, Label label) {}
     private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
@@ -153,79 +149,6 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         return mask != 0 && (side == null || (mask & (1 << side.ordinal())) != 0);
     }
 
-    public boolean installPlan(int expected,List<GooWire> links) {
-        return installPlan(expected,links,Map.of());
-    }
-
-    /** Validate the whole blueprint before rebuilding the routing graph once. */
-    public boolean installPlan(int expected,List<GooWire> links,Map<BlockPos,GooRoute> routes) {
-        if (links.size()>com.jdte.common.network.data.GooNetworkPayload.Plan.LIMIT || routes.size()>64
-                || expected!=revision || !(level instanceof ServerLevel server) || wires.size()+links.size()>GooWire.LIMIT) return false;
-        var positions=new LinkedHashSet<>(routes.keySet());
-        var staged=new HashMap<>(rules);
-        for (var entry:routes.entrySet()) {
-            var pos=entry.getKey();
-            var device=devices.get(pos);
-            var route=entry.getValue();
-            if (device==null || !device.available(server) || !device.route.equals(GooRoute.DEFAULT)
-                    || removedNodes.contains(pos) || !route.valid() || route.accelerates() && !device.canAccelerate
-                    || route.logistics() && !device.supports(route)) return false;
-            staged.put(pos,new Rule(device.block,route));
-        }
-        if (staged.size()>GooLinkManager.MAX_LINKS) return false;
-        var additions=new ArrayList<GooWire>();
-        var occupied=new BitSet();
-        for (var old:wires) if (old.group()>0 && old.group()<=GooWire.LIMIT) occupied.set(old.group());
-        var groups=new HashMap<Integer,Integer>();
-        for (var link : links) {
-            if (!link.valid() || link.group()<0 || link.group()>GooWire.LIMIT
-                    || removedNodes.contains(link.from()) || removedNodes.contains(link.to())
-                    || wires.stream().anyMatch(link::samePair) || additions.stream().anyMatch(link::samePair)) return false;
-            if (!usable(server,link.from(),link.medium(),link.exit(),true)
-                    || !usable(server,link.to(),link.medium(),link.entry(),false)) return false;
-            positions.add(link.from());
-            positions.add(link.to());
-            int id=link.group()==0?0:groups.computeIfAbsent(link.group(),key->{
-                int free=occupied.nextClearBit(1);
-                occupied.set(free);
-                return free;
-            });
-            if (id>0) {
-                boolean from=true,to=true;
-                for (var other:additions) if (other.group()==id) {
-                    if (other.medium()!=link.medium() || !other.filter().equals(link.filter())) return false;
-                    from &= other.from().equals(link.from());
-                    to &= other.to().equals(link.to());
-                }
-                if (!from && !to) return false;
-            }
-            additions.add(link.grouped(id));
-        }
-        if (!validSelection(expected,List.copyOf(positions))) return false;
-        rules.clear();
-        rules.putAll(staged);
-        routes.forEach((pos,route)->devices.get(pos).route=route);
-        wires.addAll(additions);
-        revision++;
-        updateRouting();
-        setChanged();
-        return true;
-    }
-
-    private boolean usable(ServerLevel server,BlockPos pos,GooRoute.Medium medium,Direction side,boolean output) {
-        var device=devices.get(pos);
-        if (device==null || !device.available(server)) return false;
-        int mask=medium.faces(device.faceMask);
-        if (side!=null) mask &= 1<<side.ordinal();
-        if (mask==0 || !net.neoforged.fml.ModList.get().isLoaded("mekanism")) return mask!=0;
-        var be=server.getBlockEntity(pos);
-        for (var face:Direction.values()) if ((mask & (1<<face.ordinal()))!=0) {
-            int role=com.jdte.common.integrations.MekanismGooIntegration.role(be,medium,face);
-            if ((role & (output?2:1))!=0) return true;
-        }
-        return false;
-    }
-
     public boolean wire(int expected, List<GooWire> changes, boolean remove) {
         return wire(expected, changes, remove, false);
     }
@@ -308,10 +231,6 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final long[] traffic = new long[20];
     private int sample;
 
-    public Map<Integer,Long> rates(List<GooWire> visible) {
-        return router.traffic.snapshot(level.getGameTime(),visible);
-    }
-
     public long peakPerTick() {
         long peak = 0;
         for (long count : traffic) peak = Math.max(peak, count);
@@ -326,7 +245,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public int size() { return network == null ? 0 : network.links().size(); }
     public Status status() { return status; }
 
-    private int monitorCursor, profileCursor;
+    private int profileCursor;
     private long lastMonitor = Long.MIN_VALUE;
 
     public List<Row> rows() {
@@ -341,31 +260,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             if (removedNodes.contains(device.pos)) continue;
             if (window > 0 && Math.floorMod(current - profileCursor, devices.size()) < 8 && level instanceof ServerLevel server)
                 device.inspect(server);
-            boolean sampleEnergy = Math.floorMod(current - monitorCursor, devices.size()) < window;
-            int faces = device.faceMask;
-            int activity = device.activity(now);
-            var energy = device.route.energy().input();
-            if (sampleEnergy && routed.contains(device.pos) && GooRoute.Medium.ENERGY.faces(faces)!=0
-                    && level instanceof ServerLevel server && server.hasChunkAt(device.pos)) {
-                device.emptyEnergy = false;
-                int mask = GooRoute.Medium.ENERGY.faces(faces);
-                if (energy.channel()>0 && energy.side() != null) mask &= 1 << energy.side().ordinal();
-                while (mask != 0) {
-                    int face = Integer.numberOfTrailingZeros(mask);
-                    mask &= mask - 1;
-                    var storage = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
-                            device.pos, net.minecraft.core.Direction.from3DDataValue(face));
-                    if (storage == null || !storage.canReceive()) continue;
-                    if (storage.getEnergyStored() <= 0 && storage.getMaxEnergyStored() > 0) device.emptyEnergy = true;
-                    break;
-                }
-            }
-            if (device.emptyEnergy) activity |= 4096;
-            rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
-                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label, activity, device.profile));
+            rows.add(new Row(device.pos, device.block, device.route, device.faceMask, device.canAccelerate,
+                    device.lastTransfer >= now - 20, templates.containsKey(device.block), identities.get(device.pos).label, device.profile));
         }
         if (window > 0) profileCursor = (profileCursor + 8) % devices.size();
-        if (window > 0) monitorCursor = (monitorCursor + window) % devices.size();
         return rows;
     }
 

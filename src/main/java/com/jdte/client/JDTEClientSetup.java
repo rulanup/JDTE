@@ -79,7 +79,6 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
-        NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent ignored) -> GooPlanScreen.invalidateRecipes());
         if (ModList.get().isLoaded("jei")) {
             NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent recipesEvent) ->
                     com.jdte.client.jei.JDTEJeiPlugin.refreshGelCatalysisRecipes());

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 final class GooGraphTest {
     private static GooControllerBE.Row row(int i) {
         return new GooControllerBE.Row(BlockPos.ZERO.east(i), Blocks.BARREL, GooRoute.DEFAULT, 63, false,
-                false, false, new GooControllerBE.Label(i,"",0),0);
+                false, false, new GooControllerBE.Label(i,"",0));
     }
 
     private static GooWire wire(int i,int j) {

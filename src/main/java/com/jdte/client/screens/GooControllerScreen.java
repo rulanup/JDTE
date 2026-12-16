@@ -92,20 +92,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     public BlockPos peek() {
         return overview != null && hasAltDown() ? overview.peek : null;
     }
-    private GooPlanner.Index index;
-    GooPlanner.Index recipeIndex() {
-        if (index==null || index.generation!=GooPlanScreen.generation() || index.manager!=minecraft.level.getRecipeManager()) index=new GooPlanner.Index(minecraft.level);
-        return index;
-    }
-    void arrangePlan(List<Row> chosen) {
-        if (overview!=null) {
-            overview.update();
-            overview.activeChannel=0;
-            overview.allMedia=true;
-            overview.selectBlueprint(chosen);
-        }
-    }
-
     private Overview resume;
     private BlockPos copiedNode;
     private GooRoute copiedRoute;
@@ -799,7 +785,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        if (overview != null && overview.preview == null && overview.section == Overview.Page.SPACE && hasAltDown()) {
+        if (overview != null && overview.preview == null && hasAltDown()) {
             var row = overview.node((int)localX(mx)-leftPos,(int)localY(my)-topPos);
             if (row != null && overview.editing.isEmpty()) {
                 overview.peek = row.pos();
@@ -1049,57 +1035,14 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     }
 
     final class Overview extends Screen {
-        private enum Page { SPACE, LINES, ISSUES }
         private enum Drag { MOVE, PAN, BOX, SEND, RECEIVE }
-        private final Key[] tabs = new Key[3];
         private final Key[] types = new Key[4];
         private final int bottom = imageHeight - 32;
-        private final int capacity = (bottom - 41) / 31;
-        private final int panel = (imageWidth - 88) / 2;
-        private Page section = Page.SPACE;
         private BlockPos peek, preview, lastNode;
         private Material draggingMaterial;
         private boolean allMedia = true;
 
-        private record Fold(String name,BlockPos anchor,Set<BlockPos> members) {}
-        private final Map<BlockPos,Fold> folds=new HashMap<>();
-        private Key blueprints;
-        void fold(String name,Set<BlockPos> selection) {
-            if (selection.size()<2 || selection.stream().anyMatch(p->menu.row(p)==null || folds.containsKey(p))) return;
-            var anchor=selection.stream().min(java.util.Comparator.comparingInt(p->menu.row(p).label().number())).orElseThrow();
-            var fold=new Fold(name,anchor,selection);
-            for (var pos:selection) folds.put(pos,fold);
-            group.clear();
-            selectedWires.clear();
-            paths.clear();
-            centerOn(anchor);
-            group.clear();
-            update();
-        }
-        private void expand(Fold fold) {
-            for (var pos:fold.members) folds.remove(pos);
-            group.clear();
-            group.addAll(fold.members);
-            paths.clear();
-            update();
-        }
-        void selectBlueprint(List<Row> rows) {
-            update();
-            group.clear();
-            rows.forEach(row->group.add(row.pos()));
-            selectedWires.clear();
-            arrange();
-        }
-        private BlockPos representative(BlockPos pos) {
-            var fold=folds.get(pos);
-            return fold==null?pos:fold.anchor;
-        }
-        private void library() {
-            if (waiting<0 && drag==null && editing.isEmpty()) minecraft.pushGuiLayer(
-                    new GooBlueprintScreen(menu,this,group));
-        }
         private boolean visibleWire(GooWire wire) {
-            if (!folds.isEmpty() && representative(wire.from()).equals(representative(wire.to()))) return false;
             return activeChannel == 0 && (allMedia || wire.medium() == type);
         }
 
@@ -1218,9 +1161,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
             centered(g,text("preview_keys"),x-150,y+64,300,EDGE);
         }
-        private Key back, forward, center, settings, removeNodes, recoverNodes, copy, paste;
-        private int scroll, snapshot = -1;
-        private GooProductionLines production;
+        private Key center, settings, removeNodes, recoverNodes, copy, paste;
+        private int snapshot = -1;
+        private GooChannelLines production;
         private Medium type = medium;
         private final Set<BlockPos> group = new LinkedHashSet<>();
         private final Map<BlockPos, Point> nodes = new HashMap<>();
@@ -1252,8 +1195,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private GooGraph.Path path(GooWire wire) {
             var current=paths.get(wire);
             if (current!=null) return current;
-            var a=nodes.get(representative(wire.from()));
-            var b=nodes.get(representative(wire.to()));
+            var a=nodes.get(wire.from());
+            var b=nodes.get(wire.to());
             int lane = wire.medium().ordinal();
             if (parallels.getOrDefault(new Pair(wire.from(),wire.to()),0)>1) lane+=4;
             if (obstacles==null) obstacles=new GooGraph.Obstacles(nodes.values());
@@ -1332,11 +1275,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 rail[i].setTooltip(Tooltip.create(i == 0 ? text("rail_direct") : text("rail_hint", i)));
                 rail[i].swatch = CHANNEL_COLORS[i];
             }
-            int size = (imageWidth - 223) / 4;
-            control(9+3*size,8,size-3,text("planner_plan"),()-> {
-                resume=this;
-                minecraft.setScreen(new GooPlanScreen(GooControllerScreen.this));
-            });
             copy = control(imageWidth - 213, 8, 40, text("copy"), this::copyNode);
             copy.setTooltip(Tooltip.create(text("copy_hint")));
             paste = control(imageWidth - 171, 8, 40, text("paste"), this::pasteNodes);
@@ -1345,20 +1283,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             removeNodes.setTooltip(Tooltip.create(text("remove_hint")));
             recoverNodes = control(imageWidth - 85, 8, 52, text("recover_nodes", 0), () -> toggleNodes(true));
             recoverNodes.setTooltip(Tooltip.create(text("recover_hint")));
-            for (var tab : Page.values()) {
-                tabs[tab.ordinal()] = control(9 + tab.ordinal() * size, 8, size - 3, label(tab), () -> {
-                    section = tab;
-                    scroll = 0;
-                    drag = null;
-                    update();
-                });
-            }
             control(imageWidth - 30, 8, 21, text("back"), this::onClose).glyph(Icon.CLOSE);
-            back = control(9, footer, 20, text("previous"), () -> step(-1)).glyph(Icon.LEFT);
-            forward = control(87, footer, 20, text("next"), () -> step(1)).glyph(Icon.RIGHT);
             int width = (imageWidth - 203) / 4;
-            blueprints=control(imageWidth-193,footer,46,text("blueprints"),this::library);
-            blueprints.setTooltip(Tooltip.create(text("bp_help")));
             for (var resource : Medium.values()) {
                 int index = resource.ordinal();
                 types[index] = control(9 + width * index, footer, width - 2,label(resource), () -> {
@@ -1385,11 +1311,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 snapshot = menu.updates();
                 if (bundleRevision != menu.revision()) {
                     bundleRevision = menu.revision();
-                    if (!folds.isEmpty()) {
-                        for (var fold:new java.util.HashSet<>(folds.values())) {
-                            if (fold.members.stream().anyMatch(pos->menu.row(pos)==null)) fold.members.forEach(folds::remove);
-                        }
-                    }
                     graph = new GooGraph(menu.rows(),menu.wires());
                     paths.clear();
                     pinned.keySet().removeIf(pos->menu.row(pos)==null);
@@ -1403,51 +1324,31 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                             bundles.computeIfAbsent(wire.group(), id -> new java.util.ArrayList<>()).add(wire);
                     }
                 }
-                production = new GooProductionLines(menu.rows());
-                production.measure(menu);
+                production = new GooChannelLines(menu.rows());
                 group.removeIf(pos -> menu.row(pos) == null);
                 if (!selectedWires.isEmpty()) selectedWires.retainAll(new java.util.HashSet<>(menu.wires()));
                 if (drag != null && origin != null && menu.row(origin) == null) drag = null;
                 if (nodes.size() != menu.rows().size() || menu.rows().stream().anyMatch(r -> !nodes.containsKey(r.pos()))) arrange();
-                tabs[2].setMessage(label(Page.ISSUES).copy().append("  " + production.faults.size()));
             }
-            for (int i = 0; i < tabs.length; i++) tabs[i].chosen = section.ordinal() == i;
             for (var resource : Medium.values()) {
                 var key = types[resource.ordinal()];
-                key.visible = section == Page.SPACE;
                 key.chosen = type == resource;
                 key.swatch = allMedia && activeChannel == 0 || type == resource ? colors[resource.ordinal()] : 0;
             }
             for (int i = 0; i < rail.length; i++) {
-                rail[i].visible = section == Page.SPACE;
                 rail[i].chosen = activeChannel == i;
             }
             if (!focusSeed.equals(group)) refreshFocus();
-            blueprints.visible = settings.visible = center.visible = section == Page.SPACE;
             settings.active = !group.isEmpty();
-            copy.active = section == Page.SPACE && group.size() == 1;
+            copy.active = group.size() == 1;
             copy.chosen = copiedNode != null;
-            paste.active = section == Page.SPACE && copiedNode != null && !group.isEmpty()
+            paste.active = copiedNode != null && !group.isEmpty()
                     && (group.size() > 1 || !group.contains(copiedNode));
-            removeNodes.active = section == Page.SPACE && (!group.isEmpty() || !selectedWires.isEmpty());
+            removeNodes.active = !group.isEmpty() || !selectedWires.isEmpty();
             removeNodes.setMessage(text(selectedWires.isEmpty() ? "remove_nodes" : "cut_wire"));
             removeNodes.setTooltip(Tooltip.create(text(selectedWires.isEmpty() ? "remove_hint" : "cut_hint")));
             recoverNodes.active = !menu.removedNodes().isEmpty();
             recoverNodes.setMessage(text("recover_nodes", menu.removedNodes().size()));
-            back.visible = forward.visible = section != Page.SPACE;
-            scroll = Math.clamp(scroll, 0, pagesCount() - 1);
-            back.active = scroll > 0;
-            forward.active = scroll + 1 < pagesCount();
-        }
-
-        private int pagesCount() {
-            int count = section == Page.LINES ? production.lines.size() : production.faults.size();
-            return Math.max(1, (count + capacity - 1) / capacity);
-        }
-
-        private void step(int amount) {
-            scroll += amount;
-            update();
         }
 
         private List<GooWire> copiedConnections() {
@@ -1510,13 +1411,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         private int cy() { return (bottom + 36) / 2 + panY; }
         private int worldX(int x) { return Math.round((x - cx()) / zoom); }
         private int worldY(int y) { return Math.round((y - cy()) / zoom); }
-        private boolean visibleAt(int x, int y) { return x >= (section == Page.SPACE ? CANVAS : 10) && x < imageWidth - 10 && y >= 36 && y < bottom; }
+        private boolean visibleAt(int x, int y) { return x >= CANVAS && x < imageWidth - 10 && y >= 36 && y < bottom; }
 
         private Row node(int x, int y) {
             if (!visibleAt(x, y)) return null;
             Row hit = null;
             for (var row : menu.rows()) {
-                if (!representative(row.pos()).equals(row.pos())) continue;
                 var point = nodes.get(row.pos());
                 if (point != null && Math.abs(worldX(x) - point.x) <= 55 && worldY(y) >= point.y-22
                         && worldY(y) <= point.y+(sampleAt(row,-48)==null ? 22 : 42)) hit = row;
@@ -1549,8 +1449,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             GooWire hit = null;
             for (var wire : menu.wires()) {
                 if (!visibleWire(wire)) continue;
-                var a = nodes.get(representative(wire.from()));
-                var b = nodes.get(representative(wire.to()));
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
                 if (a == null || b == null || !box.crosses(path(wire))) continue;
                 if (click) hit = wire;
                 else selectedWires.add(wire);
@@ -1575,21 +1475,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         // One trunk per channel, even for hundreds of senders and receivers.
         private void channelLines(GuiGraphics g) {
             for (var line : production.lines) {
-                if ((!allMedia || activeChannel!=0) && line.medium != type || activeChannel != 0 && line.channel != activeChannel || line.channel == 0 || line.senders.members.isEmpty() || line.receivers.members.isEmpty()) continue;
-                if (!folds.isEmpty()) {
-                    var folded=folds.get(line.senders.members.getFirst().pos());
-                    if (folded!=null && line.senders.members.stream().allMatch(r->folded.members.contains(r.pos()))
-                            && line.receivers.members.stream().allMatch(r->folded.members.contains(r.pos()))) continue;
-                }
+                if ((!allMedia || activeChannel!=0) && line.medium != type || activeChannel != 0 && line.channel != activeChannel || line.channel == 0 || line.senders.isEmpty() || line.receivers.isEmpty()) continue;
                 int left = Integer.MIN_VALUE, right = Integer.MAX_VALUE, top = Integer.MAX_VALUE, low = Integer.MIN_VALUE;
-                for (var row : line.senders.members) {
-                    var p = nodes.get(representative(row.pos()));
+                for (var row : line.senders) {
+                    var p = nodes.get(row.pos());
                     left = Math.max(left, p.x + 55);
                     top = Math.min(top, p.y + 10);
                     low = Math.max(low, p.y + 10);
                 }
-                for (var row : line.receivers.members) {
-                    var p = nodes.get(representative(row.pos()));
+                for (var row : line.receivers) {
+                    var p = nodes.get(row.pos());
                     right = Math.min(right, p.x - 55);
                     top = Math.min(top, p.y + 10);
                     low = Math.max(low, p.y + 10);
@@ -1598,16 +1493,16 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (right - left >= 40) x += ((line.channel - 1) % 4) * 5;
                 int y = (top + low) / 2;
                 int ink = CHANNEL_COLORS[line.channel];
-                if (!focused.isEmpty() && line.senders.members.stream().noneMatch(r -> focused.contains(r.pos()))
-                        && line.receivers.members.stream().noneMatch(r -> focused.contains(r.pos()))) ink=0xff51565a;
+                if (!focused.isEmpty() && line.senders.stream().noneMatch(r -> focused.contains(r.pos()))
+                        && line.receivers.stream().noneMatch(r -> focused.contains(r.pos()))) ink=0xff51565a;
                 plate(g, x, top, 2, low - top + 2, ink);
-                for (var row : line.senders.members) {
-                    var p = nodes.get(representative(row.pos()));
+                for (var row : line.senders) {
+                    var p = nodes.get(row.pos());
                     if (p.x + 55 < x) plate(g, p.x + 52, p.y + 10, x - p.x - 51, 2, ink);
                     else cable(g, p.x + 52, p.y + 10, x, y, ink);
                 }
-                for (var row : line.receivers.members) {
-                    var p = nodes.get(representative(row.pos()));
+                for (var row : line.receivers) {
+                    var p = nodes.get(row.pos());
                     if (p.x - 55 > x) plate(g, x, p.y + 10, p.x - x - 52, 2, ink);
                     else cable(g, x, y, p.x - 52, p.y + 10, ink);
                 }
@@ -1639,8 +1534,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (!visibleWire(wire)) continue;
                 var bundle = bundles.get(wire.group());
                 if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
-                var a = nodes.get(representative(wire.from()));
-                var b = nodes.get(representative(wire.to()));
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
                 if (a == null || b == null) continue;
                 var badge=path(wire).badge();
                 int bx=badge.x, by=badge.y;
@@ -1667,8 +1562,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             for (var bundle : bundles.values()) drawBundle(g, bundle, ink);
             for (var wire : menu.wires()) {
                 if (!visibleWire(wire)) continue;
-                var a = nodes.get(representative(wire.from()));
-                var b = nodes.get(representative(wire.to()));
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
                 if (a == null || b == null) continue;
                 if (Math.max(a.x, b.x) < worldX(CANVAS) - 64 || Math.min(a.x, b.x) > worldX(imageWidth - 10) + 64
                         || Math.max(a.y, b.y) < worldY(36) - 24 || Math.min(a.y, b.y) > worldY(bottom) + 48) continue;
@@ -1694,8 +1589,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (!visibleWire(wire)) continue;
                 var bundle = bundles.get(wire.group());
                 if (bundle != null && bundle.get(bundle.size() / 2) != wire) continue;
-                var a = nodes.get(representative(wire.from()));
-                var b = nodes.get(representative(wire.to()));
+                var a = nodes.get(wire.from());
+                var b = nodes.get(wire.to());
                 if (a == null || b == null) continue;
                 int color = selectedWires.contains(wire) ? GREEN : colors[wire.medium().ordinal()];
                 var badge=path(wire).badge();
@@ -1724,25 +1619,9 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 else cable(g, x, y, a.x - 52, a.y + 10, WHITE);
             }
             for (var row : menu.rows()) {
-                if (!representative(row.pos()).equals(row.pos())) continue;
                 var p = nodes.get(row.pos());
                 if (p.x < worldX(CANVAS) - 56 || p.x > worldX(imageWidth - 10) + 56
                         || p.y < worldY(36) - 44 || p.y > worldY(bottom) + 24) continue;
-                var fold=folds.get(row.pos());
-                if (fold!=null) {
-                    plate(g,p.x-51,p.y-22,102,46,row==hover?WHITE:0xff64c5af);
-                    plate(g,p.x-49,p.y-20,98,42,0xff204440);
-                    centered(g,Component.literal(shorten(fold.name,92)),p.x-47,p.y-14,94,WHITE);
-                    int entering=0,leaving=0;
-                    for (var link:menu.wires()) {
-                        boolean aIn=fold.members.contains(link.from()),bIn=fold.members.contains(link.to());
-                        if (aIn && !bIn) leaving++;
-                        if (!aIn && bIn) entering++;
-                    }
-                    centered(g,Component.literal(entering+" →  "+fold.members.size()+"  → "+leaving),p.x-47,p.y+5,94,0xffa9efc6);
-                    if (hover==row) hint=text("bp_expand",fold.name);
-                    continue;
-                }
                 boolean enabled = type.faces(row.faces()) != 0;
                 boolean chosen = group.contains(row.pos());
                 boolean linking = drag == Drag.SEND || drag == Drag.RECEIVE;
@@ -1822,72 +1701,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
         }
 
-        private void group(GuiGraphics g, GooProductionLines.Group machines,
-                           int x, int y, int mx, int my) {
-            var members = machines.members;
-            boolean hover = mx >= x && mx < x + panel && my >= y && my < y + 28;
-            tile(g, x, y, panel, 28, members.isEmpty() ? Skin.INSET : hover ? Skin.HOVER : Skin.DARK);
-            if (members.isEmpty()) {
-                centered(g, text("unlinked"), x, y + 10, panel, 0xffffa58a);
-                return;
-            }
-            var row = members.getFirst();
-            g.renderItem(row.block().asItem().getDefaultInstance(), x + 5, y + 6);
-            String name = members.size() == 1 ? displayName(row) : deviceName(row).getString();
-            if (machines.types.size() > 1) name = text("kinds", machines.types.size()).getString();
-            String quantity = members.size() > 1 ? " ×" + members.size() : "";
-            g.drawString(font, shorten(name, panel - 29 - font.width(quantity)) + quantity, x + 25, y + 5, WHITE, false);
-            g.drawString(font, shorten(machines.codes, panel - 30), x + 25, y + 15, MUTED, false);
-        }
-
-        private String throughput(GooProductionLines.Line line, boolean exact) {
-            if (line.rate<0) return text("rate_blocked").getString();
-            String unit=switch (line.medium) {
-                case ITEM -> text("unit_items").getString();
-                case ENERGY -> "FE";
-                case FLUID, CHEMICAL -> "mB";
-            };
-            long value=line.rate;
-            if (exact || value<1000) return value+" "+unit+"/s";
-            String[] suffix={"","K","M","G","T","P","E"};
-            int scale=0;
-            double n=value;
-            while (n>=1000 && scale<6) { n/=1000; scale++; }
-            return (Math.round(n*10)/10d)+suffix[scale]+unit+"/s";
-        }
-
-        private void drawList(GuiGraphics g, int mx, int my) {
-            boolean flow = section == Page.LINES;
-            int count = flow ? production.lines.size() : production.faults.size();
-            if (count == 0) centered(g, menu.status() == Status.ONLINE ? text(flow ? "no_lines" : "no_issues") : label(menu.status()),
-                    12, imageHeight / 2, imageWidth - 24, MUTED);
-            for (int i = 0; i < capacity && scroll * capacity + i < count; i++) {
-                int index = scroll * capacity + i, y = 40 + i * 31;
-                if (flow) {
-                    var line = production.lines.get(index);
-                    group(g, line.senders, 14, y, mx, my);
-                    group(g, line.receivers, imageWidth - 14 - panel, y, mx, my);
-                    int color = line.active ? GREEN : MUTED;
-                    centered(g, label(line.medium).copy().append(" " + (line.channel == 0 ? "→" : line.channel)), 14 + panel, y + 4, 60, color);
-                    centered(g, Component.literal(throughput(line,false)), 14 + panel, y + 15, 60,
-                            line.rate<0?0xffffae73:color);
-                } else {
-                    var fault = production.faults.get(index);
-                    var row = fault.row();
-                    boolean hover = visibleAt(mx, my) && my >= y && my < y + 28;
-                    plate(g, 14, y, imageWidth - 28, 28, hover ? 0xff34762a : PANEL);
-                    g.renderItem(row.block().asItem().getDefaultInstance(), 20, y + 6);
-                    g.drawString(font, shorten(row.label().code() + "  " + displayName(row), panel), 42, y + 4, WHITE, false);
-                    g.drawString(font, row.pos().toShortString(), 42, y + 15, MUTED, false);
-                    g.drawString(font, label(fault.medium()), imageWidth / 2 + 12, y + 4, MUTED, false);
-                    g.drawString(font, shorten(text(fault.key()).getString(), imageWidth / 2 - 32), imageWidth / 2 + 12, y + 15, 0xffffcc86, false);
-                }
-            }
-            centered(g, Component.literal((scroll + 1) + " / " + pagesCount()), 30, footer + 6, 56, BASE);
-            centered(g, menu.status() == Status.ONLINE ? text(flow ? "flow_hint" : "fault_hint") : label(menu.status()),
-                    110, footer + 6, imageWidth - 120, BASE);
-        }
-
         @Override public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
             if (snapshot != menu.updates()) update();
             g.pose().pushPose();
@@ -1895,8 +1708,8 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             frame(g, 0, 0, imageWidth, imageHeight);
             plate(g, 9, 35, imageWidth - 18, bottom - 34, EDGE);
             plate(g, 10, 36, imageWidth - 20, bottom - 36, BASE);
-            if (section == Page.SPACE) drawSpace(g, mx - leftPos, my - topPos);
-            else drawList(g, mx - leftPos, my - topPos);
+            g.drawString(font, text("overview"), 12, 14, EDGE, false);
+            drawSpace(g, mx - leftPos, my - topPos);
             g.pose().popPose();
         }
 
@@ -2046,38 +1859,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (editRevision != menu.revision()) editing = List.of();
             if (waiting != menu.snapshots()) waiting = -1;
             super.render(g, editing.isEmpty() ? mx : -1, editing.isEmpty() ? my : -1, partial);
-            if (section != Page.SPACE) {
-                int local=my-topPos-40;
-                int index=scroll*capacity+local/31;
-                if (local>=0 && local/31<capacity && mx>=leftPos+10 && mx<leftPos+imageWidth-10) {
-                    if (section==Page.LINES && index<production.lines.size()) {
-                        var line=production.lines.get(index);
-                        var info=Component.literal(line.senders.codes+" → "+line.receivers.codes+"   "+throughput(line,true));
-                        if (line.wire!=null && !line.wire.filter().empty())
-                            info.append(" · "+materialName(new Material(line.medium,line.wire.filter().icon(),0)));
-                        g.renderTooltip(font,info,mx,my);
-                    } else if (section==Page.ISSUES && index<production.faults.size()) {
-                        var fault=production.faults.get(index);
-                        var help=new java.util.ArrayList<Component>();
-                        if (fault.wire()!=null) {
-                            var link=fault.wire();
-                            var source=menu.row(link.from());
-                            var target=menu.row(link.to());
-                            help.add(Component.literal(source.label().code()+" → "+target.label().code()).append(" · ").append(label(link.medium())));
-                            if (!link.filter().empty()) {
-                                var expected=materialName(new Material(link.medium(),link.filter().icon(),0));
-                                help.add(text("filter_expected",expected));
-                                String found=source.profile().samples().stream().filter(m->m.medium()==link.medium())
-                                        .map(GooControllerScreen.this::materialName).collect(java.util.stream.Collectors.joining(", "));
-                                if (!found.isEmpty()) help.add(text("filter_observed",found));
-                            }
-                        }
-                        help.add(text("fix_"+fault.key()));
-                        g.renderComponentTooltip(font,help,mx,my);
-                    }
-                }
-                return;
-            }
             if (editing.isEmpty()) {
                 if (hint != null && visibleAt(mx - leftPos, my - topPos) && drag == null
                         && (node(mx - leftPos, my - topPos) != null || hoverWire != null))
@@ -2148,14 +1929,10 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             }
             if (preview != null) { preview = null; return true; }
             if (!visibleAt(mx, my)) return super.mouseClicked(x, y, button);
-            if (section == Page.SPACE) {
+            {
                 if (waiting >= 0) return true;
                 var row = node(mx, my);
                 hoverWire = row == null ? badgeAt(worldX(mx), worldY(my)) : null;
-                if (row!=null && folds.containsKey(row.pos())) {
-                    expand(folds.get(row.pos()));
-                    return true;
-                }
                 origin = row == null ? null : row.pos();
                 draggingMaterial = null;
                 if (button == 0 && row != null && worldY(my) >= nodes.get(origin).y+22) {
@@ -2216,19 +1993,6 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 }
                 return true;
             }
-            if (my < 40 || (my - 40) % 31 >= 28) return true;
-            int index = (my - 40) / 31;
-            int line = scroll * capacity + index;
-            if (section == Page.LINES) {
-                if (mx >= panel + 14 && mx < imageWidth - 14 - panel) return true;
-                if (index >= capacity || line >= production.lines.size()) return true;
-                var route = production.lines.get(line);
-                pick((mx > imageWidth / 2 ? route.receivers : route.senders).members, route.medium, button == 1);
-            } else if (index < capacity && line < production.faults.size()) {
-                var fault = production.faults.get(line);
-                pick(List.of(fault.row()), fault.medium(), button == 1);
-            }
-            return true;
         }
 
         @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
@@ -2264,14 +2028,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (drag == null) return super.mouseReleased(x, y, button);
             int mx = (int) x - leftPos, my = (int) y - topPos;
             var hit = node(mx, my);
-            if (hit!=null && folds.containsKey(hit.pos())) hit=null;
             if (drag == Drag.BOX) {
                 if (!hasControlDown()) {
                     group.clear();
                     selectedWires.clear();
                 }
                 for (var e : nodes.entrySet()) {
-                    if (folds.containsKey(e.getKey())) continue;
                     var point = e.getValue();
                     if (point.x >= worldX(Math.min(mx, startX)) && point.x <= worldX(Math.max(mx, startX))
                             && point.y >= worldY(Math.min(my, startY)) && point.y <= worldY(Math.max(my, startY))) group.add(e.getKey());
@@ -2295,14 +2057,12 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
             if (preview != null) { yaw += vertical * 15; return true; }
             if (!editing.isEmpty() || drag != null) return true;
             int amount = (int) Math.signum(vertical);
-            if (section == Page.SPACE) {
-                int mx = (int) x - leftPos, my = (int) y - topPos;
-                if (!visibleAt(mx, my)) return true;
-                int wx = worldX(mx), wy = worldY(my);
-                zoom = Math.clamp(zoom + amount * .125f, .375f, 1.75f);
-                panX = mx - (imageWidth + CANVAS - 10) / 2 - Math.round(wx * zoom);
-                panY = my - (bottom + 36) / 2 - Math.round(wy * zoom);
-            } else step(-amount);
+            int mx = (int) x - leftPos, my = (int) y - topPos;
+            if (!visibleAt(mx, my)) return true;
+            int wx = worldX(mx), wy = worldY(my);
+            zoom = Math.clamp(zoom + amount * .125f, .375f, 1.75f);
+            panX = mx - (imageWidth + CANVAS - 10) / 2 - Math.round(wx * zoom);
+            panY = my - (bottom + 36) / 2 - Math.round(wy * zoom);
             return true;
         }
 
@@ -2312,12 +2072,11 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 if (key == GLFW.GLFW_KEY_ESCAPE) editing = List.of();
                 return true;
             }
-            if (section == Page.SPACE && hasControlDown()) {
+            if (hasControlDown()) {
                 if (key == GLFW.GLFW_KEY_C) { copyNode(); return true; }
                 if (key == GLFW.GLFW_KEY_V) { pasteNodes(); return true; }
             }
-            if (section==Page.SPACE && drag==null) {
-                if (key==GLFW.GLFW_KEY_B) { library(); return true; }
+            if (drag==null) {
                 if (key==GLFW.GLFW_KEY_P) {
                     for (var pos:group) if (pinned.remove(pos)==null) pinned.put(pos,nodes.get(pos));
                     return true;
@@ -2334,7 +2093,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                     return true;
                 }
             }
-            if (section == Page.SPACE && (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE)) {
+            if (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE) {
                 removeSelection();
                 return true;
             }
