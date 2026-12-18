@@ -1,11 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "pattern": ["AAA", "ABA", "AAA"],
+  "group": "solar_panel",
+  "pattern": [
+    "LLL",
+    "FCF"
+  ],
   "key": {
-    "A": { "item": "jdte:stellar_fusion_solar_panel" },
-    "B": { "item": "minecraft:nether_star" }
+    "L": {
+      "item": "jdte:dusk_eclipse_ember"
+    },
+    "F": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "C": {
+      "item": "jdte:stellar_fusion_solar_panel"
+    }
   },
-  "result": { "id": "jdte:dimensional_collapse_solar_panel", "count": 1 },
-  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "justdynathings" }]
+  "result": {
+    "id": "jdte:dimensional_collapse_solar_panel",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "justdynathings"
+    }
+  ]
 }

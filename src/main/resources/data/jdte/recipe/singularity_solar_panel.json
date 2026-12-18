@@ -1,11 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "pattern": ["AAA", "ABA", "AAA"],
+  "group": "solar_panel",
+  "pattern": [
+    "LLL",
+    "FCF"
+  ],
   "key": {
-    "A": { "item": "jdte:concentrated_solar_panel" },
-    "B": { "item": "minecraft:nether_star" }
+    "L": {
+      "item": "jdte:scarlet_ember"
+    },
+    "F": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "C": {
+      "item": "jdte:concentrated_solar_panel"
+    }
   },
-  "result": { "id": "jdte:singularity_solar_panel", "count": 1 },
-  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "justdynathings" }]
+  "result": {
+    "id": "jdte:singularity_solar_panel",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "justdynathings"
+    }
+  ]
 }

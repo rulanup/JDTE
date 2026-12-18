@@ -34,13 +34,21 @@ class SolarPanelResourceContractTest {
     }
 
     @Test
-    void survivalRecipesAreEightToOneAndCreativeHasNoRecipe() {
-        for (String id : RECIPES) {
+    void survivalRecipesFollowJustDynaThingsShapeAndCreativeHasNoRecipe() {
+        List<String> expectedCores = List.of(
+                "justdynathings:eclipse_alloy_solar_panel",
+                "jdte:concentrated_solar_panel",
+                "jdte:singularity_solar_panel",
+                "jdte:stellar_fusion_solar_panel");
+        for (int i = 0; i < RECIPES.size(); i++) {
+            String id = RECIPES.get(i);
             JsonObject recipe = json("data/jdte/recipe/" + id + ".json").getAsJsonObject();
             assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString());
             JsonArray pattern = recipe.getAsJsonArray("pattern");
-            assertEquals(List.of("AAA", "ABA", "AAA"), pattern.asList().stream()
+            assertEquals(List.of("LLL", "FCF"), pattern.asList().stream()
                     .map(element -> element.getAsString()).toList());
+            assertEquals(expectedCores.get(i),
+                    recipe.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
             assertEquals(1, recipe.getAsJsonObject("result").get("count").getAsInt());
         }
         assertNull(resource("data/jdte/recipe/creative_solar_panel.json"));
@@ -58,7 +66,7 @@ class SolarPanelResourceContractTest {
         }
         JsonObject recipe = json("data/jdte/recipe/concentrated_solar_panel.json").getAsJsonObject();
         assertEquals("justdynathings:eclipse_alloy_solar_panel",
-                recipe.getAsJsonObject("key").getAsJsonObject("A").get("item").getAsString());
+                recipe.getAsJsonObject("key").getAsJsonObject("C").get("item").getAsString());
     }
 
     @Test

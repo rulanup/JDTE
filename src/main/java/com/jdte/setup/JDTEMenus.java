@@ -190,4 +190,8 @@ public class JDTEMenus {
             "advanced_fluid_mixer", () -> IMenuTypeExtension.create(AdvancedFluidMixerContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedFluidMixerContainer>> EXTENDED_FLUID_MIXER = MENUS.register(
             "extended_fluid_mixer", () -> IMenuTypeExtension.create(ExtendedFluidMixerContainer::new));
+
+    // Solar Panels
+    public static final DeferredHolder<MenuType<?>, MenuType<SolarPanelContainer>> SOLAR_PANEL = MENUS.register(
+            "solar_panel", () -> IMenuTypeExtension.create(SolarPanelContainer::new));
 }

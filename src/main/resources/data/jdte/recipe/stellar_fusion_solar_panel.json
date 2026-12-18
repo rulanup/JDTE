@@ -1,11 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "pattern": ["AAA", "ABA", "AAA"],
+  "group": "solar_panel",
+  "pattern": [
+    "LLL",
+    "FCF"
+  ],
   "key": {
-    "A": { "item": "jdte:singularity_solar_panel" },
-    "B": { "item": "minecraft:netherite_block" }
+    "L": {
+      "item": "jdte:starcrown_coal"
+    },
+    "F": {
+      "item": "jdte:starprism_ingot"
+    },
+    "C": {
+      "item": "jdte:singularity_solar_panel"
+    }
   },
-  "result": { "id": "jdte:stellar_fusion_solar_panel", "count": 1 },
-  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "justdynathings" }]
+  "result": {
+    "id": "jdte:stellar_fusion_solar_panel",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "justdynathings"
+    }
+  ]
 }
