@@ -3,6 +3,7 @@ package com.jdte.client.screens;
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.direwolf20.justdirethings.client.screens.widgets.GrayscaleButton;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.JDTE;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.blockentities.ChargedLightningRodMode;
 import com.jdte.common.containers.ChargedLightningRodContainer;
@@ -15,19 +16,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Charged Lightning Rod GUI: a storm-sky window above the rod (clouds, rain, and bolts striking the rod while
- * the machine can work), the strike stats beside it, and icon toggles for lightning rendering and sound next
- * to JDT's redstone button.
+ * Charged Lightning Rod GUI in native JDT BaseMachineScreen layout.
+ * Note: with extraWidth = 60, topSection spans [guiLeft - 30, guiLeft + 206] and the energy bar sits at
+ * [guiLeft - 25, guiLeft - 7], leaving [guiLeft - 1, guiLeft + 200] for content.
  */
 public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightningRodContainer> {
-    private static final ResourceLocation RENDER_ICON = ResourceLocation.withDefaultNamespace("textures/item/ender_eye.png");
-    private static final ResourceLocation SOUND_ICON = ResourceLocation.withDefaultNamespace("textures/item/goat_horn.png");
+    private static final ResourceLocation BUTTON_BG =
+            ResourceLocation.fromNamespaceAndPath("justdirethings", "textures/gui/buttons/blankbutton.png");
+    private static final ResourceLocation RENDER_ICON = JDTE.id("textures/gui/rod_render.png");
+    private static final ResourceLocation SOUND_ICON = JDTE.id("textures/gui/rod_sound.png");
 
-    private static final int SKY_X0 = 24;
-    private static final int SKY_X1 = 128;
-    private static final int SKY_Y0 = -21;
-    private static final int SKY_Y1 = 33;
-    private static final int INFO_X = 134;
+    private static final int SKY_X0 = -1;
+    private static final int SKY_X1 = 103;
+    private static final int SKY_Y_OFFSET = 6;
+    private static final int SKY_H = 66;
+    private static final int INFO_X = 110;
+    private static final int INFO_MAX_W = 88;
 
     private GrayscaleButton renderButton;
     private GrayscaleButton soundButton;
@@ -50,22 +54,44 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
     public void addTickSpeedButton() {
     }
 
+    private GrayscaleButton framedToggle(int x, int y, ResourceLocation icon, Component onTip, Component offTip,
+                                         boolean initial, Runnable onPress) {
+        return new GrayscaleButton(x, y, 16, 16, icon, onTip, offTip, initial, b -> onPress.run()) {
+            @Override
+            public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+                graphics.blit(BUTTON_BG, getX(), getY(), 0, 0, 16, 16, 16, 16);
+                graphics.pose().pushPose();
+                graphics.pose().translate(getX() + 2, getY() + 2, 0.0F);
+                graphics.pose().scale(0.75F, 0.75F, 1.0F);
+                if (!getButtonActive()) {
+                    graphics.setColor(0.42F, 0.42F, 0.42F, 1.0F);
+                }
+                graphics.blit(icon, 0, 0, 0, 0, 16, 16, 16, 16);
+                graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                graphics.pose().popPose();
+                if (isHoveredOrFocused()) {
+                    graphics.fill(getX() + 1, getY() + 1, getX() + 15, getY() + 15, 0x40FFFFFF);
+                }
+            }
+        };
+    }
+
     @Override
     public void init() {
         super.init();
         render = menu.isRenderEnabled();
         sound = menu.isSoundEnabled();
-        int y = topSectionTop + 62;
-        renderButton = addRenderableWidget(new GrayscaleButton(getGuiLeft() + 152, y, 16, 16, RENDER_ICON,
+        int y = topSectionTop + SKY_Y_OFFSET + SKY_H - 16;
+        renderButton = addRenderableWidget(framedToggle(getGuiLeft() + INFO_X, y, RENDER_ICON,
                 Component.translatable("jdte.screen.charged_lightning_rod.render_on"),
-                Component.translatable("jdte.screen.charged_lightning_rod.render_off"), render, button -> {
+                Component.translatable("jdte.screen.charged_lightning_rod.render_off"), render, () -> {
                     render = !render;
                     renderButton.toggleActive();
                     sendButton(0);
                 }));
-        soundButton = addRenderableWidget(new GrayscaleButton(getGuiLeft() + 170, y, 16, 16, SOUND_ICON,
+        soundButton = addRenderableWidget(framedToggle(getGuiLeft() + INFO_X + 20, y, SOUND_ICON,
                 Component.translatable("jdte.screen.charged_lightning_rod.sound_on"),
-                Component.translatable("jdte.screen.charged_lightning_rod.sound_off"), sound, button -> {
+                Component.translatable("jdte.screen.charged_lightning_rod.sound_off"), sound, () -> {
                     sound = !sound;
                     soundButton.toggleActive();
                     sendButton(1);
@@ -99,8 +125,10 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTicks, mouseX, mouseY);
         int left = getGuiLeft();
-        int top = getGuiTop();
-        int x0 = left + SKY_X0, x1 = left + SKY_X1, y0 = top + SKY_Y0, y1 = top + SKY_Y1;
+        int x0 = left + SKY_X0;
+        int x1 = left + SKY_X1;
+        int y0 = topSectionTop + SKY_Y_OFFSET;
+        int y1 = y0 + SKY_H;
         long ms = System.currentTimeMillis();
         boolean storm = menu.isWeatherAllowed();
         boolean working = working();
@@ -109,43 +137,40 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
         long phase = ms % period;
         boolean flash = working && phase < 140L;
 
-        // storm sky
+        // Compact recessed storm preview
         MachineGuiStyle.drawRecess(graphics, x0, y0, x1, y1);
-        int skyTop = storm ? 0xFF1C2232 : 0xFF5E7FA8;
-        int skyBot = storm ? 0xFF3A4258 : 0xFFA8C4E0;
+        int skyTop = storm ? 0xFF1C2336 : 0xFF5D81AD;
+        int skyBot = storm ? 0xFF39455D : 0xFFA6C6E4;
         for (int y = y0 + 1; y < y1 - 1; y++) {
             float t = (y - y0) / (float) (y1 - y0);
             graphics.fill(x0 + 1, y, x1 - 1, y + 1, MachineGuiStyle.lerpColor(skyTop, skyBot, t));
         }
-        if (flash) graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0x55E8F4FF);
+        if (flash) graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0x55E8F6FF);
 
-        // drifting clouds
         MachineGuiStyle.enableScissor(graphics, x0 + 1, y0 + 1, x1 - 1, y1 - 1);
-        int cloud = storm ? 0xFF4A5066 : 0xFFEAF0F6;
-        int drift = (int) ((ms / 120L) % (x1 - x0 + 40));
+        int cloud = storm ? 0xFF454E63 : 0xFFEEF3F8;
+        int drift = (int) ((ms / 120L) % (x1 - x0 + 44));
         for (int k = 0; k < 3; k++) {
-            int cx = x0 - 20 + (drift + k * 38) % (x1 - x0 + 40);
-            int cy = y0 + 3 + k % 2 * 4;
+            int cx = x0 - 22 + (drift + k * 40) % (x1 - x0 + 44);
+            int cy = y0 + 4 + (k % 2) * 5;
             graphics.fill(cx, cy + 2, cx + 22, cy + 6, cloud);
-            graphics.fill(cx + 4, cy, cx + 16, cy + 3, cloud);
+            graphics.fill(cx + 4, cy, cx + 16, cy + 3, storm ? 0xFF59637A : 0xFFFFFFFF);
         }
         if (storm) {
             for (int k = 0; k < 14; k++) {
                 int rx = x0 + 3 + (k * 23) % (x1 - x0 - 6);
-                int ry = y0 + 10 + (int) ((ms / 40L + k * 11L) % (y1 - y0 - 12));
-                graphics.fill(rx, ry, rx + 1, ry + 3, 0x9098B4D8);
+                int ry = y0 + 10 + (int) ((ms / 40L + k * 11L) % (y1 - y0 - 13));
+                graphics.fill(rx, ry, rx + 1, ry + 3, 0x909AC2EC);
             }
         }
         graphics.disableScissor();
 
-        // ground, the machine block and the vanilla rod on top
         int cx = (x0 + x1) / 2;
         MachineGuiStyle.fillSprite(graphics, MachineGuiStyle.blockSprite("grass_block_top"), x0 + 1, y1 - 5, x1 - 1,
-                y1 - 1, x0, y1 - 5, 0x6AA84F);
+                y1 - 1, x0, y1 - 5, storm ? 0x568A46 : 0x70B254);
         graphics.renderFakeItem(new ItemStack(baseMachineBE.getBlockState().getBlock()), cx - 8, y1 - 21);
         graphics.renderFakeItem(new ItemStack(Items.LIGHTNING_ROD), cx - 8, y1 - 35);
 
-        // bolt from the clouds to the rod tip
         if (working && phase < 260L) {
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, 0.0F, 200.0F);
@@ -164,25 +189,23 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
             graphics.pose().popPose();
         }
 
-        // strike stats
+        // Plain native JDT text directly on the panel (no extra card frame or divider rules)
         int ix = left + INFO_X;
         MachineGuiStyle.drawScaledTextLeft(graphics, font, Component.translatable(
-                "jdte.screen.charged_lightning_rod.cost", mode.energyPerStrike).getString(), ix, top - 19, 0.75F, 0xFF404040);
+                "jdte.screen.charged_lightning_rod.cost", mode.energyPerStrike).getString(),
+                ix, y0 + 2, 0.75F, 0xFF404040);
         MachineGuiStyle.drawScaledTextLeft(graphics, font, Component.translatable(mode == ChargedLightningRodMode.NORMAL
                         ? "jdte.screen.charged_lightning_rod.normal_rate" : "jdte.screen.charged_lightning_rod.boosted_rate",
                 mode == ChargedLightningRodMode.NORMAL ? mode.intervalTicks / 20 : mode.strikesPerCycle).getString(),
-                ix, top - 10, 0.75F, 0xFF404040);
-        int lamp = storm ? MachineGuiStyle.COL_GREEN : MachineGuiStyle.COL_RED;
-        graphics.fill(ix, top + 1, ix + 5, top + 6, MachineGuiStyle.COL_SHADOW);
-        graphics.fill(ix + 1, top + 2, ix + 4, top + 5, lamp);
+                ix, y0 + 13, 0.75F, 0xFF404040);
         var status = font.split(Component.translatable(storm
                 ? "jdte.screen.charged_lightning_rod.weather_ready"
-                : "jdte.screen.charged_lightning_rod.waiting_storm"), 88);
-        for (int i = 0; i < Math.min(3, status.size()); i++) {
+                : "jdte.screen.charged_lightning_rod.waiting_storm"), (int) (INFO_MAX_W / 0.75F));
+        for (int i = 0; i < Math.min(2, status.size()); i++) {
             graphics.pose().pushPose();
-            graphics.pose().translate(ix + 8, top + 1 + i * 8, 0.0F);
+            graphics.pose().translate(ix, y0 + 27 + i * 9, 0.0F);
             graphics.pose().scale(0.75F, 0.75F, 1.0F);
-            graphics.drawString(font, status.get(i), 0, 0, storm ? 0xFF306030 : 0xFF993333, false);
+            graphics.drawString(font, status.get(i), 0, 0, storm ? 0xFF306030 : 0xFF8C2A2A, false);
             graphics.pose().popPose();
         }
     }
@@ -200,8 +223,8 @@ public class ChargedLightningRodScreen extends BaseMachineScreen<ChargedLightnin
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
-        if (MiscTools.inBounds(getGuiLeft() + SKY_X0, getGuiTop() + SKY_Y0, SKY_X1 - SKY_X0, SKY_Y1 - SKY_Y0,
-                mouseX, mouseY)) {
+        int y0 = topSectionTop + SKY_Y_OFFSET;
+        if (MiscTools.inBounds(getGuiLeft() + SKY_X0, y0, SKY_X1 - SKY_X0, SKY_H, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable(menu.isWeatherAllowed()
                     ? "jdte.screen.charged_lightning_rod.weather_ready"
                     : "jdte.screen.charged_lightning_rod.waiting_storm"), mouseX, mouseY);

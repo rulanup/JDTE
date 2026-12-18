@@ -28,7 +28,7 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
     private static final Direction[] FACES = Direction.values();
 
     public MineralMotherRockBlock() {
-        super(Properties.of().strength(3.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().randomTicks());
+        super(Properties.of().strength(3.0F, 6.0F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops().randomTicks());
     }
 
     @Override

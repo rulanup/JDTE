@@ -1,5 +1,5 @@
 {
-  "parent": "jdte:block/mineral_crystal_stage_2",
+  "parent": "jdte:block/mineral_crystal_raw_ore_base",
   "textures": {
     "crystal": "jdte:block/raw_rockvein_iron_cluster"
   }
