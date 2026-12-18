@@ -33,10 +33,11 @@ public final class GooNetworkPayload {
         buf.writeVarInt(row.label().number());
         buf.writeUtf(row.label().alias(), GooControllerBE.NAME_LENGTH);
         buf.writeByte(row.label().color());
+        buf.writeVarInt(row.activity());
         row.profile().write(buf);
     }, buf -> new Row(buf.readBlockPos(), BuiltInRegistries.BLOCK.byId(buf.readVarInt()), GooRoute.read(buf),
             buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), com.jdte.common.blockentities.GooProfile.read(buf)));
+            new Label(buf.readVarInt(), buf.readUtf(GooControllerBE.NAME_LENGTH), buf.readUnsignedByte()), buf.readVarInt(), com.jdte.common.blockentities.GooProfile.read(buf)));
     private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = ROW.apply(ByteBufCodecs.list(GooLinkManager.MAX_LINKS));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, GooWire> WIRE =
@@ -105,7 +106,7 @@ public final class GooNetworkPayload {
     }
 
     // A complete snapshot on opening or reconfiguration. Later updates contain only changed rows.
-    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires, List<BlockPos> removed) implements CustomPacketPayload {
+    public record View(int menuId, int revision, Status status, int links, long peak, boolean full, List<Row> rows, List<GooWire> wires, List<BlockPos> removed, java.util.Map<Integer,Long> rates) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(JDTE.id("goo_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = StreamCodec.of((buf, view) -> {
             buf.writeVarInt(view.menuId);
@@ -117,8 +118,22 @@ public final class GooNetworkPayload {
             ROWS.encode(buf, view.rows);
             WIRES.encode(buf, view.wires);
             POSITIONS.encode(buf, view.removed);
+            buf.writeBoolean(view.rates!=null);
+            if (view.rates!=null) {
+                buf.writeVarInt(view.rates.size());
+                view.rates.forEach((key,value)-> { buf.writeVarInt(key); buf.writeVarLong(value); });
+            }
         }, buf -> new View(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Status.class), buf.readVarInt(),
-                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf), POSITIONS.decode(buf)));
+                buf.readVarLong(), buf.readBoolean(), ROWS.decode(buf), WIRES.decode(buf), POSITIONS.decode(buf),readRates(buf)));
+
+        private static java.util.Map<Integer,Long> readRates(RegistryFriendlyByteBuf buf) {
+            if (!buf.readBoolean()) return null;
+            int count=buf.readVarInt();
+            if (count<0 || count>GooWire.LIMIT+32) throw new IllegalArgumentException("Invalid rate count");
+            var result=new java.util.HashMap<Integer,Long>();
+            for (int i=0;i<count;i++) result.put(buf.readVarInt(),buf.readVarLong());
+            return java.util.Map.copyOf(result);
+        }
 
         @Override public Type<View> type() { return TYPE; }
 
@@ -150,6 +165,27 @@ public final class GooNetworkPayload {
             context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
                         && menu.containerId == change.menuId && menu.stillValid(player)) menu.channel(player, change);
+            });
+        }
+    }
+
+    public record Tune(int menuId, int revision, List<BlockPos> selection, GooControllerBE.Tune field, int value) implements CustomPacketPayload {
+        public static final Type<Tune> TYPE = new Type<>(JDTE.id("goo_tune"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Tune> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.menuId);
+            buf.writeVarInt(p.revision);
+            POSITIONS.encode(buf, p.selection);
+            buf.writeEnum(p.field);
+            buf.writeInt(p.value);
+        }, buf -> new Tune(buf.readVarInt(), buf.readVarInt(), POSITIONS.decode(buf),
+                buf.readEnum(GooControllerBE.Tune.class), buf.readInt()));
+
+        @Override public Type<Tune> type() { return TYPE; }
+
+        public static void handle(Tune change, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof GooControllerContainer menu
+                        && menu.containerId == change.menuId && menu.stillValid(player)) menu.tune(player, change);
             });
         }
     }

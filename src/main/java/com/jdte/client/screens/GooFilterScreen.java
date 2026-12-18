@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 
 public final class GooFilterScreen extends AbstractContainerScreen<GooControllerContainer> {
     private final GooControllerScreen parent;
-    private final GooControllerScreen.Overview wire;
     private final Consumer<GooFilter> save;
     private final List<Rule> entries;
     private boolean deny;
@@ -30,10 +29,9 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
     private final int revision;
     private Component message;
 
-    GooFilterScreen(GooControllerScreen parent, GooFilter filter, Consumer<GooFilter> save, GooControllerScreen.Overview wire) {
+    GooFilterScreen(GooControllerScreen parent, GooFilter filter, Consumer<GooFilter> save) {
         super(parent.getMenu(), Minecraft.getInstance().player.getInventory(), text("filters"));
         this.parent = parent;
-        this.wire = wire;
         this.save = save;
         revision = menu.revision();
         entries = new ArrayList<>(filter.rules());
@@ -41,9 +39,9 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
     }
 
     @Override protected void init() {
-        pitch = Math.clamp((height - (wire == null ? 112 : 132)) / 8, 14, 23);
+        pitch = Math.clamp((height - 112) / 8, 14, 23);
         imageWidth = Math.max(162, pitch * 9) + 18;
-        grid = wire == null ? 48 : 68;
+        grid = 48;
         inventory = grid + 4 * pitch + 10;
         imageHeight = inventory + 4 * pitch + 27;
         super.init();
@@ -87,7 +85,7 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         boolean hover = mx >= x && mx < x + w && my >= y && my < y + 18;
         tile(g, x, y, w, 18, hover ? Skin.HOVER : selected ? Skin.ACTIVE : Skin.NORMAL);
         String s = font.plainSubstrByWidth(title.getString(), w - 4);
-        g.drawString(font, s, x + (w - font.width(s)) / 2, y + 4, selected || hover ? -1 : 0xff18191a, false);
+        g.drawString(font, s, x + (w - font.width(s)) / 2, y + 4, selected || hover ? 0xff222222 : 0xff353535, false);
     }
 
     @Override protected void renderLabels(GuiGraphics g, int x, int y) {}
@@ -98,14 +96,7 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         int x = mouseX - leftPos, y = mouseY - topPos;
         int w = imageWidth - 18;
         frame(g, 0, 0, imageWidth, imageHeight);
-        int ink = 0xff212526;
-        if (wire != null && revision == menu.revision()) {
-            g.drawString(font, font.plainSubstrByWidth(wire.summary().getString(), w), 9, inventory - 9, ink, false);
-        }
-        if (wire != null) {
-            button(g, 9, 5, w / 2 - 1, text("wire_out", wire.exit == null ? text("auto") : label(wire.exit)), false, x, y);
-            button(g, 10 + w / 2, 5, w / 2 - 1, text("wire_in", wire.entry == null ? text("auto") : label(wire.entry)), false, x, y);
-        }
+        int ink = 0xff353535;
         int top = grid - 42;
         button(g, 9, top, w / 2, text(deny ? "deny" : "allow"), !deny, x, y);
         g.drawString(font, entries.size() + "/36", 13 + w / 2, top + 5, ink, false);
@@ -117,7 +108,11 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         for (int i = 0; i < 72; i++) {
             int sx = gridLeft() + i % 9 * pitch, sy = (i < 36 ? grid : inventory) + (i % 36) / 9 * pitch;
             boolean over = x >= sx && x < sx + pitch && y >= sy && y < sy + pitch;
-            g.fill(sx, sy, sx + pitch - 1, sy + pitch - 1, over ? -1 : i < 36 ? 0xff343a3c : 0xff737678);
+            g.fill(sx, sy, sx + pitch - 1, sy + pitch - 1, over ? 0xffc6e3b9 : i < 36 ? 0xff8b8b8b : 0xff7c7c7c);
+            g.fill(sx, sy, sx + pitch - 1, sy + 1, 0xff373737);
+            g.fill(sx, sy, sx + 1, sy + pitch - 1, 0xff373737);
+            g.fill(sx + 1, sy + pitch - 2, sx + pitch - 1, sy + pitch - 1, 0xffffffff);
+            g.fill(sx + pitch - 2, sy + 1, sx + pitch - 1, sy + pitch - 1, 0xffffffff);
             if (i < 36 && i >= entries.size()) continue;
             var stack = i < 36 ? BuiltInRegistries.ITEM.get(entries.get(i).sample()).getDefaultInstance()
                     : minecraft.player.getInventory().getItem((i + 9) % 36);
@@ -136,7 +131,6 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         }
         int footer = imageHeight - 24;
         button(g, 9, footer, w / 3, Component.translatable("gui.cancel"), false, x, y);
-        if (wire != null && wire.existing) button(g, 10 + w / 3, footer, w / 3 - 2, text("cut_wire"), false, x, y);
         button(g, 9 + w * 2 / 3, footer, w / 3, Component.translatable("gui.done"), true, x, y);
         g.pose().popPose();
     }
@@ -154,15 +148,15 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         if (!tags.isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(leftPos, topPos, 410);
-            g.fill(5, 4, imageWidth - 5, imageHeight - 6, 0xff292d30);
-            g.drawString(font, text("kind_2").copy().append("  " + (scroll + 1) + "/" + tags.size()), 10, 10, -1);
-            g.drawString(font, "×", imageWidth - 21, 10, -1);
+            frame(g, 5, 4, imageWidth - 10, imageHeight - 10);
+            g.drawString(font, text("kind_2").copy().append("  " + (scroll + 1) + "/" + tags.size()), 10, 10, 0xff353535, false);
+            g.drawString(font, "×", imageWidth - 21, 10, 0xff353535, false);
             for (int j = 0; j < visibleTags() && j + scroll < tags.size(); j++) {
                 int top = 25 + 16 * j;
                 boolean over = y >= top && y < top + 16;
                 var id = tags.get(scroll + j).toString();
-                if (over) g.fill(7, top, imageWidth - 7, top + 16, 0xff397632);
-                g.drawString(font, font.plainSubstrByWidth(id, imageWidth - 20), 10, top + 4, -1, false);
+                if (over) g.fill(7, top, imageWidth - 7, top + 16, 0xffb8dfa8);
+                g.drawString(font, font.plainSubstrByWidth(id, imageWidth - 20), 10, top + 4, over ? 0xff222222 : 0xff353535, false);
                 if (over && font.width(id) > imageWidth - 20) g.renderTooltip(font, Component.literal(id), x, y);
             }
             g.pose().popPose();
@@ -208,17 +202,11 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
         else if (y >= grid - 42 && y < grid - 24) {
             if (x < 9 + w / 2) deny = !deny;
             else if (x >= imageWidth - 48) entries.clear();
-        } else if (wire != null && y >= 5 && y < 23) {
-            if (x < imageWidth / 2) wire.exit = wire.cycle(wire.exit, true);
-            else wire.entry = wire.cycle(wire.entry, false);
         } else if (y >= imageHeight - 24 && y < imageHeight - 6) {
             if (x < 9 + w / 3) onClose();
-            else if (menu.revision() != revision || wire != null && !wire.supported()) message = text("unsupported");
+            else if (menu.revision() != revision) message = text("unsupported");
             else if (x >= 9 + w * 2 / 3) {
                 save.accept(entries.isEmpty() ? GooFilter.EMPTY : new GooFilter(deny, entries));
-                minecraft.setScreen(parent);
-            } else if (wire != null && wire.existing) {
-                wire.submitWire(true);
                 minecraft.setScreen(parent);
             }
         }
@@ -228,7 +216,6 @@ public final class GooFilterScreen extends AbstractContainerScreen<GooController
     @Override public void onClose() {
         if (!tags.isEmpty()) tags = List.of();
         else {
-            if (wire != null) wire.cancelWire();
             minecraft.setScreen(parent);
         }
     }

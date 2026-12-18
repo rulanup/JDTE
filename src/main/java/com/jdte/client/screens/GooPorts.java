@@ -7,68 +7,85 @@ import com.jdte.common.blockentities.GooRoute.Medium;
 import com.jdte.common.blockentities.GooWire;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
 
 /**
- * One port per material instead of one per machine. Outputs come from what the machine can currently
- * yield, inputs from the filters of incoming links, so no mod-specific slot knowledge is needed.
+ * The connectors of one node. Every medium the block exposes has a general port, every material it can
+ * yield or is sent has a port of its own. Ports come from capabilities, samples and link filters only,
+ * so no mod-specific slot knowledge is needed.
  */
 final class GooPorts {
-    static final int TOP = 22, PITCH = 16, LIMIT = 7;
-    static final ResourceLocation ENERGY = ResourceLocation.fromNamespaceAndPath("jdte", "energy");
-    static final GooPorts EMPTY = new GooPorts(List.of(), List.of());
-    final List<Material> inputs, outputs;
+    static final int TOP = 2, PITCH = 14, MATERIALS = 6;
+    enum Kind { MEDIUM, INPUT, OUTPUT }
+    /** {@code in} and {@code out} say which sides of the row carry a connector. */
+    record Port(Kind kind, Medium medium, Material material, boolean in, boolean out) {}
+    static final GooPorts EMPTY = new GooPorts();
+    final List<Port> rows;
 
-    private GooPorts(List<Material> inputs, List<Material> outputs) {
-        this.inputs = inputs;
-        this.outputs = outputs;
-    }
+    private GooPorts() { rows = List.of(); }
 
     GooPorts(Row row, List<GooWire> outgoing, List<GooWire> incoming) {
-        var out = new ArrayList<Material>();
-        for (var sample : row.profile().samples()) add(out, sample);
-        if (row.profile().allowed(Medium.ENERGY, row.faces(), true) != 0) add(out, new Material(Medium.ENERGY, ENERGY, 63));
-        // Keep a port for every filtered link, so a wire stays attached while the machine is empty.
-        for (var wire : outgoing) add(out, material(wire));
+        var list = new ArrayList<Port>();
+        for (var medium : Medium.values()) {
+            if (medium.faces(row.faces()) == 0) continue;
+            list.add(new Port(Kind.MEDIUM, medium, null, row.profile().allowed(medium, row.faces(), false) != 0,
+                    row.profile().allowed(medium, row.faces(), true) != 0));
+        }
         var in = new ArrayList<Material>();
         for (var wire : incoming) add(in, material(wire));
-        inputs = List.copyOf(in);
-        outputs = List.copyOf(out);
+        var out = new ArrayList<Material>();
+        for (var sample : row.profile().samples()) add(out, new Material(sample.medium(), sample.id(), sample.sides()));
+        // Keep a port for every filtered link, so a wire stays attached while the machine is empty.
+        for (var wire : outgoing) add(out, material(wire));
+        for (var material : in) list.add(new Port(Kind.INPUT, material.medium(), material, true, false));
+        for (var material : out) list.add(new Port(Kind.OUTPUT, material.medium(), material, false, true));
+        rows = List.copyOf(list);
     }
 
-    /** The single material a link carries, or null when it is unfiltered or uses a compound filter. */
+    /** The single material a link carries, or null when it is unfiltered, compound or plain energy. */
     static Material material(GooWire wire) {
-        if (wire.medium() == Medium.ENERGY) return new Material(Medium.ENERGY, ENERGY, 0);
         var filter = wire.filter();
-        if (filter.deny() || filter.rules().size() != 1) return null;
+        if (wire.medium() == Medium.ENERGY || filter.deny() || filter.rules().size() != 1) return null;
         var rule = filter.rules().getFirst();
         return rule.kind() == GooFilter.Kind.ITEM || rule.kind() == GooFilter.Kind.RESOURCE
                 ? new Material(wire.medium(), rule.sample(), 0) : null;
     }
 
     private static void add(List<Material> list, Material material) {
-        if (material != null && list.size() < LIMIT && index(list, material) < 0) list.add(material);
+        if (material == null || list.size() >= MATERIALS) return;
+        for (var other : list) if (other.medium() == material.medium() && other.id().equals(material.id())) return;
+        list.add(material);
     }
 
-    private static int index(List<Material> list, Material material) {
-        if (material != null) for (int i = 0; i < list.size(); i++) {
-            var other = list.get(i);
-            if (other.medium() == material.medium() && other.id().equals(material.id())) return i;
+    private int find(Kind kind, Medium medium, Material material) {
+        for (int i = 0; i < rows.size(); i++) {
+            var port = rows.get(i);
+            if (port.kind == kind && port.medium == medium
+                    && (material == null || port.material.id().equals(material.id()))) return i;
         }
         return -1;
     }
 
-    /** Row of the matching port, or -1 for the shared port in the node body. Inputs are listed above outputs. */
-    int input(Material material) { return index(inputs, material); }
-    int output(Material material) {
-        int i = index(outputs, material);
-        return i < 0 ? -1 : inputs.size() + i;
+    /** Row of the general port of a medium, or -1 when the block does not expose it. */
+    int medium(Medium medium) { return find(Kind.MEDIUM, medium, null); }
+
+    /** Where a link leaves this node: the port of its material, else the general port of its medium. */
+    int exit(GooWire wire) {
+        var material = material(wire);
+        int row = material == null ? -1 : find(Kind.OUTPUT, wire.medium(), material);
+        return row < 0 ? medium(wire.medium()) : row;
     }
-    int rows() { return inputs.size() + outputs.size(); }
-    Material at(int row) { return row < inputs.size() ? inputs.get(row) : outputs.get(row - inputs.size()); }
+
+    int entry(GooWire wire) {
+        var material = material(wire);
+        int row = material == null ? -1 : find(Kind.INPUT, wire.medium(), material);
+        return row < 0 ? medium(wire.medium()) : row;
+    }
+
     /** Distance from the node origin to its lower edge. */
-    int low() { return rows() == 0 ? 23 : TOP + rows() * PITCH + 2; }
-    static int dy(int row) { return row < 0 ? 10 : TOP + 7 + row * PITCH; }
+    int low() { return TOP + rows.size() * PITCH + 2; }
+    /** A link without a port meets the node at its title. */
+    static int dy(int row) { return row < 0 ? -11 : TOP + PITCH / 2 + row * PITCH; }
+    static int row(int dy) { return dy < TOP ? -1 : (dy - TOP) / PITCH; }
 
     /** Saturation-weighted mean of a texture, so a coloured ore speck outweighs the grey stone around it. */
     static int average(int width, int height, java.util.function.IntBinaryOperator abgr) {

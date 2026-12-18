@@ -142,6 +142,7 @@ final class MachineLesson {
                 if (task == NETWORK && mc.screen instanceof com.jdte.client.screens.GooControllerScreen screen) {
                     console = screen;
                     pointer.enter(screen);
+                    index = 3;
                     next(Phase.WIRE);
                 } else if (mc.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() == player.containerMenu
                         && player.containerMenu != player.inventoryMenu) {

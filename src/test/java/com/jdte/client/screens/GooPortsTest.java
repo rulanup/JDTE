@@ -22,8 +22,8 @@ final class GooPortsTest {
     private static final BlockPos TANK = BlockPos.ZERO, SEPARATOR = TANK.east(), BURNER = TANK.east(2);
 
     private static GooControllerBE.Row row(BlockPos pos, Material... samples) {
-        return new GooControllerBE.Row(pos, Blocks.BARREL, GooRoute.DEFAULT, 0, false, false, false,
-                new GooControllerBE.Label(1, "", 0), new GooProfile(0, 0, 0, List.of(samples)));
+        return new GooControllerBE.Row(pos, Blocks.BARREL, GooRoute.DEFAULT, 0xffffff, false, false, false,
+                new GooControllerBE.Label(1, "", 0), 0, new GooProfile(0, 0, 0, List.of(samples)));
     }
 
     private static GooWire wire(BlockPos from, BlockPos to, GooRoute.Medium medium, ResourceLocation id) {
@@ -35,11 +35,11 @@ final class GooPortsTest {
         var hydrogen = wire(SEPARATOR, BURNER, CHEMICAL, HYDROGEN);
         var ports = new GooPorts(row(SEPARATOR, new Material(CHEMICAL, HYDROGEN, 4), new Material(CHEMICAL, OXYGEN, 8)),
                 List.of(hydrogen), List.of(water));
-        assertEquals(List.of(WATER), ports.inputs.stream().map(Material::id).toList());
-        assertEquals(List.of(HYDROGEN, OXYGEN), ports.outputs.stream().map(Material::id).toList());
-        int in = ports.input(GooPorts.material(water));
-        int first = ports.output(GooPorts.material(hydrogen));
-        int second = ports.output(new Material(CHEMICAL, OXYGEN, 0));
+        assertEquals(List.of(WATER), ports.rows.stream().filter(p -> p.kind() == GooPorts.Kind.INPUT).map(GooPorts.Port::material).map(Material::id).toList());
+        assertEquals(List.of(HYDROGEN, OXYGEN), ports.rows.stream().filter(p -> p.kind() == GooPorts.Kind.OUTPUT).map(GooPorts.Port::material).map(Material::id).toList());
+        int in = ports.entry(water);
+        int first = ports.exit(hydrogen);
+        int second = ports.exit(wire(SEPARATOR, BURNER, CHEMICAL, OXYGEN));
         assertEquals(3, List.of(in, first, second).stream().distinct().count());
         assertTrue(GooPorts.dy(second) - GooPorts.dy(first) >= 12, "Connectors overlap");
         assertTrue(GooPorts.dy(second) < ports.low());
@@ -48,7 +48,7 @@ final class GooPortsTest {
     @Test void filteredLinkKeepsItsPortWhileTheMachineIsEmpty() {
         var hydrogen = wire(SEPARATOR, BURNER, CHEMICAL, HYDROGEN);
         var ports = new GooPorts(row(SEPARATOR), List.of(hydrogen), List.of());
-        assertEquals(0, ports.output(GooPorts.material(hydrogen)));
+        assertEquals(4, ports.exit(hydrogen));
     }
 
     @Test void unfilteredAndCompoundLinksUseTheSharedPort() {
@@ -58,9 +58,10 @@ final class GooPortsTest {
         assertNull(GooPorts.material(any));
         assertNull(GooPorts.material(two));
         var ports = new GooPorts(row(SEPARATOR), List.of(), List.of(any, two));
-        assertEquals(0, ports.rows());
-        assertEquals(-1, ports.input(null));
-        assertEquals(10, GooPorts.dy(-1));
+        assertEquals(4, ports.rows.size());
+        assertEquals(ports.medium(ITEM), ports.entry(two));
+        assertEquals(ports.medium(FLUID), ports.entry(any));
+        assertTrue(GooPorts.dy(-1) < 0);
         assertEquals(new GooPorts(row(TANK), List.of(), List.of()).low(), ports.low());
     }
 

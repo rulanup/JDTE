@@ -37,11 +37,15 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         public String code() { return number < 10 ? "#0" + number : "#" + number; }
     }
     public record Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                      boolean inherit, Label label, GooProfile profile) {
+                      boolean inherit, Label label, int activity, GooProfile profile) {
         public Row(BlockPos pos, Block block, GooRoute route, int faces, boolean canAccelerate, boolean moving,
-                   boolean inherit, Label label) {
-            this(pos, block, route, faces, canAccelerate, moving, inherit, label, GooProfile.EMPTY);
+                   boolean inherit, Label label, int activity) {
+            this(pos, block, route, faces, canAccelerate, moving, inherit, label, activity, GooProfile.EMPTY);
         }
+        public boolean sent(GooRoute.Medium medium) { return (activity & (1 << medium.ordinal())) != 0; }
+        public boolean waiting(GooRoute.Medium medium) { return (activity & (16 << medium.ordinal())) != 0; }
+        public boolean received(GooRoute.Medium medium) { return (activity & (256 << medium.ordinal())) != 0; }
+        public boolean lacksEnergy() { return (activity & 4096) != 0; }
     }
     private record Identity(Block block, Label label) {}
     private final Map<BlockPos, Identity> identities = new LinkedHashMap<>();
@@ -231,6 +235,10 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     private final long[] traffic = new long[20];
     private int sample;
 
+    public Map<Integer,Long> rates(List<GooWire> visible) {
+        return router.traffic.snapshot(level.getGameTime(),visible);
+    }
+
     public long peakPerTick() {
         long peak = 0;
         for (long count : traffic) peak = Math.max(peak, count);
@@ -245,7 +253,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
     public int size() { return network == null ? 0 : network.links().size(); }
     public Status status() { return status; }
 
-    private int profileCursor;
+    private int monitorCursor, profileCursor;
     private long lastMonitor = Long.MIN_VALUE;
 
     public List<Row> rows() {
@@ -260,10 +268,31 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             if (removedNodes.contains(device.pos)) continue;
             if (window > 0 && Math.floorMod(current - profileCursor, devices.size()) < 8 && level instanceof ServerLevel server)
                 device.inspect(server);
-            rows.add(new Row(device.pos, device.block, device.route, device.faceMask, device.canAccelerate,
-                    device.lastTransfer >= now - 20, templates.containsKey(device.block), identities.get(device.pos).label, device.profile));
+            boolean sampleEnergy = Math.floorMod(current - monitorCursor, devices.size()) < window;
+            int faces = device.faceMask;
+            int activity = device.activity(now);
+            var energy = device.route.energy().input();
+            if (sampleEnergy && routed.contains(device.pos) && GooRoute.Medium.ENERGY.faces(faces)!=0
+                    && level instanceof ServerLevel server && server.hasChunkAt(device.pos)) {
+                device.emptyEnergy = false;
+                int mask = GooRoute.Medium.ENERGY.faces(faces);
+                if (energy.channel()>0 && energy.side() != null) mask &= 1 << energy.side().ordinal();
+                while (mask != 0) {
+                    int face = Integer.numberOfTrailingZeros(mask);
+                    mask &= mask - 1;
+                    var storage = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                            device.pos, net.minecraft.core.Direction.from3DDataValue(face));
+                    if (storage == null || !storage.canReceive()) continue;
+                    if (storage.getEnergyStored() <= 0 && storage.getMaxEnergyStored() > 0) device.emptyEnergy = true;
+                    break;
+                }
+            }
+            if (device.emptyEnergy) activity |= 4096;
+            rows.add(new Row(device.pos, device.block, device.route, faces, device.canAccelerate,
+                    device.lastTransfer >= level.getGameTime() - 20, templates.containsKey(device.block), identities.get(device.pos).label, activity, device.profile));
         }
         if (window > 0) profileCursor = (profileCursor + 8) % devices.size();
+        if (window > 0) monitorCursor = (monitorCursor + window) % devices.size();
         return rows;
     }
 
@@ -305,8 +334,47 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
         for (var pos : selection) {
             var device = devices.get(pos);
             if (device == null || !device.available(server) || removedNodes.contains(pos)) return false;
-            var route = device.route.withChannel(medium, index++ < outputs, number);
+            var route = device.route.withChannel(medium, index++ < outputs, number).boosted(device.route.accelerates());
             if (!route.valid() || !device.supports(route)) return false;
+            updated.put(pos, new Rule(device.block, route));
+        }
+        if (updated.size() > GooLinkManager.MAX_LINKS) {
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            if (updated.size() > GooLinkManager.MAX_LINKS) return false;
+        }
+        rules.clear();
+        rules.putAll(updated);
+        for (var pos : selection) devices.get(pos).route = rules.get(pos).route;
+        revision++;
+        updateRouting();
+        setChanged();
+        return true;
+    }
+
+    public enum Tune { BOOST, DISTRIBUTION, PRIORITY, ORDER }
+
+    /** Change one setting on every selected device and leave their ports alone. */
+    public boolean tune(int expected, List<BlockPos> selection, Tune field, int value) {
+        if (!(level instanceof ServerLevel server) || !validSelection(expected, selection)) return false;
+        var updated = new HashMap<>(rules);
+        for (var pos : selection) {
+            var device = devices.get(pos);
+            if (device == null || !device.available(server) || removedNodes.contains(pos)) return false;
+            var old = device.route;
+            GooRoute route;
+            switch (field) {
+                case BOOST -> {
+                    if (!device.canAccelerate) return false;
+                    route = old.boosted(value != 0);
+                }
+                case DISTRIBUTION -> {
+                    if (value < 0 || value >= GooRoute.Distribution.values().length) return false;
+                    route = old.ranked(GooRoute.Distribution.values()[value], old.priority(), old.order());
+                }
+                case PRIORITY -> route = old.ranked(old.distribution(), value, old.order());
+                default -> route = old.ranked(old.distribution(), old.priority(), value);
+            }
+            if (!route.valid() || route.logistics() && !device.supports(route)) return false;
             updated.put(pos, new Rule(device.block, route));
         }
         if (updated.size() > GooLinkManager.MAX_LINKS) {
@@ -532,7 +600,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                 GooLinkManager.bind(server, pos, this);
             }
             if (route.accelerates() && device.canAccelerate) boosted.add(pos);
-            if (route.mode() == GooRoute.Mode.LOGISTICS) suppressed.add(pos);
+            if (route.logistics() && !route.accelerates()) suppressed.add(pos);
         }
         if (!(level instanceof ServerLevel server) || status == Status.CONFLICT) return;
         for (var wire : wires) {
@@ -542,6 +610,8 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             if (from == null || to == null || !supports(from, wire.medium(), wire.exit())
                     || !supports(to, wire.medium(), wire.entry())) continue;
             router.connect(wire, from, to);
+            if (!from.route.accelerates()) suppressed.add(from.pos);
+            if (!to.route.accelerates()) suppressed.add(to.pos);
             if (routed.add(from.pos)) GooLinkManager.bind(server, from.pos, this);
             if (routed.add(to.pos)) GooLinkManager.bind(server, to.pos, this);
         }

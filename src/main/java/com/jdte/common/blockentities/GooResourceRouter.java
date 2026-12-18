@@ -189,6 +189,7 @@ final class GooResourceRouter<H, S> {
     }
 
     private boolean distribute(ServerLevel level, Endpoint from, H source, S stack, Targets targets) {
+        from.device.offer(medium, level.getGameTime());
         var policy = from.device.route.distribution();
         var candidates = targets.sorted(from.device);
         int size = candidates.size();
@@ -220,6 +221,7 @@ final class GooResourceRouter<H, S> {
             if (to == from || !to.device.available(level)) continue;
             var input = to.device.route.input(medium);
             if (input.filter() != null && !input.filter().equals(api.id(stack))) continue;
+            if (to.device.directMeter!=null) to.device.directMeter.offer(level.getGameTime());
             var side = input.side();
             int face = side == null ? to.targetFace : side.ordinal();
             H previousTarget = null;
@@ -282,7 +284,8 @@ final class GooResourceRouter<H, S> {
         }
         if (accepted > 0) {
             from.lastSent = level.getGameTime();
-            from.device.record(to.device, from.lastSent);
+            from.device.record(to.device, medium, from.lastSent);
+            budget.delivered(from.device,to.device,medium,from.lastSent,accepted);
             if (medium != Medium.ENERGY) from.device.product(medium,api.id(stack));
             budget.recordBatch();
         }

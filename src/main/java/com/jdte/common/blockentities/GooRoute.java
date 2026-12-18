@@ -159,6 +159,36 @@ public record GooRoute(Mode mode, Port input, Port output, Distribution distribu
     }
 
     public boolean logistics() { return mode == Mode.LOGISTICS || mode == Mode.COMBINED; }
+
+    public boolean routed() {
+        for (var medium : Medium.values()) if (input(medium).channel() > 0 || output(medium).channel() > 0) return true;
+        return false;
+    }
+
+    public GooRoute withMode(Mode next) {
+        return new GooRoute(next, input, output, distribution, priority, order, energy, fluid, chemical, stock);
+    }
+
+    public GooRoute ranked(Distribution policy, int rank, int sequence) {
+        return new GooRoute(mode, input, output, policy, rank, sequence, energy, fluid, chemical, stock);
+    }
+
+    public GooRoute withStock(Stock next) {
+        return new GooRoute(mode, input, output, distribution, priority, order, energy, fluid, chemical, next);
+    }
+
+    public GooRoute withPort(Medium medium, boolean outgoing, Port port) {
+        Ports pair = outgoing ? new Ports(input(medium), port) : new Ports(port, output(medium));
+        return new GooRoute(mode, medium == Medium.ITEM ? pair.input : input, medium == Medium.ITEM ? pair.output : output,
+                distribution, priority, order, medium == Medium.ENERGY ? pair : energy,
+                medium == Medium.FLUID ? pair : fluid, medium == Medium.CHEMICAL ? pair : chemical, stock);
+    }
+
+    /** Acceleration is the only choice left to the player. Channels decide the rest of the mode. */
+    public GooRoute boosted(boolean on) {
+        return withMode(on ? routed() ? Mode.COMBINED : Mode.ACCELERATE : routed() ? Mode.LOGISTICS : Mode.MONITOR);
+    }
+
     public boolean accelerates() { return mode == Mode.ACCELERATE || mode == Mode.COMBINED; }
 
     // Channel zero closes the port. A null side tries the six external faces, never internal access.

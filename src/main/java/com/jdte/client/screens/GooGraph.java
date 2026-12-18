@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 
 /** Build once per topology revision. A shared channel costs one vertex, not one edge per pair. */
 final class GooGraph {
-    static final int WIDTH = 176, HEIGHT = 100, LOW = 43;
+    static final int WIDTH = 176, HEIGHT = 100, LOW = 43, HUB = 60;
     static final class Point {
         final int x,y;
         Point(int x,int y) { this.x=x; this.y=y; }
@@ -16,7 +16,9 @@ final class GooGraph {
         int y() { return y; }
     }
 
-    private record Bus(Medium medium,int channel) {}
+    /** A shared channel, drawn as a hub that machines feed and drain. */
+    record Bus(Medium medium,int channel) {}
+    record Layout(Map<BlockPos,Point> devices, Map<Bus,Point> hubs) {}
     private final Map<Object,Set<Object>> forward = new LinkedHashMap<>(), reverse = new HashMap<>();
     private final List<BlockPos> devices = new ArrayList<>();
 
@@ -60,10 +62,22 @@ final class GooGraph {
 
     /** {@code low} is the distance from a node origin to its lower edge. Taller nodes get more room. */
     Map<BlockPos,Point> arrange(boolean spatial, java.util.function.ToIntFunction<BlockPos> low) {
+        return layout(spatial,low).devices;
+    }
+
+    /** Hubs take a column of their own between the machines that feed them and those they supply. */
+    Layout layout(boolean spatial, java.util.function.ToIntFunction<BlockPos> low) {
+        var hubs=new LinkedHashMap<Bus,Point>();
+        var placed=place(spatial,low,hubs);
+        return new Layout(placed,hubs);
+    }
+
+    private Map<BlockPos,Point> place(boolean spatial, java.util.function.ToIntFunction<BlockPos> low, Map<Bus,Point> hubs) {
         java.util.function.ToIntFunction<BlockPos> pitch=p->Math.max(HEIGHT,low.applyAsInt(p)+57);
         int tallest=HEIGHT;
         if (spatial) for (var p:devices) tallest=Math.max(tallest,pitch.applyAsInt(p));
         var layers=new TreeMap<Integer,List<BlockPos>>();
+        var hubLayers=new TreeMap<Integer,List<Bus>>();
         if (spatial) {
             for (var p:devices) layers.computeIfAbsent(p.getX(),k->new ArrayList<>()).add(p);
             for (var column:layers.values()) column.sort(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getY));
@@ -80,7 +94,7 @@ final class GooGraph {
                 // Break a feedback loop deterministically; the closing wire uses an outside lane.
                 Object key=ready.isEmpty()?degree.firstEntry().getKey():ready.remove();
                 if (degree.remove(key)==null) continue;
-                int next=depth.getOrDefault(key,0)+(key instanceof Bus?0:1);
+                int next=depth.getOrDefault(key,0)+1;
                 for (var to:forward.get(key)) if (degree.containsKey(to)) {
                     depth.merge(to,next,Math::max);
                     if (degree.merge(to,-1,Integer::sum)==0) ready.add(to);
@@ -91,6 +105,9 @@ final class GooGraph {
                 if (forward.get(p).isEmpty() && !reverse.containsKey(p)) loose.add(p);
                 else layers.computeIfAbsent(depth.getOrDefault(p,0),k->new ArrayList<>()).add(p);
             }
+            for (var key:forward.keySet()) if (key instanceof Bus bus)
+                hubLayers.computeIfAbsent(depth.getOrDefault(key,0),k->new ArrayList<>()).add(bus);
+            for (var layer:hubLayers.keySet()) layers.computeIfAbsent(layer,k->new ArrayList<>());
             int columns=Math.max(1,Math.max(layers.size(),(int)Math.ceil(Math.sqrt(loose.size()))));
             for (int i=0;i<loose.size();i++) layers.computeIfAbsent(i%columns,k->new ArrayList<>()).add(loose.get(i));
         }
@@ -114,7 +131,16 @@ final class GooGraph {
             }
         }
         int x=-(layers.size()-1)*WIDTH/2;
-        for (var column:layers.values()) {
+        if (spatial) {
+            // Hubs have no place in the world. Line them up above the floor plan.
+            int at=x;
+            for (var key:forward.keySet()) if (key instanceof Bus bus) {
+                hubs.put(bus,new Point(at,-tallest));
+                at+=WIDTH;
+            }
+        }
+        for (var entry:layers.entrySet()) {
+            var column=entry.getValue();
             if (!spatial) column.sort(Comparator.comparingDouble(p -> {
                 int n=0; double sum=0;
                 for (var parent:reverse.getOrDefault(p,Set.of())) {
@@ -123,8 +149,13 @@ final class GooGraph {
                 }
                 return n==0 ? 0 : sum/n;
             }));
-            int y=0;
+            var buses=spatial?List.<Bus>of():hubLayers.getOrDefault(entry.getKey(),List.of());
+            int y=-(buses.size()/2)*HUB;
             for (int i=0;i<column.size()/2;i++) y-=spatial?tallest:pitch.applyAsInt(column.get(i));
+            for (var bus:buses) {
+                hubs.put(bus,new Point(x,y));
+                y+=HUB;
+            }
             int lastZ=Integer.MIN_VALUE;
             for (var p:column) {
                 if (spatial && p.getZ()!=lastZ) y=depths.get(p.getZ())*tallest;
@@ -140,7 +171,9 @@ final class GooGraph {
     record Path(List<Point> points, Point badge) {}
 
     /** Where a link meets a node: {@code dy} below the origin, on a node reaching {@code low} below it. */
-    record Anchor(Point node,int dy,int low) {}
+    record Anchor(Point node,int dy,int low,int half) {
+        Anchor(Point node,int dy,int low) { this(node,dy,low,50); }
+    }
 
     /** For each orthogonal segment only search the band of rows or columns it touches. */
     static final class Obstacles {
@@ -152,8 +185,12 @@ final class GooGraph {
             byY=sort();
         }
         Obstacles(Map<BlockPos,Point> nodes, java.util.function.ToIntFunction<BlockPos> low) {
-            byX=new Body[nodes.size()];
+            this(nodes,low,List.of());
+        }
+        Obstacles(Map<BlockPos,Point> nodes, java.util.function.ToIntFunction<BlockPos> low, Collection<Point> hubs) {
+            byX=new Body[nodes.size()+hubs.size()];
             int i=0;
+            for (var hub:hubs) byX[i++]=new Body(hub.x,hub.y,23);
             for (var e:nodes.entrySet()) {
                 var body=new Body(e.getValue().x,e.getValue().y,low.applyAsInt(e.getKey()));
                 tallest=Math.max(tallest,body.low);
@@ -199,7 +236,7 @@ final class GooGraph {
     static Path route(Anchor from, Anchor to, Obstacles nodes, int lane) {
         var a=from.node;
         var b=to.node;
-        int x=a.x+52, y=a.y+from.dy, tx=b.x-52, ty=b.y+to.dy;
+        int x=a.x+from.half+2, y=a.y+from.dy, tx=b.x-to.half-2, ty=b.y+to.dy;
         boolean parallel=lane>=4;
         int shift=(lane%4-1)*5;
         int left=x+19+shift, right=tx-19+shift;

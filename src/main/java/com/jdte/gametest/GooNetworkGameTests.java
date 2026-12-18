@@ -329,6 +329,36 @@ public final class GooNetworkGameTests {
         });
     }
 
+    @GameTest(template = "solar_empty")
+    public static void directStockAndHubSettings(GameTestHelper helper) {
+        var core = setup(helper);
+        var source = (Container) helper.getBlockEntity(CORE.east());
+        var target = (Container) helper.getBlockEntity(CORE.east(4));
+        var a = helper.absolutePos(CORE.east());
+        var b = helper.absolutePos(CORE.east(4));
+        var item = GooRoute.Medium.ITEM;
+        helper.assertTrue(core.changeChannel(core.revision(), List.of(a, b), item, 1, 2), "Cannot create hub");
+        helper.assertTrue(core.tune(core.revision(), List.of(a), GooControllerBE.Tune.DISTRIBUTION,
+                Distribution.EVEN.ordinal()), "Cannot tune sender");
+        var sender = core.rows().stream().filter(r -> r.pos().equals(a)).findFirst().orElseThrow().route();
+        helper.assertTrue(sender.logistics() && sender.output().channel() == 2 && sender.distribution() == Distribution.EVEN,
+                "Changing policy lost hub membership");
+        helper.assertTrue(core.changeChannel(core.revision(), List.of(a, b), item, 1, 0), "Cannot detach hub");
+        var coal = BuiltInRegistries.ITEM.getKey(Items.COAL);
+        var iron = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        var stock = new GooRoute.Stock(java.util.Map.of(iron, 3, coal, 2), 4);
+        helper.assertTrue(core.configure(core.revision(), List.of(b), GooRoute.DEFAULT.withStock(stock), false), "Stock rejected");
+        var link = new GooWire(a, b, item, null, null, List.of(coal));
+        helper.assertTrue(core.wire(core.revision(), List.of(link), false), "Direct link rejected");
+        source.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        source.setItem(1, new ItemStack(Items.COAL, 64));
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(target.countItem(Items.COAL) == 8 && target.countItem(Items.IRON_INGOT) == 0,
+                    "Direct delivery must respect both filter and stock");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "solar_empty", timeoutTicks = 180)
     public static void distributionPolicies(GameTestHelper helper) {
         var level = helper.getLevel();

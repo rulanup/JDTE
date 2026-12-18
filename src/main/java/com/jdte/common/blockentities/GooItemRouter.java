@@ -85,7 +85,9 @@ final class GooItemRouter {
             var plan = device.route.stock();
             if (!plan.ingredients().isEmpty()) {
                 if (plan.valid()) for (var id : plan.ingredients().keySet()) {
-                    filtered.computeIfAbsent(BuiltInRegistries.ITEM.get(id), key -> new Targets()).devices.add(device);
+                    var item = BuiltInRegistries.ITEM.get(id);
+                    if (device.route.input().rules().accepts(item))
+                        filtered.computeIfAbsent(item, key -> new Targets()).devices.add(device);
                 }
                 return;
             }
@@ -149,6 +151,7 @@ final class GooItemRouter {
         final BlockPos pos;
         final Block block;
         final boolean canAccelerate;
+        GooTraffic.Meter directMeter;
         GooProfile profile = GooProfile.EMPTY;
         private final net.minecraft.resources.ResourceLocation[] lastProduct;
         void product(GooRoute.Medium type, net.minecraft.resources.ResourceLocation id) {
@@ -168,6 +171,7 @@ final class GooItemRouter {
         }
         int number, virtualTicks, faceMask;
         long lastAccelerated = Long.MIN_VALUE;
+        boolean emptyEnergy;
         private int supplierCursor;
         private int productiveFace = -1;
         private Channel refill;
@@ -192,8 +196,26 @@ final class GooItemRouter {
         private int misses;
         private long lastSent = Long.MIN_VALUE;
         long lastTransfer = Long.MIN_VALUE;
+        private final long[] offered = new long[4];
+        private final long[] sent = new long[4];
+        private final long[] received = new long[4];
 
-        void record(Device to, long now) { owner.lastTransfer = to.owner.lastTransfer = now; }
+        void offer(GooRoute.Medium medium, long now) { owner.offered[medium.ordinal()] = now + 20; }
+
+        void record(Device to, GooRoute.Medium medium, long now) {
+            owner.lastTransfer = to.owner.lastTransfer = now;
+            owner.sent[medium.ordinal()] = to.owner.received[medium.ordinal()] = now + 20;
+        }
+
+        int activity(long now) {
+            int result = 0;
+            for (int i = 0; i < sent.length; i++) {
+                if (sent[i] > now) result |= 1 << i;
+                else if (offered[i] > now) result |= 16 << i;
+                if (received[i] > now) result |= 256 << i;
+            }
+            return result;
+        }
 
         Device(ServerLevel level, BlockPos pos, GooRoute route) {
             owner = this;
@@ -236,6 +258,10 @@ final class GooItemRouter {
             supplierCursor = 0;
             productiveFace = -1;
             refill = null;
+            emptyEnergy = false;
+            java.util.Arrays.fill(offered, 0);
+            java.util.Arrays.fill(sent, 0);
+            java.util.Arrays.fill(received, 0);
             lastTransfer = Long.MIN_VALUE;
             retryAt = 0;
             misses = 0;
@@ -323,7 +349,8 @@ final class GooItemRouter {
                 route.distribution(), route.priority(), route.order(),
                 medium == GooRoute.Medium.ENERGY ? ports : closed,
                 medium == GooRoute.Medium.FLUID ? ports : closed,
-                medium == GooRoute.Medium.CHEMICAL ? ports : closed);
+                medium == GooRoute.Medium.CHEMICAL ? ports : closed,
+                medium == GooRoute.Medium.ITEM && ports.input().channel() > 0 ? route.stock() : GooRoute.Stock.EMPTY);
         var endpoint = new Device(base, local);
         linked.computeIfAbsent(base, key -> new ArrayList<>()).add(endpoint);
         return endpoint;
@@ -337,7 +364,16 @@ final class GooItemRouter {
             return channel;
         });
         var input = new GooRoute.Port(line, wire.entry(), null).withRules(wire.filter());
-        add(endpoint(to, medium, new GooRoute.Ports(input, GooRoute.OFF)));
+        var dest=endpoint(to,medium,new GooRoute.Ports(input,GooRoute.OFF));
+        dest.directMeter=traffic.bind(wire);
+        add(dest);
+    }
+
+    final GooTraffic traffic = new GooTraffic();
+
+    void delivered(Device from,Device to,GooRoute.Medium medium,long now,long accepted) {
+        if (to.directMeter!=null) to.directMeter.add(now,accepted);
+        else traffic.add(medium,from.route.output(medium).channel(),now,accepted);
     }
 
     // Charge for unsuccessful scans too. Finish an in-flight transfer before yielding to the next tick.
@@ -445,6 +481,7 @@ final class GooItemRouter {
                     var output = from.route.output();
                     var channel = destinations.get(output.channel());
                     if (channel == null || !output.accepts(stack)) continue;
+                    if (from.owner != from) from.offer(GooRoute.Medium.ITEM, level.getGameTime());
                     var exact = channel.resolve(stack.getItem());
                     if ((exact != null && send(level, from, null, -1, stack, exact))
                             || send(level, from, null, -1, stack, channel.open)) {
@@ -555,6 +592,7 @@ final class GooItemRouter {
                     from.pending = null;
                 }
                 if (!output.accepts(stack)) continue;
+                if (from.owner != from) from.offer(GooRoute.Medium.ITEM, level.getGameTime());
                 var exact = channel.resolve(stack.getItem());
                 boolean sent = exact != null && (from.pending == null || from.pending.targets == exact)
                         && send(level, from, source, slot, stack, exact);
@@ -811,6 +849,9 @@ final class GooItemRouter {
                 if (missing <= 0) continue;
                 allowance = Math.min(allowance, missing);
             }
+            // A satisfied stock target is idle, not a refused delivery.
+            if (to.directMeter != null) to.directMeter.offer(level.getGameTime());
+            else from.offer(GooRoute.Medium.ITEM, level.getGameTime());
             var cursors = to.insertionCursors(stack.getItem(), slots);
             int remaining = scan == null ? Math.min(slots, TARGET_WINDOW) : slots - scan.scannedSlots;
             for (int j = 0; j < remaining; j++) {
@@ -835,7 +876,8 @@ final class GooItemRouter {
                 int accepted = commit(level, from, source, slot, stack, dest, index, Math.min(allowance, Math.min(limit, amount)));
                 if (accepted <= 0) return 0;
                 from.lastSent = level.getGameTime();
-                from.record(to, from.lastSent);
+                from.record(to, GooRoute.Medium.ITEM, from.lastSent);
+                delivered(from,to,GooRoute.Medium.ITEM,from.lastSent,accepted);
                 from.product(GooRoute.Medium.ITEM, BuiltInRegistries.ITEM.getKey(stack.getItem()));
                 to.retryAt = 0;
                 moved += accepted;
