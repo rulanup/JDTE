@@ -4,6 +4,8 @@
 
 #### Unreleased
 
+- Rebuilt the Nether Gel Foundry and End Phase Orrery. Separated farm beds from structural supports, cleared stairs and vault approaches, and replaced the coarse dirt fallback with empty nursery racks.
+
 - Furnished the ruins with a pump hall, laboratories and Pattern Goo finishes. Added permanent lighting, suppressed regular natural monster spawns inside the structure and tuned placement toward 5,000 blocks between neighboring sites.
 
 - Added dimension-themed Gel Engineering Ruins with manual Pattern/Glow Goo experiments, Phase Blocks, Tide Gates, weighted mother rock specimens, randomized soils and ordinary/hidden chests. Each hidden chest rolls one exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation is split by chunk and adds no persistent structure controller.
@@ -509,6 +511,8 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 ### 中文
 
 #### 未发布
+
+- 重构下界熔胶铸炉与末地折相星仪，拆分育苗床，移开侵入农田、楼梯和密室入口的支柱。无耕地时改为废弃育苗架。
 
 - 遗城新增地下泵房、实验室内饰、纹铸饰面和永久照明，限制结构内的常规怪物自然生成。按相邻遗城约 5000 格的目标重新调整三维度分布。
 

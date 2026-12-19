@@ -57,7 +57,7 @@ public final class GelRuinsPlan {
                     Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.PURPUR_BLOCK, Blocks.RED_NETHER_BRICKS,
                     Blocks.CHISELED_TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.CHISELED_STONE_BRICKS,
                     Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE,
-                    Blocks.CALCITE, Blocks.BOOKSHELF, Blocks.CARTOGRAPHY_TABLE, Blocks.DARK_OAK_PLANKS}) {
+                    Blocks.CALCITE, Blocks.GILDED_BLACKSTONE, Blocks.CHISELED_POLISHED_BLACKSTONE, Blocks.BOOKSHELF, Blocks.CARTOGRAPHY_TABLE, Blocks.DARK_OAK_PLANKS}) {
                 map.put(state(material), new Voxel(state(Blocks.STONE_BRICKS),
                         BuiltInRegistries.BLOCK.getKey(material), 0, null, false));
             }
@@ -95,44 +95,16 @@ public final class GelRuinsPlan {
         box(x1, top, z1, x2, top, z2, p.frame);
     }
 
-    private void windows(int x1, int z1, int x2, int z2, int low, int high) {
-        for (int x = x1 + 4; x < x2 - 2; x += 6) {
-            box(x, low, z1, x + 1, high, z1, p.glass);
-            box(x, low, z2, x + 1, high, z2, p.glass);
-        }
-        for (int z = z1 + 4; z < z2 - 2; z += 6) {
-            box(x1, low, z, x1, high, z + 1, p.glass);
-            box(x2, low, z, x2, high, z + 1, p.glass);
-        }
-    }
-
-    private void tower(int x, int z) {
-        room(x, 0, z, x + 15, 28, z + 15);
-        windows(x, z, x + 15, z + 15, 4, 10);
-        windows(x, z, x + 15, z + 15, 18, 24);
-        box(x + 1, 16, z + 1, x + 14, 16, z + 14, p.floor);
-        for (int dx : new int[]{0, 14}) for (int dz : new int[]{0, 14}) box(x + dx, 0, z + dz, x + dx + 1, 30, z + dz + 1, p.frame);
-        for (int i = 0; i <= 15; i += 3) {
-            block(x + i, 29, z, p.trim); block(x + i, 29, z + 15, p.trim);
-            block(x, 29, z + i, p.trim); block(x + 15, 29, z + i, p.trim);
-        }
-        // Ladders are supported by the original wall and stop at the roof parapet.
-        box(x + 2, 1, z + 1, x + 2, 28, z + 1, state(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.SOUTH));
-        light(x + 7, 12, z, 12);
-        light(x + 7, 12, z + 15, 12);
-    }
-
     private void architecture(GelRuinsVariant variant) {
-        if (variant == GelRuinsVariant.OVERWORLD) {
-            new OverworldConservatory(this).draw();
-        } else {
-            originalHalls(variant);
+        switch (variant) {
+            case OVERWORLD -> new OverworldConservatory(this).draw();
+            case NETHER -> new NetherFoundry(this).draw();
+            case END -> new EndOrrery(this).draw();
         }
         new GelRuinsInterior(this, variant).furnish();
         workshop();
         fluidHall(variant);
-        if (variant == GelRuinsVariant.OVERWORLD) sign(65, 2, 128, Direction.SOUTH, "entrance");
-        else sign(65, 2, 126, Direction.NORTH, "entrance");
+        sign(65, 2, 128, Direction.SOUTH, "entrance");
         sign(101, 2, 58, Direction.EAST, "pattern");
         sign(101, 2, 60, Direction.EAST, "glow");
         block(36, 1, 57, p.trim);
@@ -142,127 +114,6 @@ public final class GelRuinsPlan {
         sign(94, 2, 110, Direction.WEST, "fluid");
         sign(58, 2, 117, Direction.NORTH, "phase");
         sign(58, 2, 111, Direction.NORTH, "tide");
-    }
-
-    private void originalHalls(GelRuinsVariant variant) {
-        box(8, -4, 8, 135, 0, 135, p.wall);
-        box(9, 0, 9, 134, 0, 134, p.floor);
-        if (variant == GelRuinsVariant.NETHER) box(8, 1, 8, 135, 36, 135, AIR);
-        // Deep piers support the podium without filling the whole site's underground volume.
-        for (int a = 12; a <= 128; a += 12) for (int b : new int[]{12, 128}) {
-            box(a, MIN_Y, b, a + 2, 0, b + 2, p.frame);
-            box(b, MIN_Y, a, b + 2, 0, a + 2, p.frame);
-        }
-        for (int b : new int[]{8, 134}) {
-            box(8, 1, b, 135, 5, b + 1, p.wall);
-            box(b, 1, 8, b + 1, 5, 135, p.wall);
-        }
-        // Four wings, four corner towers, a tall central nave and an underground service hall.
-        room(48, -12, 48, 95, 0, 95);
-        room(16, 0, 48, 43, 20, 95);
-        room(100, 0, 48, 127, 20, 95);
-        room(48, 0, 16, 95, 20, 43);
-        room(48, 0, 100, 95, 20, 127);
-        windows(16, 48, 43, 95, 4, 14); windows(100, 48, 127, 95, 4, 14);
-        windows(48, 16, 95, 43, 4, 14); windows(48, 100, 95, 127, 4, 14);
-        for (int x : new int[]{12, 116}) for (int z : new int[]{12, 116}) tower(x, z);
-        room(48, 0, 48, 95, 32, 95);
-        windows(48, 48, 95, 95, 5, 13);
-        windows(48, 48, 95, 95, 21, 28);
-        // Roof lanterns illuminate and reveal each laboratory from the galleries above.
-        for (int a : new int[]{22, 30, 38}) for (int b = 54; b <= 86; b += 8) {
-            box(a, 20, b, a + 2, 20, b + 3, p.glass);
-            box(143 - a - 2, 20, b, 143 - a, 20, b + 3, p.glass);
-            box(b, 20, a, b + 3, 20, a + 2, p.glass);
-            box(b, 20, 143 - a - 2, b + 3, 20, 143 - a, p.glass);
-        }
-        for (int y : new int[]{37, 50, 63}) {
-            int low = y < 63 ? 60 : 64, high = y < 63 ? 83 : 79;
-            for (int x : new int[]{low, high}) for (int z : new int[]{low, high}) box(x, y, z, x, Math.min(y + 10,73), z, p.frame);
-        }
-        // External ribs, buttresses and narrow luminous stone inlays establish the engineering silhouette.
-        for (int i = 48; i <= 94; i += 6) {
-            box(i, 1, 46, i + 1, 33, 48, p.frame);
-            box(i, 1, 95, i + 1, 33, 97, p.frame);
-            box(46, 1, i, 48, 33, i + 1, p.frame);
-            box(95, 1, i, 97, 33, i + 1, p.frame);
-        }
-        // Ground-floor cross connects all four wings. The outer galleries connect the corner towers.
-        box(16, 0, 67, 127, 0, 76, p.trim);
-        box(67, 0, 16, 76, 0, 135, p.trim);
-        box(16, 1, 68, 127, 5, 75, AIR);
-        box(68, 1, 16, 75, 5, 135, AIR);
-        for (int z : new int[]{20, 120}) {
-            box(20, 0, z, 123, 0, z + 3, p.trim);
-            box(20, 1, z, 123, 4, z + 3, AIR);
-        }
-        for (int x : new int[]{20, 120}) {
-            box(x, 0, 20, x + 3, 0, 123, p.trim);
-            box(x, 1, 20, x + 3, 4, 123, AIR);
-        }
-        // The apron remains within the same nine-chunk footprint and meets terrain up to 32 blocks below.
-        box(68, 0, 136, 84, 0, 137, p.floor);
-        for (int step = 0; step <= 32; step++) {
-            int x = 83 - step;
-            box(x, -step + 1, 138, x, -step + 3, 141, AIR);
-            box(x, MIN_Y, 138, x, -step, 141, p.wall);
-            box(x, -step, 138, x, -step, 141, p.stairs.setValue(StairBlock.FACING, Direction.EAST));
-        }
-        // Interior gallery, crossed bridges and two sixteen-step staircases.
-        box(49, 16, 49, 94, 16, 52, p.floor); box(49, 16, 91, 94, 16, 94, p.floor);
-        box(49, 16, 49, 52, 16, 94, p.floor); box(91, 16, 49, 94, 16, 94, p.floor);
-        box(49, 16, 68, 94, 16, 75, p.floor); box(68, 16, 49, 75, 16, 94, p.floor);
-        for (int x : new int[]{54, 86}) for (int step = 1; step <= 16; step++) {
-            box(x, step, 51 + step, x + 3, step, 51 + step, p.stairs.setValue(StairBlock.FACING, Direction.SOUTH));
-        }
-        for (int step = 1; step <= 16; step++) {
-            box(51 + step, 17 + step, 86, 51 + step, 35, 89, AIR);
-            box(51 + step, 16 + step, 86, 51 + step, 16 + step, 89, p.stairs.setValue(StairBlock.FACING, Direction.EAST));
-        }
-        box(68, 32, 86, 71, 32, 89, p.floor);
-        // Enclosed central culture column. Stained glass provides the visual liquid without fluid ticks.
-        box(65, 1, 65, 78, 2, 78, p.frame);
-        box(67, 3, 67, 76, 26, 76, p.glass);
-        box(69, 3, 69, 74, 26, 74, state(Blocks.SLIME_BLOCK));
-        for (int y : new int[]{3, 10, 18, 26}) {
-            box(66, y, 66, 77, y, 66, p.frame); box(66, y, 77, 77, y, 77, p.frame);
-            box(66, y, 66, 66, y, 77, p.frame); box(77, y, 66, 77, y, 77, p.frame);
-        }
-        // Bridges pass around the culture column, leaving a loop on each side.
-        box(63, 16, 63, 80, 16, 80, p.floor);
-        box(67, 16, 67, 76, 16, 76, p.glass);
-        room(60, 33, 60, 83, 61, 83);
-        windows(60, 60, 83, 83, 38, 45); windows(60, 60, 83, 83, 52, 58);
-        box(61, 48, 61, 82, 48, 82, p.floor);
-        box(62, 34, 61, 62, 61, 61, state(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.SOUTH));
-        box(68, 33, 60, 75, 36, 60, AIR);
-        room(64, 62, 64, 79, 73, 79);
-        windows(64, 64, 79, 79, 65, 70);
-        box(66, 63, 65, 66, 73, 65, state(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.SOUTH));
-        box(68, 62, 64, 75, 65, 64, AIR);
-        box(68, 74, 68, 75, 74, 75, p.frame);
-        box(70, 75, 70, 73, 77, 73, p.trim);
-        box(71, 78, 71, 72, 79, 72, p.glass);
-        // A descending stair is a genuine opening through the ground floor.
-        for (int step = 1; step <= 12; step++) {
-            box(53, -step + 1, 77 + step, 56, 3, 77 + step, AIR);
-            box(53, -step, 77 + step, 56, -step, 77 + step, p.stairs.setValue(StairBlock.FACING, Direction.NORTH));
-        }
-        // Permanent brush coatings provide most illumination without a scheduled emitter per light.
-        for (int a = 18; a <= 126; a += 6) {
-            for (int b : new int[]{18, 125}) { light(a, 0, b, 13); light(b, 0, a, 13); }
-        }
-        for (int a = 51; a <= 93; a += 6) {
-            for (int b : new int[]{51, 92}) {
-                light(a, 0, b, 13); light(b, 0, a, 13);
-                light(a, 16, b, 13); light(b, 16, a, 13);
-                light(a, -12, b, 12); light(b, -12, a, 12);
-            }
-        }
-        for (int a : new int[]{54, 60, 84, 90}) for (int b : new int[]{22, 36, 106, 120}) {
-            light(a, 0, b, 14); light(b, 0, a, 14);
-        }
-        light(70, 48, 70, 14); light(73, 62, 73, 14);
     }
 
     private void sign(int x, int y, int z, Direction facing, String message) {
@@ -330,11 +181,10 @@ public final class GelRuinsPlan {
     }
 
     private void vault(int index, long seed) {
-        int[][] locations = {{116, 0, 72}, {20, 0, 80}, {80, 0, 28}, {80, -12, 52}, {80, 32, 84}};
-        if (variant == GelRuinsVariant.OVERWORLD && index == 4) locations[index] = new int[]{68,32,43};
+        int[][] locations = {{116, 0, 72}, {20, 0, 80}, {80, 0, 28}, {74, -12, 50}, {68, 32, 43}};
         int x = locations[index][0], y = locations[index][1], z = locations[index][2];
         room(x, y, z, x + 8, y + 7, z + 8);
-        if (variant == GelRuinsVariant.OVERWORLD && y >= 0) {
+        if (y >= 0) {
             for (int i = 0; i < 4; i++) {
                 box(x + i, y + 7 + i, z, x + 8 - i, y + 7 + i, z + 8, i == 0 ? p.frame : p.wall);
                 for (int dx : new int[]{i, 8 - i})
@@ -442,16 +292,29 @@ public final class GelRuinsPlan {
 
     // The whole 15-wide entrance fits in one chunk in every rotation.
     static void landing(GelRuinsCanvas canvas, Rotation rotation, int depth) {
+        landing(canvas, rotation, depth, GelRuinsVariant.OVERWORLD);
+    }
+
+    static void landing(GelRuinsCanvas canvas, Rotation rotation, int depth, GelRuinsVariant variant) {
         depth = Math.clamp(depth, 0, 15);
         if (depth == 15) return;
-        canvas.draw(new Fill(65, MIN_Y, 128 + depth, 79, -depth, 143, new Voxel(state(Blocks.TUFF_BRICKS))).rotated(rotation));
-        canvas.draw(new Fill(66, -depth, 128 + depth, 78, -depth, 143, new Voxel(state(Blocks.STONE_BRICKS))).rotated(rotation));
+        canvas.draw(new Fill(65, MIN_Y, 128 + depth, 79, -depth, 143, new Voxel(variant == GelRuinsVariant.OVERWORLD ? state(Blocks.TUFF_BRICKS) : Palette.of(variant).wall)).rotated(rotation));
+        canvas.draw(new Fill(66, -depth, 128 + depth, 78, -depth, 143, new Voxel(Palette.of(variant).wall)).rotated(rotation));
         canvas.draw(new Fill(66, 1 - depth, 128 + depth, 78, 5, 143, new Voxel(AIR)).rotated(rotation));
     }
 
     private static final class Drawings {
-        static final List<List<List<Fill>>> INDEX = java.util.Arrays.stream(GelRuinsVariant.values())
-                .map(Drawings::create).toList();
+        private static final class Surface { static final List<List<Fill>> TILES = create(GelRuinsVariant.OVERWORLD); }
+        private static final class Furnace { static final List<List<Fill>> TILES = create(GelRuinsVariant.NETHER); }
+        private static final class Observatory { static final List<List<Fill>> TILES = create(GelRuinsVariant.END); }
+
+        static List<List<Fill>> tiles(GelRuinsVariant variant) {
+            return switch (variant) {
+                case OVERWORLD -> Surface.TILES;
+                case NETHER -> Furnace.TILES;
+                case END -> Observatory.TILES;
+            };
+        }
 
         static List<List<Fill>> create(GelRuinsVariant variant) {
             var plan = new GelRuinsPlan(variant);
@@ -470,7 +333,7 @@ public final class GelRuinsPlan {
         Rotation rotation = Rotation.values()[GelRuinsSelections.roll(seed, 0, 4)];
         var canvas = new GelRuinsCanvas(tileX, tileZ);
         int[] source = rotate(tileX * 16, tileZ * 16, Rotation.values()[(4 - rotation.ordinal()) % 4]);
-        var base = Drawings.INDEX.get(variant.ordinal()).get(source[1] / 16 * 9 + source[0] / 16);
+        var base = Drawings.tiles(variant).get(source[1] / 16 * 9 + source[0] / 16);
         for (var fill : base) canvas.draw(rotation == Rotation.NONE ? fill : fill.rotated(rotation));
         var overlay = new GelRuinsPlan(variant);
         overlay.farm(variant, seed);

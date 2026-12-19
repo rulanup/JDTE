@@ -31,12 +31,35 @@ public final class GelRuinsGameTests {
         // A private namespace can isolate these tests using the same fixture in a generated test resource directory.
         String fixture = System.getProperty("jdte.gelRuinsTestNamespace", JDTE.MODID) + ":solar_empty";
         return List.of(
+                new TestFunction("gel_ruins", "gelruins.soils", fixture, 100, 0, true, GelRuinsGameTests::soils),
                 new TestFunction("gel_ruins", "gelruins.attachments", fixture, 100, 0, true, GelRuinsGameTests::attachments),
                 new TestFunction("gel_ruins", "gelruins.loot", fixture, 100, 0, true, GelRuinsGameTests::loot),
                 new TestFunction("gel_ruins", "gelruins.pieces", fixture, 160, 0, true, GelRuinsGameTests::pieces),
                 new TestFunction("gel_ruins", "gelruins.fluidchannel", fixture, 200, 0, true, GelRuinsGameTests::fluidChannel),
                 new TestFunction("gel_ruins", "gelruins.registries", fixture, 100, 0, true, GelRuinsGameTests::registries),
                 new TestFunction("gel_ruins", "gelruins.naturalsites", fixture, 200, 0, true, GelRuinsGameTests::naturalSites));
+    }
+
+    private static void soils(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var crops = List.of(net.minecraft.world.level.block.Blocks.CARROTS, net.minecraft.world.level.block.Blocks.POTATOES,
+                net.minecraft.world.level.block.Blocks.BEETROOTS, net.minecraft.world.level.block.Blocks.WHEAT);
+        var ids = new LinkedHashSet<String>();
+        for (int roll=0;roll<100;roll++) for (int tier=0;tier<2;tier++) ids.add(GelRuinsSelections.soil(roll,tier));
+        helper.assertTrue(ids.size()==8, "Missing ruin soil tier");
+        var base = new BlockPos(2,1,2);
+        var position = helper.absolutePos(base);
+        for (String id : ids) {
+            var soil = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElseThrow();
+            helper.setBlock(base,soil);
+            for (var crop : crops) {
+                var support = level.getBlockState(position).canSustainPlant(level,position,
+                        net.minecraft.core.Direction.UP,crop.defaultBlockState());
+                helper.assertTrue(support == net.neoforged.neoforge.common.util.TriState.TRUE,
+                        id+" cannot support "+crop);
+            }
+        }
+        helper.succeed();
     }
 
     private static void attachments(GameTestHelper helper) {

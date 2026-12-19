@@ -160,6 +160,42 @@ class GelRuinsPlanTest {
         }
     }
 
+    @Test void bothOuterGalleriesAndTheUndergroundStairsAreUnobstructed() {
+        long seed=1;
+        while (GelRuinsSelections.roll(seed,0,4)!=0) seed++;
+        for (var variant : GelRuinsVariant.values()) {
+            var p=plan(variant,seed);
+            if (variant!=GelRuinsVariant.OVERWORLD) {
+                for (int i=1;i<=32;i++) for (int x=42;x<=45;x++) {
+                    int z=89-i-(i>16?1:0);
+                    assertTrue(p.state(x,i,z).getBlock() instanceof net.minecraft.world.level.block.StairBlock);
+                    for (int j=1;j<=3;j++) assertTrue(p.space(x,i+j,z),variant+" gallery "+x+","+(i+j)+","+z);
+                }
+            }
+            for (int i=1;i<=12;i++) for (int x=53;x<=56;x++) {
+                assertTrue(p.state(x,-i,77+i).getBlock() instanceof net.minecraft.world.level.block.StairBlock);
+                for (int j=1;j<=3;j++) assertTrue(p.space(x,j-i,77+i),variant+" basement "+x+","+(j-i)+","+(77+i));
+            }
+        }
+    }
+
+    @Test void phaseDoorsHaveAFullWidthApproachInAllDimensions() {
+        for (var variant : GelRuinsVariant.values()) for (int r=0;r<4;r++) {
+            long seed=1;
+            while (GelRuinsSelections.roll(seed,0,4)!=r || GelRuinsSelections.roll(seed,50,3)!=2) seed++;
+            var p=plan(variant,seed);
+            var rotation=net.minecraft.world.level.block.Rotation.values()[r];
+            for (int[] corner : new int[][]{{116,0,72},{20,0,80},{80,0,28},{74,-12,50},{68,32,43}}) {
+                for (int dx=2;dx<=5;dx++) for (int dz=8;dz<=10;dz++) for (int dy=1;dy<=3;dy++) {
+                    int[] pos=GelRuinsPlan.rotate(corner[0]+dx,corner[2]+dz,rotation);
+                    var state=p.state(pos[0],corner[1]+dy,pos[1]);
+                    assertTrue(dz==8 ? state.is(JDTEBlocks.PHASE_BLOCK.get()) : state.isAir(),
+                            variant+" door "+Arrays.toString(corner)+" blocked by "+state);
+                }
+            }
+        }
+    }
+
     @Test void cropsHaveNearbyPermanentGrowLights() {
         for (long seed = 1; seed <= 6; seed++) {
             var plan = plan(GelRuinsVariant.NETHER, seed);
@@ -214,10 +250,10 @@ class GelRuinsPlanTest {
         java.nio.file.Files.createDirectories(folder);
         for (var variant : GelRuinsVariant.values()) {
             var plan = plan(variant, 6);
-            if (variant == GelRuinsVariant.OVERWORLD) {
+            {
                 var canonical = plan(variant, java.util.stream.LongStream.iterate(1, i -> i + 1)
                         .filter(i -> GelRuinsSelections.roll(i,0,4)==0).findFirst().orElseThrow());
-                try (var out = java.nio.file.Files.newBufferedWriter(folder.resolve("conservatory.csv"))) {
+                try (var out = java.nio.file.Files.newBufferedWriter(folder.resolve(variant.getSerializedName()+".csv"))) {
                     for (int y=-32;y<=79;y++) for (int z=0;z<144;z++) for (int x=0;x<144;x++) {
                         var v=canonical.at(x,y,z);
                         if (v==null || v.state().isAir()) continue;
@@ -241,8 +277,8 @@ class GelRuinsPlanTest {
 
     @Test void everyChestCanBeReachedOnFootUsingManualDoorsAndLadders() {
         // Solid ground and open sky model the accepted site. Paths must stay inside the podium.
-        for (long seed : new long[]{1, 2, 3, 4, 5, 6}) {
-            var plan = plan(GelRuinsVariant.OVERWORLD, seed);
+        for (var variant : GelRuinsVariant.values()) for (long seed : new long[]{1, 2, 3, 4, 5, 6}) {
+            var plan = plan(variant, seed);
             var targets = new ArrayList<BlockPos>();
             for (int y = -12; y <= 65; y++) for (int z = 0; z < 144; z++) for (int x = 0; x < 144; x++) {
                 if (plan.state(x, y, z).is(Blocks.CHEST)) targets.add(new BlockPos(x, y, z));
@@ -272,7 +308,7 @@ class GelRuinsPlanTest {
                 }
             }
             for (var chest : targets) assertTrue(net.minecraft.core.Direction.Plane.HORIZONTAL.stream().anyMatch(d -> visited.contains(chest.relative(d))),
-                    "Unreachable chest at " + chest + ", seed " + seed + ", reached heights "
+                    variant+" unreachable chest at " + chest + ", seed " + seed + ", reached heights "
                             + visited.stream().collect(java.util.stream.Collectors.groupingBy(BlockPos::getY, java.util.TreeMap::new, java.util.stream.Collectors.counting())));
         }
     }

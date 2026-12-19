@@ -6,15 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Follow the green spill between two settling tanks into the 144×144 Shattered Conservatory in the Overworld. Look up through the broken copper hoops for the suspended drop. Explore the damaged glasshouses, rear gallery and crypt. The giant drop and spill are solid scenery. Glow Goo in the workshop spreads across matching blocks. The Nether and End retain their central tower and four corner towers.$(br2)$(bold)Finding ruins$()$(br2)Look in plains, sunflower plains, savannas, meadows, forests and birch forests, Nether wastes and soul sand valleys, or End highlands and midlands. Broad terrain is required. End ruins stay at least 1200 blocks from the origin."
+      "text": "Follow the green spill between two settling tanks into the 144×144 Shattered Conservatory in the Overworld. Look up through the broken copper hoops for the suspended drop. Explore the damaged glasshouses, rear gallery and crypt. The giant drop and spill are solid scenery. Glow Goo in the workshop spreads across matching blocks.$(br2)Four stacks feed the central blast furnace of the Nether Gel Foundry. Follow the frozen orange spill to the preheaters and Tide Gate test channel."
     },
     {
       "type": "patchouli:text",
-      "text": "The target distance between neighboring ruins is about 5,000 blocks in each dimension. Biomes and terrain affect actual distances. Explore new chunks in existing saves.$(br2)$(bold)Underground pump hall$()$(br2)Follow the lit stairs down from the hall and trace the return channels beneath the floor to the central tank. Filter columns, records shelves and workbenches flank the tank. Copper lines, shelves and weathered masonry use Pattern Goo finishes. Restore Goo reveals the stone bricks underneath. Mining yields the underlying block."
+      "text": "Four tilted rings surround a suspended gel core at the End Phase Orrery. Follow the dial markings past the broken arches to the crystal formations and observation platforms. In both ruins, the long stairs on the left as you enter lead to the rear gallery.$(br2)$(bold)Finding ruins$()$(br2)Look in plains, sunflower plains, savannas, meadows, forests and birch forests, Nether wastes and soul sand valleys, or End highlands and midlands. Broad terrain is required. End ruins stay at least 1200 blocks from the origin.$(br2)The target distance between neighboring ruins is about 5,000 blocks in each dimension. Biomes and terrain affect actual distances. Explore new chunks in existing saves."
     },
     {
       "type": "patchouli:text",
-      "text": "Floor coatings, pendant lamps and wall lights illuminate the rooms. The structure suppresses ordinary natural monster spawns inside its bounds. Monsters can still wander in.$(br2)$(bold)Manual maintenance$()"
+      "text": "$(bold)Underground pump hall$()$(br2)Follow the lit stairs down from the hall and trace the return channels beneath the floor to the central tank. Filter columns, records shelves and workbenches flank the tank. Copper lines, shelves and weathered masonry use Pattern Goo finishes. Restore Goo reveals the stone bricks underneath. Mining yields the underlying block.$(br2)Floor coatings, pendant lamps and wall lights illuminate the rooms. The structure suppresses ordinary natural monster spawns inside its bounds. Monsters can still wander in.$(br2)$(bold)Manual maintenance$()"
     },
     {
       "type": "patchouli:text",

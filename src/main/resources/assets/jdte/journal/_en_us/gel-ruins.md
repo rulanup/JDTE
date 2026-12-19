@@ -12,7 +12,11 @@ item_ids:
 
 # Gel Engineering Ruins
 
-Follow the green spill between two settling tanks into the 144×144 Shattered Conservatory in the Overworld. Look up through the broken copper hoops for the suspended drop. Explore the damaged glasshouses, rear gallery and crypt. The giant drop and spill are solid scenery. Glow Goo in the workshop spreads across matching blocks. The Nether and End retain their central tower and four corner towers.
+Follow the green spill between two settling tanks into the 144×144 Shattered Conservatory in the Overworld. Look up through the broken copper hoops for the suspended drop. Explore the damaged glasshouses, rear gallery and crypt. The giant drop and spill are solid scenery. Glow Goo in the workshop spreads across matching blocks.
+
+Four stacks feed the central blast furnace of the Nether Gel Foundry. Follow the frozen orange spill to the preheaters and Tide Gate test channel.
+
+Four tilted rings surround a suspended gel core at the End Phase Orrery. Follow the dial markings past the broken arches to the crystal formations and observation platforms. In both ruins, the long stairs on the left as you enter lead to the rear gallery.
 
 ## Finding ruins
 

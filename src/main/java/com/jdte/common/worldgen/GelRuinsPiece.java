@@ -73,13 +73,13 @@ public final class GelRuinsPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random,
                             BoundingBox bounds, ChunkPos chunkPos, BlockPos pivot) {
         var drawing = GelRuinsPlan.canvas(variant, seed, tileX, tileZ);
-        if (variant == GelRuinsVariant.OVERWORLD) {
+        if (variant != GelRuinsVariant.NETHER) {
             var rotation = net.minecraft.world.level.block.Rotation.values()[GelRuinsSelections.roll(seed, 0, 4)];
             int[] foot = GelRuinsPlan.rotate(72, 143, rotation);
             if (tileX == foot[0] / 16 && tileZ == foot[1] / 16) {
                 int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
                         originX + foot[0], originZ + foot[1]) - 1;
-                GelRuinsPlan.landing(drawing, rotation, originY - ground);
+                GelRuinsPlan.landing(drawing, rotation, originY - ground, variant);
             }
         }
         Map<Long, ResourceLocation> skins = new HashMap<>();
