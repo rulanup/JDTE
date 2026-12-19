@@ -44,9 +44,11 @@ class ExtendedJdtMachineResourceTest {
                     recipe.getAsJsonObject("result").get("id").getAsString(), machine.id());
             assertEquals(1, recipe.getAsJsonObject("result").get("count").getAsInt(), machine.id());
             assertTrue(keyItems(recipe).contains(machine.jdtBlockId()), machine.id());
-            assertTrue(keyItems(recipe).contains("jdte:extended_upgrade"), machine.id());
+            assertTrue(keyItems(recipe).contains("jdte:starprism_ingot"), machine.id());
+            assertTrue(keyItems(recipe).contains("justdirethings:celestigem"), machine.id());
             assertIngredientUsed(recipe, machine.jdtBlockId());
-            assertIngredientUsed(recipe, "jdte:extended_upgrade");
+            assertIngredientUsed(recipe, "jdte:starprism_ingot");
+            assertIngredientUsed(recipe, "justdirethings:celestigem");
         }
     }
 

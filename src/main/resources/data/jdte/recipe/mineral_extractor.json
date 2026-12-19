@@ -1,13 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["CFC", "DND", "CTC"],
+  "pattern": [
+    "CSC",
+    "PMP",
+    "CFC"
+  ],
   "key": {
-    "C": { "item": "jdte:capacity_upgrade" },
-    "F": { "item": "jdte:filter_upgrade" },
-    "D": { "item": "minecraft:diamond_pickaxe" },
-    "N": { "item": "minecraft:nether_star" },
-    "T": { "item": "jdte:advanced_time_accelerator" }
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "S": {
+      "item": "jdte:mineral_survey"
+    },
+    "P": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "M": {
+      "item": "jdte:starprism_ingot"
+    },
+    "F": {
+      "item": "jdte:filter_upgrade"
+    }
   },
-  "result": { "id": "jdte:mineral_extractor", "count": 1 }
+  "result": {
+    "id": "jdte:mineral_extractor",
+    "count": 1
+  }
 }

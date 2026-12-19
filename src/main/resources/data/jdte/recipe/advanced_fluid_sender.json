@@ -1,19 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "B": { "item": "jdte:basic_fluid_sender" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "jdte:ashbloom_gold_ingot" },
-    "R": { "item": "minecraft:redstone" }
-  },
   "pattern": [
-    "GRG",
-    "DBD",
-    "GRG"
+    "ARA",
+    "CBC",
+    "AGA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "B": {
+      "item": "jdte:basic_fluid_sender"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_fluid_sender"
+    "id": "jdte:advanced_fluid_sender",
+    "count": 1
   }
 }

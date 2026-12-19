@@ -2,22 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
+    "STS",
     "ECE",
-    " M "
+    "SMS"
   ],
   "key": {
-    "M": {
+    "S": {
       "item": "jdte:starprism_ingot"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
     },
     "C": {
       "item": "jdte:consciousness_core"
     },
-    "E": {
-      "item": "jdte:tide_etched_alloy_ingot"
+    "M": {
+      "item": "jdte:morph_goo"
     }
   },
   "result": {
-    "id": "jdte:advanced_consciousness_core"
+    "id": "jdte:advanced_consciousness_core",
+    "count": 1
   }
 }

@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "E": { "item": "jdte:extended_upgrade" },
-    "M": { "item": "justdirethings:experienceholder" }
-  },
   "pattern": [
-    " E ",
-    " M ",
-    "   "
+    "SES",
+    "CMC",
+    " G "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "E": {
+      "item": "minecraft:experience_bottle"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "justdirethings:experienceholder"
+    },
+    "G": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_experience_holder"
+    "id": "jdte:extended_experience_holder",
+    "count": 1
   }
 }

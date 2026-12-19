@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_fluid_sender" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SBS",
+    "CMC",
+    " R "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_fluid_sender"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_fluid_sender"
+    "id": "jdte:extended_fluid_sender",
+    "count": 1
   }
 }

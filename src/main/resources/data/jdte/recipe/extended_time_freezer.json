@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ETE",
+    "CFC",
+    "ERE"
+  ],
+  "key": {
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "C": {
+      "item": "minecraft:blue_ice"
+    },
+    "F": {
+      "item": "jdte:time_freezer"
+    },
+    "R": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:extended_time_freezer",
+    "count": 1
+  }
+}

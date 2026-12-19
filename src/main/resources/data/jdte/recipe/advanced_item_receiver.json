@@ -1,19 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "B": { "item": "jdte:basic_item_receiver" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "jdte:ashbloom_gold_ingot" },
-    "R": { "item": "minecraft:redstone" }
-  },
   "pattern": [
-    "GRG",
-    "DBD",
-    "GRG"
+    "A A",
+    "CBC",
+    "ARA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "C": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "B": {
+      "item": "jdte:basic_item_receiver"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_item_receiver"
+    "id": "jdte:advanced_item_receiver",
+    "count": 1
   }
 }

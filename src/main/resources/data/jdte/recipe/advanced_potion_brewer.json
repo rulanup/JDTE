@@ -1,9 +1,10 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
     "ETE",
     "CBC",
-    "ETE"
+    "EHE"
   ],
   "key": {
     "E": {
@@ -16,7 +17,10 @@
       "item": "justdirethings:fluid_canister"
     },
     "B": {
-      "item": "minecraft:bucket"
+      "item": "minecraft:brewing_stand"
+    },
+    "H": {
+      "item": "minecraft:blaze_rod"
     }
   },
   "result": {

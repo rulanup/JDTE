@@ -1,19 +1,30 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "CMC",
+    " B "
+  ],
   "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "D": {
+      "item": "minecraft:dispenser"
+    },
     "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:fluidplacert2"
     },
-    "U": {
-      "item": "jdte:extended_upgrade"
+    "B": {
+      "item": "minecraft:bucket"
     }
   },
-  "pattern": [
-    " U ",
-    " C "
-  ],
   "result": {
     "id": "jdte:extended_fluid_placer",
     "count": 1
-  },
-  "type": "minecraft:crafting_shaped"
+  }
 }

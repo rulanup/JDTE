@@ -2,22 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
-    "ECE",
-    " M "
+    " A ",
+    "IHI",
+    " R "
   ],
   "key": {
-    "M": {
+    "A": {
       "item": "jdte:ashbloom_gold_ingot"
     },
-    "C": {
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "H": {
       "item": "minecraft:iron_hoe"
     },
-    "E": {
+    "R": {
       "item": "minecraft:wheat"
     }
   },
   "result": {
-    "id": "jdte:harvest_module"
+    "id": "jdte:harvest_module",
+    "count": 1
   }
 }

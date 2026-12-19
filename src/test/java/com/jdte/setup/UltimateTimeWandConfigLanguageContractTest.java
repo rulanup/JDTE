@@ -42,10 +42,11 @@ class UltimateTimeWandConfigLanguageContractTest {
     private static final String RECIPE_ID = "jdte:ultimate_time_wand";
     private static final Set<String> ALLOWED_INGREDIENT_NAMESPACES = Set.of("jdte", "justdirethings", "minecraft");
     private static final Set<String> REQUIRED_INGREDIENTS = Set.of(
-            "justdirethings:eclipsealloy_paxel",
+            "justdirethings:eclipsealloy_ingot",
+            "justdirethings:time_crystal",
+            "justdirethings:time_wand",
             "jdte:big_fluid_tank",
-            "jdte:time_fluid_catalyst",
-            "jdte:ae_acceleration_upgrade");
+            "jdte:time_fluid_catalyst");
     private static final Path ENGLISH = sourceLanguage("en_us.json");
     private static final Path CHINESE = sourceLanguage("zh_cn.json");
 
@@ -96,11 +97,11 @@ class UltimateTimeWandConfigLanguageContractTest {
         JsonObject recipeJson = JsonParser.parseString(recipeSource).getAsJsonObject();
         assertEquals(RECIPE_ID, recipeJson.getAsJsonObject("result").get("id").getAsString());
 
-        JsonArray ingredients = recipeJson.getAsJsonArray("ingredients");
-        assertEquals(4, ingredients.size(), "Ultimate Time Wand recipe must have exactly four ingredients");
+        assertEquals("minecraft:crafting_shaped", recipeJson.get("type").getAsString());
+        JsonObject key = recipeJson.getAsJsonObject("key");
         Set<String> ingredientIds = new HashSet<>();
-        for (JsonElement ingredient : ingredients) {
-            String itemId = ingredient.getAsJsonObject().get("item").getAsString();
+        for (var entry : key.entrySet()) {
+            String itemId = entry.getValue().getAsJsonObject().get("item").getAsString();
             ingredientIds.add(itemId);
             int namespaceSeparator = itemId.indexOf(':');
             assertTrue(namespaceSeparator > 0, () -> "Ingredient must be namespaced: " + itemId);

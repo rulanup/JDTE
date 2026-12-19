@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "C": { "item": "justdirethings:coal_t2" },
-    "G": { "item": "justdirethings:generatort1" },
-    "R": { "item": "minecraft:redstone" }
-  },
   "pattern": [
     "RCR",
-    "CGC",
-    "RCR"
+    "CUC",
+    "RBR"
   ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "justdirethings:coal_t2"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:generator_upgrade"
+    "id": "jdte:generator_upgrade",
+    "count": 1
   }
 }

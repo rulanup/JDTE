@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:goosoil_tier2",
+  "output": "jdte:embercalyx_soil",
+  "tier": 2,
+  "ticks": 260
+}

@@ -1,19 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "E": { "item": "jdte:advanced_bio_crusher" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "jdte:ashbloom_gold_ingot" },
-    "R": { "item": "minecraft:redstone" }
-  },
   "pattern": [
-    "GRG",
-    "DED",
-    "GRG"
+    "ABA",
+    "LGL",
+    "ABA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "L": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "G": {
+      "item": "minecraft:hopper"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_life_extractor"
+    "id": "jdte:advanced_life_extractor",
+    "count": 1
   }
 }

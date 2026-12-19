@@ -154,8 +154,8 @@
       "text": "Waives FE consumption; time accelerators waive time fluid consumption; includes overclock effect."
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "jdte:creative_upgrade"
+      "type": "patchouli:text",
+      "text": "Creative-only upgrade; no survival crafting recipe."
     },
     {
       "type": "patchouli:text",

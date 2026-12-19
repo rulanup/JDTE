@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "H": { "item": "minecraft:hopper" },
-    "R": { "item": "minecraft:redstone" },
-    "I": { "item": "jdte:rockvein_iron_ingot" }
-  },
   "pattern": [
     " R ",
     "HIH",
-    " R "
+    " F "
   ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "F": {
+      "item": "justdirethings:ferricore_ingot"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:basic_item_receiver"
+    "id": "jdte:basic_item_receiver",
+    "count": 1
   }
 }

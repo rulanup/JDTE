@@ -1,19 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "C": { "item": "minecraft:amethyst_cluster" },
-    "I": { "item": "jdte:advanced_item_receiver" },
-    "R": { "item": "jdte:ashbloom_gold_ingot" },
-    "T": { "item": "minecraft:observer" }
-  },
   "pattern": [
-    " C ",
-    "RIR",
-    " T "
+    " A ",
+    "SCS",
+    "TOT"
   ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_cluster"
+    },
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "O": {
+      "item": "minecraft:observer"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:crystal_incubator"
+    "id": "jdte:crystal_incubator",
+    "count": 1
   }
 }

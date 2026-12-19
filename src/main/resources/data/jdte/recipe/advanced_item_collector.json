@@ -1,16 +1,30 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "ingredients": [
-    {
+  "pattern": [
+    "SHS",
+    "CMC",
+    " E "
+  ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:itemcollector"
     },
-    {
-      "item": "jdte:extended_upgrade"
+    "E": {
+      "item": "minecraft:ender_pearl"
     }
-  ],
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_item_collector"
+    "id": "jdte:advanced_item_collector",
+    "count": 1
   }
 }

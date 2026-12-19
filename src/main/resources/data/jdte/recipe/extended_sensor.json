@@ -1,19 +1,30 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "CMC",
+    " R "
+  ],
   "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "O": {
+      "item": "minecraft:observer"
+    },
     "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:sensort2"
     },
-    "U": {
-      "item": "jdte:extended_upgrade"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
-  "pattern": [
-    " U ",
-    " C "
-  ],
   "result": {
     "id": "jdte:extended_sensor",
     "count": 1
-  },
-  "type": "minecraft:crafting_shaped"
+  }
 }

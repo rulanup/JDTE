@@ -1,24 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "IRI",
+    "CUC",
+    "IRI"
+  ],
   "key": {
-    "C": {
+    "I": {
       "item": "jdte:rockvein_iron_ingot"
-    },
-    "D": {
-      "item": "minecraft:diamond"
     },
     "R": {
       "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
     }
   },
-  "pattern": [
-    "RCR",
-    "CDC",
-    "RCR"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:capacity_upgrade"
+    "id": "jdte:capacity_upgrade",
+    "count": 1
   }
 }

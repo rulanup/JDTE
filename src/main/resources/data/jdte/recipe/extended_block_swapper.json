@@ -1,19 +1,30 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "CMC",
+    " R "
+  ],
   "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "P": {
+      "item": "minecraft:sticky_piston"
+    },
     "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:blockswappert2"
     },
-    "U": {
-      "item": "jdte:extended_upgrade"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
-  "pattern": [
-    " U ",
-    " C "
-  ],
   "result": {
     "id": "jdte:extended_block_swapper",
     "count": 1
-  },
-  "type": "minecraft:crafting_shaped"
+  }
 }

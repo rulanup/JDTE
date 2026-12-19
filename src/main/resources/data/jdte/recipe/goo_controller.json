@@ -1,25 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "IGI",
-    "RHR",
-    "IGI"
+    "AGA",
+    "CMC",
+    "AHA"
   ],
   "key": {
-    "I": {
+    "A": {
       "item": "jdte:ashbloom_gold_ingot"
     },
     "G": {
       "item": "jdte:parasitic_goo"
     },
-    "R": {
+    "C": {
       "item": "minecraft:comparator"
+    },
+    "M": {
+      "item": "jdte:memory_chip"
     },
     "H": {
       "item": "minecraft:hopper"
     }
   },
   "result": {
-    "id": "jdte:goo_controller"
+    "id": "jdte:goo_controller",
+    "count": 1
   }
 }

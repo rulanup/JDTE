@@ -1,13 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "GCG",
+    "AWA",
+    "GHG"
+  ],
   "key": {
-    "C": { "item": "minecraft:moss_block" },
-    "E": { "item": "jdte:ashbloom_gold_ingot" },
-    "G": { "item": "minecraft:glass" },
-    "I": { "item": "jdte:crystal_incubator" },
-    "T": { "item": "minecraft:water_bucket" }
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:moss_block"
+    },
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    },
+    "H": {
+      "item": "minecraft:iron_hoe"
+    }
   },
-  "pattern": ["GCG", "EIE", "GTG"],
-  "result": { "count": 1, "id": "jdte:greenhouse" }
+  "result": {
+    "id": "jdte:greenhouse",
+    "count": 1
+  }
 }

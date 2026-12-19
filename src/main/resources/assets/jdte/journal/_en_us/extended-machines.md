@@ -22,7 +22,7 @@ item_ids:
 
 Extended advanced machines have 8 upgrade slots, with other functionality identical to the original T2 machines.
 
-They can be obtained through crafting or by using <ItemImage id="jdte:extended_upgrade" scale="1" /> [Extended Upgrade](extended-upgrade.md) to directly convert T2 machines.
+They can be crafted directly from the matching T2/previous-tier machine with Starprism Ingots, Celestigems, and functional parts.
 
 <ItemGrid>
   <ItemIcon id="jdte:extended_clicker" />

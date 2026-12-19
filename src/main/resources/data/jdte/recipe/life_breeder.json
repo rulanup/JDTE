@@ -1,14 +1,33 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["BWB", "RLA", "BTB"],
+  "pattern": [
+    "BWB",
+    "HLG",
+    "BTB"
+  ],
   "key": {
-    "B": { "item": "jdte:ashbloom_gold_ingot" },
-    "W": { "item": "minecraft:wheat" },
-    "R": { "item": "jdte:advanced_fluid_receiver" },
-    "L": { "item": "minecraft:golden_carrot" },
-    "A": { "item": "jdte:advanced_item_receiver" },
-    "T": { "item": "minecraft:hay_block" }
+    "B": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    },
+    "H": {
+      "item": "minecraft:hay_block"
+    },
+    "L": {
+      "item": "jdte:life_fluid_bucket"
+    },
+    "G": {
+      "item": "minecraft:golden_carrot"
+    },
+    "T": {
+      "item": "minecraft:hopper"
+    }
   },
-  "result": { "count": 1, "id": "jdte:life_breeder" }
+  "result": {
+    "id": "jdte:life_breeder",
+    "count": 1
+  }
 }

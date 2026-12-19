@@ -1,19 +1,30 @@
 {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "CMC",
+    " R "
+  ],
   "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
     "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:fluidcollectort2"
     },
-    "U": {
-      "item": "jdte:extended_upgrade"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
-  "pattern": [
-    " U ",
-    " C "
-  ],
   "result": {
     "id": "jdte:extended_fluid_collector",
     "count": 1
-  },
-  "type": "minecraft:crafting_shaped"
+  }
 }

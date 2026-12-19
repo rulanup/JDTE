@@ -131,7 +131,7 @@ Adds extra filter slots to the machine. Each upgrade adds one row (9 slots). Sta
 
 Waives FE consumption; time accelerators waive time fluid consumption; includes overclock effect.
 
-<RecipeFor id="jdte:creative_upgrade" />
+Creative-only upgrade; no survival crafting recipe.
 
 ## Fortune Upgrade
 

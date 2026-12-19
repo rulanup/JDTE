@@ -2,22 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
-    "ECE",
-    " M "
+    "GGG",
+    "ILI",
+    " A "
   ],
   "key": {
-    "M": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
       "item": "jdte:rockvein_iron_ingot"
     },
-    "C": {
-      "item": "minecraft:golden_apple"
+    "L": {
+      "item": "jdte:life_fluid_bucket"
     },
-    "E": {
-      "item": "minecraft:glass"
+    "A": {
+      "item": "minecraft:golden_apple"
     }
   },
   "result": {
-    "id": "jdte:life_support_module"
+    "id": "jdte:life_support_module",
+    "count": 1
   }
 }

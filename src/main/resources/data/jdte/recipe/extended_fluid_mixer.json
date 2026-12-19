@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_fluid_mixer" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SBS",
+    "CMC",
+    " K "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "B": {
+      "item": "minecraft:cauldron"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_fluid_mixer"
+    },
+    "K": {
+      "item": "minecraft:bucket"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_fluid_mixer"
+    "id": "jdte:extended_fluid_mixer",
+    "count": 1
   }
 }

@@ -154,8 +154,8 @@
       "text": "免除 FE 消耗；时间加速器免除时间流体消耗；包含超频效果。"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "jdte:creative_upgrade"
+      "type": "patchouli:text",
+      "text": "创造模式专属升级，无生存合成配方。"
     },
     {
       "type": "patchouli:text",

@@ -1,11 +1,28 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    { "item": "ae2:wireless_receiver" },
-    { "item": "ae2:import_bus" },
-    { "item": "jdte:capacity_upgrade" }
+  "pattern": [
+    " W ",
+    "IUB",
+    " R "
   ],
+  "key": {
+    "W": {
+      "item": "ae2:wireless_receiver"
+    },
+    "I": {
+      "item": "ae2:import_bus"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "B": {
+      "item": "jdte:capacity_upgrade"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
     "id": "jdte:ae_output_upgrade",
     "count": 1

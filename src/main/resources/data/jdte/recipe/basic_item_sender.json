@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "C": { "item": "minecraft:chest" },
-    "R": { "item": "minecraft:redstone" },
-    "I": { "item": "jdte:rockvein_iron_ingot" }
-  },
   "pattern": [
-    " R ",
+    " F ",
     "CIC",
     " R "
   ],
+  "key": {
+    "F": {
+      "item": "justdirethings:ferricore_ingot"
+    },
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:basic_item_sender"
+    "id": "jdte:basic_item_sender",
+    "count": 1
   }
 }

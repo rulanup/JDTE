@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_glue_activator" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SRS",
+    "CMC",
+    " G "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_glue_activator"
+    },
+    "G": {
+      "item": "minecraft:slime_ball"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_glue_activator"
+    "id": "jdte:extended_glue_activator",
+    "count": 1
   }
 }

@@ -1,27 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "ERE",
+    "DOD",
+    "ETE"
+  ],
   "key": {
     "E": {
-      "item": "jdte:tide_etched_alloy_ingot"
-    },
-    "O": {
-      "item": "jdte:overclock_upgrade"
+      "item": "justdirethings:eclipsealloy_ingot"
     },
     "R": {
       "item": "minecraft:redstone_block"
     },
+    "D": {
+      "item": "jdte:ender_dragon_essence"
+    },
+    "O": {
+      "item": "jdte:overclock_upgrade"
+    },
     "T": {
-      "item": "justdirethings:time_crystal"
+      "item": "jdte:tide_etched_alloy_ingot"
     }
   },
-  "pattern": [
-    "RTR",
-    "EOE",
-    "RTR"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:energy_overload_upgrade"
+    "id": "jdte:energy_overload_upgrade",
+    "count": 1
   }
 }

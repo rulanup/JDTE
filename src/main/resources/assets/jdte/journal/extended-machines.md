@@ -22,7 +22,7 @@ item_ids:
 
 扩展高级机器拥有 8 个升级槽，其他功能与原版 T2 机器相同。
 
-可以通过合成获得，也可以使用 <ItemImage id="jdte:extended_upgrade" scale="1" /> [扩展升级](extended-upgrade.md) 直接将 T2 机器转换。
+可以通过将对应的 T2/前一级机器配合星棱锭、苍星晶与功能材料直接合成获得。
 
 <ItemGrid>
   <ItemIcon id="jdte:extended_clicker" />

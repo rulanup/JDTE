@@ -1,12 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["GBG", "BLB", "GTG"],
+  "pattern": [
+    "GCG",
+    "BLB",
+    "GTG"
+  ],
   "key": {
-    "G": { "item": "minecraft:glass" },
-    "B": { "item": "jdte:starprism_ingot" },
-    "L": { "item": "jdte:advanced_bio_extractor" },
-    "T": { "item": "jdte:life_breeder" }
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "jdte:advanced_consciousness_core"
+    },
+    "B": {
+      "item": "jdte:starprism_ingot"
+    },
+    "L": {
+      "item": "jdte:life_breeder"
+    },
+    "T": {
+      "item": "jdte:advanced_bio_extractor"
+    }
   },
-  "result": { "count": 1, "id": "jdte:bio_factory" }
+  "result": {
+    "id": "jdte:bio_factory",
+    "count": 1
+  }
 }

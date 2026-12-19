@@ -2,22 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
-    "ECE",
-    " M "
+    "IHI",
+    "RMR",
+    " I "
   ],
   "key": {
-    "M": {
+    "I": {
       "item": "jdte:rockvein_iron_ingot"
     },
-    "C": {
+    "H": {
       "item": "minecraft:hopper"
     },
-    "E": {
+    "R": {
       "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "jdte:memory_chip"
     }
   },
   "result": {
-    "id": "jdte:recovery_module"
+    "id": "jdte:recovery_module",
+    "count": 1
   }
 }

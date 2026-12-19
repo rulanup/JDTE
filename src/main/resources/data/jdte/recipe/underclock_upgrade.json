@@ -1,27 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "RQR",
+    "QUT",
+    "RQR"
+  ],
   "key": {
-    "F": {
-      "item": "justdirethings:ferricore_ingot"
+    "R": {
+      "item": "minecraft:redstone"
     },
     "Q": {
       "item": "minecraft:quartz"
     },
-    "R": {
-      "item": "minecraft:redstone"
+    "U": {
+      "item": "justdirethings:upgrade_blank"
     },
     "T": {
       "item": "minecraft:redstone_torch"
     }
   },
-  "pattern": [
-    "RQR",
-    "QFQ",
-    "RTR"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:underclock_upgrade"
+    "id": "jdte:underclock_upgrade",
+    "count": 1
   }
 }

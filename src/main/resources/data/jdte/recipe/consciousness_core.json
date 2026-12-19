@@ -2,22 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
-    "ECE",
-    " M "
+    "ABA",
+    "GNG",
+    "AMA"
   ],
   "key": {
-    "M": {
+    "A": {
       "item": "jdte:ashbloom_gold_ingot"
     },
-    "C": {
+    "B": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "G": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "N": {
       "item": "minecraft:ender_pearl"
     },
-    "E": {
-      "item": "minecraft:amethyst_shard"
+    "M": {
+      "item": "jdte:memory_chip"
     }
   },
   "result": {
-    "id": "jdte:consciousness_core"
+    "id": "jdte:consciousness_core",
+    "count": 1
   }
 }

@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "E": { "item": "jdte:extended_upgrade" },
-    "M": { "item": "justdirethings:energytransmitter" }
-  },
   "pattern": [
-    " E ",
-    " M ",
-    "   "
+    "SRS",
+    "CMC",
+    " T "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "justdirethings:energytransmitter"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_energy_transmitter"
+    "id": "jdte:extended_energy_transmitter",
+    "count": 1
   }
 }

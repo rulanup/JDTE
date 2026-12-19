@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "E": { "item": "jdte:extended_upgrade" },
-    "M": { "item": "justdirethings:generatort1" }
-  },
   "pattern": [
-    " E ",
-    " M ",
-    "   "
+    "SFS",
+    "CMC",
+    " K "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "justdirethings:generatort1"
+    },
+    "K": {
+      "item": "jdte:starcrown_coal"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_generator"
+    "id": "jdte:extended_generator",
+    "count": 1
   }
 }

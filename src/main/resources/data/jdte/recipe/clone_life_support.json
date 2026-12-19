@@ -2,22 +2,29 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " M ",
-    "ECE",
-    " M "
+    "ICI",
+    "GLG",
+    "IRI"
   ],
   "key": {
-    "M": {
+    "I": {
       "item": "jdte:rockvein_iron_ingot"
     },
     "C": {
-      "item": "minecraft:redstone_block"
-    },
-    "E": {
       "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "jdte:life_fluid_bucket"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
     }
   },
   "result": {
-    "id": "jdte:clone_life_support"
+    "id": "jdte:clone_life_support",
+    "count": 1
   }
 }

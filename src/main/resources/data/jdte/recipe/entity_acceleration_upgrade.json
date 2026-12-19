@@ -1,9 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "TET",
+    "LUL",
+    "TCT"
+  ],
   "key": {
-    "C": {
-      "item": "minecraft:clock"
+    "T": {
+      "item": "justdirethings:time_crystal"
     },
     "E": {
       "item": "justdirethings:eclipsealloy_ingot"
@@ -11,17 +16,15 @@
     "L": {
       "item": "minecraft:lead"
     },
-    "T": {
-      "item": "justdirethings:time_crystal"
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "C": {
+      "item": "minecraft:clock"
     }
   },
-  "pattern": [
-    "TET",
-    "LCL",
-    "TET"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:entity_acceleration_upgrade"
+    "id": "jdte:entity_acceleration_upgrade",
+    "count": 1
   }
 }

@@ -1,19 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "B": { "item": "jdte:basic_glue_activator" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "R": { "item": "minecraft:redstone" },
-    "D": { "item": "jdte:ashbloom_gold_ingot" }
-  },
   "pattern": [
-    "GRG",
-    "DBD",
-    "GRG"
+    "SAS",
+    "CBC",
+    "ARA"
   ],
+  "key": {
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "C": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "B": {
+      "item": "jdte:basic_glue_activator"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_glue_activator"
+    "id": "jdte:advanced_glue_activator",
+    "count": 1
   }
 }

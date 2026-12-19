@@ -131,7 +131,7 @@ item_ids:
 
 免除 FE 消耗；时间加速器免除时间流体消耗；包含超频效果。
 
-<RecipeFor id="jdte:creative_upgrade" />
+创造模式专属升级，无生存合成配方。
 
 ## 时运升级
 

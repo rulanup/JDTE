@@ -35,4 +35,4 @@ Hold the Extended Upgrade and right-click any advanced machine to convert. After
 | Fluid Placer T2 | Extended Fluid Placer |
 | Advanced Time Accelerator | Extended Time Accelerator |
 
-<RecipeFor id="jdte:extended_upgrade" />
+> **Recipe retired**: The Extended Upgrade can no longer be crafted; craft extended machines directly from the matching T2/previous-tier machine with Starprism Ingots, Celestigems, and functional parts. Existing items remain usable in saves.

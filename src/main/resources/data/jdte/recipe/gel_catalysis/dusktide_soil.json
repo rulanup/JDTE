@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:goosoil_tier4",
+  "output": "jdte:dusktide_soil",
+  "tier": 4,
+  "ticks": 400
+}

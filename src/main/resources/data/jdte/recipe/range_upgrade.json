@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "C": { "item": "minecraft:compass" },
-    "E": { "item": "minecraft:ender_eye" },
-    "R": { "item": "jdte:ashbloom_gold_ingot" }
-  },
   "pattern": [
-    "RER",
-    "ECE",
-    "RER"
+    "AEA",
+    "EUE",
+    "ACA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:range_upgrade"
+    "id": "jdte:range_upgrade",
+    "count": 1
   }
 }

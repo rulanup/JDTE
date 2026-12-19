@@ -1,12 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "IGI",
-    "RER",
-    "IPI"
+    "AGA",
+    "RMR",
+    "EPE"
   ],
   "key": {
-    "I": {
+    "A": {
       "item": "jdte:ashbloom_gold_ingot"
     },
     "G": {
@@ -14,6 +15,9 @@
     },
     "R": {
       "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "jdte:memory_chip"
     },
     "E": {
       "item": "minecraft:ender_pearl"
@@ -23,6 +27,7 @@
     }
   },
   "result": {
-    "id": "jdte:goo_terminal"
+    "id": "jdte:goo_terminal",
+    "count": 1
   }
 }

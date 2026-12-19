@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "MUM",
+    " P "
+  ],
+  "key": {
+    "S": {
+      "item": "ae2:calculation_processor"
+    },
+    "M": {
+      "item": "jdte:memory_chip"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "P": {
+      "item": "ae2:pattern_provider"
+    }
+  },
+  "result": {
+    "id": "jdte:ae_crafting_read_upgrade",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ]
+}

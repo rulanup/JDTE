@@ -1,19 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "S": { "item": "minecraft:slime_ball" },
-    "G": { "item": "jdte:ashbloom_gold_ingot" },
-    "R": { "item": "minecraft:redstone" },
-    "F": { "item": "jdte:fluid_upgrade" }
-  },
   "pattern": [
-    "GRG",
+    "AGA",
     "SFS",
-    "GRG"
+    "AKA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "G": {
+      "item": "jdte:embercalyx_goo"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "F": {
+      "item": "justdirethings:coal_t2"
+    },
+    "K": {
+      "item": "justdirethings:blazegold_ingot"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_gel_generator"
+    "id": "jdte:advanced_gel_generator",
+    "count": 1
   }
 }
