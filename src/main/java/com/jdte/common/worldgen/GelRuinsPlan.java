@@ -38,7 +38,7 @@ public final class GelRuinsPlan {
     private record Palette(BlockState wall, BlockState floor, BlockState frame, BlockState trim, BlockState glass, BlockState stairs) {
         static Palette of(GelRuinsVariant variant) {
             return switch (variant) {
-                case OVERWORLD -> new Palette(state(Blocks.STONE_BRICKS), state(Blocks.POLISHED_ANDESITE), state(Blocks.CUT_COPPER),
+                case OVERWORLD -> new Palette(state(Blocks.STONE_BRICKS), state(Blocks.POLISHED_ANDESITE), state(Blocks.WAXED_WEATHERED_CUT_COPPER),
                         state(Blocks.CHISELED_STONE_BRICKS), state(Blocks.CYAN_STAINED_GLASS), state(Blocks.STONE_BRICK_STAIRS));
                 case NETHER -> new Palette(state(Blocks.POLISHED_BLACKSTONE_BRICKS), state(Blocks.SMOOTH_BASALT), state(Blocks.RED_NETHER_BRICKS),
                         state(Blocks.CHISELED_POLISHED_BLACKSTONE), state(Blocks.ORANGE_STAINED_GLASS), state(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS));
@@ -49,11 +49,12 @@ public final class GelRuinsPlan {
     }
     private static final BlockState AIR = state(Blocks.AIR);
     private final Palette p;
+    private final GelRuinsVariant variant;
     private final List<Fill> fills = new ArrayList<>();
 
-    private GelRuinsPlan(GelRuinsVariant variant) { p = Palette.of(variant); }
+    private GelRuinsPlan(GelRuinsVariant variant) { this.variant = variant; p = Palette.of(variant); }
     private static BlockState state(Block block) { return block.defaultBlockState(); }
-    private void box(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
+    void box(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
         box(x1, y1, z1, x2, y2, z2, new Voxel(state));
     }
     private void box(int x1, int y1, int z1, int x2, int y2, int z2, Voxel voxel) {
@@ -63,7 +64,7 @@ public final class GelRuinsPlan {
     private void special(int x, int y, int z, BlockState state, ResourceLocation skin, int light, CompoundTag data, boolean update) {
         box(x, y, z, x, y, z, new Voxel(state, skin, light, data, update));
     }
-    private void light(int x, int y, int z, int brightness) { special(x, y, z, p.trim, null, brightness, null, false); }
+    void light(int x, int y, int z, int brightness) { special(x, y, z, p.trim, null, brightness, null, false); }
     private void skin(int x, int y, int z, BlockState state, BlockState material) {
         special(x, y, z, state, BuiltInRegistries.BLOCK.getKey(material.getBlock()), 0, null, false);
     }
@@ -103,6 +104,25 @@ public final class GelRuinsPlan {
     }
 
     private void architecture(GelRuinsVariant variant) {
+        if (variant == GelRuinsVariant.OVERWORLD) {
+            new OverworldConservatory(this).draw();
+        } else {
+            originalHalls(variant);
+        }
+        workshop();
+        fluidHall(variant);
+        if (variant == GelRuinsVariant.OVERWORLD) sign(65, 2, 128, Direction.SOUTH, "entrance");
+        else sign(65, 2, 126, Direction.NORTH, "entrance");
+        sign(101, 2, 58, Direction.EAST, "pattern");
+        sign(101, 2, 60, Direction.EAST, "glow");
+        sign(42, 2, 58, Direction.WEST, "farm");
+        sign(50, 2, 42, Direction.NORTH, "samples");
+        sign(94, 2, 110, Direction.WEST, "fluid");
+        sign(58, 2, 117, Direction.NORTH, "phase");
+        sign(58, 2, 111, Direction.NORTH, "tide");
+    }
+
+    private void originalHalls(GelRuinsVariant variant) {
         box(8, -4, 8, 135, 0, 135, p.wall);
         box(9, 0, 9, 134, 0, 134, p.floor);
         if (variant == GelRuinsVariant.NETHER) box(8, 1, 8, 135, 36, 135, AIR);
@@ -221,16 +241,6 @@ public final class GelRuinsPlan {
             light(a, 0, b, 14); light(b, 0, a, 14);
         }
         light(70, 48, 70, 14); light(73, 62, 73, 14);
-        workshop();
-        fluidHall(variant);
-        sign(65, 2, 126, Direction.NORTH, "entrance");
-        sign(101, 2, 58, Direction.EAST, "pattern");
-        sign(101, 2, 60, Direction.EAST, "glow");
-        sign(42, 2, 58, Direction.WEST, "farm");
-        sign(50, 2, 42, Direction.NORTH, "samples");
-        sign(94, 2, 110, Direction.WEST, "fluid");
-        sign(58, 2, 117, Direction.NORTH, "phase");
-        sign(58, 2, 111, Direction.NORTH, "tide");
     }
 
     private void sign(int x, int y, int z, Direction facing, String message) {
@@ -299,8 +309,18 @@ public final class GelRuinsPlan {
 
     private void vault(int index, long seed) {
         int[][] locations = {{116, 0, 72}, {20, 0, 80}, {80, 0, 28}, {80, -12, 52}, {80, 32, 84}};
+        if (variant == GelRuinsVariant.OVERWORLD && index == 4) locations[index] = new int[]{68,32,43};
         int x = locations[index][0], y = locations[index][1], z = locations[index][2];
         room(x, y, z, x + 8, y + 7, z + 8);
+        if (variant == GelRuinsVariant.OVERWORLD && y >= 0) {
+            for (int i = 0; i < 4; i++) {
+                box(x + i, y + 7 + i, z, x + 8 - i, y + 7 + i, z + 8, i == 0 ? p.frame : p.wall);
+                for (int dx : new int[]{i, 8 - i})
+                    box(x + dx, y + 8 + i, z, x + dx, y + 8 + i, z + 8, p.frame);
+            }
+            for (int dx : new int[]{0,8}) box(x + dx,y + 1,z + 8,x + dx,y + 7,z + 8,p.trim);
+            block(x+4,y+8,z+8,state(Blocks.VERDANT_FROGLIGHT));
+        }
         // South-facing panel has a distinctive, dim frame and retains a full three-block passage.
         for (int dx = 2; dx <= 5; dx++) for (int dy = 1; dy <= 3; dy++) {
             skin(x + dx, y + dy, z + 8, state(JDTEBlocks.PHASE_BLOCK.get()), p.wall);
@@ -376,7 +396,7 @@ public final class GelRuinsPlan {
         }
     }
 
-    private static int[] rotate(int x, int z, Rotation rotation) {
+    static int[] rotate(int x, int z, Rotation rotation) {
         return switch (rotation) {
             case NONE -> new int[]{x, z};
             case CLOCKWISE_90 -> new int[]{SIZE - 1 - z, x};
@@ -385,31 +405,38 @@ public final class GelRuinsPlan {
         };
     }
 
+    // The whole 15-wide entrance fits in one chunk in every rotation.
+    static void landing(GelRuinsCanvas canvas, Rotation rotation, int depth) {
+        depth = Math.clamp(depth, 0, 15);
+        if (depth == 15) return;
+        canvas.draw(new Fill(65, MIN_Y, 128 + depth, 79, -depth, 143, new Voxel(state(Blocks.TUFF_BRICKS))).rotated(rotation));
+        canvas.draw(new Fill(66, -depth, 128 + depth, 78, -depth, 143, new Voxel(state(Blocks.STONE_BRICKS))).rotated(rotation));
+        canvas.draw(new Fill(66, 1 - depth, 128 + depth, 78, 5, 143, new Voxel(AIR)).rotated(rotation));
+    }
+
     private static final class Drawings {
-        static final List<List<List<Fill>>> INDEX = create();
-        static List<List<List<Fill>>> create() {
-            List<List<List<Fill>>> variants = new ArrayList<>();
-            for (var variant : GelRuinsVariant.values()) {
-                var plan = new GelRuinsPlan(variant);
-                plan.architecture(variant);
-                for (var rotation : Rotation.values()) {
-                    List<List<Fill>> tiles = new ArrayList<>();
-                    for (int i = 0; i < 81; i++) tiles.add(new ArrayList<>());
-                    for (var original : plan.fills) {
-                        var fill = original.rotated(rotation);
-                        for (int tz = fill.z1 / 16; tz <= fill.z2 / 16; tz++) for (int tx = fill.x1 / 16; tx <= fill.x2 / 16; tx++) tiles.get(tz * 9 + tx).add(fill);
-                    }
-                    variants.add(tiles.stream().map(List::copyOf).toList());
-                }
+        static final List<List<List<Fill>>> INDEX = java.util.Arrays.stream(GelRuinsVariant.values())
+                .map(Drawings::create).toList();
+
+        static List<List<Fill>> create(GelRuinsVariant variant) {
+            var plan = new GelRuinsPlan(variant);
+            plan.architecture(variant);
+            List<List<Fill>> tiles = new ArrayList<>();
+            for (int i = 0; i < 81; i++) tiles.add(new ArrayList<>());
+            for (var fill : plan.fills) {
+                for (int tz = fill.z1 / 16; tz <= fill.z2 / 16; tz++)
+                    for (int tx = fill.x1 / 16; tx <= fill.x2 / 16; tx++) tiles.get(tz * 9 + tx).add(fill);
             }
-            return List.copyOf(variants);
+            return tiles.stream().map(List::copyOf).toList();
         }
     }
 
     public static GelRuinsCanvas canvas(GelRuinsVariant variant, long seed, int tileX, int tileZ) {
         Rotation rotation = Rotation.values()[GelRuinsSelections.roll(seed, 0, 4)];
         var canvas = new GelRuinsCanvas(tileX, tileZ);
-        for (var fill : Drawings.INDEX.get(variant.ordinal() * 4 + rotation.ordinal()).get(tileZ * 9 + tileX)) canvas.draw(fill);
+        int[] source = rotate(tileX * 16, tileZ * 16, Rotation.values()[(4 - rotation.ordinal()) % 4]);
+        var base = Drawings.INDEX.get(variant.ordinal()).get(source[1] / 16 * 9 + source[0] / 16);
+        for (var fill : base) canvas.draw(rotation == Rotation.NONE ? fill : fill.rotated(rotation));
         var overlay = new GelRuinsPlan(variant);
         overlay.farm(variant, seed);
         overlay.specimens(seed);

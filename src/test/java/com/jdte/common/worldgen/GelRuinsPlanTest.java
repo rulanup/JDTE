@@ -26,7 +26,7 @@ class GelRuinsPlanTest {
             return state.isAir() || state.getBlock() instanceof PhaseBlock || state.getBlock() instanceof LadderBlock;
         }
         boolean stand(int x, int y, int z) {
-            if (x < 8 || x > 135 || z < 8 || z > 135) return false;
+            if (x < 0 || x >= 144 || z < 0 || z >= 144 || at(x,y-1,z) == null) return false;
             return space(x, y, z) && space(x, y + 1, z) && (!space(x, y - 1, z) || state(x, y, z).getBlock() instanceof LadderBlock);
         }
     }
@@ -79,6 +79,41 @@ class GelRuinsPlanTest {
         }
     }
 
+    @Test void entranceFramesTheExposedDropAndBrokenGlasshouse() {
+        long seed=1;
+        while (GelRuinsSelections.roll(seed,0,4)!=0) seed++;
+        var p=plan(GelRuinsVariant.OVERWORLD,seed);
+        for (int y : new int[]{26,35,45,54}) {
+            int z=128;
+            while (z>72 && p.state(72,y,z).isAir()) z--;
+            var face=p.state(72,y,z);
+            assertTrue(face.is(Blocks.SLIME_BLOCK) || face.is(Blocks.LIME_STAINED_GLASS),
+                    "Vessel blocked at height " + y + " by " + face);
+        }
+        assertTrue(p.state(114,23,66).isAir(), "East greenhouse needs a breach");
+        assertTrue(p.state(114,23,50).is(Blocks.LIGHT_BLUE_STAINED_GLASS));
+        assertTrue(p.state(48,79,54).is(Blocks.WAXED_EXPOSED_CUT_COPPER));
+        assertTrue(p.state(96,50,90).isAir(), "Broken spire must stay broken");
+        assertTrue(p.state(70,1,100).is(Blocks.LIME_STAINED_GLASS));
+    }
+
+    @Test void stairFlightMeetsTerrainInItsOwnChunkAtEveryRotation() {
+        for (var rotation : net.minecraft.world.level.block.Rotation.values()) {
+            int[] foot = GelRuinsPlan.rotate(72,143,rotation);
+            for (int depth : new int[]{0, 4, 13}) {
+                var canvas = new GelRuinsCanvas(foot[0]/16,foot[1]/16);
+                GelRuinsPlan.landing(canvas,rotation,depth);
+                for (int x=66;x<=78;x++) for (int z=128+depth;z<=143;z++) {
+                    var pos = GelRuinsPlan.rotate(x,z,rotation);
+                    assertEquals(foot[0]/16,pos[0]/16);
+                    assertEquals(foot[1]/16,pos[1]/16);
+                    assertTrue(canvas.at(pos[0]%16,-depth,pos[1]%16).state().is(Blocks.STONE_BRICKS));
+                    assertTrue(canvas.at(pos[0]%16,1-depth,pos[1]%16).state().isAir());
+                }
+            }
+        }
+    }
+
     @Test void cropsHaveNearbyPermanentGrowLights() {
         for (long seed = 1; seed <= 6; seed++) {
             var plan = plan(GelRuinsVariant.NETHER, seed);
@@ -99,6 +134,17 @@ class GelRuinsPlanTest {
         java.nio.file.Files.createDirectories(folder);
         for (var variant : GelRuinsVariant.values()) {
             var plan = plan(variant, 6);
+            if (variant == GelRuinsVariant.OVERWORLD) {
+                var canonical = plan(variant, java.util.stream.LongStream.iterate(1, i -> i + 1)
+                        .filter(i -> GelRuinsSelections.roll(i,0,4)==0).findFirst().orElseThrow());
+                try (var out = java.nio.file.Files.newBufferedWriter(folder.resolve("conservatory.csv"))) {
+                    for (int y=-32;y<=79;y++) for (int z=0;z<144;z++) for (int x=0;x<144;x++) {
+                        var v=canonical.at(x,y,z);
+                        if (v==null || v.state().isAir()) continue;
+                        out.write(x+","+y+","+z+","+BuiltInRegistries.BLOCK.getKey(v.state().getBlock()).getPath()+","+v.light()+"\n");
+                    }
+                }
+            }
             for (int ceiling : new int[]{79, 14}) {
                 var rows = new StringBuilder("x,y,z,block\n");
                 for (int z = 0; z < 144; z++) for (int x = 0; x < 144; x++) for (int y = ceiling; y >= 0; y--) {
@@ -121,10 +167,14 @@ class GelRuinsPlanTest {
             for (int y = -12; y <= 65; y++) for (int z = 0; z < 144; z++) for (int x = 0; x < 144; x++) {
                 if (plan.state(x, y, z).is(Blocks.CHEST)) targets.add(new BlockPos(x, y, z));
             }
-            BlockPos start = null;
-            for (int x = 0; x < 144 && start == null; x++) for (int z : new int[]{8, 135}) if (plan.stand(x, 1, z)) { start = new BlockPos(x, 1, z); break; }
-            if (start == null) for (int z = 0; z < 144 && start == null; z++) for (int x : new int[]{8, 135}) if (plan.stand(x, 1, z)) { start = new BlockPos(x, 1, z); break; }
-            assertNotNull(start);
+            // Start at the foot of the actual staircase in each rotation.
+            BlockPos start = switch (GelRuinsSelections.roll(seed,0,4)) {
+                case 0 -> new BlockPos(72,-14,143);
+                case 1 -> new BlockPos(0,-14,72);
+                case 2 -> new BlockPos(71,-14,0);
+                default -> new BlockPos(143,-14,71);
+            };
+            assertTrue(plan.stand(start.getX(),start.getY(),start.getZ()));
             Set<BlockPos> visited = new HashSet<>();
             var queue = new ArrayDeque<BlockPos>();
             queue.add(start); visited.add(start);

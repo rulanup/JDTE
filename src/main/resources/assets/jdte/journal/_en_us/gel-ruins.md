@@ -12,7 +12,7 @@ item_ids:
 
 # Gel Engineering Ruins
 
-A 144×144 complex with a central culture tower, four laboratory wings, corner towers, underground maintenance rooms and rooftop galleries. Its palette changes from stone and copper to Nether blackstone or End stone and purpur.
+Follow the green spill between two settling tanks into the 144×144 Shattered Conservatory in the Overworld. Look up through the broken copper hoops for the suspended drop. Explore the damaged glasshouses, rear gallery and crypt. The giant drop and spill are solid scenery. Glow Goo in the workshop spreads across matching blocks. The Nether and End retain their central tower and four corner towers.
 
 ## Finding ruins
 
