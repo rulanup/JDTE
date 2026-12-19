@@ -5,6 +5,7 @@ navigation:
   position: 18.4
 item_ids:
   - jdte:pattern_goo
+  - jdte:pattern_restore_goo
   - jdte:block_sampler
   - jdte:sampled_stairs
 ---

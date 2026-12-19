@@ -55,7 +55,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Craft nine matching ingots into a block. Place the block in a crafting grid to recover all nine ingots."
+      "text": "Craft nine matching ingots into a block. Place the block in a crafting grid to recover all nine ingots.$(br2)$(bold)Goo soil$()$(br2)Craft one goo and four dirt into four blocks of soil. Sow directly without irrigation. Each random tick on the soil gives the crop above extra growth attempts. Crops still need sufficient light.$(br2)$(bold)Goo | Extra attempts$()$(br)Rockmarrow | 1$(br)Embercalyx | 2$(br)Starpendant | 3$(br)Dusktide | 4"
     }
   ],
   "extra_recipe_mappings": {

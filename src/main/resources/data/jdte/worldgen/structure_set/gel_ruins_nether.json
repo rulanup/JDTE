@@ -1,0 +1,21 @@
+{
+  "structures": [
+    {
+      "structure": "jdte:gel_ruins_nether",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 144,
+    "separation": 72,
+    "spread_type": "triangular",
+    "salt": 19741309,
+    "frequency": 0.7,
+    "frequency_reduction_method": "default",
+    "exclusion_zone": {
+      "other_set": "minecraft:nether_complexes",
+      "chunk_count": 10
+    }
+  }
+}

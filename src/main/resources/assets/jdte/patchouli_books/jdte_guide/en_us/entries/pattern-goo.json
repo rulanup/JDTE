@@ -15,10 +15,19 @@
     {
       "type": "patchouli:crafting",
       "recipe": "jdte:pattern_goo"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Restore a surface$()$(br2)Remove active Pattern Goo first. Combine Pattern Goo with a clay ball. Place the result next to the disguised blocks and feed Nether Wart. After about eight seconds, all six adjacent blocks regain their original appearance.$(br2)For a wall, mix the restoring goo with 1 B of Polymorphic Fluid and pour from above. The flow clears every surface it touches, including corners and floors."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "jdte:pattern_restore_goo"
     }
   ],
   "extra_recipe_mappings": {
     "jdte:pattern_goo": 0,
+    "jdte:pattern_restore_goo": 0,
     "jdte:block_sampler": 0,
     "jdte:sampled_stairs": 0
   }

@@ -62,6 +62,20 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
         if (data.materials.isEmpty()) chunk.removeData(JDTEAttachments.CAMOUFLAGE);
     }
 
+    /** World generation owns only the current chunk. Serializable attachments survive ProtoChunk promotion. */
+    public static void paintGenerated(net.minecraft.world.level.chunk.ChunkAccess chunk, java.util.Map<Long, ResourceLocation> batch) {
+        if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk proxy) chunk = proxy.getWrapped();
+        if (chunk instanceof LevelChunk live) {
+            paintBatch(live, batch);
+        } else {
+            var data = chunk.getData(JDTEAttachments.CAMOUFLAGE);
+            batch.forEach((key, material) -> {
+                if (material != null) data.materials.put(key, material);
+            });
+            chunk.setUnsaved(true);
+        }
+    }
+
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         var tag = new CompoundTag();

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "jdte:gel_ruins_overworld",
+    "jdte:gel_ruins_nether",
+    "jdte:gel_ruins_end"
+  ]
+}

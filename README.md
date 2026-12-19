@@ -10,6 +10,8 @@ JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/
 
 四档矿化凝胶把 JDT 材料块催化成矿簇。挖掘矿簇得到粗矿，再烧炼成锭，用于基础、高级、扩展和终极设备。地貌凝胶将所在区块转换为取样群系，生命凝胶将生物转化为生长战利品荚囊的母岩，纹铸凝胶为已有方块换上样本材质。寄生凝胶可让相接的同类机器一起提速。[矿化凝胶](src/main/resources/assets/jdte/guides/jdte/guide/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/guides/jdte/guide/terrain-goo.md) · [生命凝胶](src/main/resources/assets/jdte/guides/jdte/guide/bio-mother-rock.md) · [纹铸凝胶](src/main/resources/assets/jdte/guides/jdte/guide/pattern-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/guides/jdte/guide/parasitic-goo.md)
 
+新增[凝胶工程遗城](src/main/resources/assets/jdte/journal/gel-ruins.md)，三维度独立生成，含凝胶交互试验、真实母岩、概率农田和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元，其余为普通珍贵物资。采用区块分段生成，无常驻结构控制器。
+
 ## 0.6.6.0 更新
 
 - 新增玩家克隆体与克隆模块：部署克隆体后可切换身体、互传背包、执行单个动作，或录制最长五分钟的操作并循环回放；克隆体受到的伤害有一半传给本体。

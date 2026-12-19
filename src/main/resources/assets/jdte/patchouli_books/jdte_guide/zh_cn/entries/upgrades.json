@@ -185,15 +185,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "免除 FE 消耗；时间加速器免除时间流体消耗；包含超频效果。"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "创造模式专属升级，无生存合成配方。"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(bold)时运升级$()"
+      "text": "免除 FE 消耗；时间加速器免除时间流体消耗；包含超频效果。$(br2)无生存合成配方。凝胶工程遗城每个隐藏箱有 5% 概率额外获得一张创造升级。$(br2)$(bold)时运升级$()"
     },
     {
       "type": "patchouli:spotlight",
@@ -457,23 +449,23 @@
     "jdte:range_upgrade": 33,
     "jdte:filter_upgrade": 37,
     "jdte:creative_upgrade": 41,
-    "jdte:fortune_upgrade": 45,
-    "jdte:precision_upgrade": 49,
-    "jdte:ae_acceleration_upgrade": 53,
-    "jdte:ae_crafting_read_upgrade": 57,
+    "jdte:fortune_upgrade": 43,
+    "jdte:precision_upgrade": 47,
+    "jdte:ae_acceleration_upgrade": 51,
+    "jdte:ae_crafting_read_upgrade": 55,
     "jdte:ae_output_upgrade": 0,
-    "jdte:advanced_ae_output_upgrade": 61,
-    "jdte:ae_extraction_upgrade": 65,
-    "jdte:entity_acceleration_upgrade": 69,
-    "jdte:essence_conversion_upgrade": 73,
-    "jdte:seed_conversion_upgrade": 77,
-    "jdte:looting_upgrade": 81,
-    "jdte:sharpness_upgrade": 85,
-    "jdte:energy_brewing_upgrade": 89,
-    "jdte:energy_overload_upgrade": 93,
+    "jdte:advanced_ae_output_upgrade": 59,
+    "jdte:ae_extraction_upgrade": 63,
+    "jdte:entity_acceleration_upgrade": 67,
+    "jdte:essence_conversion_upgrade": 71,
+    "jdte:seed_conversion_upgrade": 75,
+    "jdte:looting_upgrade": 79,
+    "jdte:sharpness_upgrade": 83,
+    "jdte:energy_brewing_upgrade": 87,
+    "jdte:energy_overload_upgrade": 91,
     "jdte:ultimate_capacity_upgrade": 5,
     "jdte:ultimate_overclock_upgrade": 13,
-    "jdte:upgrade_storage": 97,
-    "jdte:advanced_upgrade_storage": 101
+    "jdte:upgrade_storage": 95,
+    "jdte:advanced_upgrade_storage": 99
   }
 }

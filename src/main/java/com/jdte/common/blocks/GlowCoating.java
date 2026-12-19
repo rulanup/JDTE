@@ -82,6 +82,26 @@ public final class GlowCoating implements INBTSerializable<CompoundTag> {
         return change(chunk, positions, brightness, null);
     }
 
+    /** Permanent, pre-brushed worldgen lighting. No live world or packet access from generation workers. */
+    public static void paintGenerated(net.minecraft.world.level.chunk.ChunkAccess chunk, java.util.Map<BlockPos, Integer> positions) {
+        if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk proxy) chunk = proxy.getWrapped();
+        var data = chunk.getData(JDTEAttachments.GLOW_COATING);
+        for (var entry : positions.entrySet()) {
+            int brightness = Math.clamp(entry.getValue(), 0, 15);
+            if (brightness == 0) continue;
+            long key = entry.getKey().asLong();
+            data.painted.put(key, (byte) brightness);
+            data.lights.put(key, (byte) Math.max(brightness, data.lights.get(key)));
+        }
+        chunk.setUnsaved(true);
+        if (chunk instanceof LevelChunk live) {
+            data.changes = positions.keySet().stream().mapToLong(BlockPos::asLong).toArray();
+            data.publish(live, data.changes);
+            live.syncData(JDTEAttachments.GLOW_COATING);
+            data.changes = new long[0];
+        }
+    }
+
     public static int change(LevelChunk chunk, Collection<BlockPos> positions, int brightness, BlockPos source) {
         var key = JDTEAttachments.GLOW_COATING;
         if (brightness == 0 && !chunk.hasData(key)) return 0;

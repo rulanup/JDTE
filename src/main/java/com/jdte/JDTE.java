@@ -94,6 +94,7 @@ public class JDTE {
         JDTEFluids.BUCKET_ITEMS.register(modEventBus);
         JDTERecipes.RECIPE_TYPES.register(modEventBus);
         JDTERecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        com.jdte.setup.JDTEStructures.register(modEventBus);
         modEventBus.addListener(JDTEContentEvents::onCreativeTab);
         modEventBus.addListener(this::registerCapabilities);
         modEventBus.addListener(this::commonSetup);

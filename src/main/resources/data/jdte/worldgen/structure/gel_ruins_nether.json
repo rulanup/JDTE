@@ -1,0 +1,8 @@
+{
+  "type": "jdte:gel_ruins",
+  "variant": "nether",
+  "biomes": "#jdte:has_structure/gel_ruins_nether",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

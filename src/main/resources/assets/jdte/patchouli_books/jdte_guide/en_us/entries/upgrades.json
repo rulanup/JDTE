@@ -185,15 +185,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Waives FE consumption; time accelerators waive time fluid consumption; includes overclock effect."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Creative-only upgrade; no survival crafting recipe."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(bold)Fortune Upgrade$()"
+      "text": "Waives FE consumption; time accelerators waive time fluid consumption; includes overclock effect.$(br2)No survival crafting recipe. Each hidden chest in Gel Engineering Ruins has a 5% bonus chance to yield one Creative Upgrade.$(br2)$(bold)Fortune Upgrade$()"
     },
     {
       "type": "patchouli:spotlight",
@@ -473,23 +465,23 @@
     "jdte:range_upgrade": 33,
     "jdte:filter_upgrade": 37,
     "jdte:creative_upgrade": 41,
-    "jdte:fortune_upgrade": 45,
-    "jdte:precision_upgrade": 49,
-    "jdte:ae_acceleration_upgrade": 53,
-    "jdte:ae_crafting_read_upgrade": 58,
+    "jdte:fortune_upgrade": 43,
+    "jdte:precision_upgrade": 47,
+    "jdte:ae_acceleration_upgrade": 51,
+    "jdte:ae_crafting_read_upgrade": 56,
     "jdte:ae_output_upgrade": 0,
-    "jdte:advanced_ae_output_upgrade": 64,
-    "jdte:ae_extraction_upgrade": 68,
-    "jdte:entity_acceleration_upgrade": 73,
-    "jdte:essence_conversion_upgrade": 77,
-    "jdte:seed_conversion_upgrade": 81,
-    "jdte:looting_upgrade": 85,
-    "jdte:sharpness_upgrade": 89,
-    "jdte:energy_brewing_upgrade": 93,
-    "jdte:energy_overload_upgrade": 97,
+    "jdte:advanced_ae_output_upgrade": 62,
+    "jdte:ae_extraction_upgrade": 66,
+    "jdte:entity_acceleration_upgrade": 71,
+    "jdte:essence_conversion_upgrade": 75,
+    "jdte:seed_conversion_upgrade": 79,
+    "jdte:looting_upgrade": 83,
+    "jdte:sharpness_upgrade": 87,
+    "jdte:energy_brewing_upgrade": 91,
+    "jdte:energy_overload_upgrade": 95,
     "jdte:ultimate_capacity_upgrade": 5,
     "jdte:ultimate_overclock_upgrade": 13,
-    "jdte:upgrade_storage": 101,
-    "jdte:advanced_upgrade_storage": 105
+    "jdte:upgrade_storage": 99,
+    "jdte:advanced_upgrade_storage": 103
   }
 }

@@ -8,6 +8,8 @@ Current version: `0.6.6.0`
 
 Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/parasitic-goo.md)
 
+Added [Gel Engineering Ruins](src/main/resources/assets/jdte/journal/_en_us/gel-ruins.md) across all three dimensions, with manual goo experiments, real mother rocks, randomized farms and hidden chests. Each hidden chest rolls an exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation uses chunk-sized pieces without a persistent structure controller.
+
 ## What's new in 0.6.6.0
 
 - Added the Player Clone and Clone Module: deploy a clone, swap bodies, move items between both inventories, trigger single actions or record up to five minutes of input and replay it in a loop. Half of the damage the clone takes is shared with you.

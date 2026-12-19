@@ -4,6 +4,8 @@
 
 #### Unreleased
 
+- Added dimension-themed Gel Engineering Ruins with manual Pattern/Glow Goo experiments, Phase Blocks, Tide Gates, weighted mother rock specimens, randomized soils and ordinary/hidden chests. Each hidden chest rolls one exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation is split by chunk and adds no persistent structure controller.
+
 - Mineral and Pattern Goos have animated active skins and distinct dormant skins. Raw clusters use JDT's item presentation and crystal facets through the growth stages.
 - Terrain Goo replaces the actual biome in its chunk and probabilistically converts the surface. Life Goo converts nearby mobs using Life Fluid. Pattern Goo coats existing blocks in place. Parasitic Goo accelerates up to 32 connected machines within four blocks of its first host.
 - Machine recipes now use the four mineral ingots according to their function. The Crystal Incubator, Greenhouse and Life Breeder are available before the extended machine tier.
@@ -505,6 +507,8 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 ### 中文
 
 #### 未发布
+
+- 新增主世界、下界和末地的凝胶工程遗城，包含纹铸与荧光凝胶试验、折相门、潮幕水闸、按稀有度加权的母岩样本、概率农田及普通和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元和 94% 普通珍贵物资。结构按区块分段生成，无常驻结构控制器。
 
 - 矿化凝胶和纹铸凝胶区分活跃动画与休眠外观，矿簇各生长阶段和手持视角沿用 JDT 的晶面与陈列角度。
 - 地貌凝胶永久转化本区块的群系并概率转化地表。生命凝胶消耗生命流体感染生物，纹铸凝胶就地伪装已有方块。寄生凝胶可为首台宿主四格范围内最多 32 台相接机器提速。

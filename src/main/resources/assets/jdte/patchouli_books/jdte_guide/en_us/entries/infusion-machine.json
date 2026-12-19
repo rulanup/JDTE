@@ -18,11 +18,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Condition | Maximum Health | Armor | Armor Toughness$()$(br)Each apple | +0.01% | +0.01 | +0.01$(br)Every 10 | — | Extra +0.05 | Extra +0.05$(br)Every 50 | Extra +0.1% | — | —$(br)Every 100 | Extra +0.2% | — | —$(br)Every 1000 | Extra +100% | — | —$(br2)All milestones repeat at every multiple, so 2000 apples grant the 1000-apple reward twice.$(br2)$(bold)Example | Maximum Health | Armor | Toughness | Life Fluid | Energy$()$(br)1000 apples | +114% | +15 | +15 | 1000 B | 500,000 FE$(br)At least +10 armor (670) | Formula result | +10.05 | +10.05 | 670 B | 335,000 FE$(br)At least +100 armor (6670) | Formula result | +100.05 | +100.05 | 6670 B | 3,335,000 FE"
+      "text": "$(bold)Condition | Maximum Health | Armor | Armor Toughness$()$(br)Each apple | +0.01% | +0.01 | +0.01$(br)Every 10 | — | Extra +0.05 | Extra +0.05$(br)Every 50 | Extra +0.1% | — | —$(br)Every 100 | Extra +0.2% | — | —$(br)Every 1000 | Extra +100% | — | —$(br2)All milestones repeat at every multiple, so 2000 apples grant the 1000-apple reward twice.$(br2)$(bold)Total bonuses$()$(br2)$(bold)Apples | Max health | Armor | Toughness$()$(br)670 | +9.2% | +10.05 | +10.05$(br)1000 | +114% | +15 | +15$(br)6670 | +693.2% | +100.05 | +100.05$(br2)$(bold)Total infusion costs$()"
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Universal Spawn Egg Infusion$()$(br2)The machine automatically discovers registered spawn eggs and entity loot tables from Minecraft and other mods. Infusing one full stack of a stackable mob drop with 64,000 mB (64 B) of Life Fluid and 100,000 FE creates the matching mob's spawn egg."
+      "text": "$(bold)Apples | Life Fluid | Energy$()$(br)670 | 670 B | 335,000 FE$(br)1000 | 1000 B | 500,000 FE$(br)6670 | 6670 B | 3,335,000 FE$(br2)$(bold)Universal Spawn Egg Infusion$()$(br2)The machine automatically discovers registered spawn eggs and entity loot tables from Minecraft and other mods. Infusing one full stack of a stackable mob drop with 64,000 mB (64 B) of Life Fluid and 100,000 FE creates the matching mob's spawn egg."
     },
     {
       "type": "patchouli:text",

@@ -11,7 +11,7 @@ item_ids:
 
 <BlockImage id="jdte:creative_energy_cell" scale="2" />
 
-The Creative Energy Cell is an inexhaustible FE source available only from the creative inventory; it has no crafting recipe. It needs no energy input and actively pushes FE into every energy handler on its six sides.
+The Creative Energy Cell is an inexhaustible FE source with no crafting recipe. Obtain it from the creative inventory or through the 1% bonus chance in each hidden chest in Gel Engineering Ruins. It needs no energy input and actively pushes FE into every energy handler on its six sides.
 
 | Property | Default |
 |------|----------|

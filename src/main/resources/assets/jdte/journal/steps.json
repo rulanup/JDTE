@@ -984,5 +984,22 @@
       "Check that the Wither is targeted in range.",
       "Check the output for essence after the kill."
     ]
+  },
+  "gel-ruins": {
+    "icons": [
+      "jdte:pattern_goo",
+      "jdte:mineral_mother_rock",
+      "minecraft:chest"
+    ],
+    "zh": [
+      "在三个维度探索新生成区块。",
+      "按标牌操作凝胶试验，采收母岩与农田。",
+      "寻找微光密室，隐藏箱独立抽取创造奖励。"
+    ],
+    "en": [
+      "Explore newly generated chunks in all three dimensions.",
+      "Follow signs to operate goo experiments and harvest specimens.",
+      "Find dim hidden doors and roll each hidden chest independently."
+    ]
   }
 }

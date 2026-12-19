@@ -1,0 +1,8 @@
+{
+  "type": "jdte:gel_ruins",
+  "variant": "overworld",
+  "biomes": "#jdte:has_structure/gel_ruins_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

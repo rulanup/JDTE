@@ -1,0 +1,21 @@
+{
+  "structures": [
+    {
+      "structure": "jdte:gel_ruins_end",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 160,
+    "separation": 80,
+    "spread_type": "triangular",
+    "salt": 19741317,
+    "frequency": 0.75,
+    "frequency_reduction_method": "default",
+    "exclusion_zone": {
+      "other_set": "minecraft:end_cities",
+      "chunk_count": 10
+    }
+  }
+}

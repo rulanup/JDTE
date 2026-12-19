@@ -11,11 +11,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The Creative Energy Cell is an inexhaustible FE source available only from the creative inventory; it has no crafting recipe. It needs no energy input and actively pushes FE into every energy handler on its six sides.$(br2)$(bold)Property | Default$()$(br)Storage | Infinite; the energy bar is always full$(br)Output | All six adjacent energy handlers$(br)Default limit | 64,000 FE per side per tick$(br2)$(bold)Screen toggles$()$(br2)$(li)$(bold)Per-second transfer$(): instead of pushing every tick, fills the whole demand of the neighbours once per second.$(li)$(bold)Ignore transfer limit$(): removes the 64,000 FE/t per-side limit so a single push can deliver up to the integer maximum."
+      "text": "The Creative Energy Cell is an inexhaustible FE source with no crafting recipe. Obtain it from the creative inventory or through the 1% bonus chance in each hidden chest in Gel Engineering Ruins. It needs no energy input and actively pushes FE into every energy handler on its six sides.$(br2)$(bold)Property | Default$()$(br)Storage | Infinite; the energy bar is always full$(br)Output | All six adjacent energy handlers$(br)Default limit | 64,000 FE per side per tick$(br2)$(bold)Screen toggles$()"
     },
     {
       "type": "patchouli:text",
-      "text": "The middle of the screen shows the FE actually delivered in the last second and the current transfer mode."
+      "text": "$(li)$(bold)Per-second transfer$(): instead of pushing every tick, fills the whole demand of the neighbours once per second.$(li)$(bold)Ignore transfer limit$(): removes the 64,000 FE/t per-side limit so a single push can deliver up to the integer maximum.$(br2)The middle of the screen shows the FE actually delivered in the last second and the current transfer mode."
     }
   ],
   "extra_recipe_mappings": {
