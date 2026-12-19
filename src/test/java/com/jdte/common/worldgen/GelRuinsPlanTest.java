@@ -114,6 +114,52 @@ class GelRuinsPlanTest {
         }
     }
 
+    @Test void allFarmStatesHaveExactSoilsAndUnobstructedBeds() {
+        for (var variant : GelRuinsVariant.values()) {
+            var covered = new HashSet<String>();
+            var soils = new HashSet<String>();
+            for (long seed = 1; seed < 5000 && (covered.size() < 12 || soils.size() < 8); seed++) {
+                int size = variant.farmSize(GelRuinsSelections.roll(seed, 1, 100));
+                int orientation = GelRuinsSelections.roll(seed, 0, 4);
+                int roll = GelRuinsSelections.roll(seed, 2, 100);
+                String id = GelRuinsSelections.soil(roll, GelRuinsSelections.roll(seed, 3, 2));
+                boolean newSoil = size > 0 && soils.add(id);
+                if (!covered.add(size + "/" + orientation) && !newSoil) continue;
+                var rotation = net.minecraft.world.level.block.Rotation.values()[orientation];
+                var p = plan(variant, seed);
+                for (int i = 0; i < 64; i++) {
+                    int[] pos = GelRuinsPlan.rotate(24 + i / 16 % 2 * 7 + i % 4, 58 + i / 32 * 6 + i / 4 % 4, rotation);
+                    var floor = p.state(pos[0],0,pos[1]);
+                    var crop = p.state(pos[0],1,pos[1]);
+                    assertEquals(i < size, crop.getBlock() instanceof net.minecraft.world.level.block.CropBlock);
+                    assertFalse(crop.is(Blocks.COARSE_DIRT) || crop.is(Blocks.ROOTED_DIRT));
+                    if (i < size) {
+                        assertEquals(roll >= 88 && i >= 8 ? "jdte:rockmarrow_soil" : id,
+                                BuiltInRegistries.BLOCK.getKey(floor.getBlock()).toString());
+                        assertTrue(p.state(pos[0],2,pos[1]).isAir(), "Obstructed crop");
+                    }
+                }
+                for (int z=57;z<=68;z++) {
+                    int[] pos=GelRuinsPlan.rotate(29,z,rotation);
+                    assertTrue(p.space(pos[0],1,pos[1]) && p.space(pos[0],2,pos[1]), "Blocked farm aisle");
+                }
+            }
+            assertEquals(12,covered.size());
+            assertEquals(8,soils.size());
+        }
+    }
+
+    @Test void galleryStairsKeepTheirFullWidthAndHeadroom() {
+        long seed=1;
+        while (GelRuinsSelections.roll(seed,0,4)!=0) seed++;
+        var p=plan(GelRuinsVariant.OVERWORLD,seed);
+        for (int x=41;x<=44;x++) for (int i=1;i<=32;i++) {
+            int z=54+i+(i>16?1:0);
+            assertTrue(p.state(x,i,z).getBlock() instanceof net.minecraft.world.level.block.StairBlock);
+            for (int dy=1;dy<=3;dy++) assertTrue(p.state(x,i+dy,z).isAir(),"Blocked step "+i);
+        }
+    }
+
     @Test void cropsHaveNearbyPermanentGrowLights() {
         for (long seed = 1; seed <= 6; seed++) {
             var plan = plan(GelRuinsVariant.NETHER, seed);

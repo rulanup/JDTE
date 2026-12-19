@@ -135,7 +135,9 @@ public final class GelRuinsPlan {
         else sign(65, 2, 126, Direction.NORTH, "entrance");
         sign(101, 2, 58, Direction.EAST, "pattern");
         sign(101, 2, 60, Direction.EAST, "glow");
-        sign(42, 2, 58, Direction.WEST, "farm");
+        block(36, 1, 57, p.trim);
+        block(36, 2, 57, p.trim);
+        sign(36, 2, 58, Direction.SOUTH, "farm");
         sign(50, 2, 42, Direction.NORTH, "samples");
         sign(94, 2, 110, Direction.WEST, "fluid");
         sign(58, 2, 117, Direction.NORTH, "phase");
@@ -362,38 +364,42 @@ public final class GelRuinsPlan {
 
     private void farm(GelRuinsVariant variant, long seed) {
         int size = variant.farmSize(GelRuinsSelections.roll(seed, 1, 100));
-        if (size == 0) {
-            box(24, 1, 54, 35, 1, 58, state(Blocks.COARSE_DIRT));
-            box(24, 1, 84, 35, 1, 88, state(Blocks.ROOTED_DIRT));
-            box(24, 2, 55, 35, 2, 55, state(Blocks.FLOWER_POT));
-            return;
-        }
-        // Static grow lights keep every crop usable under the laboratory roof in all dimensions.
-        for (int z : new int[]{53, 62}) box(24, 1, z, 24, 4, z, p.frame);
-        box(24, 4, 53, 24, 4, 62, p.frame);
-        for (int z : new int[]{55, 59}) {
-            box(24, 4, z, 33, 4, z, p.frame);
-            for (int x : new int[]{26, 30}) light(x, 3, z, 15);
-        }
         int soilRoll = GelRuinsSelections.roll(seed, 2, 100);
-        String soilId = GelRuinsSelections.soil(soilRoll, GelRuinsSelections.roll(seed, 3, 2));
-        BlockState soil = state(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(soilId)));
+        String id = GelRuinsSelections.soil(soilRoll, GelRuinsSelections.roll(seed, 3, 2));
+        BlockState soil = state(BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElseThrow());
         BlockState fallback = state(JDTEBlocks.ROCKMARROW_SOIL.get());
-        int side = size == 64 ? 8 : 4;
-        for (int dz = 0; dz < side; dz++) for (int dx = 0; dx < side; dx++) {
-            // Highest tier is a small sample bed even in the complete agricultural wing.
-            boolean high = soilRoll >= 88;
-            block(25 + dx, 0, 54 + dz, high && dz * side + dx >= 8 ? fallback : soil);
-            BlockState crop = switch ((dx + dz) % 4) {
-                case 0 -> state(Blocks.CARROTS).setValue(CropBlock.AGE, 3);
-                case 1 -> state(Blocks.POTATOES).setValue(CropBlock.AGE, 5);
-                case 2 -> state(Blocks.BEETROOTS).setValue(BeetrootBlock.AGE, 2);
-                default -> state(Blocks.WHEAT).setValue(CropBlock.AGE, 7);
-            };
-            block(25 + dx, 1, 54 + dz, crop);
+        // Four 4x4 beds. The west buttress ends at z=56 and the bench starts at z=73.
+        for (int bed = 0; bed < 4; bed++) {
+            int x = 24 + (bed % 2) * 7, z = 58 + (bed / 2) * 6;
+            for (int end : new int[]{z - 1, z + 4}) {
+                box(x - 1, 0, end, x + 4, 0, end, p.frame);
+                for (int post : new int[]{x - 1, x + 4}) {
+                    box(post, 1, end, post, 4, end, p.trim);
+                }
+                box(x - 1, 4, end, x + 4, 4, end, p.frame);
+            }
+            box(x + 1, 4, z, x + 1, 4, z + 3, p.frame);
+            light(x + 1, 3, z + 1, 15);
+            light(x + 1, 3, z + 2, 15);
+            if (bed * 16 >= size) {
+                // Empty propagation racks leave the floor visible. No soil or pretend crops.
+                for (int row : new int[]{0,3}) {
+                    box(x, 1, z + row, x + 2 + (bed + row) % 2, 1, z + row, state(Blocks.DARK_OAK_PLANKS));
+                }
+                block(x + bed % 3, 2, z, state(Blocks.MOSSY_COBBLESTONE));
+                continue;
+            }
+            for (int dz = 0; dz < 4; dz++) for (int dx = 0; dx < 4; dx++) {
+                boolean overflow = soilRoll >= 88 && bed * 16 + dz * 4 + dx >= 8;
+                block(x + dx, 0, z + dz, overflow ? fallback : soil);
+                block(x + dx, 1, z + dz, switch ((dz + bed) % 4) {
+                    case 0 -> state(Blocks.CARROTS).setValue(CropBlock.AGE, 3);
+                    case 1 -> state(Blocks.POTATOES).setValue(CropBlock.AGE, 5);
+                    case 2 -> state(Blocks.BEETROOTS).setValue(BeetrootBlock.AGE, 2);
+                    default -> state(Blocks.WHEAT).setValue(CropBlock.AGE, 7);
+                });
+            }
         }
-        box(24, 1, 53, 24 + side + 1, 1, 53, p.frame);
-        box(24, 1, 54 + side, 24 + side + 1, 1, 54 + side, p.frame);
     }
 
     private void specimens(long seed) {

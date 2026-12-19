@@ -191,7 +191,7 @@ final class GelRuinsInterior {
     private void laboratories() {
         // Side aisles stay clear of the planting beds, phase panels and the working glow demonstration.
         shelves(32,0,50);
-        desk(36,0,66);
+        desk(34,0,73);
         shelves(113,0,50);
         desk(117,0,61);
         desk(110,0,84);

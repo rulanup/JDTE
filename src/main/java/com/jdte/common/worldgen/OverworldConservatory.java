@@ -57,6 +57,8 @@ final class OverworldConservatory {
         overgrowth();
         reservoir(35,109,13,false);
         reservoir(110,108,9,true);
+        fill(41,1,51,44,5,54,AIR);
+        fill(41,17,71,44,21,71,AIR);
         for (int i=1;i<=16;i++) {
             plan.box(41,i,54+i,44,i,54+i,STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
             plan.box(41,16+i,71+i,44,16+i,71+i,STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));
@@ -73,7 +75,7 @@ final class OverworldConservatory {
         fill(70,32,52,74,32,58,EDGE);
         fill(70,33,52,74,36,58,AIR);
         // Wall supports for the bilingual field notes.
-        for (int[] post : new int[][]{{65,127},{100,58},{100,60},{43,58},{50,43},{95,110}})
+        for (int[] post : new int[][]{{65,127},{100,58},{100,60},{50,43},{95,110}})
             fill(post[0],1,post[1],post[0],3,post[1],CHISELED_STONE_BRICKS);
     }
 
@@ -291,7 +293,7 @@ final class OverworldConservatory {
     }
 
     private void nursery(int side) {
-        int cx = side < 0 ? 29 : 114;
+        int cx = side < 0 ? 27 : 114;
         fill(cx-13,0,47,cx+13,0,96,POLISHED_ANDESITE);
         for (int z=47;z<=95;z++) {
             boolean rib=(z-47)%8==0;
@@ -306,7 +308,12 @@ final class OverworldConservatory {
                 if (rib || Math.abs(i)==13 || i==0) put(x,y+1,z,i==0?BRONZE:COPPER);
                 if (rib && i%5==0) put(x,y,z,RIB);
             }
-            if (rib) for (int x : new int[]{cx-13,cx+13}) pier(x,z,10);
+            if (rib) for (int x : new int[]{cx-13,cx+13}) {
+                if (side < 0 && x == 40 && z >= 55 && z <= 87) {
+                    // A slim mullion on the greenhouse side of the west gallery stair.
+                    fill(39,1,z,40,10,z,EDGE);
+                } else pier(x,z,10);
+            }
         }
         for (int z : new int[]{47,95}) arch(cx,z,true,13,10,12,side>0 && z==95);
         for (int z=51;z<95;z+=8) for (int x : new int[]{cx-11,cx+11}) plan.light(x,0,z,13);
@@ -580,8 +587,8 @@ final class OverworldConservatory {
     }
 
     private void overgrowth() {
-        for (int x : new int[]{16,42,101,127}) for (int z : new int[]{47,63,87,95}) {
-            if (noise(x,0,z)<205) drape(x,12,z,9);
+        for (int x : new int[]{14,40,101,127}) for (int z : new int[]{47,63,87,95}) {
+            if ((x!=40 || z==47 || z==95) && noise(x,0,z)<205) drape(x,12,z,9);
         }
         for (int[] site : new int[][]{{48,36,91},{96,34,90},{48,44,54},{72,33,54},{34,24,95},
                 {112,24,47},{72,20,19},{84,10,19},{96,20,43},{52,17,113},{92,17,102}}) {
