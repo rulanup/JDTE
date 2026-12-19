@@ -29,6 +29,21 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
         materials.forEach(consumer);
     }
 
+    // Only populated by client sync. Opaque masonry never exposes adjacent faces.
+    private final ConcurrentHashMap<Long, ResourceLocation> nonOccluding = new ConcurrentHashMap<>();
+
+    public void forEachNonOccluding(BiConsumer<Long, ResourceLocation> consumer) {
+        nonOccluding.forEach(consumer);
+    }
+
+    void applySynced(long key, @Nullable ResourceLocation id) {
+        if (id == null) materials.remove(key);
+        else materials.put(key, id);
+        var block = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
+        if (block != null && !block.defaultBlockState().canOcclude()) nonOccluding.put(key, id);
+        else nonOccluding.remove(key);
+    }
+
     @Nullable
     public static ResourceLocation at(LevelChunk chunk, BlockPos pos) {
         return chunk != null && chunk.hasData(JDTEAttachments.CAMOUFLAGE)
@@ -86,6 +101,7 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         materials.clear();
+        nonOccluding.clear();
         for (String key : tag.getAllKeys()) {
             var id = ResourceLocation.tryParse(tag.getString(key));
             if (id == null) continue;
@@ -120,7 +136,7 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
                 var sections = new HashSet<Integer>();
                 for (int i = 0; i < count; i++) {
                     long key = buf.readLong();
-                    data.materials.put(key, buf.readResourceLocation());
+                    data.applySynced(key, buf.readResourceLocation());
                     sections.add(BlockPos.getY(key) >> 4);
                 }
                 for (int y : sections) {
@@ -134,7 +150,7 @@ public final class CamouflageData implements INBTSerializable<CompoundTag> {
             for (int i = 0; i < count; i++) {
                 long key = buf.readLong();
                 var material = buf.readNullable(FriendlyByteBuf::readResourceLocation);
-                if (material == null) data.materials.remove(key); else data.materials.put(key, material);
+                data.applySynced(key, material);
                 var pos = BlockPos.of(key);
                 if (count == 1) chunk.getLevel().setBlocksDirty(pos, Blocks.AIR.defaultBlockState(), chunk.getBlockState(pos));
                 else sections.add(pos.getY() >> 4);

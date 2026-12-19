@@ -23,6 +23,22 @@ public final class GelRuinsCanvas {
         }
     }
 
+    // Four by four fixed probes per storey, after overlay placement. No world scan or ticking lights.
+    void illuminateFloors() {
+        for (int y : new int[]{-12, 0, 16, 20, 28, 32, 48, 61, 73}) {
+            for (int z=2;z<16;z+=4) for (int x=2;x<16;x+=4) {
+                var floor = at(x,y,z);
+                if (floor == null || floor.data()!=null || floor.light()>0) continue;
+                var above = at(x,y+1,z);
+                if (above!=null && !above.state().isAir()) continue;
+                var state = floor.state();
+                if (state.isAir() || !state.isSolid() || state.hasBlockEntity() || state.isRandomlyTicking()
+                        || state.getBlock() instanceof net.minecraft.world.level.block.StairBlock) continue;
+                voxels[index(x,y,z)] = new GelRuinsPlan.Voxel(state, floor.skin(), 15, null, false);
+            }
+        }
+    }
+
     private static int index(int x, int y, int z) { return ((y - GelRuinsPlan.MIN_Y) * 16 + z) * 16 + x; }
     public GelRuinsPlan.Voxel at(int x, int y, int z) { return voxels[index(x, y, z)]; }
 }

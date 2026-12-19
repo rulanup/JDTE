@@ -7,7 +7,6 @@ import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
@@ -35,7 +34,7 @@ public final class CamouflageSection {
         CamouflageSection result = null;
         if (center != null) {
             result = new CamouflageSection(section, center);
-            center.forEachMaterial(result::exposeNeighbors);
+            center.forEachNonOccluding(result::exposeNeighbors);
         }
         // A transparent host on the other side of a chunk boundary can expose a face here.
         for (Direction side : SIDES) {
@@ -43,7 +42,7 @@ public final class CamouflageSection {
             var data = lookup(source, section.x() + side.getStepX(), section.z() + side.getStepZ());
             if (data == null) continue;
             if (result == null) result = new CamouflageSection(section, null);
-            data.forEachMaterial(result::exposeNeighbors);
+            data.forEachNonOccluding(result::exposeNeighbors);
         }
         return result;
     }
@@ -59,8 +58,6 @@ public final class CamouflageSection {
         if (y < section.minBlockY() - 1 || y > section.maxBlockY() + 1
                 || x < section.minBlockX() - 1 || x > section.maxBlockX() + 1
                 || z < section.minBlockZ() - 1 || z > section.maxBlockZ() + 1) return;
-        var block = BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
-        if (block == null || block.defaultBlockState().canOcclude()) return;
         var neighbor = new BlockPos.MutableBlockPos();
         for (Direction side : SIDES) {
             neighbor.set(key).move(side);

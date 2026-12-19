@@ -38,19 +38,19 @@ def generate():
         "end": ["minecraft:end_highlands", "minecraft:end_midlands"],
     }
     for variant, spacing, separation, frequency, salt in [
-        ("overworld", 128, 64, .75, 19741301), ("nether", 144, 72, .7, 19741309), ("end", 160, 80, .75, 19741317)
+        ("overworld", 84, 40, .95, 19741301), ("nether", 76, 34, .95, 19741309), ("end", 34, 16, .72, 19741317)
     ]:
         name = "gel_ruins_" + variant
         write(f"worldgen/structure/{name}.json", {
             "type": "jdte:gel_ruins", "variant": variant, "biomes": "#jdte:has_structure/" + name,
-            "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "none"
+            "step": "surface_structures", "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}, "terrain_adaptation": "none"
         })
         placement = {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation,
                      "spread_type": "triangular", "salt": salt, "frequency": frequency,
                      "frequency_reduction_method": "default"}
         # Keep unrelated giant landmarks separated without loading or searching live chunks.
         other = {"overworld": "minecraft:villages", "nether": "minecraft:nether_complexes", "end": "minecraft:end_cities"}[variant]
-        placement["exclusion_zone"] = {"other_set": other, "chunk_count": 10}
+        placement["exclusion_zone"] = {"other_set": other, "chunk_count": 6}
         write(f"worldgen/structure_set/{name}.json", {"structures": [{"structure": "jdte:" + name, "weight": 1}], "placement": placement})
         write(f"tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes[variant]})
     write("tags/worldgen/structure/gel_ruins.json", {"replace": False, "values": ["jdte:gel_ruins_" + v for v in biomes]})

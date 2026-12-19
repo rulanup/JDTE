@@ -213,11 +213,6 @@ final class OverworldConservatory {
         fill(48,-13,48,95,-1,95,TUFF_BRICKS);
         fill(49,-11,49,94,-1,94,AIR);
         fill(48,0,48,95,0,95,POLISHED_ANDESITE);
-        for (int x : new int[]{58,70,82}) for (int z : new int[]{65,76,89}) {
-            fill(x,-11,z,x+1,-1,z,CHISELED_TUFF_BRICKS);
-            fill(x-1,-2,z-1,x+2,-1,z+2,EDGE);
-            plan.light(x,-9,z+1,13);
-        }
         for (int step=1;step<=12;step++) {
             fill(53,1-step,77+step,56,3,77+step,AIR);
             plan.box(53,-step,77+step,56,-step,77+step,STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));

@@ -56,7 +56,7 @@ class GelRuinsDataTest {
     }
 
     @Test void allDimensionsHaveSeparateSparsePlacementAndBiomeTags() throws Exception {
-        int previousSpacing = 0;
+
         var salts = new java.util.HashSet<Integer>();
         for (String dimension : new String[]{"overworld", "nether", "end"}) {
             var structure = read("worldgen/structure/gel_ruins_" + dimension + ".json");
@@ -65,11 +65,14 @@ class GelRuinsDataTest {
             assertEquals("none", structure.get("terrain_adaptation").getAsString());
             var placement = read("worldgen/structure_set/gel_ruins_" + dimension + ".json").getAsJsonObject("placement");
             int spacing = placement.get("spacing").getAsInt();
-            assertTrue(spacing > previousSpacing);
+            assertTrue(spacing >= 20 && spacing <= 120);
+            var monsters = structure.getAsJsonObject("spawn_overrides").getAsJsonObject("monster");
+            assertEquals("full", monsters.get("bounding_box").getAsString());
+            assertTrue(monsters.getAsJsonArray("spawns").isEmpty());
             assertTrue(placement.get("separation").getAsInt() < spacing);
             assertTrue(placement.get("frequency").getAsDouble() < 1);
             assertTrue(salts.add(placement.get("salt").getAsInt()));
-            previousSpacing = spacing;
+
             assertFalse(read("tags/worldgen/biome/has_structure/gel_ruins_" + dimension + ".json").getAsJsonArray("values").isEmpty());
         }
     }

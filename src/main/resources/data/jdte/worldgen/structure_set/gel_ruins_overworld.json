@@ -7,15 +7,15 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 128,
-    "separation": 64,
+    "spacing": 84,
+    "separation": 40,
     "spread_type": "triangular",
     "salt": 19741301,
-    "frequency": 0.75,
+    "frequency": 0.95,
     "frequency_reduction_method": "default",
     "exclusion_zone": {
       "other_set": "minecraft:villages",
-      "chunk_count": 10
+      "chunk_count": 6
     }
   }
 }

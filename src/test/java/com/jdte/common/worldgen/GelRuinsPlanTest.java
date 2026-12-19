@@ -75,7 +75,7 @@ class GelRuinsPlanTest {
             assertEquals(9 + hidden, chests);
             assertTrue(hidden >= 3 && hidden <= 5);
             assertTrue(crops <= 64);
-            assertTrue(skin >= hidden * 12);
+            assertTrue(skin > 1000, "Decorative surfaces should retain real pattern coatings");
         }
     }
 
@@ -92,7 +92,7 @@ class GelRuinsPlanTest {
         }
         assertTrue(p.state(114,23,66).isAir(), "East greenhouse needs a breach");
         assertTrue(p.state(114,23,50).is(Blocks.LIGHT_BLUE_STAINED_GLASS));
-        assertTrue(p.state(48,79,54).is(Blocks.WAXED_EXPOSED_CUT_COPPER));
+        assertTrue(p.at(48,79,54).skin().getPath().equals("waxed_exposed_cut_copper"));
         assertTrue(p.state(96,50,90).isAir(), "Broken spire must stay broken");
         assertTrue(p.state(70,1,100).is(Blocks.LIME_STAINED_GLASS));
     }
@@ -129,6 +129,40 @@ class GelRuinsPlanTest {
         }
     }
 
+    @Test void pumpHallFloorIsLitEvenWithoutSkylight() {
+        // Conservative propagation. Even transparent blocks are treated as opaque.
+        for (var variant : GelRuinsVariant.values()) for (long seed : new long[]{1,2,3,6}) {
+            var p=plan(variant,seed);
+            int[][][] lux=new int[48][13][48];
+            var work=new ArrayDeque<BlockPos>();
+            for (int x=0;x<48;x++) for (int z=0;z<48;z++) for (int y=0;y<=12;y++) {
+                var voxel=p.at(x+48,y-12,z+48);
+                if (voxel==null) continue;
+                int value=Math.max(voxel.light(),voxel.state().getLightEmission());
+                if (value>0) {
+                    lux[x][y][z]=value;
+                    work.add(new BlockPos(x,y,z));
+                }
+            }
+            while (!work.isEmpty()) {
+                var from=work.removeFirst();
+                int level=lux[from.getX()][from.getY()][from.getZ()]-1;
+                for (var side : net.minecraft.core.Direction.values()) {
+                    var to=from.relative(side);
+                    int x=to.getX(),y=to.getY(),z=to.getZ();
+                    if (x<0 || x>=48 || y<0 || y>12 || z<0 || z>=48 || lux[x][y][z]>=level) continue;
+                    if (!p.state(x+48,y-12,z+48).isAir()) continue;
+                    lux[x][y][z]=level;
+                    work.add(to);
+                }
+            }
+            for (int x=1;x<47;x++) for (int z=1;z<47;z++) {
+                if (!p.state(x+48,-11,z+48).isAir() || !p.state(x+48,-10,z+48).isAir()) continue;
+                assertTrue(lux[x][1][z]>=5,variant+" seed "+seed+" dark tile "+(48+x)+","+(48+z)+" light "+lux[x][1][z]);
+            }
+        }
+    }
+
     @Test void exportArchitectureForVisualReview() throws Exception {
         var folder = java.nio.file.Path.of("build/reports/gel-ruins");
         java.nio.file.Files.createDirectories(folder);
@@ -141,7 +175,7 @@ class GelRuinsPlanTest {
                     for (int y=-32;y<=79;y++) for (int z=0;z<144;z++) for (int x=0;x<144;x++) {
                         var v=canonical.at(x,y,z);
                         if (v==null || v.state().isAir()) continue;
-                        out.write(x+","+y+","+z+","+BuiltInRegistries.BLOCK.getKey(v.state().getBlock()).getPath()+","+v.light()+"\n");
+                        out.write(x+","+y+","+z+","+(v.skin()==null ? BuiltInRegistries.BLOCK.getKey(v.state().getBlock()) : v.skin()).getPath()+","+v.light()+"\n");
                     }
                 }
             }

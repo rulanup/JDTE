@@ -192,6 +192,10 @@ public final class GelRuinsGameTests {
             helper.assertTrue(structure instanceof GelRuinsStructure, "Missing structure " + id);
             helper.assertTrue(net.minecraft.world.level.levelgen.structure.Structure.DIRECT_CODEC.encodeStart(ops, structure).isSuccess(), "Structure codec failed " + id);
             helper.assertTrue(registries.registryOrThrow(Registries.STRUCTURE_SET).containsKey(id), "Missing placement set " + id);
+            var monsters = structure.spawnOverrides().get(net.minecraft.world.entity.MobCategory.MONSTER);
+            helper.assertTrue(monsters != null && monsters.spawns().isEmpty()
+                    && monsters.boundingBox() == net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType.STRUCTURE,
+                    "Natural monster spawns remain enabled in " + id);
             helper.assertTrue(structure.biomes().size() > 0, "Empty biome tag " + id);
         }
         helper.succeed();
@@ -212,6 +216,28 @@ public final class GelRuinsGameTests {
                     registries.lookupOrThrow(Registries.NOISE), 0);
             var height = net.minecraft.world.level.LevelHeightAccessor.create(stem.type().value().minY(), stem.type().value().height());
             var structure = registries.registryOrThrow(Registries.STRUCTURE).get(JDTE.id("gel_ruins_" + GelRuinsVariant.values()[dimension].getSerializedName()));
+            int survey = Math.clamp(Integer.getInteger("jdte.ruinsSurveySide." +
+                    GelRuinsVariant.values()[dimension].getSerializedName(), 0), 0, 128);
+            if (survey > 0) {
+                var state = generator.createState(registries.lookupOrThrow(Registries.STRUCTURE_SET), random, 0);
+                var set = registries.registryOrThrow(Registries.STRUCTURE_SET).get(
+                        JDTE.id("gel_ruins_" + GelRuinsVariant.values()[dimension].getSerializedName()));
+                var spread = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+                var sites = new ArrayList<ChunkPos>();
+                for (int z = 0; z < survey; z++) for (int x = 0; x < survey; x++) {
+                    var pos = spread.getPotentialStructureChunk(0, (x-survey/2)*spread.spacing(), (z-survey/2)*spread.spacing());
+                    if (!spread.isStructureChunk(state,pos.x,pos.z)) continue;
+                    var context = new net.minecraft.world.level.levelgen.structure.Structure.GenerationContext(registries, generator,
+                            generator.getBiomeSource(), random, level.getServer().getStructureManager(), 0, pos, height, structure.biomes()::contains);
+                    if (structure.findValidGenerationPoint(context).isPresent()) sites.add(pos);
+                }
+                helper.assertTrue(sites.size() >= 2, "Increase survey size to sample multiple ruins");
+                var distances = sites.stream().mapToDouble(a -> sites.stream().filter(b -> a != b)
+                        .mapToDouble(b -> 16*Math.hypot(a.x-b.x,a.z-b.z)).min().orElseThrow()).sorted().toArray();
+                com.mojang.logging.LogUtils.getLogger().info("Ruins spacing {} sites {} mean {} median {}",
+                        stems.get(dimension).location(), sites.size(), Arrays.stream(distances).average(), (distances[distances.length/2]+distances[(distances.length-1)/2])/2);
+                continue;
+            }
             int accepted = 0;
             for (int z = 2; z < 18; z++) for (int x = 2; x < 18; x++) {
                 var context = new net.minecraft.world.level.levelgen.structure.Structure.GenerationContext(registries, generator,

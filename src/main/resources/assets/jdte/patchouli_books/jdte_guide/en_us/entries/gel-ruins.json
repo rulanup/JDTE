@@ -10,7 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Candidate grid widths are 2048, 2304 and 2560 blocks respectively, with 75%, 70% and 75% candidate retention. Biomes, terrain and nearby vanilla structures reject additional candidates, increasing actual distances. These settings provide neither a fixed interval nor a guaranteed distance. Explore newly generated chunks in existing saves.$(br2)$(bold)Manual maintenance$()"
+      "text": "The target distance between neighboring ruins is about 5,000 blocks in each dimension. Biomes and terrain affect actual distances. Explore new chunks in existing saves.$(br2)$(bold)Underground pump hall$()$(br2)Follow the lit stairs down from the hall and trace the return channels beneath the floor to the central tank. Filter columns, records shelves and workbenches flank the tank. Copper lines, shelves and weathered masonry use Pattern Goo finishes. Restore Goo reveals the stone bricks underneath. Mining yields the underlying block."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Floor coatings, pendant lamps and wall lights illuminate the rooms. The structure suppresses ordinary natural monster spawns inside its bounds. Monsters can still wander in.$(br2)$(bold)Manual maintenance$()"
     },
     {
       "type": "patchouli:text",

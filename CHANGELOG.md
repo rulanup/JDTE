@@ -4,6 +4,8 @@
 
 #### Unreleased
 
+- Furnished the ruins with a pump hall, laboratories and Pattern Goo finishes. Added permanent lighting, suppressed regular natural monster spawns inside the structure and tuned placement toward 5,000 blocks between neighboring sites.
+
 - Added dimension-themed Gel Engineering Ruins with manual Pattern/Glow Goo experiments, Phase Blocks, Tide Gates, weighted mother rock specimens, randomized soils and ordinary/hidden chests. Each hidden chest rolls one exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation is split by chunk and adds no persistent structure controller.
 
 - Mineral and Pattern Goos have animated active skins and distinct dormant skins. Raw clusters use JDT's item presentation and crystal facets through the growth stages.
@@ -507,6 +509,8 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 ### 中文
 
 #### 未发布
+
+- 遗城新增地下泵房、实验室内饰、纹铸饰面和永久照明，限制结构内的常规怪物自然生成。按相邻遗城约 5000 格的目标重新调整三维度分布。
 
 - 新增主世界、下界和末地的凝胶工程遗城，包含纹铸与荧光凝胶试验、折相门、潮幕水闸、按稀有度加权的母岩样本、概率农田及普通和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元和 94% 普通珍贵物资。结构按区块分段生成，无常驻结构控制器。
 

@@ -18,7 +18,13 @@ Follow the green spill between two settling tanks into the 144×144 Shattered Co
 
 Look in plains, sunflower plains, savannas, meadows, forests and birch forests, Nether wastes and soul sand valleys, or End highlands and midlands. Broad terrain is required. End ruins stay at least 1200 blocks from the origin.
 
-Candidate grid widths are 2048, 2304 and 2560 blocks respectively, with 75%, 70% and 75% candidate retention. Biomes, terrain and nearby vanilla structures reject additional candidates, increasing actual distances. These settings provide neither a fixed interval nor a guaranteed distance. Explore newly generated chunks in existing saves.
+The target distance between neighboring ruins is about 5,000 blocks in each dimension. Biomes and terrain affect actual distances. Explore new chunks in existing saves.
+
+## Underground pump hall
+
+Follow the lit stairs down from the hall and trace the return channels beneath the floor to the central tank. Filter columns, records shelves and workbenches flank the tank. Copper lines, shelves and weathered masonry use Pattern Goo finishes. Restore Goo reveals the stone bricks underneath. Mining yields the underlying block.
+
+Floor coatings, pendant lamps and wall lights illuminate the rooms. The structure suppresses ordinary natural monster spawns inside its bounds. Monsters can still wander in.
 
 ## Manual maintenance
 

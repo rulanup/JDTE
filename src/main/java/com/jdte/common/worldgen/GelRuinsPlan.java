@@ -47,6 +47,24 @@ public final class GelRuinsPlan {
             };
         }
     }
+    // Only inert full cubes are substituted. The genuine surfaces remain removable by Restore Goo.
+    private static final class Finishes {
+        static final java.util.Map<BlockState, Voxel> COATED = create();
+
+        private static java.util.Map<BlockState, Voxel> create() {
+            var map = new java.util.IdentityHashMap<BlockState, Voxel>();
+            for (Block material : new Block[]{Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER,
+                    Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.PURPUR_BLOCK, Blocks.RED_NETHER_BRICKS,
+                    Blocks.CHISELED_TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.CHISELED_STONE_BRICKS,
+                    Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE,
+                    Blocks.CALCITE, Blocks.BOOKSHELF, Blocks.CARTOGRAPHY_TABLE, Blocks.DARK_OAK_PLANKS}) {
+                map.put(state(material), new Voxel(state(Blocks.STONE_BRICKS),
+                        BuiltInRegistries.BLOCK.getKey(material), 0, null, false));
+            }
+            return map;
+        }
+    }
+
     private static final BlockState AIR = state(Blocks.AIR);
     private final Palette p;
     private final GelRuinsVariant variant;
@@ -55,7 +73,8 @@ public final class GelRuinsPlan {
     private GelRuinsPlan(GelRuinsVariant variant) { this.variant = variant; p = Palette.of(variant); }
     private static BlockState state(Block block) { return block.defaultBlockState(); }
     void box(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
-        box(x1, y1, z1, x2, y2, z2, new Voxel(state));
+        Voxel finish = Finishes.COATED.get(state);
+        box(x1, y1, z1, x2, y2, z2, finish == null ? new Voxel(state) : finish);
     }
     private void box(int x1, int y1, int z1, int x2, int y2, int z2, Voxel voxel) {
         fills.add(new Fill(x1, y1, z1, x2, y2, z2, voxel));
@@ -109,6 +128,7 @@ public final class GelRuinsPlan {
         } else {
             originalHalls(variant);
         }
+        new GelRuinsInterior(this, variant).furnish();
         workshop();
         fluidHall(variant);
         if (variant == GelRuinsVariant.OVERWORLD) sign(65, 2, 128, Direction.SOUTH, "entrance");
@@ -321,6 +341,15 @@ public final class GelRuinsPlan {
             for (int dx : new int[]{0,8}) box(x + dx,y + 1,z + 8,x + dx,y + 7,z + 8,p.trim);
             block(x+4,y+8,z+8,state(Blocks.VERDANT_FROGLIGHT));
         }
+        // Recessed shelving and a backlit seal above the chest.
+        for (int dx : new int[]{1,7}) {
+            box(x+dx,y+1,z+1,x+dx,y+3,z+5,state(Blocks.BOOKSHELF));
+            box(x+dx,y+4,z+1,x+dx,y+4,z+5,p.frame);
+            light(x+dx,y+3,z+3,15);
+        }
+        box(x+3,y+1,z+1,x+5,y+4,z+1,state(Blocks.DEEPSLATE_TILES));
+        block(x+4,y+3,z+1,state(Blocks.VERDANT_FROGLIGHT));
+        block(x+4,y+4,z+1,p.frame);
         // South-facing panel has a distinctive, dim frame and retains a full three-block passage.
         for (int dx = 2; dx <= 5; dx++) for (int dy = 1; dy <= 3; dy++) {
             skin(x + dx, y + dy, z + 8, state(JDTEBlocks.PHASE_BLOCK.get()), p.wall);
@@ -444,6 +473,7 @@ public final class GelRuinsPlan {
         for (int[] pos : normal) overlay.chest(pos[0], pos[1], pos[2], "supplies", seed);
         for (int i = 0; i < 5; i++) if (GelRuinsSelections.hidden(seed, i)) overlay.vault(i, seed);
         for (var fill : overlay.fills) canvas.draw(fill.rotated(rotation));
+        canvas.illuminateFloors();
         return canvas;
     }
 }
