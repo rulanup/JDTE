@@ -2,6 +2,7 @@ package com.jdte.common.worldgen;
 
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.common.blocks.BioMotherRockBlock;
+import com.jdte.common.blocks.GooSoilBlock;
 import com.jdte.common.blocks.PhaseBlock;
 import com.jdte.setup.JDTEBlocks;
 import java.util.ArrayList;
@@ -241,7 +242,8 @@ public final class GelRuinsPlan {
             }
             for (int dz = 0; dz < 4; dz++) for (int dx = 0; dx < 4; dx++) {
                 boolean overflow = soilRoll >= 88 && bed * 16 + dz * 4 + dx >= 8;
-                block(x + dx, 0, z + dz, overflow ? fallback : soil);
+                // Unclaimed farms must not produce a continuous stream of loose items.
+                block(x + dx, 0, z + dz, (overflow ? fallback : soil).trySetValue(GooSoilBlock.AUTO_HARVEST, false));
                 block(x + dx, 1, z + dz, switch ((dz + bed) % 4) {
                     case 0 -> state(Blocks.CARROTS).setValue(CropBlock.AGE, 3);
                     case 1 -> state(Blocks.POTATOES).setValue(CropBlock.AGE, 5);

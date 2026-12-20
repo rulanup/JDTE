@@ -101,13 +101,13 @@ public class JDTEBlocks {
     public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =
             BLOCKS.register("pattern_goo", PatternGooBlock::new);
     public static final DeferredHolder<Block, GooSoilBlock> ROCKMARROW_SOIL =
-            BLOCKS.register("rockmarrow_soil", () -> new GooSoilBlock(1, Block.Properties.ofFullCopy(Blocks.FARMLAND)));
+            BLOCKS.register("rockmarrow_soil", () -> new GooSoilBlock(1));
     public static final DeferredHolder<Block, GooSoilBlock> EMBERCALYX_SOIL =
-            BLOCKS.register("embercalyx_soil", () -> new GooSoilBlock(2, Block.Properties.ofFullCopy(Blocks.FARMLAND)));
+            BLOCKS.register("embercalyx_soil", () -> new GooSoilBlock(2));
     public static final DeferredHolder<Block, GooSoilBlock> STARPENDANT_SOIL =
-            BLOCKS.register("starpendant_soil", () -> new GooSoilBlock(3, Block.Properties.ofFullCopy(Blocks.FARMLAND)));
+            BLOCKS.register("starpendant_soil", () -> new GooSoilBlock(3));
     public static final DeferredHolder<Block, GooSoilBlock> DUSKTIDE_SOIL =
-            BLOCKS.register("dusktide_soil", () -> new GooSoilBlock(4, Block.Properties.ofFullCopy(Blocks.FARMLAND)));
+            BLOCKS.register("dusktide_soil", () -> new GooSoilBlock(4));
     public static final DeferredHolder<Block, SampledStairsBlock> SAMPLED_STAIRS =
             BLOCKS.register("sampled_stairs", SampledStairsBlock::new);
 

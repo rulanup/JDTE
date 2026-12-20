@@ -1,29 +1,36 @@
 package com.jdte.common.blocks;
 
-import java.util.List;
+import com.direwolf20.justdirethings.common.blocks.soil.GooSoilBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.CropBlock;
-import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
-/** Tiered farmland that gives the crop above additional vanilla growth ticks. */
-public final class GooSoilBlock extends FarmBlock {
+/** Inherit JDT plant support and trample protection, but never run the drying tick. */
+public final class GooSoilBlock extends GooSoilBase {
+    public static final BooleanProperty AUTO_HARVEST = BooleanProperty.create("auto_harvest");
     private final int tier;
 
-    public GooSoilBlock(int tier, Properties properties) {
-        super(properties.randomTicks());
+    public GooSoilBlock(int tier) {
         this.tier = Math.clamp(tier, 1, 4);
-        registerDefaultState(defaultBlockState().setValue(MOISTURE, MAX_MOISTURE));
+        registerDefaultState(defaultBlockState().setValue(MOISTURE, MAX_MOISTURE).setValue(AUTO_HARVEST, true));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(AUTO_HARVEST);
     }
 
     public int tint() {
@@ -35,35 +42,44 @@ public final class GooSoilBlock extends FarmBlock {
         };
     }
 
-    private static boolean isCrop(BlockState plant) {
-        return plant.getBlock() instanceof CropBlock || plant.is(BlockTags.CROPS);
-    }
-
-    @Override
-    public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos pos, Direction face, BlockState plant) {
-        return face == Direction.UP && plant.getBlock() instanceof CropBlock ? TriState.TRUE : TriState.DEFAULT;
-    }
-
     @Override
     public boolean isFertile(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BlockPos cropPos = pos.above();
-        BlockState crop = level.getBlockState(cropPos);
-        if (!crop.isRandomlyTicking() || !isCrop(crop)) return;
-        var original = crop.getBlock();
-        for (int i = 0; i < tier; i++) {
-            crop.randomTick(level, cropPos, random);
-            crop = level.getBlockState(cropPos);
-            if (!crop.is(original) || !crop.isRandomlyTicking() || !level.getBlockState(pos).is(this)) break;
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !player.mayBuild()) return InteractionResult.PASS;
+        if (level instanceof ServerLevel server) {
+            var next = state.cycle(AUTO_HARVEST);
+            boolean enabled = next.getValue(AUTO_HARVEST);
+            level.setBlock(pos, next, UPDATE_CLIENTS);
+            if (enabled) server.scheduleTick(pos, this, 1);
+            player.displayClientMessage(Component.translatable(enabled ? "jdte.goo_soil.enabled" : "jdte.goo_soil.disabled"), true);
         }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("jdte.goo_soil.tooltip", tier));
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(MOISTURE) != MAX_MOISTURE)
+            level.setBlock(pos, state.setValue(MOISTURE, MAX_MOISTURE), UPDATE_CLIENTS);
+        GooSoilCropHelper.process(level, pos, 1 << tier, state.getValue(AUTO_HARVEST), random);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction face, BlockState neighbor, LevelAccessor level,
+                                     BlockPos pos, BlockPos neighborPos) {
+        // Harvest external growth after the neighbor update completes. Never mutate a crop inside updateShape.
+        if (face == Direction.UP && state.getValue(AUTO_HARVEST) && level instanceof ServerLevel server
+                && GooSoilCropHelper.ready(neighbor)) server.scheduleTick(pos, this, 1);
+        return super.updateShape(state, face, neighbor, level, pos, neighborPos);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.tick(state, level, pos, random);
+        if (state.getValue(AUTO_HARVEST) && level.getBlockState(pos).is(this))
+            GooSoilCropHelper.process(level, pos, 0, true, random);
     }
 }

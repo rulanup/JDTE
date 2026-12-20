@@ -136,6 +136,8 @@ class GelRuinsPlanTest {
                     if (i < size) {
                         assertEquals(roll >= 88 && i >= 8 ? "jdte:rockmarrow_soil" : id,
                                 BuiltInRegistries.BLOCK.getKey(floor.getBlock()).toString());
+                        assertFalse(floor.getOptionalValue(com.jdte.common.blocks.GooSoilBlock.AUTO_HARVEST).orElse(false),
+                                "Unclaimed JDTE soil must not spawn loose harvests");
                         assertTrue(p.state(pos[0],2,pos[1]).isAir(), "Obstructed crop");
                     }
                 }

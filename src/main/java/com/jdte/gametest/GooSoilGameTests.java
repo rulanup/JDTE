@@ -1,36 +1,103 @@
 package com.jdte.gametest;
 
 import com.jdte.JDTE;
+import com.jdte.common.blocks.GooSoilBlock;
 import com.jdte.setup.JDTEBlocks;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.*;
 import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(JDTE.MODID)
-@PrefixGameTestTemplate(false)
 public final class GooSoilGameTests {
-    @GameTest(template = "solar_empty")
-    public static void tieredSoilsSupportCrops(GameTestHelper helper) {
+    private static final BlockPos BASE = new BlockPos(2, 1, 2);
+    private static final BlockPos CROP = BASE.above();
+
+    @GameTestGenerator
+    public static Collection<TestFunction> tests() {
+        String fixture = System.getProperty("jdte.soilTestNamespace", JDTE.MODID) + ":solar_empty";
+        return List.of(
+                new TestFunction("soil", "soil.tiers", fixture, 100, 0, true, GooSoilGameTests::tiers),
+                new TestFunction("soil", "soil.harvest", fixture, 100, 0, true, GooSoilGameTests::harvest),
+                new TestFunction("soil", "soil.plants", fixture, 100, 0, true, GooSoilGameTests::plants));
+    }
+
+    private static void pulse(GameTestHelper helper) {
         var level = helper.getLevel();
-        var pos = new BlockPos(1, 1, 1);
-        var absolute = helper.absolutePos(pos);
-        helper.setBlock(pos.above(2), Blocks.GLOWSTONE);
+        helper.getBlockState(BASE).randomTick(level, helper.absolutePos(BASE), level.random);
+    }
+
+    private static void tiers(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        int stages = 2;
         for (var soil : List.of(JDTEBlocks.ROCKMARROW_SOIL, JDTEBlocks.EMBERCALYX_SOIL,
                 JDTEBlocks.STARPENDANT_SOIL, JDTEBlocks.DUSKTIDE_SOIL)) {
-            helper.setBlock(pos, soil.get());
-            var state = level.getBlockState(absolute);
+            helper.setBlock(BASE, soil.get());
+            var absolute = helper.absolutePos(BASE);
+            soil.get().fallOn(level, helper.getBlockState(BASE), absolute, player, 2);
+            helper.assertBlockPresent(soil.get(), BASE);
             helper.assertTrue(Blocks.WHEAT.defaultBlockState().canSurvive(level, absolute.above()), "Wheat should survive");
-            helper.setBlock(pos.above(), Blocks.WHEAT);
-            var random = net.minecraft.util.RandomSource.create(42);
-            for (int i=0; i<256; i++) state.randomTick(level, absolute, random);
-            helper.assertBlockPresent(soil.get(), pos);
-            helper.assertTrue(level.getBlockState(absolute.above()).getValue(net.minecraft.world.level.block.CropBlock.AGE) == 7,
-                    "Crop must reach maturity and stay mature");
+            helper.setBlock(CROP, Blocks.WHEAT);
+            pulse(helper);
+            helper.assertTrue(helper.getBlockState(CROP).getValue(CropBlock.AGE) == stages % 7,
+                    "Expected " + stages + " stages including replants");
+            helper.assertTrue(helper.getBlockState(BASE).getValue(FarmBlock.MOISTURE) == 7, "Must stay hydrated");
+            stages *= 2;
         }
+        helper.assertItemEntityCountIs(Items.WHEAT, CROP, 1, 3);
+        helper.succeed();
+    }
+
+    private static void harvest(GameTestHelper helper) {
+        helper.setBlock(BASE, JDTEBlocks.DUSKTIDE_SOIL.get());
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        helper.useBlock(BASE, player);
+        helper.assertTrue(!helper.getBlockState(BASE).getValue(GooSoilBlock.AUTO_HARVEST), "Switch off harvesting");
+        helper.setBlock(CROP, Blocks.BEETROOTS);
+        pulse(helper);
+        helper.assertTrue(helper.getBlockState(CROP).getValue(BeetrootBlock.AGE) == 3, "Keep ripe crops in manual mode");
+        helper.assertItemEntityNotPresent(Items.BEETROOT);
+        helper.useBlock(BASE, player);
+        pulse(helper);
+        helper.assertItemEntityCountIs(Items.BEETROOT, CROP, 1, 6);
+        helper.assertTrue(helper.getBlockState(CROP).getValue(BeetrootBlock.AGE) == 1, "Spend remaining growth");
+        helper.succeed();
+    }
+
+    private static void plants(GameTestHelper helper) {
+        helper.setBlock(BASE, JDTEBlocks.DUSKTIDE_SOIL.get());
+        for (var plant : List.of(Blocks.CACTUS, Blocks.SUGAR_CANE, Blocks.BAMBOO_SAPLING, Blocks.BAMBOO,
+                Blocks.NETHER_WART, Blocks.SWEET_BERRY_BUSH, Blocks.PUMPKIN_STEM)) {
+            helper.assertTrue(plant.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(CROP)), "Support " + plant);
+        }
+        for (var plant : List.of(Blocks.CACTUS, Blocks.SUGAR_CANE, Blocks.BAMBOO_SAPLING)) {
+            helper.setBlock(CROP, plant);
+            pulse(helper);
+            var base = plant == Blocks.BAMBOO_SAPLING ? Blocks.BAMBOO : plant;
+            helper.assertBlockPresent(base, CROP);
+            helper.assertBlockPresent(Blocks.AIR, CROP.above());
+            helper.assertItemEntityCountIs(base.asItem(), CROP, 2, 1);
+        }
+        helper.setBlock(CROP, Blocks.NETHER_WART);
+        pulse(helper);
+        helper.assertTrue(helper.getBlockState(CROP).getValue(NetherWartBlock.AGE) == 1, "Grow and replant wart");
+        helper.setBlock(CROP.east(), Blocks.PUMPKIN);
+        helper.setBlock(CROP.west(), Blocks.PUMPKIN);
+        helper.setBlock(CROP, Blocks.ATTACHED_PUMPKIN_STEM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+        pulse(helper);
+        helper.assertBlockPresent(Blocks.PUMPKIN_STEM, CROP);
+        helper.assertBlockPresent(Blocks.AIR, CROP.east());
+        helper.assertBlockPresent(Blocks.PUMPKIN, CROP.west());
+        helper.assertItemEntityCountIs(Items.PUMPKIN, CROP, 2, 1);
         helper.succeed();
     }
 }

@@ -291,8 +291,8 @@
   },
   "dusktide_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份晦潮凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 4 次，仍需满足作物的光照等条件。",
-    "en": "Craft four with one Dusktide Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 4 extra growth attempts. Light requirements still apply."
+    "zh": "用一份晦潮凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 16 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。",
+    "en": "Craft four with one Dusktide Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 16 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting."
   },
   "eclipsealloy_wrench": {
     "topic": "eclipsealloy-wrench",
@@ -316,8 +316,8 @@
   },
   "embercalyx_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份烬萼凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 2 次，仍需满足作物的光照等条件。",
-    "en": "Craft four with one Embercalyx Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 2 extra growth attempts. Light requirements still apply."
+    "zh": "用一份烬萼凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 4 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。",
+    "en": "Craft four with one Embercalyx Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 4 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting."
   },
   "ender_dragon_essence": {
     "topic": "boss-essences",
@@ -846,8 +846,8 @@
   },
   "rockmarrow_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份岩髓凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 1 次，仍需满足作物的光照等条件。",
-    "en": "Craft four with one Rockmarrow Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 1 extra growth attempt. Light requirements still apply."
+    "zh": "用一份岩髓凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 2 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。",
+    "en": "Craft four with one Rockmarrow Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 2 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting."
   },
   "rockvein_iron_block": {
     "topic": "rockmarrow-goo",
@@ -926,8 +926,8 @@
   },
   "starpendant_soil": {
     "topic": "rockmarrow-goo",
-    "zh": "用一份垂星凝胶和四块泥土合成四块。无需灌溉，直接播种。土壤每次随机刻为上方作物额外尝试生长 3 次，仍需满足作物的光照等条件。",
-    "en": "Craft four with one Starpendant Goo and four dirt. Plant directly without irrigation. Each soil random tick gives the crop above 3 extra growth attempts. Light requirements still apply."
+    "zh": "用一份垂星凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 8 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。",
+    "en": "Craft four with one Starpendant Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 8 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting."
   },
   "starprism_block": {
     "topic": "rockmarrow-goo",

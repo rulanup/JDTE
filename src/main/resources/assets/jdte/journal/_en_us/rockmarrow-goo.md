@@ -73,11 +73,17 @@ Craft nine matching ingots into a block. Place the block in a crafting grid to r
 
 ## Goo soil
 
-Craft one goo and four dirt into four blocks of soil. Sow directly without irrigation. Each random tick on the soil gives the crop above extra growth attempts. Crops still need sufficient light.
+Craft one goo and four dirt into four matching soil blocks. All tiers stay hydrated without water and withstand trampling.
 
-| Goo | Extra attempts |
+| Goo | Stages per soil random tick |
 |---|---|
-| Rockmarrow | 1 |
-| Embercalyx | 2 |
-| Starpendant | 3 |
-| Dusktide | 4 |
+| Rockmarrow | 2 |
+| Embercalyx | 4 |
+| Starpendant | 8 |
+| Dusktide | 16 |
+
+Each soil random tick advances ordinary crops by the listed stages. Wheat takes seven stages to mature. Starting with a fresh seed, Dusktide can harvest twice and advance the next planting to stage two in one pulse.
+
+Placed soil automatically harvests and reserves a seed from the drops for replanting. Sneak and right-click the side with an empty hand to toggle harvesting on that block. With harvesting off, mature crops stay in place. Newly generated JDTE soils in ruin plots start in this mode.
+
+Nether wart and sweet berries also advance by age. Cane, cactus and bamboo keep their bottom section. Leave space beside melon and pumpkin stems for fruit. Only the attached fruit is picked. Special plants follow their own growth rules.
