@@ -56,8 +56,10 @@ public final class JournalScreen extends Screen {
         var mc = Minecraft.getInstance();
         var page = JournalLibrary.get().byItem.get(item);
         var screen = new JournalScreen();
-        mc.pushGuiLayer(screen);
-        if (page != null) screen.read(page, 0);
+        // Only setScreen releases the in-world mouse grab and held movement keys.
+        if (mc.screen == null) mc.setScreen(screen);
+        else mc.pushGuiLayer(screen); // Preserve the container underneath a tooltip lookup.
+        if (mc.screen == screen && page != null) screen.read(page, 0);
     }
 
     private String key(int n) { return JournalData.key(article.id(), n); }

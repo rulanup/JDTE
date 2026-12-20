@@ -70,25 +70,6 @@ public final class JournalEvents {
         JournalScreen.lookup(BuiltInRegistries.ITEM.getKey(target).toString());
     }
 
-    public static void slots(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground event) {
-        var mc = Minecraft.getInstance();
-        if (JDTEKeyMappings.JOURNAL.isUnbound() || !carrying(mc)) return;
-        var screen = event.getContainerScreen();
-        var g = event.getGuiGraphics();
-        g.pose().pushPose();
-        g.pose().translate(0,0,320);
-        // Foreground coordinates are relative to the menu. Draw a small bookmark, clear of stack counts.
-        for (var slot : screen.getMenu().slots) {
-            if (!slot.isActive() || slot.x < 0 || slot.y < 0 || slot.x > screen.getXSize() || slot.y > screen.getYSize()
-                    || !documented(slot.getItem())) continue;
-            int x = slot.x + 12, y = slot.y;
-            g.fill(x-1,y-1,x+5,y+5,0xff173d48);
-            g.fill(x,y,x+4,y+4,0xffffcf65);
-            g.fill(x+1,y+3,x+3,y+5,0xff173d48);
-        }
-        g.pose().popPose();
-    }
-
     public static void hud(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (mc.screen != null || mc.options.hideGui || mc.player == null || mc.player.isSpectator()
@@ -105,8 +86,11 @@ public final class JournalEvents {
         pose.translate(g.guiWidth()/2f + 10, g.guiHeight()/2f + 8, 0);
         pose.scale(.72f,.72f,1);
         g.renderItem(mc.player.getMainHandItem(),0,0);
-        var key = mc.player.isShiftKeyDown() ? mc.options.keyUse : mc.options.keyShift;
-        g.drawString(mc.font, key.getTranslatedKeyMessage(), 18, 4, 0xfff7ebc9);
+        var hint = Component.translatable("jdte.journal.sneak_lookup",
+                mc.options.keyShift.getTranslatedKeyMessage(), mc.options.keyUse.getTranslatedKeyMessage(),
+                item.getDescription());
+        int available = (int) ((g.guiWidth() / 2f - 14) / .72f) - 18;
+        g.drawWordWrap(mc.font, hint, 18, 4, available, 0xfff7ebc9);
         pose.popPose();
     }
 
