@@ -10,7 +10,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -26,6 +28,8 @@ public final class GooSoilGameTests {
         return List.of(
                 new TestFunction("soil", "soil.tiers", fixture, 100, 0, true, GooSoilGameTests::tiers),
                 new TestFunction("soil", "soil.harvest", fixture, 100, 0, true, GooSoilGameTests::harvest),
+                new TestFunction("soil", "soil.field", fixture, 100, 0, true, GooSoilGameTests::field),
+                new TestFunction("soil", "soil.overflow", fixture, 100, 0, true, GooSoilGameTests::overflow),
                 new TestFunction("soil", "soil.plants", fixture, 100, 0, true, GooSoilGameTests::plants));
     }
 
@@ -98,6 +102,56 @@ public final class GooSoilGameTests {
         helper.assertBlockPresent(Blocks.AIR, CROP.east());
         helper.assertBlockPresent(Blocks.PUMPKIN, CROP.west());
         helper.assertItemEntityCountIs(Items.PUMPKIN, CROP, 2, 1);
+        helper.succeed();
+    }
+
+    private static void field(GameTestHelper helper) {
+        helper.setBlock(BASE, JDTEBlocks.DUSKTIDE_SOIL.get());
+        helper.setBlock(CROP, Blocks.WHEAT);
+        var bridge = BASE.east();
+        var corner = BASE.east(2);
+        var end = corner.south();
+        helper.setBlock(bridge, JDTEBlocks.ROCKMARROW_SOIL.get());
+        helper.setBlock(corner, JDTEBlocks.EMBERCALYX_SOIL.get());
+        helper.setBlock(end, JDTEBlocks.STARPENDANT_SOIL.get());
+        // Populate the negative cache before attaching a barrel to the far end.
+        pulse(helper);
+        helper.assertItemEntityCountIs(Items.WHEAT, CROP, 1, 2);
+        helper.setBlock(end.below(), Blocks.BARREL);
+        Container barrel = helper.getBlockEntity(end.below());
+        pulse(helper);
+        helper.assertTrue(barrel.countItem(Items.WHEAT) == 2, "Mixed tiers share a distant bottom output");
+        helper.setBlock(bridge, Blocks.AIR);
+        helper.setBlock(bridge.south(), JDTEBlocks.ROCKMARROW_SOIL.get());
+        pulse(helper);
+        helper.assertTrue(barrel.countItem(Items.WHEAT) == 2, "Diagonal plots must not share outputs");
+        helper.assertItemEntityCountIs(Items.WHEAT, CROP, 1, 4);
+        helper.setBlock(bridge, JDTEBlocks.ROCKMARROW_SOIL.get());
+        pulse(helper);
+        helper.assertTrue(barrel.countItem(Items.WHEAT) == 5, "Reconnect both cached fields");
+        helper.setBlock(end.below(), Blocks.AIR);
+        helper.setBlock(end.below(), Blocks.BARREL);
+        Container replacement = helper.getBlockEntity(end.below());
+        pulse(helper);
+        helper.assertTrue(replacement.countItem(Items.WHEAT) == 2, "Never reuse a removed container");
+        helper.succeed();
+    }
+
+    private static void overflow(GameTestHelper helper) {
+        helper.setBlock(BASE, JDTEBlocks.DUSKTIDE_SOIL.get());
+        helper.setBlock(CROP, Blocks.WHEAT);
+        helper.setBlock(BASE.below(), Blocks.BARREL);
+        Container full = helper.getBlockEntity(BASE.below());
+        for (int i = 0; i < full.getContainerSize(); i++) full.setItem(i, new ItemStack(Items.STONE, 64));
+        full.setItem(0, new ItemStack(Items.WHEAT, 63));
+        pulse(helper);
+        helper.assertTrue(full.countItem(Items.WHEAT) == 64, "Fill last slot");
+        helper.assertItemEntityCountIs(Items.WHEAT, CROP, 1, 1);
+        helper.setBlock(BASE.west(), Blocks.CHEST);
+        Container chest = helper.getBlockEntity(BASE.west());
+        pulse(helper);
+        helper.assertTrue(chest.countItem(Items.WHEAT) == 2, "Overflow to another adjacent inventory");
+        helper.assertItemEntityCountIs(Items.WHEAT, CROP, 1, 1);
         helper.succeed();
     }
 }

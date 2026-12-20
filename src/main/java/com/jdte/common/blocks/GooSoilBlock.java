@@ -1,6 +1,8 @@
 package com.jdte.common.blocks;
 
 import com.direwolf20.justdirethings.common.blocks.soil.GooSoilBase;
+import com.jdte.common.manager.GooSoilManager;
+import com.jdte.setup.JDTEAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -68,8 +70,26 @@ public final class GooSoilBlock extends GooSoilBase {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!(old.getBlock() instanceof GooSoilBlock) && level instanceof ServerLevel server
+                && server.hasData(JDTEAttachments.SOIL_FIELDS)) GooSoilManager.get(server).soilChanged(pos);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!(next.getBlock() instanceof GooSoilBlock) && level instanceof ServerLevel server
+                && server.hasData(JDTEAttachments.SOIL_FIELDS)) GooSoilManager.get(server).soilChanged(pos);
+        super.onRemove(state, level, pos, next, moved);
+    }
+
+    @Override
     protected BlockState updateShape(BlockState state, Direction face, BlockState neighbor, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
+        if (level instanceof ServerLevel server && (face != Direction.UP || neighbor.hasBlockEntity() || neighbor.isAir())
+                && server.hasData(JDTEAttachments.SOIL_FIELDS)) {
+            GooSoilManager.get(server).neighborChanged(server, pos, neighborPos, face, neighbor);
+        }
         // Harvest external growth after the neighbor update completes. Never mutate a crop inside updateShape.
         if (face == Direction.UP && state.getValue(AUTO_HARVEST) && level instanceof ServerLevel server
                 && GooSoilCropHelper.ready(neighbor)) server.scheduleTick(pos, this, 1);
@@ -79,7 +99,9 @@ public final class GooSoilBlock extends GooSoilBase {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
-        if (state.getValue(AUTO_HARVEST) && level.getBlockState(pos).is(this))
-            GooSoilCropHelper.process(level, pos, 0, true, random);
+        if (!level.getBlockState(pos).is(this)) return;
+        boolean resume = level.hasData(JDTEAttachments.SOIL_FIELDS) && GooSoilManager.get(level).takeGrowth(pos);
+        if (state.getValue(AUTO_HARVEST))
+            GooSoilCropHelper.process(level, pos, resume ? 1 << tier : 0, true, random);
     }
 }

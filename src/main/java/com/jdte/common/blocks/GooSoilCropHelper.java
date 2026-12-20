@@ -1,9 +1,9 @@
 package com.jdte.common.blocks;
 
+import com.jdte.common.manager.GooSoilManager;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -39,16 +39,27 @@ final class GooSoilCropHelper {
         BlockPos pos = soil.above();
         BlockState plant = level.getBlockState(pos);
         if (plant.isAir() || plant.hasBlockEntity()) return;
-        auto &= level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) && !level.restoringBlockSnapshots;
+        boolean stalk = plant.getBlock() instanceof SugarCaneBlock || plant.getBlock() instanceof CactusBlock
+                || plant.is(Blocks.BAMBOO) || plant.is(Blocks.BAMBOO_SAPLING);
+        if (stages == 0 && !stalk && !ready(plant)) return;
+        boolean stem = plant.getBlock() instanceof StemBlock || plant.getBlock() instanceof AttachedStemBlock;
+        boolean crop = plant.getBlock() instanceof CropBlock || ageProperty(plant) != null;
+        if (!stalk && !stem && !crop && !plant.is(BlockTags.CROPS)) return;
+        auto = auto && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) && !level.restoringBlockSnapshots;
+        if (auto && (stalk || stem || crop) && !GooSoilManager.get(level).prepare(level, soil)) {
+            // Keep crops in the world until we can route the entire harvest, including carry-over growth.
+            if (stages > 0) GooSoilManager.get(level).deferGrowth(soil);
+            level.scheduleTick(soil, level.getBlockState(soil).getBlock(), 1);
+            return;
+        }
         var drops = new ArrayList<ItemStack>();
-        if (plant.getBlock() instanceof StemBlock || plant.getBlock() instanceof AttachedStemBlock) {
+        if (stem) {
             stem(level, pos, plant, stages, auto, random, drops);
-        } else if (plant.getBlock() instanceof SugarCaneBlock || plant.getBlock() instanceof CactusBlock
-                || plant.is(Blocks.BAMBOO) || plant.is(Blocks.BAMBOO_SAPLING)) {
+        } else if (stalk) {
             stalk(level, pos, plant, stages, auto, random, drops);
-        } else if (plant.getBlock() instanceof CropBlock || ageProperty(plant) != null) {
+        } else if (crop) {
             crop(level, pos, plant, stages, auto, drops);
-        } else if (plant.is(BlockTags.CROPS)) {
+        } else {
             // Keep custom growth logic for crops that do not expose a simple age.
             for (int i = 0; i < stages && plant.isRandomlyTicking(); i++) {
                 plant.randomTick(level, pos, random);
@@ -57,7 +68,10 @@ final class GooSoilCropHelper {
                 plant = next;
             }
         }
-        for (var stack : drops) Block.popResource(level, pos, stack);
+        if (drops.isEmpty()) return;
+        GooSoilManager.get(level).insert(soil, drops);
+        BlockPos output = plant.getBlock() instanceof CactusBlock ? pos.above() : pos;
+        for (var stack : drops) if (!stack.isEmpty()) Block.popResource(level, output, stack);
     }
 
     private static void crop(ServerLevel level, BlockPos pos, BlockState plant, int stages,
@@ -131,7 +145,8 @@ final class GooSoilCropHelper {
         if (auto) {
             // Cut from the top so unsupported sections never drop a second time.
             while (!top.equals(root)) {
-                if (!cut(level, top, level.getBlockState(top), drops)) return;
+                var segment = level.getBlockState(top);
+                if (!segment.is(type) || !cut(level, top, segment, drops)) return;
                 top = top.below();
             }
         }

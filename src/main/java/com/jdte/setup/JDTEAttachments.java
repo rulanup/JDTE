@@ -23,6 +23,8 @@ public class JDTEAttachments {
 
     public static final Supplier<AttachmentType<com.jdte.common.fluid.GooChunkData>> GOO_FLOWS = ATTACHMENT_TYPES.register(
             "goo_flows", () -> AttachmentType.serializable(com.jdte.common.fluid.GooChunkData::new).build());
+    public static final Supplier<AttachmentType<com.jdte.common.manager.GooSoilManager>> SOIL_FIELDS = ATTACHMENT_TYPES.register(
+            "soil_fields", () -> AttachmentType.builder(com.jdte.common.manager.GooSoilManager::new).build());
     public static final Supplier<AttachmentType<com.jdte.common.manager.GooFlowManager>> GOO_RUNTIME = ATTACHMENT_TYPES.register(
             "goo_runtime", () -> AttachmentType.builder(com.jdte.common.manager.GooFlowManager::new).build());
 

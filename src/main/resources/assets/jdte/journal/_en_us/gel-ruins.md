@@ -49,7 +49,7 @@ Six mineral and two biological mother rocks retain their real growth behavior. C
 
 Four 4×4 beds are separated by service aisles. Complete farms contain 64 crops and partial farms contain 16. Unplanted bays hold abandoned nursery racks. Complete / partial / absent chances are 55% / 30% / 15% in the Overworld, 25% / 35% / 40% in the Nether, and 35% / 35% / 30% in the End.
 
-Beds select from four JDT Goo Soils and four JDTE soils. High-tier selections provide at most eight high-tier soil blocks, with basic soil filling the rest. Crops retain their existing growth rules.
+Beds select from four JDT Goo Soils and four JDTE soils. High-tier selections provide at most eight high-tier soil blocks, with basic soil filling the rest. Newly generated JDTE soils start with automatic harvesting off. Sneak and right-click the soil with an empty hand to enable it. See [Goo soil](rockmarrow-goo.md).
 
 ## Performance and customization
 

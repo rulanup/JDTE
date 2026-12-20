@@ -87,3 +87,11 @@ Each soil random tick advances ordinary crops by the listed stages. Wheat takes 
 Placed soil automatically harvests and reserves a seed from the drops for replanting. Sneak and right-click the side with an empty hand to toggle harvesting on that block. With harvesting off, mature crops stay in place. Newly generated JDTE soils in ruin plots start in this mode.
 
 Nether wart and sweet berries also advance by age. Cane, cactus and bamboo keep their bottom section. Leave space beside melon and pumpkin stems for fruit. Only the attached fruit is picked. Special plants follow their own growth rules.
+
+## Shared storage
+
+Put a chest, barrel or another inventory beside or directly below any soil block. Its input face must point toward the soil. A single container can serve the entire field without binding or a hopper under each crop.
+
+Mix all four JDTE tiers freely. Connected faces carry produce around corners and through branches, even across blocks with harvesting off. Diagonals, vanilla farmland and JDT soil do not bridge fields. Across chunk boundaries, the entire route must stay loaded.
+
+If an inventory fills up or rejects an item, the field tries the other inventories. Anything left drops at the harvest site.
