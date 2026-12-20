@@ -121,7 +121,7 @@ The Productive Bees JEI bridge uses its public `AdvancedBeehiveRecipe` and Produ
 | Just Dire Things | `1.5.7` | Base machines, interfaces, config, and Time Fluid |
 | Applied Energistics 2 | `19.2.17+` | Optional main-mod integrations; required by the matching JDTE-AE full-grid addon |
 | ExtendedAE | CurseForge `8025439` | Development verification runtime only; never a published JDTE or JDTE-AE hard dependency |
-| GuideME | `21.1.16` | In-game documentation |
+| GuideME | `21.1.16` | Development runtime dependency of AE2 and its addons |
 | JEI | `19.27.0.340 API / 19.76.1.484 runtime` | Recipe categories, catalysts, information pages, and GUI click areas |
 | Apothic Spawners | CurseForge `7492121` | Optional spawner cycle and XP compatibility |
 | Draconic Evolution | CurseForge `7584459` | Optional Chaos Guardian, dragon loot, and Stabilized Spawner crushing compatibility |
@@ -165,8 +165,7 @@ src/main/
 `-- resources/
     |-- assets/jdte/
     |   |-- blockstates/
-    |   |-- guideme_guides/
-    |   |-- guides/jdte/guide/
+    |   |-- journal/
     |   |-- lang/
     |   |-- models/
     |   |-- textures/
@@ -406,13 +405,13 @@ Mixin conventions:
 
 ## Resources
 
-New items usually require an item model, texture, recipe, English and Chinese translations, and a GuideME entry. New blocks additionally require blockstate, block model, block texture, block loot table, and BlockItem model resources.
+New items usually require an item model, texture, recipe, English and Chinese translations, and an Engineering Journal entry. New blocks additionally require blockstate, block model, block texture, block loot table, and BlockItem model resources.
 
-GuideME locations:
+Engineering Journal resources
 
-- Guide definition: `src/main/resources/assets/jdte/guideme_guides/guide.json`
-- Pages: `src/main/resources/assets/jdte/guides/jdte/guide/`
-- English translations: `src/main/resources/assets/jdte/guides/jdte/guide/_en_us/`
+- Article order and item pages are defined in `journal/chapters.json` and `journal/items.json`.
+- Pages: `src/main/resources/assets/jdte/journal/`
+- English translations: `src/main/resources/assets/jdte/journal/_en_us/`
 - Current feature pages include `advanced-potion-brewer.md`, `loot-fabricator.md`, and `eclipsealloy-wrench.md` in addition to the machine, upgrade, essence, and automation pages.
 
 Greenhouse data recipes live under `data/jdte/recipe/greenhouse/`. Each recipe declares a reusable `seed` ingredient, an `outputs` list for JEI and explicit harvest results, `display_block`, `growth_work`, and the unreduced base `time_fluid` cost. Optional `harvest_block` selects the mature state used for loot simulation. Set `use_loot_table` to `true` to harvest that state through its real loot table, or to `false` to use `outputs` directly. Runtime applies the configured 100x fluid divisor and the input stack-density multiplier.
@@ -431,7 +430,7 @@ Factory Packer v2 records use block-state NBT, mod-aware block entity move data,
 4. Implement the behavior in `UpgradeHelper`, the relevant mixin, or the block entity.
 5. Add it to `JDTEItems.upgrades()` when it belongs in the creative tab.
 6. Add model, texture, recipe, translations, and tooltip.
-7. Update GuideME, README, changelog, and developer documentation.
+7. Update the Engineering Journal, README, changelog, and developer documentation.
 8. Run `./gradlew compileJava`.
 
 ### Adding a Machine
@@ -440,7 +439,7 @@ Factory Packer v2 records use block-state NBT, mod-aware block entity move data,
 2. Register it in `JDTEBlocks`, `JDTEItems`, `JDTEBlockEntities`, and `JDTEMenus`.
 3. Add it to `JDTECreativeTabs` and register the screen in `JDTEClientSetup`.
 4. Register all energy, fluid, and item capabilities in `JDTE.registerCapabilities()`.
-5. Add blockstate, models, textures, translations, loot table, recipe, and GuideME page.
+5. Add blockstate, models, textures, translations, loot table, recipe, and an Engineering Journal page.
 6. Implement `ExtendedUpgradeMachine` for eight-slot machines and update `ExtendedUpgradeItem.UPGRADE_MAP` when conversion is supported.
 7. Define auto-I/O item/fluid semantics and test all six absolute directions when supported.
 8. Update `JDTEJeiPlugin`, recipe categories, catalysts, and progress-arrow click areas when recipes are displayed. Dynamic recipes need stable IDs.

@@ -6,7 +6,7 @@ Current version: `0.6.6.0`
 
 ## Goo production (development build)
 
-Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/parasitic-goo.md)
+Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/journal/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/journal/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/journal/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/journal/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/journal/_en_us/parasitic-goo.md)
 
 Added [Gel Engineering Ruins](src/main/resources/assets/jdte/journal/_en_us/gel-ruins.md) across all three dimensions, with manual goo experiments, real mother rocks, randomized farms and hidden chests. Each hidden chest rolls an exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation uses chunk-sized pieces without a persistent structure controller.
 
@@ -60,7 +60,7 @@ See the [detailed release notes and installation guidance](docs/releases/0.6.5.1
 - Fixed upgrade loss during Advanced Machine Settings Copier pastes: reuse installed cards, draw missing cards from inventory/storage cases and return surplus cards to the player.
 - Clamped common fluid bars after capacity reductions to keep over-capacity contents inside the GUI.
 - Run conversion before AE export and retain incomplete crafting ingredients for later harvests.
-- Added [Crafting Patterns and Advanced Essence Conversion](src/main/resources/assets/jdte/guides/jdte/guide/_en_us/crafting-patterns.md): a server-validated 3×3 ghost recipe editor, anvil binding, one/three patterns per normal/advanced card, and Jade/tooltips.
+- Added [Crafting Patterns and Advanced Essence Conversion](src/main/resources/assets/jdte/journal/_en_us/crafting-patterns.md): a server-validated 3×3 ghost recipe editor, anvil binding, one/three patterns per normal/advanced card, and Jade/tooltips.
 
 See the [detailed release notes and installation guidance](docs/releases/0.6.5.0.md).
 

@@ -6,6 +6,7 @@ import unittest
 from validate_docs import (
     GUIDE_DIR,
     ITEMS_JAVA,
+    article_item_ids,
     mismatched_localized_item_ids,
     registered_items_from_source,
     undocumented_registered_items,
@@ -13,6 +14,21 @@ from validate_docs import (
 
 
 class RegisteredItemsTest(unittest.TestCase):
+    def test_journal_mappings_ignore_body_lists_and_handle_quoted_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "machine.md"
+            page.write_bytes(
+                b'---\r\nitem_ids:\r\n  - "jdte:machine"\r\n---\r\n- jdte:example\r\n'
+            )
+            self.assertEqual(["jdte:machine"], article_item_ids(page))
+
+    def test_journal_requires_closed_front_matter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "machine.md"
+            page.write_text("---\nitem_ids:\n  - jdte:machine\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "machine.md"):
+                article_item_ids(page)
+
     def test_parses_direct_and_block_item_registrations(self):
         source = """
         public static final DeferredHolder<Item, Item> DIRECT =

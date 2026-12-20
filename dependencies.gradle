@@ -3,10 +3,6 @@ dependencies {
     // Core dependencies
     // ========================================
 
-    // GuideME - game guide framework
-    compileOnly "org.appliedenergistics:guideme:${guideme_version}:api"
-    localRuntime "org.appliedenergistics:guideme:${guideme_version}"
-
     // Just Dire Things - via CurseMaven
     compileOnly "curse.maven:just-dire-things-1002348:7463040"
     testCompileOnly "curse.maven:just-dire-things-1002348:7463040"
@@ -72,7 +68,6 @@ dependencies {
     localRuntime "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
     localRuntime "curse.maven:ftb-ultimine-forge-386134:8231400"
     localRuntime "curse.maven:appleskin-248787:7854442"
-    localRuntime "curse.maven:patchouli-306770:7730942"
     localRuntime "curse.maven:titanium-287342:7951516"
     localRuntime "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
 
@@ -128,6 +123,8 @@ dependencies {
     localRuntime "curse.maven:projecte-226410:6611984"
 
     // AE2 ecosystem (from WCWT)
+    // AE2, Applied Flux and ExtendedAE require GuideME in development runs.
+    localRuntime "org.appliedenergistics:guideme:${guideme_version}"
     localRuntime "org.appliedenergistics:appliedenergistics2:${ae2_version}"
     localRuntime "de.mari_023:ae2wtlib:${ae2wtlib_version}"
     localRuntime "curse.maven:advancedae-1084104:${advancedae_file}"

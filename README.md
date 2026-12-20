@@ -8,7 +8,7 @@ JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/
 
 ## 凝胶生产线（开发版）
 
-四档矿化凝胶把 JDT 材料块催化成矿簇。挖掘矿簇得到粗矿，再烧炼成锭，用于基础、高级、扩展和终极设备。地貌凝胶将所在区块转换为取样群系，生命凝胶将生物转化为生长战利品荚囊的母岩，纹铸凝胶为已有方块换上样本材质。寄生凝胶可让相接的同类机器一起提速。[矿化凝胶](src/main/resources/assets/jdte/guides/jdte/guide/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/guides/jdte/guide/terrain-goo.md) · [生命凝胶](src/main/resources/assets/jdte/guides/jdte/guide/bio-mother-rock.md) · [纹铸凝胶](src/main/resources/assets/jdte/guides/jdte/guide/pattern-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/guides/jdte/guide/parasitic-goo.md)
+四档矿化凝胶把 JDT 材料块催化成矿簇。挖掘矿簇得到粗矿，再烧炼成锭，用于基础、高级、扩展和终极设备。地貌凝胶将所在区块转换为取样群系，生命凝胶将生物转化为生长战利品荚囊的母岩，纹铸凝胶为已有方块换上样本材质。寄生凝胶可让相接的同类机器一起提速。[矿化凝胶](src/main/resources/assets/jdte/journal/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/journal/terrain-goo.md) · [生命凝胶](src/main/resources/assets/jdte/journal/bio-mother-rock.md) · [纹铸凝胶](src/main/resources/assets/jdte/journal/pattern-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/journal/parasitic-goo.md)
 
 新增[凝胶工程遗城](src/main/resources/assets/jdte/journal/gel-ruins.md)，三维度独立生成，含凝胶交互试验、真实母岩、概率农田和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元，其余为普通珍贵物资。采用区块分段生成，无常驻结构控制器。
 
@@ -62,7 +62,7 @@ JDT Extras (`jdte`) 是 [Just Dire Things](https://www.curseforge.com/minecraft/
 - 修复高级配置复制器覆盖配置时丢失升级：复用已有匹配升级，从背包和升级存储器补齐缺卡，多余升级退还玩家。
 - 修复容量升级减少后，流体条溢出机器 GUI 的问题。
 - 转化先于 AE 输出执行，不足一份配方的原料保留在机器内继续积累。
-- 新增[合成样板与高级精华转化升级](src/main/resources/assets/jdte/guides/jdte/guide/crafting-patterns.md)：3×3 样品配方编辑、服务端有效性校验、铁砧绑定，普通版 1 个样板、高级版 3 个，配套 Jade 和物品提示。
+- 新增[合成样板与高级精华转化升级](src/main/resources/assets/jdte/journal/crafting-patterns.md)：3×3 样品配方编辑、服务端有效性校验、铁砧绑定，普通版 1 个样板、高级版 3 个，配套 Jade 和物品提示。
 
 完整说明：[0.6.5.0 Release Notes](docs/releases/0.6.5.0.md)。
 

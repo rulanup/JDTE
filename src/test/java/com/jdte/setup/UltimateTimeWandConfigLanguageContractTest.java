@@ -1,7 +1,5 @@
 package com.jdte.setup;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jdte.common.items.UltimateTimeWandData;
@@ -116,11 +114,11 @@ class UltimateTimeWandConfigLanguageContractTest {
     }
 
     @Test
-    void guideMeAndPatchouliResourcesDescribeAndRegisterUltimateTimeWand() throws IOException {
-        assertGuideContract("ultimate-time-wand.md");
-        assertGuideContract("_en_us/ultimate-time-wand.md");
-        assertPatchouliContract("zh_cn");
-        assertPatchouliContract("en_us");
+    void journalDescribesAndIndexesUltimateTimeWand() throws IOException {
+        assertJournalContract("ultimate-time-wand.md");
+        assertJournalContract("_en_us/ultimate-time-wand.md");
+        JsonObject entries = readJson(sourcePath("src/main/resources/assets/jdte/journal/items.json"));
+        assertEquals("ultimate-time-wand", entries.getAsJsonObject("ultimate_time_wand").get("topic").getAsString());
     }
 
     @Test
@@ -162,37 +160,15 @@ class UltimateTimeWandConfigLanguageContractTest {
         assertFalse(normalized.contains("justdynathings"), "Just Dynathings references are forbidden");
     }
 
-    private static void assertGuideContract(String relativeGuidePath) throws IOException {
+    private static void assertJournalContract(String relativeGuidePath) throws IOException {
         Path guide = sourcePath("src/main/resources/assets/jdte/journal/" + relativeGuidePath);
-        assertTrue(Files.isRegularFile(guide), "Missing GuideME page: " + guide);
+        assertTrue(Files.isRegularFile(guide), "Missing Journal page: " + guide);
         String content = Files.readString(guide);
-        for (String requiredValue : List.of(ITEM_ID, "800000", "10000000", "1024×")) {
+        for (String requiredValue : List.of("icon: \"" + ITEM_ID + "\"", "- " + ITEM_ID,
+                "<RecipeFor id=\"" + RECIPE_ID + "\" />", "800000", "10000000", "1024×")) {
             assertTrue(content.contains(requiredValue),
-                    () -> "GuideME page " + guide + " is missing: " + requiredValue);
+                    () -> "Journal page " + guide + " is missing: " + requiredValue);
         }
-    }
-
-    private static void assertPatchouliContract(String locale) throws IOException {
-        Path entry = sourcePath("src/main/resources/assets/justdirethings/patchouli_books/justdirethingsbook/"
-                + locale + "/entries/jdte/ultimate-time-wand.json");
-        assertTrue(Files.isRegularFile(entry), "Missing Patchouli entry: " + entry);
-        JsonObject patchouli = readJson(entry);
-        assertEquals("justdirethings:upgrades_tools", patchouli.get("category").getAsString());
-        assertEquals(ITEM_ID, patchouli.get("icon").getAsString());
-        assertTrue(patchouli.getAsJsonObject("extra_recipe_mappings").has(ITEM_ID),
-                "Patchouli recipe mappings must include the Ultimate Time Wand");
-
-        boolean hasRecipePage = false;
-        for (JsonElement page : patchouli.getAsJsonArray("pages")) {
-            JsonObject pageObject = page.getAsJsonObject();
-            if ("patchouli:crafting".equals(pageObject.get("type").getAsString())
-                    && pageObject.has("recipe")
-                    && RECIPE_ID.equals(pageObject.get("recipe").getAsString())) {
-                hasRecipePage = true;
-                break;
-            }
-        }
-        assertTrue(hasRecipePage, "Patchouli entry must include the Ultimate Time Wand recipe page");
     }
 
     private static JsonObject readJson(Path path) throws IOException {

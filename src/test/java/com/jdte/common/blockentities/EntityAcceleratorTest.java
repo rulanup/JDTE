@@ -86,11 +86,9 @@ class EntityAcceleratorTest {
             assertTrue(lang.has("block.jdte.extended_entity_accelerator"), "Missing extended translation in " + locale);
         }
 
-        // 7. Guide & Patchouli Entries
+        // 7. Bilingual journal entries
         assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/journal/entity-accelerator.md")));
         assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/journal/_en_us/entity-accelerator.md")));
-        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/patchouli_books/jdte_guide/en_us/entries/entity-accelerator.json")));
-        assertTrue(Files.isRegularFile(source("src/main/resources/assets/jdte/patchouli_books/jdte_guide/zh_cn/entries/entity-accelerator.json")));
     }
 
     @Test

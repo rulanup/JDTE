@@ -258,11 +258,6 @@ tasks.named('test', Test).configure {
 }
 
 tasks.named("processResources", ProcessResources).configure {
-    // Compatibility export only. The native reader consumes assets/jdte/journal directly.
-    from('src/main/resources/assets/jdte/journal') {
-        include '**/*.md'
-        into 'assets/jdte/guides/jdte/guide'
-    }
     var replaceProperties = [
             minecraft_version: minecraft_version,
             minecraft_version_range: minecraft_version_range,
@@ -301,10 +296,10 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.register('validateDocs', Exec) {
     group = 'verification'
-    description = 'Validate lang keys, block registrations, and GuideME pages are consistent.'
+    description = 'Validate lang keys, block registrations, and Engineering Journal pages are consistent.'
     workingDir = rootDir
     if (System.getProperty('os.name').toLowerCase().contains('windows')) {
-        commandLine 'py', '-3', 'scripts/validate_docs.py'
+        commandLine 'python', '-X', 'utf8', 'scripts/validate_docs.py'
     } else {
         commandLine 'python3', 'scripts/validate_docs.py'
     }
