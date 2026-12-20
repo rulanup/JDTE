@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "frame": "justdirethings:block/blazegold_block",
-    "base_side": "minecraft:block/smooth_basalt",
-    "base_top": "minecraft:block/smooth_basalt",
-    "glass": "minecraft:block/glass",
-    "particle": "justdirethings:block/blazegold_block"
+    "frame": "jdte:block/bio_factory_frame",
+    "base_side": "jdte:block/bio_factory_base",
+    "base_top": "jdte:block/bio_factory_base",
+    "glass": "jdte:block/bio_factory_glass",
+    "particle": "jdte:block/bio_factory_frame"
   }
 }
