@@ -3,7 +3,8 @@
   "render_type": "minecraft:translucent",
   "textures": {
     "frame": "jdte:block/bio_factory_frame",
-    "base": "jdte:block/bio_factory_base",
+    "base_side": "jdte:block/bio_factory_base_side",
+    "base_top": "jdte:block/bio_factory_base_top",
     "glass": "jdte:block/bio_factory_glass",
     "particle": "jdte:block/bio_factory_frame"
   },
@@ -21,23 +22,23 @@
       ],
       "faces": {
         "down": {
-          "texture": "#base",
+          "texture": "#base_side",
           "cullface": "down"
         },
         "up": {
-          "texture": "#base"
+          "texture": "#base_top"
         },
         "north": {
-          "texture": "#frame"
+          "texture": "#base_side"
         },
         "south": {
-          "texture": "#frame"
+          "texture": "#base_side"
         },
         "west": {
-          "texture": "#frame"
+          "texture": "#base_side"
         },
         "east": {
-          "texture": "#frame"
+          "texture": "#base_side"
         }
       }
     },
@@ -93,6 +94,9 @@
         },
         "east": {
           "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
         }
       }
     },
@@ -118,6 +122,9 @@
           "texture": "#frame"
         },
         "east": {
+          "texture": "#frame"
+        },
+        "up": {
           "texture": "#frame"
         }
       }
@@ -145,6 +152,9 @@
         },
         "east": {
           "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
         }
       }
     },
@@ -170,6 +180,9 @@
           "texture": "#frame"
         },
         "east": {
+          "texture": "#frame"
+        },
+        "up": {
           "texture": "#frame"
         }
       }

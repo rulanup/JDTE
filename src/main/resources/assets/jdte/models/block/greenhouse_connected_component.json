@@ -6,6 +6,6 @@
     "base_side": "jdte:block/greenhouse_soil_side",
     "base_top": "jdte:block/greenhouse_soil_top",
     "glass": "jdte:block/greenhouse_glass",
-    "particle": "jdte:block/greenhouse_soil_side"
+    "particle": "jdte:block/greenhouse_frame"
   }
 }

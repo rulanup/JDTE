@@ -6,7 +6,7 @@
     "base_side": "jdte:block/greenhouse_soil_side",
     "base_top": "jdte:block/greenhouse_soil_top",
     "glass": "jdte:block/greenhouse_glass",
-    "particle": "jdte:block/greenhouse_soil_side"
+    "particle": "jdte:block/greenhouse_frame"
   },
   "elements": [
     {
@@ -29,20 +29,16 @@
           "texture": "#base_top"
         },
         "north": {
-          "texture": "#base_side",
-          "cullface": "north"
+          "texture": "#base_side"
         },
         "south": {
-          "texture": "#base_side",
-          "cullface": "south"
+          "texture": "#base_side"
         },
         "west": {
-          "texture": "#base_side",
-          "cullface": "west"
+          "texture": "#base_side"
         },
         "east": {
-          "texture": "#base_side",
-          "cullface": "east"
+          "texture": "#base_side"
         }
       }
     },
@@ -98,6 +94,9 @@
         },
         "east": {
           "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
         }
       }
     },
@@ -123,6 +122,9 @@
           "texture": "#frame"
         },
         "east": {
+          "texture": "#frame"
+        },
+        "up": {
           "texture": "#frame"
         }
       }
@@ -150,6 +152,9 @@
         },
         "east": {
           "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
         }
       }
     },
@@ -175,6 +180,9 @@
           "texture": "#frame"
         },
         "east": {
+          "texture": "#frame"
+        },
+        "up": {
           "texture": "#frame"
         }
       }
