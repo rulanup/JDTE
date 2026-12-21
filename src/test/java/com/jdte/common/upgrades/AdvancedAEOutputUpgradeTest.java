@@ -3,6 +3,7 @@ package com.jdte.common.upgrades;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jdte.common.blockentities.AdvancedEnergyTransmitterBE;
+import com.jdte.common.blockentities.GreenhouseBE;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
@@ -28,9 +29,16 @@ class AdvancedAEOutputUpgradeTest {
     }
 
     @Test
+    void transmitterHasNoItemOrFluidOutput() {
+        var machine = new AdvancedEnergyTransmitterBE(BlockPos.ZERO, JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get().defaultBlockState());
+        var handler = UpgradeHelper.getUpgradeHandler(machine);
+        assertFalse(handler.isItemValid(0, JDTEItems.AE_OUTPUT_UPGRADE.get().getDefaultInstance()));
+        assertFalse(handler.isItemValid(0, JDTEItems.ADVANCED_AE_OUTPUT_UPGRADE.get().getDefaultInstance()));
+    }
+
+    @Test
     void aeOutputConflictsBetweenStandardAndAdvanced() {
-        AdvancedEnergyTransmitterBE machine = new AdvancedEnergyTransmitterBE(
-                BlockPos.ZERO, JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get().defaultBlockState());
+        var machine = new GreenhouseBE(BlockPos.ZERO, JDTEBlocks.GREENHOUSE.get().defaultBlockState());
         UpgradeItemStackHandler handler = UpgradeHelper.getUpgradeHandler(machine);
         assertNotNull(handler);
 

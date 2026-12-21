@@ -35,7 +35,7 @@ public abstract class BaseMachineContainerMixin {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void jdte$addUpgradeSlots(net.minecraft.world.inventory.MenuType<?> menuType, int windowId, Inventory playerInventory, BlockPos blockPos, CallbackInfo ci) {
-        if (baseMachineBE == null) {
+        if (!UpgradeHelper.supportsUpgradeSlots(baseMachineBE)) {
             return;
         }
 
@@ -62,7 +62,7 @@ public abstract class BaseMachineContainerMixin {
 
     @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
     private void jdte$quickMoveUpgrades(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
-        if (baseMachineBE == null || index < 0) {
+        if (jdte$UPGRADE_SLOTS == 0 || index < 0) {
             return;
         }
 
@@ -71,7 +71,7 @@ public abstract class BaseMachineContainerMixin {
             return;
         }
 
-        int upgradeSlotCount = handler.getSlots();
+        int upgradeSlotCount = jdte$UPGRADE_SLOTS;
         int upgradeStart = MACHINE_SLOTS + FILTER_SLOTS;
         int upgradeEnd = upgradeStart + upgradeSlotCount;
 

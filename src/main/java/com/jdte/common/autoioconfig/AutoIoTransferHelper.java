@@ -96,7 +96,7 @@ public final class AutoIoTransferHelper {
     }
 
     public static AEOutputRoutes getAEOutputRoutes(BaseMachineBE machine) {
-        if (machine == null || machine instanceof ItemReceiverBE || machine instanceof FluidReceiverBE) {
+        if (!allowsAEOutput(machine)) {
             return AEOutputRoutes.EMPTY;
         }
         IoRoutes routes = getRoutes(machine);
@@ -104,8 +104,11 @@ public final class AutoIoTransferHelper {
     }
 
     public static boolean supportsAEOutput(BaseMachineBE machine) {
-        // AE 返回升级现已面向任意机器开放；无输出路由的机器装卡后不会回流
-        return machine != null;
+        return allowsAEOutput(machine) && (machine instanceof ICreativeGreenhouse || supportsOutput(machine));
+    }
+
+    private static boolean allowsAEOutput(BaseMachineBE machine) {
+        return machine != null && !(machine instanceof ItemReceiverBE || machine instanceof FluidReceiverBE);
     }
 
     public static void tick(BaseMachineBE machine) {
@@ -122,7 +125,8 @@ public final class AutoIoTransferHelper {
         }
         int inputMask = data.getInputMask();
         int outputMask = data.getOutputMask();
-        if (UpgradeHelper.hasAEOutputUpgrade(machine) || GreenhouseMatrixRuntime.hasAEOutput(machine)) outputMask = 0;
+        if (allowsAEOutput(machine)
+                && (UpgradeHelper.hasAEOutputUpgrade(machine) || GreenhouseMatrixRuntime.hasAEOutput(machine))) outputMask = 0;
         boolean eventDrivenOutput = machine instanceof GreenhouseBE || machine instanceof ICreativeGreenhouse || machine instanceof LargeGreenhouseBE
                 || machine instanceof MineralExtractorBE;
         int periodicOutputMask = eventDrivenOutput ? 0 : outputMask;

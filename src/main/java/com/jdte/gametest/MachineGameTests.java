@@ -1,6 +1,13 @@
 package com.jdte.gametest;
 
+import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
+import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.JDTE;
+import com.jdte.common.containers.CreativeEnergyCellContainer;
+import com.jdte.common.upgrades.UpgradeHelper;
+import com.jdte.common.upgrades.UpgradeCardInsertionHelper;
+import com.jdte.common.upgrades.UpgradeSlot;
+import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.blockentities.CatalysisGooBE;
 import com.jdte.common.minerals.MineralCatalysisHelper;
 import com.jdte.common.recipes.GelCatalysisRecipe;
@@ -32,7 +39,58 @@ public final class MachineGameTests {
     public static Collection<TestFunction> tests() {
         String fixture = System.getProperty("jdte.machineTestNamespace", JDTE.MODID) + ":solar_empty";
         return List.of(new TestFunction("machines", "machines.catalysis", fixture, 100, 0, true,
-                MachineGameTests::catalysis));
+                MachineGameTests::catalysis),
+                new TestFunction("machines", "machines.upgrades", fixture, 100, 0, true, MachineGameTests::upgrades));
+    }
+
+    private static void upgrades(GameTestHelper helper) {
+        var pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        for (var entry : JDTEBlocks.BLOCKS.getEntries()) {
+            if (!(entry.get() instanceof BaseMachineBlock block)) continue;
+            if (!(block.newBlockEntity(pos, block.defaultBlockState()) instanceof BaseMachineBE machine)) continue;
+            var handler = UpgradeHelper.getUpgradeHandler(machine);
+            for (var upgrade : JDTEItems.upgrades()) {
+                var type = upgrade.get().getType();
+                boolean advertised = UpgradeHelper.isUpgradeCompatible(machine, type) && handler.hasRoomFor(type, -1);
+                boolean accepted = handler.isItemValid(0, upgrade.get().getDefaultInstance());
+                helper.assertTrue(advertised == accepted, entry.getId() + " disagrees on " + type);
+                if (block == JDTEBlocks.CREATIVE_ENERGY_CELL.get()) {
+                    helper.assertTrue(!accepted, "Creative cell accepted " + type);
+                }
+            }
+            if (block == JDTEBlocks.EXTENDED_TIME_ACCELERATOR.get() || block == JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get()
+                    || block == JDTEBlocks.ADVANCED_ENTITY_ACCELERATOR.get() || block == JDTEBlocks.ADVANCED_ITEM_RECEIVER.get()
+                    || block == JDTEBlocks.ADVANCED_FLUID_RECEIVER.get()) {
+                helper.assertTrue(!UpgradeHelper.isUpgradeCompatible(machine, UpgradeType.AE_OUTPUT), "No AE output on " + block);
+            }
+            if (block == JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get()) {
+                helper.assertTrue(!UpgradeHelper.isUpgradeCompatible(machine, UpgradeType.FLUID)
+                        && handler.isItemValid(0, JDTEItems.ENERGY_OVERLOAD_UPGRADE.get().getDefaultInstance()), "Transmitter upgrades");
+            }
+            if (block == JDTEBlocks.ADVANCED_ITEM_COLLECTOR.get() || block == JDTEBlocks.GREENHOUSE.get()) {
+                helper.assertTrue(UpgradeHelper.isUpgradeCompatible(machine, UpgradeType.ADVANCED_AE_OUTPUT), "Missing AE output on " + block);
+            }
+        }
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos, JDTEBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+        var menu = new CreativeEnergyCellContainer(1, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getInventory(), pos);
+        helper.assertTrue(menu.slots.stream().noneMatch(UpgradeSlot.class::isInstance), "Cell still has upgrade slots");
+        level.setBlockAndUpdate(pos, JDTEBlocks.CRYSTAL_INCUBATOR.get().defaultBlockState());
+        var handler = UpgradeHelper.getUpgradeHandler((BaseMachineBE) level.getBlockEntity(pos));
+        handler.setStackInSlot(0, JDTEItems.FORTUNE_UPGRADE.get().getDefaultInstance());
+        handler.setStackInSlot(1, JDTEItems.AE_OUTPUT_UPGRADE.get().getDefaultInstance());
+        helper.assertTrue(!handler.hasRoomFor(UpgradeType.PRECISION, -1)
+                && !handler.hasRoomFor(UpgradeType.ADVANCED_AE_OUTPUT, -1), "Conflicting cards advertised");
+        level.setBlockAndUpdate(pos, JDTEBlocks.ADVANCED_FLUID_MIXER.get().defaultBlockState());
+        handler = UpgradeHelper.getUpgradeHandler((BaseMachineBE) level.getBlockEntity(pos));
+        handler.setStackInSlot(0, JDTEItems.MIXING_UPGRADE.get().getDefaultInstance());
+        helper.assertTrue(!handler.isItemValid(1, JDTEItems.ULTIMATE_MIXING_PARALLEL_UPGRADE.get().getDefaultInstance()),
+                "Mixing cards must share one slot");
+        handler.setStackInSlot(0, ItemStack.EMPTY);
+        var ultimate = JDTEItems.ULTIMATE_MIXING_PARALLEL_UPGRADE.get().getDefaultInstance();
+        helper.assertTrue(UpgradeCardInsertionHelper.insertAll(level, pos, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL),
+                ultimate) == 1 && ultimate.isEmpty(), "Mixer rejected a valid parallel upgrade");
+        helper.succeed();
     }
 
     private static void catalysis(GameTestHelper helper) {

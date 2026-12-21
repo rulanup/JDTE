@@ -167,9 +167,9 @@ Place the card in the linking input of an AE2 Wireless Access Point screen and r
 
 ## AE Output Upgrade
 
-Place the card in the linking input of an AE2 Wireless Access Point screen and retrieve the linked card from its output. Install it in ANY JDT/JDTE machine and products are returned to the linked AE network on a fixed cadence (every 5 ticks by default, configurable with `jdte.aeOutput.returnInterval`) through real ME storage writes — terminals, buses, and crafting providers see returned items immediately. The access point must remain loaded, online, and have a channel. If the network is unavailable or full, unaccepted products safely remain in the machine.
+Place the card in the linking input of an AE2 Wireless Access Point screen and retrieve the linked card from its output. Install it in a machine with a supported item or fluid output and products are returned to the linked AE network on a fixed cadence (every 5 ticks by default, configurable with `jdte.aeOutput.returnInterval`) through real ME storage writes — terminals, buses, and crafting providers see returned items immediately. The access point must remain loaded, online, and have a channel. If the network is unavailable or full, unaccepted products safely remain in the machine.
 
-The limit is one per machine; machines without output slots simply never return anything. Installing this card disables the machine's regular automatic output so products only flow to AE. A Greenhouse Matrix Controller (from the standalone JDTE-Matrix mod) can also use it to return products from every managed Greenhouse.
+The limit is one per machine. The Advanced Item Collector can send drops directly into the network. Item and Fluid Receivers use regular automatic output only. Installing this card disables the machine's regular automatic output so products only flow to AE. A Greenhouse Matrix Controller (from the standalone JDTE-Matrix mod) can also use it to return products from every managed Greenhouse.
 
 <RecipeFor id="jdte:ae_output_upgrade" />
 

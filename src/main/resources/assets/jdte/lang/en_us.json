@@ -1610,7 +1610,7 @@
   "jdte.screen.advanced_upgrade_storage.collapse": "Collapse Upgrade Storage Panel",
   "jdte.screen.advanced_upgrade_storage.compatible": "✔ Compatible with this machine (%s/%s)",
   "jdte.screen.advanced_upgrade_storage.compatible_simple": "✔ Compatible with this machine",
-  "jdte.screen.advanced_upgrade_storage.conflict": "✖ Conflicts with installed speed upgrade",
+  "jdte.screen.advanced_upgrade_storage.conflict": "✖ Conflicts with an installed upgrade",
   "jdte.screen.advanced_upgrade_storage.max_reached": "✖ Reached machine limit (%s/%s)",
   "jdte.screen.advanced_upgrade_storage.incompatible": "✖ Incompatible with this machine",
   "jdte.screen.advanced_upgrade_storage.action.left_click": "[Left-Click] Insert 1 into machine",

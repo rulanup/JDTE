@@ -1610,7 +1610,7 @@
   "jdte.screen.advanced_upgrade_storage.collapse": "收起升级存储面板",
   "jdte.screen.advanced_upgrade_storage.compatible": "✔ 可放入此机器 (%s/%s)",
   "jdte.screen.advanced_upgrade_storage.compatible_simple": "✔ 可放入此机器",
-  "jdte.screen.advanced_upgrade_storage.conflict": "✖ 与已安装的超频/降频冲突",
+  "jdte.screen.advanced_upgrade_storage.conflict": "✖ 与已安装的升级冲突",
   "jdte.screen.advanced_upgrade_storage.max_reached": "✖ 已达此机器上限 (%s/%s)",
   "jdte.screen.advanced_upgrade_storage.incompatible": "✖ 与此机器不兼容",
   "jdte.screen.advanced_upgrade_storage.action.left_click": "[左键] 放入 1 个到机器",

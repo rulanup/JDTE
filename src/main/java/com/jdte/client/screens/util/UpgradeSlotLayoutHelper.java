@@ -4,6 +4,8 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
+import com.jdte.common.blockentities.FluidMixerBE;
+import com.jdte.setup.JDTEItems;
 import com.jdte.common.containers.AdvancedPotionBrewerContainer;
 import com.jdte.common.containers.BioCrusherContainer;
 import com.jdte.common.containers.DynamicFilterSlot;
@@ -206,6 +208,8 @@ public final class UpgradeSlotLayoutHelper {
     }
 
     public static List<FormattedText> buildEmptyUpgradeSlotTooltip(BaseMachineBE baseMachineBE) {
+        if (!UpgradeHelper.supportsUpgradeSlots(baseMachineBE)) return List.of();
+        var handler = UpgradeHelper.getUpgradeHandler(baseMachineBE);
         List<FormattedText> lines = new ArrayList<>();
         lines.add(Component.translatable("jdte.upgrade.slot.empty"));
         lines.add(Component.empty());
@@ -215,7 +219,7 @@ public final class UpgradeSlotLayoutHelper {
 
             int current = UpgradeHelper.countUpgrades(baseMachineBE, type);
             int max = UpgradeHelper.getMaxUpgrades(baseMachineBE, type);
-            boolean canAdd = current < max && !hasOppositeSpeedUpgrade(baseMachineBE, type);
+            boolean canAdd = handler.hasRoomFor(type, -1);
 
             Component name = Component.translatable("item.jdte." + type.getSerializedName() + "_upgrade");
             lines.add(Component.literal("  ")
@@ -223,6 +227,17 @@ public final class UpgradeSlotLayoutHelper {
                     .append(Component.literal(": " + current + "/" + max))
                     .copy()
                     .withStyle(canAdd ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
+        }
+
+        if (baseMachineBE instanceof FluidMixerBE) {
+            boolean ultimate = UpgradeHelper.hasUltimateMixingParallelUpgrade(baseMachineBE);
+            boolean installed = UpgradeHelper.hasMixingUpgrade(baseMachineBE);
+            for (var item : List.of(JDTEItems.MIXING_UPGRADE.get(), JDTEItems.ULTIMATE_MIXING_PARALLEL_UPGRADE.get())) {
+                var stack = item.getDefaultInstance();
+                boolean present = installed && ultimate == UpgradeHelper.isUltimateMixingParallelUpgrade(stack);
+                lines.add(Component.literal("  ").append(stack.getHoverName()).append(present ? ": 1/1" : ": 0/1")
+                        .withStyle(handler.isItemValid(-1, stack) ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
+            }
         }
 
         if (baseMachineBE instanceof com.jdte.common.blockentities.MineralExtractorBE) {
@@ -291,21 +306,5 @@ public final class UpgradeSlotLayoutHelper {
         }
 
         return lines;
-    }
-
-    private static boolean hasOppositeSpeedUpgrade(BaseMachineBE baseMachineBE, UpgradeType type) {
-        if (type == UpgradeType.OVERCLOCK) {
-            return UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.UNDERCLOCK) > 0
-                    || UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.ULTIMATE_OVERCLOCK) > 0;
-        }
-        if (type == UpgradeType.ULTIMATE_OVERCLOCK) {
-            return UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.UNDERCLOCK) > 0
-                    || UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.OVERCLOCK) > 0;
-        }
-        if (type == UpgradeType.UNDERCLOCK) {
-            return UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.OVERCLOCK) > 0
-                    || UpgradeHelper.countUpgrades(baseMachineBE, UpgradeType.ULTIMATE_OVERCLOCK) > 0;
-        }
-        return false;
     }
 }

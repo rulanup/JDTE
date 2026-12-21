@@ -4,6 +4,10 @@ import com.direwolf20.justdirethings.common.blockentities.ClickerT1BE;
 import com.direwolf20.justdirethings.common.blockentities.EnergyTransmitterBE;
 import com.direwolf20.justdirethings.common.blockentities.GeneratorFluidT1BE;
 import com.direwolf20.justdirethings.common.blockentities.GeneratorT1BE;
+import com.direwolf20.justdirethings.common.blockentities.InventoryHolderBE;
+import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
+import com.jdte.common.blockentities.CreativeEnergyCellBE;
+import com.jdte.common.blockentities.LootFabricatorBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.FilterableBE;
@@ -151,15 +155,29 @@ public class UpgradeHelper {
         return stack.getItem() instanceof UpgradeCardItem upgradeCard && upgradeCard.getType() == type;
     }
 
+    public static boolean supportsUpgradeSlots(BaseMachineBE machine) {
+        return machine != null && !(machine instanceof CreativeEnergyCellBE || machine instanceof InventoryHolderBE);
+    }
+
+    private static boolean hasUpgradeableTank(BaseMachineBE machine) {
+        return machine instanceof FluidMachineBE || machine instanceof ClickerT1BE
+                || machine instanceof AdvancedPotionBrewerBE || machine instanceof LootFabricatorBE;
+    }
+
     public static boolean isUpgradeCompatible(BaseMachineBE machine, UpgradeType type) {
+        if (!supportsUpgradeSlots(machine)) return false;
         if (type == UpgradeType.THUNDERSTORM) return machine instanceof ChargedLightningRodBE;
-        if (machine instanceof ChargedLightningRodBE rod) return rod.isUpgradeAllowed(type);
+        if (machine instanceof SelectiveUpgradeMachine selective) return selective.isUpgradeAllowed(type);
         if (machine instanceof ICreativeGreenhouse creativeGreenhouse) {
             return type == UpgradeType.AE_CRAFTING_READ || creativeGreenhouse.isSupportedUpgrade(type);
         }
-        if (type == UpgradeType.AE_OUTPUT || type == UpgradeType.ADVANCED_AE_OUTPUT) {
-            // AE 返回升级：任意 JDTE 机器均可安装；无输出路由的机器装上后不回流
-            return true;
+        if (type.isAeOutputUpgrade()) {
+            // The collector deposits drops directly before they enter the world.
+            return machine instanceof AdvancedItemCollectorBE || AutoIoTransferHelper.supportsAEOutput(machine);
+        }
+        if (machine instanceof TimeFreezerBE) {
+            return type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY || type == UpgradeType.FLUID
+                    || type == UpgradeType.CREATIVE || type == UpgradeType.AE_CRAFTING_READ;
         }
         if (machine instanceof MineralExtractorBE) {
             return type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY || type == UpgradeType.FLUID
@@ -196,9 +214,6 @@ public class UpgradeHelper {
                     || type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY || type == UpgradeType.CREATIVE
                     || type == UpgradeType.AE_CRAFTING_READ;
         }
-        if (machine instanceof SelectiveUpgradeMachine selective) {
-            return selective.isUpgradeAllowed(type);
-        }
         if (machine instanceof FactoryPackerBE) {
             return type == UpgradeType.RANGE || type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY
                     || type == UpgradeType.OVERCLOCK || type == UpgradeType.ULTIMATE_OVERCLOCK || type == UpgradeType.CREATIVE
@@ -214,14 +229,12 @@ public class UpgradeHelper {
             return type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY || type == UpgradeType.FLUID
                     || type == UpgradeType.OVERCLOCK || type == UpgradeType.ULTIMATE_OVERCLOCK || type == UpgradeType.UNDERCLOCK
                     || type == UpgradeType.RANGE || type == UpgradeType.FILTER
-                    || type == UpgradeType.CREATIVE || type == UpgradeType.AE_CRAFTING_READ
-                    || type == UpgradeType.AE_OUTPUT || type == UpgradeType.ADVANCED_AE_OUTPUT;
+                    || type == UpgradeType.CREATIVE || type == UpgradeType.AE_CRAFTING_READ;
         }
         if (machine instanceof FluidMixerBE) {
             return type == UpgradeType.CAPACITY || type == UpgradeType.ULTIMATE_CAPACITY || type == UpgradeType.FLUID
                     || type == UpgradeType.OVERCLOCK || type == UpgradeType.ULTIMATE_OVERCLOCK || type == UpgradeType.UNDERCLOCK
-                    || type == UpgradeType.CREATIVE || type == UpgradeType.AE_CRAFTING_READ
-                    || type == UpgradeType.AE_OUTPUT || type == UpgradeType.ADVANCED_AE_OUTPUT;
+                    || type == UpgradeType.CREATIVE || type == UpgradeType.AE_CRAFTING_READ;
         }
         return switch (type) {
             case FLUID_STORAGE -> machine instanceof ClickerT1BE;
@@ -232,19 +245,21 @@ public class UpgradeHelper {
             case PRECISION -> machine instanceof CrystalIncubatorBE;
             case AE_ACCELERATION -> machine instanceof BasicTimeAcceleratorBE
                     || machine instanceof AdvancedTimeAcceleratorBE;
-            case AE_OUTPUT, ADVANCED_AE_OUTPUT -> true;
-            case ESSENCE_CONVERSION -> machine instanceof GreenhouseBE || machine instanceof LargeGreenhouseBE;
-            case SEED_CONVERSION -> machine instanceof GreenhouseBE || machine instanceof LargeGreenhouseBE;
-            default -> true;
+            case CAPACITY, ULTIMATE_CAPACITY -> machine instanceof PoweredMachineBE || hasUpgradeableTank(machine);
+            case FLUID -> hasUpgradeableTank(machine);
+            case UNDERCLOCK -> usesLockedDelay(machine);
+            case OVERCLOCK, ULTIMATE_OVERCLOCK, CREATIVE, AE_CRAFTING_READ -> true;
+            case AE_OUTPUT, ADVANCED_AE_OUTPUT, ESSENCE_CONVERSION, SEED_CONVERSION, THUNDERSTORM -> false;
         };
     }
 
     public static int countUpgrades(BaseMachineBE machine, UpgradeType type) {
+        if (!supportsUpgradeSlots(machine)) return 0;
         UpgradeItemStackHandler handler = getUpgradeHandler(machine);
         if (handler == null) {
             return 0;
         }
-        return Math.min(handler.getCachedUpgradeCount(type), type.getMaxPerMachine());
+        return Math.min(handler.getCachedUpgradeCount(type), getMaxUpgrades(machine, type));
     }
 
     public static int getMaxUpgrades(BaseMachineBE machine, UpgradeType type) {

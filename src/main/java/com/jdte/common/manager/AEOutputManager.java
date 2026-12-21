@@ -66,11 +66,14 @@ public final class AEOutputManager {
             }
             if (!(machine.getLevel() instanceof ServerLevel level)) continue;
             if (level.getServer() != server) continue;
-            if (!UpgradeHelper.hasAEOutputUpgrade(machine) || !AutoIoTransferHelper.supportsAEOutput(machine)) {
+            State state = entry.getValue();
+            // Check for actual outputs once on registration, after the handler has been attached.
+            if (!UpgradeHelper.hasAEOutputUpgrade(machine)
+                    || !state.outputVerified && !AutoIoTransferHelper.supportsAEOutput(machine)) {
                 MACHINES.remove(machine);
                 continue;
             }
-            State state = entry.getValue();
+            state.outputVerified = true;
             boolean isAdvanced = UpgradeHelper.hasAdvancedAEOutputUpgrade(machine);
             if (!isAdvanced && level.getGameTime() < state.nextAttemptTick) continue;
 
@@ -181,6 +184,7 @@ public final class AEOutputManager {
     }
 
     public static class State {
+        boolean outputVerified;
         int failureBackoff;
         long nextAttemptTick;
 

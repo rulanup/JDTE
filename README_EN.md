@@ -232,7 +232,7 @@ Standard machines have four upgrade slots and extended machines have eight. Empt
 | Precision | Crystal Incubator only; harvests through vanilla Silk Touch loot logic and conflicts with Fortune | 1 |
 | AE Acceleration | Time Accelerator tiers only; accelerates individual AE2 devices by default or a whole Grid with JDTE-AE | 1 |
 | AE Crafting Read | Lets compatible machines read active crafting tasks from a linked AE2 network; pauses when unlinked, offline, or idle | 1 |
-| AE Output | Installable in any JDTE machine; once bound in a Wireless Access Point it returns item or fluid products directly to that AE network | 1 |
+| AE Output | For supported item or fluid outputs and the Advanced Item Collector. Once bound in a Wireless Access Point it returns item or fluid products directly to that AE network | 1 |
 | Essence Conversion | Greenhouses only; converts harvested essences when they have exactly one essence-only crafting recipe | 1 |
 | Seed Conversion | Greenhouses only; converts harvested copies of the planted Mystical Agriculture seed into its essence | 1 |
 | AE Extraction | Binds to a Wireless Access Point and refills carried JDT/JDTE FE and fluid items; supports Applied Flux | 1 |
