@@ -3,7 +3,6 @@ package com.jdte.common.items;
 import com.jdte.common.containers.AdvancedUpgradeStorageContainer;
 import com.jdte.common.integrations.curios.AdvancedUpgradeStorageCuriosSources;
 import com.jdte.setup.JDTEDataComponents;
-import com.jdte.setup.JDTEMenus;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;

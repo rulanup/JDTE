@@ -295,7 +295,7 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
             int z = yz % sizeZ;
             int y = yz / sizeZ;
             BlockPos pos = new BlockPos(minX + x, minY + y, minZ + z);
-            if (!serverLevel.hasChunkAt(pos)) {
+            if (!serverLevel.isLoaded(pos)) {
                 continue;
             }
             BlockState state = serverLevel.getBlockState(pos);
@@ -323,7 +323,7 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
         int dynaMothers = Math.min(dynaBuddingPositions.size(), motherBatch);
         for (int i = 0; i < dynaMothers; i++) {
             BlockPos pos = dynaBuddingPositions.get(dynaGrowthCursor++ % dynaBuddingPositions.size());
-            if (!serverLevel.hasChunkAt(pos)) {
+            if (!serverLevel.isLoaded(pos)) {
                 continue;
             }
             BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
@@ -346,7 +346,7 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
         for (int i = 0; i < regularMothers; i++) {
             BlockPos pos = regularBuddingPositions.get(
                     regularGrowthCursor++ % regularBuddingPositions.size());
-            if (!serverLevel.hasChunkAt(pos)) {
+            if (!serverLevel.isLoaded(pos)) {
                 continue;
             }
             BlockState state = serverLevel.getBlockState(pos);
@@ -363,7 +363,7 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
             for (int checked = 0; checked < regularBuddingPositions.size(); checked++) {
                 BlockPos pos = regularBuddingPositions.get(
                         regularGrowthCursor++ % regularBuddingPositions.size());
-                if (!serverLevel.hasChunkAt(pos)) {
+                if (!serverLevel.isLoaded(pos)) {
                     continue;
                 }
                 BlockState state = serverLevel.getBlockState(pos);
@@ -390,13 +390,13 @@ public class CrystalIncubatorBE extends TimeAcceleratorBE implements ExtendedUpg
         int mothers = Math.min(buddingPositions.size(), JDTEConfig.COMMON.crystalIncubatorMotherBatchSize.get());
         for (int i = 0; i < mothers && budget > 0; i++) {
             BlockPos motherPos = buddingPositions.get(harvestCursor++ % buddingPositions.size());
-            if (!serverLevel.hasChunkAt(motherPos)) {
+            if (!serverLevel.isLoaded(motherPos)) {
                 continue;
             }
             BlockEntity mother = serverLevel.getBlockEntity(motherPos);
             for (Direction direction : Direction.values()) {
                 BlockPos crystalPos = motherPos.relative(direction);
-                if (!serverLevel.hasChunkAt(crystalPos)) {
+                if (!serverLevel.isLoaded(crystalPos)) {
                     continue;
                 }
                 BlockState crystalState = serverLevel.getBlockState(crystalPos);

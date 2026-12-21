@@ -97,7 +97,7 @@ public final class SampledStairsModel extends BakedModelWrapper<BakedModel> {
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-        return retexture(originalModel.getQuads(state, side, random), itemMaterial);
+        return retexture(originalModel.getQuads(state, side, random, ModelData.EMPTY, null), itemMaterial);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.jdte.common.worldgen;
 
+import com.jdte.common.utils.BlockRotationHelper;
 import com.direwolf20.justdirethings.common.blocks.gooblocks.GooBlock_Base;
 import com.jdte.common.blocks.BioMotherRockBlock;
 import com.jdte.common.blocks.GooSoilBlock;
@@ -23,7 +24,7 @@ public final class GelRuinsPlan {
     public static final int MAX_Y = 79;
     public record Voxel(BlockState state, ResourceLocation skin, int light, CompoundTag data, boolean update) {
         public Voxel(BlockState state) { this(state, null, 0, null, false); }
-        Voxel rotated(Rotation rotation) { return new Voxel(state.rotate(rotation), skin, light, data, update); }
+        Voxel rotated(Rotation rotation) { return new Voxel(BlockRotationHelper.rotateDetached(state, rotation), skin, light, data, update); }
     }
     public record Fill(int x1, int y1, int z1, int x2, int y2, int z2, Voxel voxel) {
         public Fill {
@@ -68,10 +69,9 @@ public final class GelRuinsPlan {
 
     private static final BlockState AIR = state(Blocks.AIR);
     private final Palette p;
-    private final GelRuinsVariant variant;
     private final List<Fill> fills = new ArrayList<>();
 
-    private GelRuinsPlan(GelRuinsVariant variant) { this.variant = variant; p = Palette.of(variant); }
+    private GelRuinsPlan(GelRuinsVariant variant) { p = Palette.of(variant); }
     private static BlockState state(Block block) { return block.defaultBlockState(); }
     void box(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
         Voxel finish = Finishes.COATED.get(state);

@@ -1,11 +1,9 @@
 package com.jdte.common.items;
 
-import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;

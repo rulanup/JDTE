@@ -1,7 +1,6 @@
 package com.jdte.common.manager;
 
 import com.jdte.common.blocks.CamouflageData;
-import com.jdte.common.fluid.GooChunkData;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.IdentityHashMap;
 import java.util.HashMap;
@@ -170,7 +169,7 @@ public final class GooFlowManager {
             BlockPos next = null;
             for (var direction : Direction.Plane.HORIZONTAL) {
                 var neighbor = pos.relative(direction);
-                if (!level.hasChunkAt(neighbor)) continue;
+                if (!level.isLoaded(neighbor)) continue;
                 var fluid = upstreamFluid(level, neighbor);
                 if (fluid.getAmount() > state.getAmount() && fluid.getType().isSame(kind.source.get())) {
                     next = neighbor;
@@ -198,7 +197,7 @@ public final class GooFlowManager {
         boolean propagate = !sample.equals(painted.put(pos.asLong(), sample));
         for (var face : FACES) {
             var target = pos.relative(face);
-            if (!level.hasChunkAt(target)) continue;
+            if (!level.isLoaded(target)) continue;
             var state = level.getBlockState(target);
             if (state.is(GooFluid.PATTERN.block.get())) {
                 if (propagate) queue(level, target);
@@ -229,7 +228,7 @@ public final class GooFlowManager {
         int budget = Math.min(CONTACT_BUDGET, pending.size());
         for (int i = 0; i < budget && !pending.isEmpty(); i++) {
             var pos = BlockPos.of(pending.removeFirstLong());
-            if (!level.hasChunkAt(pos)) continue;
+            if (!level.isLoaded(pos)) continue;
             var state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof GooLiquidBlock block)) {
                 remove(level, pos);
@@ -265,7 +264,7 @@ public final class GooFlowManager {
             }
             for (var face : FACES) {
                 var target = pos.relative(face);
-                if (!level.hasChunkAt(target)) continue;
+                if (!level.isLoaded(target)) continue;
                 if (block.kind == GooFluid.PARASITIC) parasites.touch(level, pos, target, origin, source);
                 else contacts.apply(level, target, face, block.kind);
             }
@@ -281,7 +280,7 @@ public final class GooFlowManager {
     private void restorePattern(ServerLevel level, BlockPos fluidPos) {
         for (var face : FACES) {
             BlockPos target = fluidPos.relative(face);
-            if (!level.hasChunkAt(target)) continue;
+            if (!level.isLoaded(target)) continue;
             var chunk = level.getChunkAt(target);
             if (CamouflageData.at(chunk, target) != null)
                 paintBatch.computeIfAbsent(chunk, ignored -> new HashMap<>()).put(target.asLong(), null);

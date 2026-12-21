@@ -84,7 +84,7 @@ public final class GooFilter {
     public boolean accepts(Item item) {
         if (empty()) return true;
         if (items.contains(item) || !mods.isEmpty() && mods.contains(BuiltInRegistries.ITEM.getKey(item).getNamespace())) return !deny;
-        for (var tag : tags) if (item.builtInRegistryHolder().is(tag)) return !deny;
+        for (var tag : tags) if (BuiltInRegistries.ITEM.wrapAsHolder(item).is(tag)) return !deny;
         return deny;
     }
 

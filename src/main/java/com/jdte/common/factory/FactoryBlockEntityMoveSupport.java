@@ -1,5 +1,6 @@
 package com.jdte.common.factory;
 
+import com.jdte.common.utils.BlockRotationHelper;
 import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE;
 import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.jdte.setup.JDTEConfig;
@@ -23,7 +24,7 @@ public final class FactoryBlockEntityMoveSupport {
         if (rotation != Rotation.NONE && ModList.get().isLoaded("ae2")) {
             rotated = AE2FactoryMoveIntegration.rotateState(state, rotation);
         } else {
-            rotated = state.rotate(rotation);
+            rotated = BlockRotationHelper.rotateDetached(state, rotation);
         }
         for (var property : state.getProperties()) {
             if (property instanceof DirectionProperty directionProperty) {

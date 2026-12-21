@@ -1,5 +1,6 @@
 package com.jdte.common.items;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import com.jdte.setup.JDTEItems;
 import com.jdte.common.containers.LargePortableContainerBinding;
 import com.jdte.common.containers.handlers.LargeFuelCanisterHandler;
@@ -7,7 +8,6 @@ import com.jdte.common.containers.handlers.LargePotionCanisterHandler;
 import com.jdte.common.network.data.OpenLargePortableContainerPayload;
 import com.direwolf20.justdirethings.common.capabilities.EnergyStorageItemStackNoReceive;
 import com.direwolf20.justdirethings.common.items.FuelCanister;
-import com.direwolf20.justdirethings.common.items.PotionCanister;
 import com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents;
 import com.direwolf20.justdirethings.setup.Registration;
 import io.netty.buffer.Unpooled;
@@ -354,7 +354,7 @@ class LargePortableContainerLogicTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.NEOFORGE);
     }
 
     private static void assertLargePocketGeneratorBurnsFuel(ItemStack fuelStack) {

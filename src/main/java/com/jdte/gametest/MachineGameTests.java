@@ -1,5 +1,6 @@
 package com.jdte.gametest;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.JDTE;
@@ -136,7 +137,7 @@ public final class MachineGameTests {
             helper.assertTrue(expected.size() == Math.min(5, upgrade.patternLimit()), "Wrong anvil limit");
             var restored = ItemStack.parse(level.registryAccess(), card.save(level.registryAccess())).orElseThrow();
             helper.assertTrue(expected.equals(EssenceConversionUpgradeItem.patterns(restored)), "Lost patterns on save");
-            var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+            var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess(), ConnectionType.NEOFORGE);
             try {
                 ItemStack.STREAM_CODEC.encode(buf, card);
                 helper.assertTrue(expected.equals(EssenceConversionUpgradeItem.patterns(ItemStack.STREAM_CODEC.decode(buf))),
@@ -214,7 +215,7 @@ public final class MachineGameTests {
         }
         var recipe = MineralCatalysisHelper.find(level, state, 4).value();
         helper.assertTrue(recipe.requiresWorld() && recipe.outcome().oneIn() == denominator, "Wrong odds for " + id);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess(), ConnectionType.NEOFORGE);
         try {
             var codec = new GelCatalysisRecipe.Serializer().streamCodec();
             codec.encode(buffer, recipe);

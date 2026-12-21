@@ -115,7 +115,7 @@ public final class TideGateBlock extends PhaseBlock implements LiquidBlockContai
             }
             else if (++horizontal > 7) return Fluids.EMPTY.defaultFluidState();
             pos = pos.relative(face);
-            if (view == level && !level.hasChunkAt(pos)) return Fluids.EMPTY.defaultFluidState();
+            if (view == level && !level.isLoaded(pos)) return Fluids.EMPTY.defaultFluidState();
             state = view.getBlockState(pos);
         }
         var inlet = state.getFluidState();
@@ -133,7 +133,7 @@ public final class TideGateBlock extends PhaseBlock implements LiquidBlockContai
         for (Direction face : SIDES) {
             if (face == Direction.DOWN) continue;
             var next = pos.relative(face);
-            if (!level.hasChunkAt(next)) continue;
+            if (!level.isLoaded(next)) continue;
             var neighbor = level.getBlockState(next);
             // Downstream gate cells must never become their own supply.
             if (neighbor.is(this) && neighbor.getValue(WATER) >= INLET
@@ -163,7 +163,7 @@ public final class TideGateBlock extends PhaseBlock implements LiquidBlockContai
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         super.neighborChanged(state, level, pos, block, from, moving);
-        if (level instanceof ServerLevel server && state.getValue(WATER) >= INLET) {
+        if (level instanceof ServerLevel && state.getValue(WATER) >= INLET) {
             var current = stream(level, pos, state);
             level.scheduleTick(pos, this, current.isEmpty() ? 1 : current.getType().getTickDelay(level));
         }

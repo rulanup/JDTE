@@ -290,5 +290,6 @@ class AEGridVirtualTickExecutorTest {
     }
 
     private static final class TestFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 }

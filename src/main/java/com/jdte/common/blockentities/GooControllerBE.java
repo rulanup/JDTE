@@ -90,7 +90,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
                 attached.add(wire);
             }
             if (targets.contains(wire.from()) || targets.contains(wire.to())) {
-                if (!server.hasChunkAt(wire.from()) || !server.hasChunkAt(wire.to())
+                if (!server.isLoaded(wire.from()) || !server.isLoaded(wire.to())
                         || !mayEdit.test(wire.from()) || !mayEdit.test(wire.to())) return false;
             } else next.add(wire);
         }
@@ -273,7 +273,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             int activity = device.activity(now);
             var energy = device.route.energy().input();
             if (sampleEnergy && routed.contains(device.pos) && GooRoute.Medium.ENERGY.faces(faces)!=0
-                    && level instanceof ServerLevel server && server.hasChunkAt(device.pos)) {
+                    && level instanceof ServerLevel server && server.isLoaded(device.pos)) {
                 device.emptyEnergy = false;
                 int mask = GooRoute.Medium.ENERGY.faces(faces);
                 if (energy.channel()>0 && energy.side() != null) mask &= 1 << energy.side().ordinal();
@@ -339,7 +339,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             updated.put(pos, new Rule(device.block, route));
         }
         if (updated.size() > GooLinkManager.MAX_LINKS) {
-            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.isLoaded(pos));
             if (updated.size() > GooLinkManager.MAX_LINKS) return false;
         }
         rules.clear();
@@ -378,7 +378,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             updated.put(pos, new Rule(device.block, route));
         }
         if (updated.size() > GooLinkManager.MAX_LINKS) {
-            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.isLoaded(pos));
             if (updated.size() > GooLinkManager.MAX_LINKS) return false;
         }
         rules.clear();
@@ -416,7 +416,7 @@ public final class GooControllerBE extends BlockEntity implements TimeAccelerato
             else updated.put(pos, new Rule(block, route));
         }
         if (updated.size() > GooLinkManager.MAX_LINKS) {
-            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.hasChunkAt(pos));
+            updated.keySet().removeIf(pos -> !devices.containsKey(pos) && server.isLoaded(pos));
             if (updated.size() > GooLinkManager.MAX_LINKS) return false;
         }
         if (inherit) templates.put(type, route);

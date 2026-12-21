@@ -4,7 +4,6 @@ import com.jdte.common.blockentities.MineralGrowthBE;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -79,7 +78,7 @@ public final class MineralCrystalClusterBlock extends AmethystClusterBlock imple
             return List.of();
         }
         var silkTouch = builder.getLevel().registryAccess().holderOrThrow(Enchantments.SILK_TOUCH);
-        if (rule.harvest().isPresent() && EnchantmentHelper.getItemEnchantmentLevel(silkTouch, tool) == 0) {
+        if (rule.harvest().isPresent() && tool.getEnchantmentLevel(silkTouch) == 0) {
             return List.of(rule.harvest().orElseThrow().copy());
         }
         return sourceState.getDrops(builder.withOptionalParameter(LootContextParams.BLOCK_ENTITY, null));

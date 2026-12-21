@@ -67,7 +67,7 @@ final class WorkshopReturn {
                     player.experienceProgress, player.totalExperience, player.experienceLevel));
         }
         player.setGameMode(GameType.byId(saved.getInt("mode")));
-        player.getAbilities().flying = saved.getBoolean("flying") && player.getAbilities().mayfly;
+        player.getAbilities().flying = saved.getBoolean("flying") && player.mayFly();
         player.onUpdateAbilities();
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;

@@ -37,7 +37,7 @@ class LootFabricatorJeiReloadTest {
         Set<LootFabricatorJeiRecipe> visible = Collections.newSetFromMap(new IdentityHashMap<>());
         IRecipeManager manager = (IRecipeManager) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[]{IRecipeManager.class}, (proxy, method, args) -> {
-                    if (method.getName().equals("addRecipes")) visible.addAll((List<LootFabricatorJeiRecipe>) args[1]);
+                    if (method.getName().equals("addRecipes")) ((List<?>) args[1]).forEach(entry -> visible.add(LootFabricatorJeiRecipe.class.cast(entry)));
                     else if (method.getName().equals("hideRecipes")) visible.removeAll((List<?>) args[1]);
                     else throw new AssertionError("Unexpected JEI operation: " + method);
                     return null;
@@ -48,11 +48,11 @@ class LootFabricatorJeiReloadTest {
                         throw new AssertionError("Unexpected ingredient operation: " + method);
                     }
                     assertSame(VanillaTypes.ITEM_STACK, args[0]);
-                    List<ItemStack> hidden = (List<ItemStack>) args[1];
+                    List<?> hidden = (List<?>) args[1];
                     assertEquals(Set.of(ResourceLocation.parse("jdte:xingye_fumo"),
                                     ResourceLocation.parse("jdte:cainiaoyo_fumo"),
                                     ResourceLocation.parse("jdte:maiqilin_fumo")),
-                            hidden.stream().map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()))
+                            hidden.stream().map(ItemStack.class::cast).map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()))
                                     .collect(java.util.stream.Collectors.toSet()),
                             "Only the three dolls are hidden by default");
                     return null;

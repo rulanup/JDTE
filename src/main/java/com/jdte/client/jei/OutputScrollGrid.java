@@ -5,8 +5,7 @@ import com.jdte.client.screens.util.MachineGuiStyle;
 import com.mojang.blaze3d.platform.InputConstants;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
-import mezz.jei.api.gui.widgets.IScrollGridWidgetFactory;
-import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -37,14 +36,13 @@ public final class OutputScrollGrid {
     private static final int BAR_W = 8;
     private static final int ARROW_H = 8;
 
-    private final IGuiHelper guiHelper;
+    private static final String OUTPUT_PREFIX = "jdte_grid_";
     private final int x;
     private final int y;
     private final int columns;
     private final int rows;
 
-    public OutputScrollGrid(IGuiHelper guiHelper, int x, int y, int columns, int rows) {
-        this.guiHelper = guiHelper;
+    public OutputScrollGrid(int x, int y, int columns, int rows) {
         this.x = x;
         this.y = y;
         this.columns = columns;
@@ -57,13 +55,22 @@ public final class OutputScrollGrid {
             builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(stacks);
             return;
         }
-        IScrollGridWidgetFactory<?> factory = guiHelper.createScrollGridFactory(columns, rows);
-        factory.setPosition(x, y);
         for (int i = 0; i < stacks.size(); i++) {
             int index = i;
-            builder.addSlotToWidget(RecipeIngredientRole.OUTPUT, factory)
+            builder.addOutputSlot().setSlotName(OUTPUT_PREFIX + i)
                     .addItemStack(stacks.get(i))
                     .addRichTooltipCallback((view, tooltip) -> tooltips.accept(index, tooltip));
+        }
+    }
+
+    public void addWidget(IRecipeExtrasBuilder builder) {
+        if (SELF_DRAWN) return;
+        // Bio Factory also has a fixed fluid output outside this grid.
+        var slots = builder.getRecipeSlots().getSlots(RecipeIngredientRole.OUTPUT).stream()
+                .filter(slot -> slot.getSlotName().orElse("").startsWith(OUTPUT_PREFIX))
+                .toList();
+        if (!slots.isEmpty()) {
+            builder.addScrollGridWidget(slots, columns, rows).setPosition(x, y);
         }
     }
 

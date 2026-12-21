@@ -71,7 +71,7 @@ public class PhaseBlock extends TransparentBlock {
         // Building an unpowered wall only costs six local checks per placement.
         for (var side : SIDES) {
             var neighbor = pos.relative(side);
-            if (!server.hasChunkAt(neighbor)) continue;
+            if (!server.isLoaded(neighbor)) continue;
             var adjacent = server.getBlockState(neighbor);
             if (adjacent.is(this) && adjacent.getValue(OPEN) && !adjacent.getValue(CLOSING)) {
                 switchGroup(server, pos, true);
@@ -112,7 +112,7 @@ public class PhaseBlock extends TransparentBlock {
             if (signal != state.getValue(POWERED)) level.setBlock(pos, state.setValue(POWERED, signal), UPDATE_CLIENTS);
             for (var side : SIDES) {
                 var next = pos.relative(side);
-                if (seen.add(next) && level.hasChunkAt(next) && level.getBlockState(next).is(this)) members.add(next);
+                if (seen.add(next) && level.isLoaded(next) && level.getBlockState(next).is(this)) members.add(next);
             }
         }
         for (var pos : members) {

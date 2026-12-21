@@ -1,7 +1,6 @@
 package com.jdte.common.blockentities;
 
 import com.jdte.common.items.ConsciousnessCoreItem;
-import com.jdte.common.player.PlayerCloneData;
 import com.jdte.setup.JDTEAttachments;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;

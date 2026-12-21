@@ -34,10 +34,9 @@ public abstract class ClientLevelSoundMixin {
         if (sound != SoundEvents.LIGHTNING_BOLT_THUNDER && sound != SoundEvents.LIGHTNING_BOLT_IMPACT) {
             return;
         }
-        ClientLevel level = (ClientLevel) (Object) this;
         // Vanilla passes the bolt's own position, so a tight box selects exactly the bolt that is speaking.
         AABB area = new AABB(x - 1.0D, y - 1.0D, z - 1.0D, x + 1.0D, y + 1.0D, z + 1.0D);
-        for (LightningBolt bolt : level.getEntitiesOfClass(LightningBolt.class, area)) {
+        for (LightningBolt bolt : ((ClientLevel) (Object) this).getEntitiesOfClass(LightningBolt.class, area)) {
             if (bolt.isSilent()) {
                 ci.cancel();
                 return;

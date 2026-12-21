@@ -95,7 +95,7 @@ public final class CloneLaborHelper {
         var feet = feet(actor);
         for (int x = -2; x <= 2; x++) {
             var pos = feet.offset(x, 0, cycle % 5 - 2);
-            if (actor.level().hasChunkAt(pos) && !actor.level().isEmptyBlock(pos)
+            if (actor.level().isLoaded(pos) && !actor.level().isEmptyBlock(pos)
                     && farm(actor, modules.harvest(), pos)) return;
         }
     }

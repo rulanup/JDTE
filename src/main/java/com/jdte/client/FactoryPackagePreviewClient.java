@@ -1,5 +1,6 @@
 package com.jdte.client;
 
+import com.jdte.common.utils.BlockRotationHelper;
 import com.jdte.client.renderers.AreaPreviewRenderBatch;
 import com.jdte.client.renderers.AreaPreviewRenderBatch.BlueprintBlock;
 import com.jdte.common.items.FactoryPackageItem;
@@ -143,7 +144,7 @@ public final class FactoryPackagePreviewClient {
     private static final class CachedPreview {
         private final Vec3i size;
         private final List<FactoryPackagePreviewChunkPayload.PreviewBlock> sourceBlocks;
-        private final List<BlueprintBlock>[] rotatedBlocks = new List[4];
+        private final List<List<BlueprintBlock>> rotatedBlocks = new ArrayList<>(java.util.Collections.nCopies(4, null));
 
         private CachedPreview(Vec3i size, List<FactoryPackagePreviewChunkPayload.PreviewBlock> sourceBlocks) {
             this.size = size;
@@ -152,31 +153,31 @@ public final class FactoryPackagePreviewClient {
 
         private List<BlueprintBlock> blocks(int quarterTurns) {
             int index = Math.floorMod(quarterTurns, 4);
-            if (rotatedBlocks[index] == null) {
+            if (rotatedBlocks.get(index) == null) {
                 Rotation stateRotation = rotation(index);
-                rotatedBlocks[index] = sourceBlocks.stream().map(block -> {
+                rotatedBlocks.set(index, sourceBlocks.stream().map(block -> {
                     BlockState state = Block.BLOCK_STATE_REGISTRY.byId(block.stateId());
                     if (state == null) state = Blocks.AIR.defaultBlockState();
-                    return new BlueprintBlock(rotate(block.relativePos(), size, index), state.rotate(stateRotation));
-                }).filter(block -> !block.state().isAir()).toList();
+                    return new BlueprintBlock(rotate(block.relativePos(), size, index), BlockRotationHelper.rotateDetached(state, stateRotation));
+                }).filter(block -> !block.state().isAir()).toList());
             }
-            return rotatedBlocks[index];
+            return rotatedBlocks.get(index);
         }
     }
 
     private static final class Assembly {
         private final Vec3i size;
         private final int chunkCount;
-        private final List<FactoryPackagePreviewChunkPayload.PreviewBlock>[] chunks;
+        private final List<List<FactoryPackagePreviewChunkPayload.PreviewBlock>> chunks;
 
         private Assembly(Vec3i size, int chunkCount) {
             this.size = size;
             this.chunkCount = chunkCount;
-            this.chunks = new List[chunkCount];
+            this.chunks = new ArrayList<>(java.util.Collections.nCopies(chunkCount, null));
         }
 
         private void accept(int index, List<FactoryPackagePreviewChunkPayload.PreviewBlock> blocks) {
-            chunks[index] = List.copyOf(blocks);
+            chunks.set(index, List.copyOf(blocks));
         }
         private boolean complete() {
             for (List<FactoryPackagePreviewChunkPayload.PreviewBlock> chunk : chunks) if (chunk == null) return false;

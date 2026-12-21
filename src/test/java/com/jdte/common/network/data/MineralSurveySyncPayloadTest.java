@@ -1,5 +1,6 @@
 package com.jdte.common.network.data;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import com.jdte.common.minerals.MineralEntry;
 import com.jdte.common.minerals.MineralSurveyData;
 import io.netty.buffer.Unpooled;
@@ -68,6 +69,6 @@ class MineralSurveySyncPayloadTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.NEOFORGE);
     }
 }

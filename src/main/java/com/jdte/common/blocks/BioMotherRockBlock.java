@@ -63,7 +63,7 @@ public final class BioMotherRockBlock extends Block implements EntityBlock {
         var pod = JDTEBlocks.BIO_POD.get();
         Direction face = FACES[random.nextInt(FACES.length)];
         BlockPos target = pos.relative(face);
-        if (!level.hasChunkAt(target)) {
+        if (!level.isLoaded(target)) {
             return;
         }
         BlockState neighbor = level.getBlockState(target);

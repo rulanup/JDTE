@@ -47,7 +47,8 @@ public final class GelRuinsPiece extends StructurePiece {
         originZ = tag.getInt("OriginZ");
         tileX = tag.getInt("TileX");
         tileZ = tag.getInt("TileZ");
-        variant = GelRuinsVariant.CODEC.byName(tag.getString("Variant"), GelRuinsVariant.OVERWORLD);
+        variant = GelRuinsVariant.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
+                net.minecraft.nbt.StringTag.valueOf(tag.getString("Variant"))).result().orElse(GelRuinsVariant.OVERWORLD);
         seed = tag.getLong("LayoutSeed");
         if (tileX < 0 || tileX >= 9 || tileZ < 0 || tileZ >= 9) throw new IllegalArgumentException("Invalid gel ruins tile");
     }

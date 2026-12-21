@@ -1,5 +1,6 @@
 package com.jdte.client.screens;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.jdte.JDTE;
 import com.jdte.client.GooNetworkOverlay;
 import com.jdte.client.screens.GooGraph.Point;
@@ -177,7 +178,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
     private Component deviceName(Row row) {
         return deviceNames.computeIfAbsent(row.pos(), pos -> {
             var level = minecraft.level;
-            if (level != null && level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof Nameable named
+            if (level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Nameable named
                     && level.getBlockState(pos).is(row.block())) {
                 return named.getDisplayName();
             }
@@ -255,7 +256,7 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
                 int tint = -1;
                 if (key.medium()==Medium.ITEM) {
                     sprite = minecraft.getItemRenderer().getModel(BuiltInRegistries.ITEM.get(key.id()).getDefaultInstance(),
-                            null,null,0).getParticleIcon();
+                            null,null,0).getParticleIcon(ModelData.EMPTY);
                 } else {
                     ResourceLocation texture;
                     if (key.medium()==Medium.FLUID) {
@@ -306,13 +307,13 @@ public final class GooControllerScreen extends Screen implements MenuAccess<GooC
         for (int dx=-1;dx<=1;dx++) for (int dz=-1;dz<=1;dz++) {
             var pos=row.pos().offset(dx,0,dz);
             boolean center=dx==0 && dz==0;
-            var state=level.hasChunkAt(pos) ? level.getBlockState(pos) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            var state=level.isLoaded(pos) ? level.getBlockState(pos) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             if (center && !state.is(row.block())) state=row.block().defaultBlockState();
             if (state.getRenderShape()!=net.minecraft.world.level.block.RenderShape.MODEL) continue;
             pose.pushPose();
             pose.translate(dx,center?.5:0,dz);
             minecraft.getBlockRenderer().renderSingleBlock(state,pose,g.bufferSource(),
-                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             pose.popPose();
         }
         g.flush();

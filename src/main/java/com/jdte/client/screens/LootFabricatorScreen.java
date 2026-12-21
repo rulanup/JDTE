@@ -158,7 +158,6 @@ public class LootFabricatorScreen extends BaseMachineScreen<LootFabricatorContai
 
         int progress = lootContainer.getProgress();
         float frac = Math.clamp(progress / (float) Math.max(1, lootContainer.getProgressMax()), 0.0F, 1.0F);
-        boolean active = progress > 0;
 
         int lifeAmt = lootContainer.getLifeFluidAmount();
         int timeAmt = lootContainer.getTimeFluidAmount();

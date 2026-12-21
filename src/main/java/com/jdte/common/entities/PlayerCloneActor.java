@@ -104,7 +104,7 @@ public final class PlayerCloneActor extends FakePlayer {
 
     public static boolean areaLoaded(ServerLevel level, BlockPos pos) {
         return level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
-                && level.hasChunksAt(pos.offset(-6, -1, -6), pos.offset(6, 2, 6));
+                && level.isAreaLoaded(pos, 6);
     }
 
     public void initializeHealth(float health) {
@@ -312,7 +312,7 @@ public final class PlayerCloneActor extends FakePlayer {
 
     private void stopMining() {
         if (mining != null) {
-            if (level().hasChunkAt(mining.getBlockPos())) {
+            if (level().isLoaded(mining.getBlockPos())) {
                 mine(Action.ABORT_DESTROY_BLOCK);
             }
             mining = null;
@@ -360,7 +360,7 @@ public final class PlayerCloneActor extends FakePlayer {
 
     @Override
     public boolean mayInteract(Level level, BlockPos pos) {
-        return level.hasChunkAt(pos) && level.getWorldBorder().isWithinBounds(pos)
+        return level.isLoaded(pos) && level.getWorldBorder().isWithinBounds(pos)
                 && level.mayInteract(owner, pos) && super.mayInteract(level, pos);
     }
 

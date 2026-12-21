@@ -25,7 +25,7 @@ public record WarmLightSettingsPayload(BlockPos pos, WarmLightSettings expected,
             var pos = payload.pos();
             var level = player.serverLevel();
             var settings = payload.settings();
-            if (!settings.valid() || !player.canInteractWithBlock(pos, 1) || !level.hasChunkAt(pos) || !level.mayInteract(player, pos)) return;
+            if (!settings.valid() || !player.canInteractWithBlock(pos, 1) || !level.isLoaded(pos) || !level.mayInteract(player, pos)) return;
             var state = level.getBlockState(pos);
             if (!state.is(JDTEBlocks.WARM_LIGHT_TORCH.get()) || !WarmLightTorchBlock.settings(state).equals(payload.expected())) return;
             level.setBlockAndUpdate(pos, state.setValue(WarmLightTorchBlock.RANGE, settings.range())

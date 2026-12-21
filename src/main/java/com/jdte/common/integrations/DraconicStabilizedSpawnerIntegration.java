@@ -5,7 +5,6 @@ import com.brandon3055.draconicevolution.blocks.tileentity.TileStabilizedSpawner
 import com.jdte.common.utils.SpawnerCrushHelper;
 import com.jdte.mixin.StabilizedSpawnerLogicAccessor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;

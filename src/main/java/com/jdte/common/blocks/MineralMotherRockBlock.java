@@ -58,7 +58,7 @@ public final class MineralMotherRockBlock extends Block implements EntityBlock {
         var cluster = JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get();
         Direction face = FACES[random.nextInt(FACES.length)];
         BlockPos target = pos.relative(face);
-        if (!level.hasChunkAt(target)) {
+        if (!level.isLoaded(target)) {
             return;
         }
         BlockState neighbor = level.getBlockState(target);

@@ -180,7 +180,7 @@ public final class MultiblockStructure {
         // Removing the controller clears every part, including the one being broken.
         if (!level.removeBlock(controllerPos, false)) return false;
         block.destroy(level, controllerPos, destroyed);
-        if (!player.isCreative() && player.hasCorrectToolForDrops(destroyed)) {
+        if (!player.isCreative() && player.hasCorrectToolForDrops(destroyed, level, controllerPos)) {
             block.playerDestroy(level, player, controllerPos, destroyed, blockEntity, tool);
         }
         return true;

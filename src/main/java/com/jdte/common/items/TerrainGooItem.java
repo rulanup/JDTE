@@ -39,7 +39,7 @@ public final class TerrainGooItem extends BlockItem {
             for (int dx = -2; dx <= 2; dx += 2) {
                 for (int dz = -2; dz <= 2; dz += 2) {
                     var column = pos.offset(dx, 0, dz);
-                    if (!level.hasChunkAt(column)) continue;
+                    if (!level.isLoaded(column)) continue;
                     var top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
                     if (pos.getY() < top.getY() - 8) top = column;
                     else if (!level.getFluidState(top).isEmpty()) top = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, column).below();

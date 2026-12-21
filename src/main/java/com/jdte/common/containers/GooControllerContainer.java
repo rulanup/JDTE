@@ -111,7 +111,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
             if (!held.is(JDTEItems.GOO_TERMINAL.get()) || target == null || !target.pos().equals(pos)
                     || !target.dimension().equals(player.level().dimension())) return false;
         }
-        return player.level().hasChunkAt(pos)
+        return player.level().isLoaded(pos)
                 && player.level().getBlockEntity(pos) == controller && player.level().mayInteract(player, pos);
     }
 
@@ -126,7 +126,7 @@ public final class GooControllerContainer extends AbstractContainerMenu {
     public void nodes(ServerPlayer player, com.jdte.common.network.data.GooNetworkPayload.Nodes packet) {
         if (player.isSpectator() || !player.mayBuild() || packet.revision() != revision
                 || !packet.selection().stream().allMatch(pos -> (packet.restore() ? removed.contains(pos) : devices.containsKey(pos))
-                    && player.level().hasChunkAt(pos) && player.level().mayInteract(player, pos))
+                    && player.level().isLoaded(pos) && player.level().mayInteract(player, pos))
                 || !(packet.source() == null
                     ? controller.toggleNodes(revision, packet.selection(), packet.restore())
                     : !packet.restore() && controller.pasteNodes(revision, packet.source(), packet.selection(),

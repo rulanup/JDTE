@@ -18,7 +18,6 @@ import com.jdte.common.upgrades.AECraftingReadMachinePolicy;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
@@ -280,10 +279,6 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         int ticks = accumulatedAcceleratedTicks;
         accumulatedAcceleratedTicks = 0;
         advanceProductionTicks(ticks, true, true);
-    }
-
-    private void advanceProductionTicks(int ticks) {
-        advanceProductionTicks(ticks, UpgradeHelper.mayRunWithUpgrades(this), false);
     }
 
     private void advanceProductionTicks(int ticks, boolean allowed, boolean isAccelerated) {

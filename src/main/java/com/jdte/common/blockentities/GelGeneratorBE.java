@@ -62,7 +62,6 @@ public abstract class GelGeneratorBE extends BaseMachineBE implements PoweredMac
     public static final int FLUID_CONVERSION_AMOUNT = 1000;
     public static final int STANDARD_ENERGY_COST = 1000;
     private static final int FORTUNE_ENERGY_PERCENT_PER_LEVEL = 5;
-    private static final int FUEL_USES_PER_ITEM = 2;
     private static final String JUST_DYNA_THINGS_MOD_ID = "justdynathings";
     private static final Logger LOGGER = LogUtils.getLogger();
 

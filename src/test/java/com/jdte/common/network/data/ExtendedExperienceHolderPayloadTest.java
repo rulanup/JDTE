@@ -1,5 +1,6 @@
 package com.jdte.common.network.data;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -49,6 +50,6 @@ class ExtendedExperienceHolderPayloadTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.NEOFORGE);
     }
 }

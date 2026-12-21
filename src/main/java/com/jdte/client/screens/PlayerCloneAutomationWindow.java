@@ -2,7 +2,6 @@ package com.jdte.client.screens;
 
 import com.jdte.client.ControlledClonePlayback;
 import com.jdte.common.containers.PlayerCloneContainer;
-import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.player.PlayerCloneRecording;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

@@ -74,7 +74,7 @@ public abstract class GlueActivatorBE extends BaseMachineBE implements Filterabl
             for (int y = (int) area.minY; y <= (int) area.maxY; y++) {
                 for (int z = (int) area.minZ; z <= (int) area.maxZ; z++) {
                     mutablePos.set(x, y, z);
-                    if (!serverLevel.hasChunkAt(mutablePos)) continue;
+                    if (!serverLevel.isLoaded(mutablePos)) continue;
                     BlockState blockState = serverLevel.getBlockState(mutablePos);
                     if (blockState.hasProperty(GooBlock_Base.ALIVE) && !blockState.getValue(GooBlock_Base.ALIVE)
                             && serverLevel.getBlockEntity(mutablePos) instanceof GooBlockBE_Base

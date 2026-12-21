@@ -4,7 +4,6 @@ import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachin
 import com.jdte.common.blockentities.LifeSynthesisVatBE;
 import com.jdte.common.items.UpgradeCardItem;
 import com.jdte.common.utils.ContainerDataEncoding;
-import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEMenus;
 import net.minecraft.core.BlockPos;

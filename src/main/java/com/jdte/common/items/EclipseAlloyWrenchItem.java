@@ -5,11 +5,9 @@ import com.direwolf20.justdirethings.common.items.FerricoreWrench;
 import com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents;
 import com.jdte.JDTE;
 import com.jdte.common.blocks.MultiblockPartBlock;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,7 +15,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -47,7 +44,6 @@ public class EclipseAlloyWrenchItem extends FerricoreWrench {
             pos = part.getControllerPos(pos, state);
             state = level.getBlockState(pos);
         }
-        Block block = state.getBlock();
         Player player = context.getPlayer();
 
         if (player == null || !player.mayBuild()) {

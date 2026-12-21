@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MineralExtractorFluidRoutingTest {
     private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("water");
     private static final ResourceLocation LAVA = ResourceLocation.withDefaultNamespace("lava");
-    private static final ResourceLocation FLOWING_WATER = ResourceLocation.withDefaultNamespace("flowing_water");
 
     @Test
     void usesDefaultFluidRolesBeforeAWorldIsAttached() {

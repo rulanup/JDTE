@@ -38,7 +38,7 @@ public final class InfusionFluidHelper {
         }
 
         for (TagKey<Fluid> tag : HONEY_FLUID_TAGS) {
-            if (fluid.builtInRegistryHolder().is(tag)) {
+            if (BuiltInRegistries.FLUID.wrapAsHolder(fluid).is(tag)) {
                 return true;
             }
         }

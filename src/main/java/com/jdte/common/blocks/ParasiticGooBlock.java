@@ -45,7 +45,7 @@ public final class ParasiticGooBlock extends AmethystClusterBlock implements Ent
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         var host = pos.relative(state.getValue(FACING).getOpposite());
-        return !level.hasChunkAt(host) || level.getBlockState(host).hasBlockEntity();
+        return !level.isAreaLoaded(host, 0) || level.getBlockState(host).hasBlockEntity();
     }
 
     @Override

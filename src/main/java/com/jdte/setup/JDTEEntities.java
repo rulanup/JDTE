@@ -5,7 +5,6 @@ import com.jdte.common.entities.PlayerCloneEntity;
 import com.jdte.common.entities.TimeAcceleratorEffectEntity;
 import com.jdte.common.entities.UltimateTimeWandEntity;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;

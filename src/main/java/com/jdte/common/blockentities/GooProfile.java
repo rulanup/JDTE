@@ -43,7 +43,7 @@ public record GooProfile(int known, int inputs, int outputs, List<Material> samp
     }
 
     static GooProfile inspect(ServerLevel level, BlockPos pos, int faces) {
-        if (!level.hasChunkAt(pos) || faces == 0) return EMPTY;
+        if (!level.isLoaded(pos) || faces == 0) return EMPTY;
         var be = level.getBlockEntity(pos);
         var materials = new ArrayList<Material>();
         int known = 0, inputs = 0, outputs = 0;

@@ -3,7 +3,6 @@ package com.jdte.client.jei;
 import com.jdte.JDTE;
 import com.jdte.client.LootFabricatorLootClientCache;
 import com.jdte.client.MineralSurveyClientCache;
-import com.jdte.client.jei.MachineScreenJeiGuiHandler;
 import com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe;
 import com.jdte.client.jei.gelcatalysis.NativeGooDisplay;
 import com.direwolf20.justdirethings.client.jei.GooSpreadRecipeTagCategory;

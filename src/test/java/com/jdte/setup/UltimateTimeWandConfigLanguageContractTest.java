@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jdte.common.items.UltimateTimeWandData;
 import com.jdte.common.items.UltimateTimeWandItem;
-import com.jdte.setup.JDTEItems;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.direwolf20.justdirethings.util.MagicHelpers;
 import net.minecraft.network.chat.Component;

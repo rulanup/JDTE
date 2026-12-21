@@ -113,12 +113,6 @@ class AECraftingReadUpgradeTest {
     void independentPermissionStrategyDistinguishesUpgradeStates() {
         UpgradeItemStackHandler handler = new UpgradeItemStackHandler(null);
         ItemStack upgrade = new ItemStack(JDTEItems.AE_CRAFTING_READ_UPGRADE.get());
-        AE2CraftingReadNetwork.TargetResolver active = ignored -> new AE2CraftingReadNetwork.NetworkState(
-                "grid", true, true, false,
-                List.of(new AE2CraftingReadNetwork.CraftingCpuSnapshot(true, true)));
-        AE2CraftingReadNetwork.TargetResolver inactive = ignored -> new AE2CraftingReadNetwork.NetworkState(
-                "grid", true, true, false,
-                List.of(new AE2CraftingReadNetwork.CraftingCpuSnapshot(false, false)));
 
         assertTrue(UpgradeHelper.mayRunWithUpgrades(handler, false));
         handler.setStackInSlot(0, upgrade);

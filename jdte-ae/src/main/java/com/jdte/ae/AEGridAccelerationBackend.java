@@ -4,8 +4,6 @@ import appeng.hooks.ticking.TickHandler;
 import appeng.me.Grid;
 import com.jdte.ae.AEGridVirtualTickExecutor.GridWork;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackend;
-import com.jdte.common.acceleration.ExternalTimeAccelerationBackend.TargetHandle;
-import com.jdte.common.acceleration.ExternalTimeAccelerationBackend.TargetResolution;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

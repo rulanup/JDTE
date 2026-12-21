@@ -65,7 +65,7 @@ public class CatalysisGooBE extends GooBlockBE_Base {
         boolean changed = false;
         for (Direction side : Direction.values()) {
             BlockPos target = worldPosition.relative(side);
-            if (!level.hasChunkAt(target)) {
+            if (!level.isLoaded(target)) {
                 continue;
             }
             BlockState input = level.getBlockState(target);

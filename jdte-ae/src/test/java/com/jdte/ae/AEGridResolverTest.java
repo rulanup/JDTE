@@ -187,12 +187,14 @@ final class AEGridTestFixture {
 
     private static void setObject(Object target, String fieldName, Object value) throws Exception {
         Field field = target.getClass().getDeclaredField(fieldName);
-        UNSAFE.putObject(target, UNSAFE.objectFieldOffset(field), value);
+        field.setAccessible(true);
+        field.set(target, value);
     }
 
     private static void setInt(Object target, String fieldName, int value) throws Exception {
         Field field = target.getClass().getDeclaredField(fieldName);
-        UNSAFE.putInt(target, UNSAFE.objectFieldOffset(field), value);
+        field.setAccessible(true);
+        field.setInt(target, value);
     }
 
     private static Object defaultValue(Class<?> type) {

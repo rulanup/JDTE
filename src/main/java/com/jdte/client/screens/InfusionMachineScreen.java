@@ -17,7 +17,6 @@ import com.jdte.common.containers.InfusionMachineContainer;
 import com.jdte.common.recipes.InfusionRecipe;
 import com.jdte.common.upgrades.UpgradeSlot;
 import com.jdte.setup.JDTERecipes;
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

@@ -105,7 +105,7 @@ abstract class JournalStageScreen extends Screen {
     boolean perform(Action action) {
         if (action != current || !state.accept(action)) return false;
         if (cursor != null) {
-            cursor.onClick(cursor.getX()+4, cursor.getY()+4);
+            cursor.onClick(cursor.getX()+4, cursor.getY()+4, 0);
         }
         switch (action) {
             case WALL -> {

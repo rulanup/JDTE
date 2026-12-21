@@ -32,7 +32,6 @@ import com.jdte.common.blocks.LifeSynthesisPartBlock;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -379,8 +378,7 @@ public final class MachineCapabilities {
      * Capabilities stay registered for save/registry compatibility, but a disabled
      * block must not expose automation access while its config is active.
      */
-    @SuppressWarnings("rawtypes")
-    private static IBlockCapabilityProvider guarded(IBlockCapabilityProvider provider) {
+    private static <T, C> IBlockCapabilityProvider<T, C> guarded(IBlockCapabilityProvider<T, C> provider) {
         return (level, pos, state, be, side) -> {
             if (state != null && !JDTEContentControl.current().isBlockEnabled(state.getBlock())) {
                 return null;

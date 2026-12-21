@@ -372,10 +372,6 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
         return Math.max(cost > 0 ? 1 : 0, cost * (100 - effects.efficiencyPercent()) / 100);
     }
 
-    private void advanceProductionTicks(int ticks) {
-        advanceProductionTicks(ticks, UpgradeHelper.mayRunWithUpgrades(this), false);
-    }
-
     private void advanceProductionTicks(int ticks, boolean allowed, boolean isAccelerated) {
         if (ticks <= 0) return;
         if (!allowed) {

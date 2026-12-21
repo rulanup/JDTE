@@ -24,8 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
@@ -33,7 +31,6 @@ import java.util.List;
 
 public class ExtendedExperienceHolderBE extends BaseMachineBE
         implements AreaAffectingBE, RedstoneControlledBE {
-    protected BlockCapabilityCache<IFluidHandler, Direction> attachedTank;
     public AreaAffectingData areaAffectingData = new AreaAffectingData(
             getBlockState().getValue(BlockStateProperties.FACING).getOpposite());
     public RedstoneControlData redstoneControlData = getDefaultRedstoneData();
@@ -250,21 +247,6 @@ public class ExtendedExperienceHolderBE extends BaseMachineBE
                 return;
             }
         }
-    }
-
-    private IFluidHandler getAttachedTank() {
-        if (attachedTank == null) {
-            assert this.level != null;
-            BlockState state = level.getBlockState(getBlockPos());
-            Direction facing = state.getValue(BlockStateProperties.FACING);
-            BlockPos inventoryPos = getBlockPos().relative(facing);
-            attachedTank = BlockCapabilityCache.create(
-                    Capabilities.FluidHandler.BLOCK,
-                    (ServerLevel) this.level,
-                    inventoryPos,
-                    facing.getOpposite());
-        }
-        return attachedTank.getCapability();
     }
 
     public IFluidHandler getXpFluidHandler() {

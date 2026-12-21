@@ -53,7 +53,7 @@ public final class LifeGooBE extends BlockEntity {
 
     private boolean eligible(Mob mob) {
         if (!mob.isAlive() || mob.isPassenger() || mob.isVehicle() || worldPosition.distToCenterSqr(mob.position()) > 9
-                || fluidCost(mob) > tank.getFluidAmount() || !mob.level().hasChunkAt(mob.blockPosition())) return false;
+                || fluidCost(mob) > tank.getFluidAmount() || !mob.level().isLoaded(mob.blockPosition())) return false;
         var state = mob.level().getBlockState(mob.blockPosition());
         return !state.hasBlockEntity() && state.canBeReplaced();
     }

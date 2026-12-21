@@ -31,7 +31,7 @@ public final class GooTerminalItem extends Item {
             if (target == null || !target.dimension().equals(level.dimension()) || level.getBlockEntity(pos) == null)
                 return InteractionResult.PASS;
             if (!level.isClientSide) {
-                if (level.hasChunkAt(target.pos()) && level.mayInteract(player, target.pos()) && level.mayInteract(player,pos)
+                if (level.isLoaded(target.pos()) && level.mayInteract(player, target.pos()) && level.mayInteract(player,pos)
                         && level.getBlockEntity(target.pos()) instanceof GooControllerBE core && core.containsNode(pos)) {
                     player.openMenu(new SimpleMenuProvider((id, inventory, viewer) ->
                             new GooControllerContainer(id, inventory, core, context.getHand()), stack.getHoverName()),
@@ -52,7 +52,7 @@ public final class GooTerminalItem extends Item {
         var stack = player.getItemInHand(hand);
         if (level.isClientSide) return InteractionResultHolder.success(stack);
         var target = stack.get(JDTEDataComponents.GOO_TERMINAL_TARGET.get());
-        if (target == null || !target.dimension().equals(level.dimension()) || !level.hasChunkAt(target.pos())
+        if (target == null || !target.dimension().equals(level.dimension()) || !level.isLoaded(target.pos())
                 || !level.mayInteract(player, target.pos()) || !(level.getBlockEntity(target.pos()) instanceof GooControllerBE core)) {
             player.displayClientMessage(Component.translatable(target == null ? "jdte.goo.bind" : "jdte.goo.offline"), true);
             return InteractionResultHolder.fail(stack);

@@ -146,7 +146,7 @@ public final class ProductiveBeesBioFactoryIntegration {
             if (data.contains("flowerTag")) {
                 TagKey<Block> tag = TagKey.create(Registries.BLOCK,
                         ResourceLocation.parse(data.getString("flowerTag")));
-                return blockItem.getBlock().builtInRegistryHolder().is(tag);
+                return blockItem.getBlock().defaultBlockState().is(tag);
             }
             return false;
         } catch (RuntimeException ignored) {

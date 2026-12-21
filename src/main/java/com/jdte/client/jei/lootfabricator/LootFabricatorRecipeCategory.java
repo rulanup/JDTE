@@ -14,6 +14,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -69,7 +70,7 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
         icon = guiHelper.createDrawableItemStack(new ItemStack(JDTEBlocks.LOOT_FABRICATOR.get()));
         fluidBackground = guiHelper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = guiHelper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(guiHelper, OUTPUT_X, BAND_Y, 4, 4);
+        outputs = new OutputScrollGrid(OUTPUT_X, BAND_Y, 4, 4);
     }
 
     @Override public RecipeType<LootFabricatorJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -78,6 +79,11 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(LootFabricatorJeiRecipe recipe) { return recipe.id(); }
+
+    @Override
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, LootFabricatorJeiRecipe recipe, IFocusGroup focuses) {
+        outputs.addWidget(builder);
+    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LootFabricatorJeiRecipe recipe, IFocusGroup focuses) {
@@ -149,6 +155,8 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
                 (index, builder) -> addDropTooltip(builder, recipe.possibleDrops().get(index)));
     }
 
+    // EMI's JEI bridge still dispatches clicks through this entry point.
+    @SuppressWarnings("removal")
     @Override
     public boolean handleInput(LootFabricatorJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
         return outputs.handleInput(recipe.id(), stacks(recipe), mouseX, mouseY, input);

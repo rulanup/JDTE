@@ -27,8 +27,6 @@ import java.util.Collections;
 import java.util.List;
 
 public final class MachineScreenJeiGuiHandler implements IGuiContainerHandler<BaseMachineScreen<?>> {
-    private static final int INFUSION_PROGRESS_X = 79;
-    private static final int INFUSION_PROGRESS_Y = 37;
     private static final int PROGRESS_WIDTH = 24;
     private static final int PROGRESS_HEIGHT = 16;
 

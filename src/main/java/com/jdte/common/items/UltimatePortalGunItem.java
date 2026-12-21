@@ -8,7 +8,6 @@ import com.direwolf20.justdirethings.util.NBTHelpers;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;

@@ -12,6 +12,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -59,7 +60,7 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
         icon = helper.createDrawableItemStack(new ItemStack(JDTEItems.BIO_FACTORY.get()));
         fluidBackground = helper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = helper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(helper, OUTPUT_X, BAND_Y, 2, 4);
+        outputs = new OutputScrollGrid(OUTPUT_X, BAND_Y, 2, 4);
     }
 
     @Override public RecipeType<BioFactoryJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -68,6 +69,11 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(BioFactoryJeiRecipe recipe) { return recipe.id(); }
+
+    @Override
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, BioFactoryJeiRecipe recipe, IFocusGroup focuses) {
+        outputs.addWidget(builder);
+    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BioFactoryJeiRecipe recipe, IFocusGroup focuses) {
@@ -164,6 +170,8 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
                 (index, builder) -> addChance(builder, recipe, index));
     }
 
+    // EMI's JEI bridge still dispatches clicks through this entry point.
+    @SuppressWarnings("removal")
     @Override
     public boolean handleInput(BioFactoryJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
         return outputs.handleInput(recipe.id(), outputStacks(recipe), mouseX, mouseY, input);

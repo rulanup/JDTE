@@ -1,13 +1,11 @@
 package com.jdte.common.recipes;
 
-import appeng.api.ids.AEComponents;
-import com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.jdte.common.integrations.ae2.AEExtractionNetwork;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import com.jdte.setup.JDTERecipes;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
@@ -80,7 +78,7 @@ public final class AEExtractionSmithingRecipe implements SmithingRecipe {
     }
 
     private static boolean isJdtItem(ItemStack stack) {
-        ResourceLocation key = stack.getItem().builtInRegistryHolder().key().location();
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key.getNamespace().equals("justdirethings") || key.getNamespace().equals("jdte");
     }
 

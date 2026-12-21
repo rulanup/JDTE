@@ -222,7 +222,7 @@ class GelRuinsPlanTest {
             for (int x=0;x<48;x++) for (int z=0;z<48;z++) for (int y=0;y<=12;y++) {
                 var voxel=p.at(x+48,y-12,z+48);
                 if (voxel==null) continue;
-                int value=Math.max(voxel.light(),voxel.state().getLightEmission());
+                int value=Math.max(voxel.light(),voxel.state().getLightEmission(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO));
                 if (value>0) {
                     lux[x][y][z]=value;
                     work.add(new BlockPos(x,y,z));

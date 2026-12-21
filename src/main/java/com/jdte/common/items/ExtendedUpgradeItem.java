@@ -101,7 +101,7 @@ public class ExtendedUpgradeItem extends Item {
         BlockEntity oldBE = level.getBlockEntity(pos);
         if (oldBE == null
                 || oldBE.isRemoved()
-                || oldBE.getBlockState().getBlock() != block
+                || oldBE.getBlockState() != state
                 || !oldBE.getType().isValid(state)) {
             return InteractionResult.FAIL;
         }
@@ -167,7 +167,6 @@ public class ExtendedUpgradeItem extends Item {
 
             BlockEntity restoredBE = level.getBlockEntity(pos);
             if (restoredBE == null || !restoredBE.getType().isValid(state)) {
-                oldBE.setBlockState(state);
                 oldBE.clearRemoved();
                 level.setBlockEntity(oldBE);
                 restoredBE = oldBE;

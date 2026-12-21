@@ -192,7 +192,7 @@ public abstract class FluidSenderBE extends BaseMachineBE implements FilterableB
         int maxY = Mth.ceil(area.maxY) - 1;
         int maxZ = Mth.ceil(area.maxZ) - 1;
         for (BlockPos targetPos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (targetPos.equals(getBlockPos()) || !serverLevel.hasChunkAt(targetPos)) continue;
+            if (targetPos.equals(getBlockPos()) || !serverLevel.isLoaded(targetPos)) continue;
             if (hasFluidTarget(serverLevel, targetPos)) targets.add(targetPos.immutable());
         }
 

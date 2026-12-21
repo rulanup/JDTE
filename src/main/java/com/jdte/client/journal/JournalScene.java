@@ -1,5 +1,6 @@
 package com.jdte.client.journal;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.jdte.common.blocks.*;
 import com.jdte.setup.JDTEBlocks;
 import com.mojang.math.Axis;
@@ -138,6 +139,6 @@ final class JournalScene {
 
     static void renderBlock(GuiGraphics g, BlockState state) {
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, g.pose(), g.bufferSource(),
-                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
     }
 }

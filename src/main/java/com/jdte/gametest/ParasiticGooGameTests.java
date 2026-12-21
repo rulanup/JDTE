@@ -170,8 +170,8 @@ public final class ParasiticGooGameTests {
             int extra = burn(helper, HOST.south(3)) - burn(helper, HOST);
             helper.assertTrue(extra >= 32 && extra <= 36, "Overlapping colonies must add only one tick per real tick");
             var distant = helper.absolutePos(HOST).east(16000);
-            helper.assertTrue(!level.hasChunkAt(distant) && !ExtendedTimeAccelerationManager.canHostGoo(level, distant)
-                    && !level.hasChunkAt(distant), "Eligibility lookup must leave an unloaded chunk unloaded");
+            helper.assertTrue(!level.isLoaded(distant) && !ExtendedTimeAccelerationManager.canHostGoo(level, distant)
+                    && !level.isLoaded(distant), "Eligibility lookup must leave an unloaded chunk unloaded");
             helper.succeed();
         });
     }

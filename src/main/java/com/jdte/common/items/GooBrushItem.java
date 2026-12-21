@@ -114,7 +114,7 @@ public final class GooBrushItem extends Item {
             var state = chunk.getBlockState(pos);
             if (glow) {
                 if (!GlowGooBlock.accepts(state) || erase && !GlowCoating.isPainted(chunk, pos)) continue;
-            } else if (state.isAir() || state.liquid() || state.is(JDTEBlocks.PARASITIC_GOO.get())
+            } else if (state.isAir() || state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock || state.is(JDTEBlocks.PARASITIC_GOO.get())
                     || state.is(JDTEBlocks.GOO_CONTROLLER.get())
                     || GooCoating.contains(chunk, pos) != erase) continue;
             batches.computeIfAbsent(chunk, ignored -> new ArrayList<>()).add(pos.immutable());
@@ -133,8 +133,8 @@ public final class GooBrushItem extends Item {
     // A bounded surface search. Existing links cost less than painting a new block.
     private List<BlockPos> connect(ServerLevel level, Player player, BlockPos start, BlockPos end) {
         if (!level.isInWorldBounds(start) || !level.isInWorldBounds(end) || start.distManhattan(end) > 48
-                || !level.hasChunkAt(start) || level.getBlockState(start).isAir()) return List.of();
-        var queue = new PriorityQueue<Step>(Comparator.comparingInt(Step::estimate));
+                || !level.isLoaded(start) || level.getBlockState(start).isAir()) return List.of();
+        var queue = new PriorityQueue<>(Comparator.comparingInt(Step::estimate));
         var costs = new HashMap<BlockPos, Integer>();
         queue.add(new Step(start, 0, start.distManhattan(end), null));
         costs.put(start, 0);
@@ -149,11 +149,11 @@ public final class GooBrushItem extends Item {
             }
             for (var side : Direction.values()) {
                 var pos = current.pos().relative(side);
-                if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.mayInteract(player, pos)) continue;
+                if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !level.mayInteract(player, pos)) continue;
                 var chunk = level.getChunkAt(pos);
                 var state = chunk.getBlockState(pos);
                 if (glow ? !GlowGooBlock.accepts(state)
-                        : state.isAir() || state.liquid() || state.is(JDTEBlocks.PARASITIC_GOO.get())) continue;
+                        : state.isAir() || state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock || state.is(JDTEBlocks.PARASITIC_GOO.get())) continue;
                 boolean coated = glow ? GlowCoating.isPainted(chunk, pos) : GooCoating.contains(chunk, pos);
                 if (!coated && !pos.equals(end) && (state.hasBlockEntity() || !exposed(level, pos))) continue;
                 int cost = current.cost() + (coated ? 1 : 2);
@@ -168,7 +168,7 @@ public final class GooBrushItem extends Item {
     private static boolean exposed(ServerLevel level, BlockPos pos) {
         for (var side : Direction.values()) {
             var neighbor = pos.relative(side);
-            if (level.hasChunkAt(neighbor) && level.getBlockState(neighbor).isAir()) return true;
+            if (level.isLoaded(neighbor) && level.getBlockState(neighbor).isAir()) return true;
         }
         return false;
     }

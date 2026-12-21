@@ -110,6 +110,8 @@ dependencies {
     localRuntime "curse.maven:sophisticated-core-618298:${sophisticated_core_file}"
     localRuntime "curse.maven:cloth-config-348521:${cloth_config_file}"
     localRuntime "curse.maven:logistics-network-1448257:${logistics_network_file}"
+    // Botany Pots exposes Bookshelf side annotations on its public API.
+    compileOnly "curse.maven:bookshelf-228525:7606240"
     localRuntime "curse.maven:bookshelf-228525:7606240"
     localRuntime "curse.maven:placebo-283644:6926281"
     localRuntime "curse.maven:prickle-1023259:6961457"

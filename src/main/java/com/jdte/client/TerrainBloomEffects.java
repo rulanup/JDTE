@@ -15,7 +15,7 @@ public final class TerrainBloomEffects {
     public static void show(TerrainBloomPayload pulse) {
         var mc = Minecraft.getInstance();
         var level = mc.level;
-        if (level == null || pulse.start() < 0 || pulse.start() + pulse.heights().size() > 256 || !level.hasChunkAt(pulse.carrier())
+        if (level == null || pulse.start() < 0 || pulse.start() + pulse.heights().size() > 256 || !level.isLoaded(pulse.carrier())
                 || mc.player == null || mc.player.distanceToSqr(pulse.carrier().getCenter()) > 96 * 96) return;
         var chunk = new ChunkPos(pulse.carrier());
         int rgb = pulse.color();

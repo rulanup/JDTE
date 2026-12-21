@@ -1,6 +1,12 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.common.fluid.FuelFluid;
+import com.jdte.common.fluid.GooFluid;
+import com.jdte.common.fluid.LifeFluidType;
+import com.jdte.setup.JDTEFluids;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.jdte.client.entityrenders.PlayerCloneRenderer;
 import com.jdte.client.entityrenders.TimeAcceleratorEffectRenderer;
 import com.jdte.client.entityrenders.UltimateTimeWandRenderer;
@@ -38,15 +44,35 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-@EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT)
 public class JDTEClientSetup {
+    private record FluidAppearance(ResourceLocation still, ResourceLocation flow, int tint) implements IClientFluidTypeExtensions {
+        @Override public ResourceLocation getStillTexture() { return still; }
+        @Override public ResourceLocation getFlowingTexture() { return flow; }
+        @Override public int getTintColor() { return tint; }
+    }
+
+    @SubscribeEvent
+    public static void registerFluidAppearance(RegisterClientExtensionsEvent event) {
+        var waterStill = ResourceLocation.withDefaultNamespace("block/water_still");
+        var waterFlow = ResourceLocation.withDefaultNamespace("block/water_flow");
+        event.registerFluidType(new FluidAppearance(LifeFluidType.STILL_TEXTURE, LifeFluidType.FLOWING_TEXTURE,
+                0xFFDC143C), JDTEFluids.LIFE_FLUID_TYPE.get());
+        for (var entry : JDTEFluids.FLUID_TYPES.getEntries()) {
+            if (entry.get() instanceof FuelFluid.Type fuel) {
+                event.registerFluidType(new FluidAppearance(JDTE.id("block/fuel_still"), waterFlow, fuel.tint()), fuel);
+            } else if (entry.get() instanceof GooFluid.Type goo) {
+                event.registerFluidType(new FluidAppearance(waterStill, waterFlow, goo.tint()), goo);
+            }
+        }
+    }
+
     private static java.util.List<com.jdte.common.blocks.GooSoilBlock> soils() {
         return java.util.List.of(com.jdte.setup.JDTEBlocks.ROCKMARROW_SOIL.get(), com.jdte.setup.JDTEBlocks.EMBERCALYX_SOIL.get(),
                 com.jdte.setup.JDTEBlocks.STARPENDANT_SOIL.get(), com.jdte.setup.JDTEBlocks.DUSKTIDE_SOIL.get());
@@ -63,7 +89,7 @@ public class JDTEClientSetup {
     @SubscribeEvent
     public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
         var bucketColor = new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors();
-        for (var goo : com.jdte.common.fluid.GooFluid.values()) event.register(bucketColor, goo.bucket.get());
+        for (var goo : GooFluid.values()) event.register(bucketColor, goo.bucket.get());
         for (var fuel : com.jdte.setup.JDTEFluids.FUELS) event.register(bucketColor, fuel.bucket.get());
         for (var soil : soils()) event.register((stack, tint) -> soil.tint(), soil);
         MineralGrowthColors.registerItems(event);

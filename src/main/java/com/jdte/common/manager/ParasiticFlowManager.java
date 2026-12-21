@@ -29,7 +29,7 @@ final class ParasiticFlowManager {
                 if (level.shouldTickBlocksAt(colony.host)) {
                     for (var side : Direction.values()) {
                         var pos = colony.host.relative(side);
-                        if (level.hasChunkAt(pos) && level.getBlockState(pos).is(GooFluid.PARASITIC.block.get())) {
+                        if (level.isLoaded(pos) && level.getBlockState(pos).is(GooFluid.PARASITIC.block.get())) {
                             GooFlowManager.queue(level, pos);
                         }
                     }

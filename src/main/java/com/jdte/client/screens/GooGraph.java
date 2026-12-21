@@ -84,7 +84,7 @@ final class GooGraph {
         } else {
             var degree=new LinkedHashMap<Object,Integer>();
             var depth=new HashMap<Object,Integer>();
-            var ready=new ArrayDeque<Object>();
+            var ready=new ArrayDeque<>();
             for (var key:forward.keySet()) {
                 int n=reverse.getOrDefault(key,Set.of()).size();
                 degree.put(key,n);

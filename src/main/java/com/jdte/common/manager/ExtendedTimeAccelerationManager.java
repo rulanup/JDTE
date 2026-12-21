@@ -30,7 +30,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -1291,7 +1290,7 @@ public final class ExtendedTimeAccelerationManager {
             try {
                 ServerLevel level = target.targetLevel();
                 BlockPos pos = target.pos();
-                if (!level.hasChunkAt(pos)) {
+                if (!level.isLoaded(pos)) {
                     return;
                 }
                 long gameTime = level.getGameTime();

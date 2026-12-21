@@ -25,7 +25,7 @@ public final class WarmLightGameTests {
         var outer = center.east(256);
         int original = level.getBrightness(LightLayer.BLOCK, edge);
         int sky = level.getBrightness(LightLayer.SKY, edge);
-        boolean loaded = level.hasChunkAt(outer);
+        boolean loaded = level.isLoaded(outer);
         helper.setBlock(pos.below(), Blocks.STONE);
         var torch = JDTEBlocks.WARM_LIGHT_TORCH.get().defaultBlockState();
         helper.setBlock(pos, torch);
@@ -58,7 +58,7 @@ public final class WarmLightGameTests {
                 "Overlapping wall torch lost coverage");
         helper.setBlock(pos.east(), Blocks.AIR);
         helper.assertTrue(level.getBrightness(LightLayer.BLOCK, edge) == original, "Removed torch left ghost light");
-        helper.assertTrue(loaded == level.hasChunkAt(outer), "Light queries loaded a chunk");
+        helper.assertTrue(loaded == level.isLoaded(outer), "Light queries loaded a chunk");
         helper.succeed();
     }
 }

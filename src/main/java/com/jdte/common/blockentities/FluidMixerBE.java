@@ -10,7 +10,6 @@ import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.recipes.FluidMixerRecipe;
 import com.jdte.common.recipes.FluidMixerParallelLimit;
-import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
@@ -27,11 +26,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
@@ -67,7 +63,6 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
 
     /** 当前匹配的配方缓存。 */
     private FluidMixerRecipe cachedRecipe = null;
-    private long lastRecipeCacheGen = -1L;
 
     protected FluidMixerBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
                            int baseEnergyCapacity) {

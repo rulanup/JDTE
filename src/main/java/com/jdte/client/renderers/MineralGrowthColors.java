@@ -1,5 +1,6 @@
 package com.jdte.client.renderers;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.jdte.common.blockentities.MineralGrowthBE;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEDataComponents;
@@ -62,7 +63,7 @@ public final class MineralGrowthColors {
         if (block == null) {
             return DEFAULT_CRYSTAL;
         }
-        var sprite = Minecraft.getInstance().getBlockRenderer().getBlockModel(block.defaultBlockState()).getParticleIcon();
+        var sprite = Minecraft.getInstance().getBlockRenderer().getBlockModel(block.defaultBlockState()).getParticleIcon(ModelData.EMPTY);
         return SPRITE_COLORS.computeIfAbsent(sprite, MineralGrowthColors::averageOreColor);
     }
 

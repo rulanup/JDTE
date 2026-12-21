@@ -82,7 +82,7 @@ public final class CamouflageModel extends BakedModelWrapper<BakedModel> {
         try {
             sprite = model.getParticleIcon(data);
         } catch (RuntimeException missingSourceData) {
-            sprite = model.getParticleIcon();
+            sprite = model.getParticleIcon(ModelData.EMPTY);
         }
         final var selected = sprite;
         return layer -> layer.format() == DefaultVertexFormat.NEW_ENTITY
@@ -120,7 +120,7 @@ public final class CamouflageModel extends BakedModelWrapper<BakedModel> {
         try {
             return paintedQuads(state, side, random, data, layer);
         } catch (RuntimeException missingSourceData) {
-            var sprite = skin.getParticleIcon();
+            var sprite = skin.getParticleIcon(ModelData.EMPTY);
             return originalModel.getQuads(state, side, random, data, null).stream()
                     .map(q -> SampledStairsModel.retexture(q, new SampledStairsModel.MaterialFace(sprite, -1))).toList();
         }

@@ -88,7 +88,7 @@ public final class GooSpreadRenderer {
             var entry = iterator.next();
             var bloom = entry.getValue();
             int age = (int) (level.getGameTime() - bloom.start());
-            if (age >= 44 || !level.hasChunkAt(entry.getKey())) {
+            if (age >= 44 || !level.isLoaded(entry.getKey())) {
                 iterator.remove();
                 continue;
             }

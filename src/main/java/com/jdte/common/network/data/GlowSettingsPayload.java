@@ -24,7 +24,7 @@ public record GlowSettingsPayload(BlockPos pos, int expected, int value) impleme
                     || packet.value < 0 || packet.value > 15 || packet.expected == packet.value) return;
             var level = player.serverLevel();
             var pos = packet.pos;
-            if (!player.canInteractWithBlock(pos, 1) || !level.hasChunkAt(pos) || !level.mayInteract(player, pos)
+            if (!player.canInteractWithBlock(pos, 1) || !level.isLoaded(pos) || !level.mayInteract(player, pos)
                     || !(level.getBlockEntity(pos) instanceof GlowGooBE goo)) return;
             var state = goo.getBlockState();
             if (state.getValue(BlockStateProperties.LEVEL) != packet.expected) return;

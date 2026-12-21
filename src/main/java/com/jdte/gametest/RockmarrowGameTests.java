@@ -333,7 +333,6 @@ public final class RockmarrowGameTests {
 
     @GameTest(template = "solar_empty", timeoutTicks = 720)
     public static void higherGooRaisesLowerGooAndRunsInExtendedGenerator(GameTestHelper helper) {
-        var level = helper.getLevel();
         helper.setBlock(GOO, JDTEBlocks.EMBERCALYX_GOO.get().defaultBlockState().setValue(GooBlock_Base.ALIVE, true));
         helper.setBlock(SAMPLE, JDTEBlocks.ROCKMARROW_GOO.get());
         var machinePos = GOO.above();

@@ -1,7 +1,6 @@
 package com.jdte.common.manager;
 import com.jdte.common.blockentities.TimeAccelerationTargetProxy;
 import com.jdte.common.blockentities.TimeAccelerationTarget;
-import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

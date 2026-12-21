@@ -8,7 +8,6 @@ import com.direwolf20.justdirethings.common.network.data.TickSpeedPayload;
 import com.direwolf20.justdirethings.util.MagicHelpers;
 import com.direwolf20.justdirethings.util.MiscHelpers;
 import com.direwolf20.justdirethings.util.MiscTools;
-import com.jdte.JDTE;
 import com.jdte.client.screens.util.MachineBarMath;
 import com.jdte.client.screens.util.MachineInventoryPageButton;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
@@ -40,10 +39,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
 
 public abstract class GelGeneratorScreen<T extends GelGeneratorContainer> extends BaseMachineScreen<T> implements com.jdte.client.screens.util.GuiTankLayout {
     @Override

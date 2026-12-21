@@ -1,5 +1,9 @@
 package com.jdte.common.worldgen;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.StairBlock;
+
 import java.util.Arrays;
 
 /** One short-lived 16 by 16 column. Overlapping architectural fills collapse to a single final write per voxel. */
@@ -32,8 +36,9 @@ public final class GelRuinsCanvas {
                 var above = at(x,y+1,z);
                 if (above!=null && !above.state().isAir()) continue;
                 var state = floor.state();
-                if (state.isAir() || !state.isSolid() || state.hasBlockEntity() || state.isRandomlyTicking()
-                        || state.getBlock() instanceof net.minecraft.world.level.block.StairBlock) continue;
+                if (state.isAir() || !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                        || state.hasBlockEntity() || state.isRandomlyTicking()
+                        || state.getBlock() instanceof StairBlock) continue;
                 voxels[index(x,y,z)] = new GelRuinsPlan.Voxel(state, floor.skin(), 15, null, false);
             }
         }

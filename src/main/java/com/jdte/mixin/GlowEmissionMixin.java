@@ -5,15 +5,16 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.BlockLightEngine;
+import net.minecraft.world.level.lighting.DataLayerStorageMap;
 import net.minecraft.world.level.lighting.LayerLightSectionStorage;
 import net.minecraft.world.level.lighting.LightEngine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(BlockLightEngine.class)
-@SuppressWarnings("rawtypes")
-abstract class GlowEmissionMixin extends LightEngine {
-    protected GlowEmissionMixin(LightChunkGetter chunks, LayerLightSectionStorage storage) {
+abstract class GlowEmissionMixin<M extends DataLayerStorageMap<M>, S extends LayerLightSectionStorage<M>>
+        extends LightEngine<M, S> {
+    protected GlowEmissionMixin(LightChunkGetter chunks, S storage) {
         super(chunks, storage);
     }
 

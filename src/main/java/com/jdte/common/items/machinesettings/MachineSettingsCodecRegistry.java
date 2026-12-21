@@ -5,7 +5,6 @@ import com.direwolf20.justdirethings.common.blockentities.*;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.blockentities.*;
 import com.jdte.setup.JDTEBlockEntities;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;

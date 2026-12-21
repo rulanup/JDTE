@@ -1,7 +1,6 @@
 package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
-import com.direwolf20.justdirethings.util.MiscTools;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.containers.BioExtractorContainer;
 import com.jdte.common.upgrades.UpgradeSlot;

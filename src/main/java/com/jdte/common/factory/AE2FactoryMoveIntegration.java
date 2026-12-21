@@ -1,5 +1,6 @@
 package com.jdte.common.factory;
 
+import com.jdte.common.utils.BlockRotationHelper;
 import appeng.api.movable.BlockEntityMoveStrategies;
 import appeng.api.orientation.BlockOrientation;
 import appeng.api.orientation.IOrientationStrategy;
@@ -25,7 +26,7 @@ final class AE2FactoryMoveIntegration {
     private AE2FactoryMoveIntegration() {}
 
     static BlockState rotateState(BlockState state, Rotation rotation) {
-        BlockState rotated = state.rotate(rotation);
+        BlockState rotated = BlockRotationHelper.rotateDetached(state, rotation);
 
         IOrientationStrategy strategy = IOrientationStrategy.get(state);
         BlockOrientation orientation = BlockOrientation.get(strategy, state);

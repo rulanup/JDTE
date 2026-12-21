@@ -31,12 +31,12 @@ public final class GlowGooBlock extends AmethystClusterBlock implements EntityBl
     }
 
     public static boolean accepts(BlockState state) {
-        return !state.isAir() && !state.liquid() && !(state.getBlock() instanceof GlowGooBlock);
+        return !state.isAir() && !(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) && !(state.getBlock() instanceof GlowGooBlock);
     }
 
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         var host = pos.relative(state.getValue(FACING).getOpposite());
-        return !level.hasChunkAt(host) || accepts(level.getBlockState(host));
+        return !level.isAreaLoaded(host, 0) || accepts(level.getBlockState(host));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new GlowGooBE(pos, state); }

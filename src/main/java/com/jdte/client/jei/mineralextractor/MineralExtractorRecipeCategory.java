@@ -11,6 +11,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -60,7 +60,7 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
         icon = guiHelper.createDrawableItemStack(new ItemStack(JDTEBlocks.MINERAL_EXTRACTOR.get()));
         fluidBackground = guiHelper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = guiHelper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(guiHelper, OUTPUT_START_X, OUTPUT_START_Y, 4, 4);
+        outputs = new OutputScrollGrid(OUTPUT_START_X, OUTPUT_START_Y, 4, 4);
     }
 
     @Override
@@ -91,6 +91,11 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
     @Override
     public ResourceLocation getRegistryName(MineralExtractorJeiRecipe recipe) {
         return recipe.id();
+    }
+
+    @Override
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, MineralExtractorJeiRecipe recipe, IFocusGroup focuses) {
+        outputs.addWidget(builder);
     }
 
     @Override
@@ -167,6 +172,8 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
                 (index, builder) -> addMineralTooltip(builder, recipe.minerals().get(index)));
     }
 
+    // EMI's JEI bridge still dispatches clicks through this entry point.
+    @SuppressWarnings("removal")
     @Override
     public boolean handleInput(MineralExtractorJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
         return outputs.handleInput(recipe.id(), stacks(recipe), mouseX, mouseY, input);

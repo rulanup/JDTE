@@ -1,10 +1,7 @@
 package com.jdte.common.fluid;
 
 import com.direwolf20.justdirethings.common.fluids.basefluids.RefinedFuel;
-import com.jdte.JDTE;
 import com.jdte.setup.JDTEFluids;
-import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -13,7 +10,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -81,16 +77,6 @@ public final class FuelFluid {
             this.tint = tint;
         }
 
-        @Override
-        public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-            consumer.accept(new IClientFluidTypeExtensions() {
-                private static final ResourceLocation STILL = JDTE.id("block/fuel_still");
-                private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
-
-                @Override public ResourceLocation getStillTexture() { return STILL; }
-                @Override public ResourceLocation getFlowingTexture() { return FLOW; }
-                @Override public int getTintColor() { return tint; }
-            });
-        }
+        public int tint() { return tint; }
     }
 }

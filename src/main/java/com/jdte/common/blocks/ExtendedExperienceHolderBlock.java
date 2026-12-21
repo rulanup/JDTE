@@ -199,7 +199,6 @@ public class ExtendedExperienceHolderBlock extends BaseMachineBlock {
         return SHAPES[state.getValue(FACING).get3DDataValue()];
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public VoxelShape getOcclusionShape(BlockState state, BlockGetter reader, BlockPos pos) {
         return SHAPES[state.getValue(FACING).get3DDataValue()];

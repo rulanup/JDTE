@@ -6,7 +6,6 @@ import com.jdte.common.entities.EntityAccelerationData;
 import com.jdte.common.manager.EntityAccelerationManager;
 import com.jdte.common.recipes.EntityAccelerationSmithingRecipe;
 import com.jdte.common.recipes.UltimateTimeWandUpgradeRecipe;
-import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import com.direwolf20.justdirethings.setup.Registration;
 import net.minecraft.world.inventory.ClickAction;

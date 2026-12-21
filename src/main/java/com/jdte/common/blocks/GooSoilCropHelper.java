@@ -126,7 +126,7 @@ final class GooSoilCropHelper {
         }
         if (!auto || !(plant.getBlock() instanceof AttachedStemBlock)) return;
         BlockPos fruit = pos.relative(plant.getValue(HorizontalDirectionalBlock.FACING));
-        if (!level.hasChunkAt(fruit)) return;
+        if (!level.isLoaded(fruit)) return;
         var state = level.getBlockState(fruit);
         if ((plant.is(Blocks.ATTACHED_PUMPKIN_STEM) && state.is(Blocks.PUMPKIN))
                 || (plant.is(Blocks.ATTACHED_MELON_STEM) && state.is(Blocks.MELON))) {

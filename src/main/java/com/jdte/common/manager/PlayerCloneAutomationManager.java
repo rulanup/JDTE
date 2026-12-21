@@ -592,7 +592,7 @@ public final class PlayerCloneAutomationManager {
             var location = data.station();
             if (location == null && data.coreTier() == 0) return true;
             var level = location == null ? null : owner.server.getLevel(location.dimension());
-            if (level != null && !level.hasChunkAt(location.pos())) return false;
+            if (level != null && !level.isLoaded(location.pos())) return false;
             var station = level != null && level.getBlockEntity(location.pos()) instanceof CloneStationBE support
                     && support.linkedTo(owner.getUUID()) ? support : null;
             if (station != null && level.hasNeighborSignal(location.pos())) return false;

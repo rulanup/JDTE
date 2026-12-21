@@ -74,7 +74,7 @@ public final class CloneLaborModuleItem extends Item {
         var previous = stack.get(type);
         Area next;
         if (action == Action.PICK) {
-            if (!player.canInteractWithBlock(point, 1) || !level.hasChunkAt(point)
+            if (!player.canInteractWithBlock(point, 1) || !level.isLoaded(point)
                     || level.getBlockState(point).isAir()) return;
             if (previous == null || previous.complete() || !previous.valid(level)) {
                 next = new Area(level.dimension().location(), point, point, false);

@@ -144,7 +144,7 @@ public final class GooNetworkOverlay {
 
     private static boolean present(ClientLevel level, Marker marker) {
         var pos = marker.row.pos();
-        return level.hasChunkAt(pos) && level.getBlockState(pos).is(marker.row.block());
+        return level.isLoaded(pos) && level.getBlockState(pos).is(marker.row.block());
     }
 
     static void render(RenderLevelStageEvent event) {
@@ -165,7 +165,7 @@ public final class GooNetworkOverlay {
         if (view == View.OFF) return;
         var level = mc.level;
         if (level == null || mc.screen != null || mc.options.hideGui) return;
-        if (level.hasChunkAt(origin) && !level.getBlockState(origin).is(JDTEBlocks.GOO_CONTROLLER.get())) {
+        if (level.isLoaded(origin) && !level.getBlockState(origin).is(JDTEBlocks.GOO_CONTROLLER.get())) {
             clear();
             return;
         }

@@ -39,10 +39,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -52,13 +49,7 @@ import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.IElementHelper;
-import snownee.jade.api.view.ClientViewGroup;
-import snownee.jade.api.view.FluidView;
-import snownee.jade.api.view.IClientExtensionProvider;
-import snownee.jade.api.view.IServerExtensionProvider;
-import snownee.jade.api.view.ViewGroup;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -166,7 +157,7 @@ public class JDTEJadePlugin implements IWailaPlugin {
             var blockEntity = accessor.getBlockEntity();
             if (accessor.getBlock() instanceof BioPodBlock) {
                 var support = accessor.getPosition().relative(accessor.getBlockState().getValue(BioPodBlock.FACING).getOpposite());
-                if (!accessor.getLevel().hasChunkAt(support)) return;
+                if (!accessor.getLevel().isLoaded(support)) return;
                 blockEntity = accessor.getLevel().getBlockEntity(support);
             }
             if (blockEntity instanceof TerrainGooBE terrain) {

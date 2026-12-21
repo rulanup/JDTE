@@ -1,5 +1,6 @@
 package com.jdte.common.recipes;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
@@ -110,6 +111,6 @@ class MineralExtractorResourcesRecipeTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.NEOFORGE);
     }
 }

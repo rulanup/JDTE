@@ -48,7 +48,7 @@ public final class GlowGooBE extends BlockEntity {
         var center = worldPosition.relative(state.getValue(GlowGooBlock.FACING).getOpposite());
         var next = new LinkedHashSet<BlockPos>();
         var frontier = new ArrayDeque<BlockPos>();
-        if (value > 0 && server.hasChunkAt(center)) {
+        if (value > 0 && server.isLoaded(center)) {
             var base = server.getBlockState(center);
             if (GlowGooBlock.accepts(base)) {
                 next.add(center);
@@ -59,7 +59,7 @@ public final class GlowGooBE extends BlockEntity {
                 if (!hosts.contains(pos)) continue;
                 for (var side : SIDES) {
                     var p = pos.relative(side);
-                    if (p.distManhattan(center) > 4 || next.contains(p) || !server.hasChunkAt(p)
+                    if (p.distManhattan(center) > 4 || next.contains(p) || !server.isLoaded(p)
                             || !server.getBlockState(p).is(base.getBlock())) continue;
                     next.add(p);
                     frontier.add(p);

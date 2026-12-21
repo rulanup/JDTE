@@ -1,5 +1,4 @@
 package com.jdte.common.manager;
-import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 
 import appeng.api.AECapabilities;
 import appeng.api.networking.IGridNode;

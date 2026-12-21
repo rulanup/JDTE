@@ -31,7 +31,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 public abstract class TimeAcceleratorBE extends BaseMachineBE implements RedstoneControlledBE, AreaAffectingBE, FluidMachineBE, FilterableBE, BaseFilterMachine {
@@ -199,7 +198,7 @@ public abstract class TimeAcceleratorBE extends BaseMachineBE implements Redston
         if (!areEffectsEnabled()) {
             return;
         }
-        if (!serverLevel.hasChunkAt(blockPos)) {
+        if (!serverLevel.isLoaded(blockPos)) {
             return;
         }
         try {

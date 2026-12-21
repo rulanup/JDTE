@@ -53,7 +53,7 @@ public final class BioPodBlock extends AmethystClusterBlock {
         var level = builder.getLevel();
         BlockPos pod = BlockPos.containing(builder.getParameter(LootContextParams.ORIGIN));
         BlockPos support = pod.relative(state.getValue(FACING).getOpposite());
-        if (!level.hasChunkAt(support) || !(level.getBlockEntity(support) instanceof BioMotherRockBE mother)
+        if (!level.isLoaded(support) || !(level.getBlockEntity(support) instanceof BioMotherRockBE mother)
                 || mother.sample() == null) {
             return List.of();
         }

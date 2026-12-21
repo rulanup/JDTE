@@ -3,7 +3,6 @@ package com.jdte.common.blocks;
 import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.common.blockentities.ExtendedClickerBE;
 import com.jdte.common.containers.ExtendedClickerContainer;
-import com.jdte.setup.JDTEBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;

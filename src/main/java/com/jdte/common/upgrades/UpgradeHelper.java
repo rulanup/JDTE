@@ -57,7 +57,6 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 
 public class UpgradeHelper {
     public static int getFilterSlotsPerUpgrade() {

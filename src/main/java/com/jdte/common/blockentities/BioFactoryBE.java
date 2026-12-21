@@ -46,7 +46,6 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import com.jdte.common.manager.MachineOutputManager;
 import java.util.List;
 
@@ -241,11 +240,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     private int syncedMaxMultiplier = 32;
     private BioFactoryRecipe cachedRecipe;
     private Bee cachedBee;
-    private ItemStack cachedSpecimen = ItemStack.EMPTY;
-    private final ItemStack[] cachedInputs = new ItemStack[INPUT_SLOTS];
     private int[] cachedRecipeInputSlots;
-    private Fluid cachedProcessFluid;
-    private int cachedProcessFluidAmount;
     private ItemStack cachedBeeFood = ItemStack.EMPTY;
     private boolean cachedBeeUsesItemFood;
     private boolean cacheResolved;
@@ -261,7 +256,6 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         MACHINE_SLOTS = TOTAL_SLOTS;
         tickSpeed = 1;
         multiplier = JDTEConfig.COMMON.bioFactoryDefaultSpeedMultiplier.get();
-        Arrays.fill(cachedInputs, ItemStack.EMPTY);
     }
 
     @Override public void tickServer() {
@@ -335,15 +329,10 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
 
     private boolean resolveRecipe() {
         ItemStack specimen = itemHandler.getStackInSlot(SPECIMEN_SLOT);
-        Fluid fluid = processFluidTank.getFluid().getFluid();
         if (cacheResolved) {
             return cachedRecipe != null || cachedBee != null;
         }
         clearRecipeCache();
-        cachedSpecimen = specimen.copy();
-        for (int i = 0; i < INPUT_SLOTS; i++) cachedInputs[i] = itemHandler.getStackInSlot(inputStorageSlot(i)).copy();
-        cachedProcessFluid = fluid;
-        cachedProcessFluidAmount = processFluidTank.getFluidAmount();
         cacheResolved = true;
         if (level == null || specimen.isEmpty()) return false;
         List<ItemStack> inputs = getInputStacks();
@@ -664,11 +653,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         cacheResolved = false;
         cachedRecipe = null;
         cachedBee = null;
-        cachedSpecimen = ItemStack.EMPTY;
-        Arrays.fill(cachedInputs, ItemStack.EMPTY);
         cachedRecipeInputSlots = null;
-        cachedProcessFluid = null;
-        cachedProcessFluidAmount = 0;
         cachedBeeFood = ItemStack.EMPTY;
         cachedBeeUsesItemFood = false;
         environmentCacheWindow = Long.MIN_VALUE;
@@ -678,15 +663,6 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         List<ItemStack> inputs = new ArrayList<>(INPUT_SLOTS);
         for (int slot = 0; slot < INPUT_SLOTS; slot++) inputs.add(itemHandler.getStackInSlot(inputStorageSlot(slot)));
         return inputs;
-    }
-
-    private boolean inputsMatchCache() {
-        for (int i = 0; i < INPUT_SLOTS; i++) {
-            ItemStack input = itemHandler.getStackInSlot(inputStorageSlot(i));
-            if (!ItemStack.isSameItemSameComponents(input, cachedInputs[i])
-                    || input.getCount() != cachedInputs[i].getCount()) return false;
-        }
-        return true;
     }
 
     private boolean canCachedBeeOperate() {

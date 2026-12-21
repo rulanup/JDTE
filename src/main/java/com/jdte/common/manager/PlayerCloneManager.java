@@ -424,7 +424,7 @@ public final class PlayerCloneManager {
         }
         Position pos = body.position();
         ServerLevel level = player.server.getLevel(pos.dimension());
-        if (level == null || !level.hasChunkAt(pos.blockPos())) {
+        if (level == null || !level.isLoaded(pos.blockPos())) {
             return;
         }
 
