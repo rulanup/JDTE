@@ -4,7 +4,7 @@
 
 #### Unreleased
 
-- Redrew the Greenhouse and Bio Factory in the Large Greenhouse and Life Synthesis Vat styles with flat, speckle-free frames and glazing bars that line up across connected blocks. The Bio Factory specimen now faces the block's front, and the block always takes a horizontal facing when placed.
+- Redrew the Greenhouse and Bio Factory in the Large Greenhouse and Life Synthesis Vat styles as JDT-style machines: a kerb with a dark band and light stripe, corner piers, bevelled posts and a framed roof plate, with glazing bars and joints that line up across connected blocks. The Bio Factory specimen now faces the block's front, and the block always takes a horizontal facing when placed.
 
 - Rebuilt the Nether Gel Foundry and End Phase Orrery. Separated farm beds from structural supports, cleared stairs and vault approaches, and replaced the coarse dirt fallback with empty nursery racks.
 

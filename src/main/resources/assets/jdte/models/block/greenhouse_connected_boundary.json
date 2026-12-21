@@ -3,49 +3,34 @@
   "elements": [
     {
       "from": [
-        2,
         3,
+        4,
         0
       ],
       "to": [
-        14,
-        14,
+        13,
+        13,
         1
       ],
       "faces": {
         "north": {
+          "uv": [
+            3,
+            0,
+            13,
+            9
+          ],
           "texture": "#glass",
           "cullface": "north"
         },
         "south": {
+          "uv": [
+            3,
+            0,
+            13,
+            9
+          ],
           "texture": "#glass"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        14,
-        0
-      ],
-      "to": [
-        14,
-        16,
-        2
-      ],
-      "faces": {
-        "up": {
-          "texture": "#frame"
-        },
-        "down": {
-          "texture": "#frame"
-        },
-        "north": {
-          "texture": "#frame",
-          "cullface": "north"
-        },
-        "south": {
-          "texture": "#frame"
         }
       }
     }

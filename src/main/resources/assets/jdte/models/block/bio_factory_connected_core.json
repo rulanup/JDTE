@@ -9,52 +9,141 @@
       ],
       "to": [
         16,
-        3,
+        4,
         16
       ],
       "faces": {
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#base_side",
           "cullface": "down"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#base_top"
         },
         "north": {
-          "texture": "#base_side",
+          "uv": [
+            0,
+            3,
+            16,
+            7
+          ],
+          "texture": "#frame",
           "cullface": "north"
         },
+        "east": {
+          "uv": [
+            0,
+            3,
+            16,
+            7
+          ],
+          "texture": "#frame",
+          "cullface": "east"
+        },
         "south": {
-          "texture": "#base_side",
+          "uv": [
+            0,
+            3,
+            16,
+            7
+          ],
+          "texture": "#frame",
           "cullface": "south"
         },
         "west": {
-          "texture": "#base_side",
+          "uv": [
+            0,
+            3,
+            16,
+            7
+          ],
+          "texture": "#frame",
           "cullface": "west"
-        },
-        "east": {
-          "texture": "#base_side",
-          "cullface": "east"
         }
       }
     },
     {
       "from": [
-        2,
-        14,
-        2
+        0,
+        13,
+        0
       ],
       "to": [
-        14,
-        15,
-        14
+        16,
+        16,
+        16
       ],
       "faces": {
         "up": {
-          "texture": "#glass"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#roof",
+          "cullface": "up"
         },
         "down": {
-          "texture": "#glass"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#roof"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#frame",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#frame",
+          "cullface": "west"
         }
       }
     }

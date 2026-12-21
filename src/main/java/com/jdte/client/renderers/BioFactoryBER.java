@@ -43,7 +43,7 @@ public class BioFactoryBER implements BlockEntityRenderer<BioFactoryBE> {
         // the specimen looks out of the machine's front; vertical facings from older placements look south
         Direction facing = factory.getBlockState().getValue(BlockStateProperties.FACING);
         poseStack.pushPose();
-        poseStack.translate(0.5D, 0.2D, 0.5D);
+        poseStack.translate(0.5D, 0.26D, 0.5D);
         if (facing.getAxis().isHorizontal()) poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         poseStack.scale(scale, scale, scale);
         dispatcher.render(current.entity, 0.0D, 0.0D, 0.0D, 0.0F, partialTick, poseStack, buffers, packedLight);
