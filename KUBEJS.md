@@ -133,6 +133,7 @@ ServerEvents.recipes(event => {
 ## 5. Loot Fabricator（战利品制造机）配方
 
 Loot Fabricator 同时支持两种模式：
+
 1. **动态战利品表模式**：默认根据服务端实际编译后的实体战利品表自动提取产物和掉落率。
 2. **KubeJS 自定义配方（`jdte:loot_fabricator`）**：现在支持通过 `ServerEvents.recipes` 添加自定义战利品配方，指定任意输入物品（如刷怪蛋、特定核心）、产物列表、流体与能量消耗：
 
@@ -154,6 +155,7 @@ ServerEvents.recipes(event => {
 ```
 
 字段说明：
+
 - `input`：输入物品（支持 `{ item: '...' }` 或 `{ tag: '...' }`）。
 - `outputs`：产物数组，每项包含 `item`（`id` 与 `count`）和 `chance`（0.0-1.0 掉落几率）。
 - `life_fluid`：每次消耗生命流体 mB（默认 20）。
@@ -195,6 +197,7 @@ ServerEvents.recipes(event => {
 ```
 
 字段说明：
+
 - `entity`：目标实体 ID（如 `'minecraft:cow'`）。
 - `output_fluid`：可选输出流体，包含 `id` 和 `amount`。
 - `output_items`：可选输出物品数组，包含 `item`（`id` 和 `count`）和 `chance`。
@@ -262,10 +265,10 @@ ServerEvents.recipes(event => {
 
 两条创造配方都用 `jdte:gel_catalysis`，`tier: 4` 代表晦潮凝胶，`ticks: 720` 是催化时长。每次成功率是 `1 / one_in`，分母为正整数。以下脚本把创造升级改为 2%，保留创造能量单元的 0.1%，两条配方可独立修改。
 
-| 配方 ID | 输入方块 | 成功时 | 默认分母 |
-|---|---|---|---:|
-| `jdte:gel_catalysis/creative_upgrade` | 扩展高级时间加速器 | `item_output` 掉落升级卡 | 100 |
-| `jdte:gel_catalysis/creative_energy_cell` | 高级能量传输器 | `output` 原位生成方块 | 1000 |
+| 配方 ID                                     | 输入方块           | 成功时                     | 默认分母 |
+| ------------------------------------------- | ------------------ | -------------------------- | -------: |
+| `jdte:gel_catalysis/creative_upgrade`     | 扩展高级时间加速器 | `item_output` 掉落升级卡 |      100 |
+| `jdte:gel_catalysis/creative_energy_cell` | 高级能量传输器     | `output` 原位生成方块    |     1000 |
 
 ```js
 ServerEvents.recipes(event => {
