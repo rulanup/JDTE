@@ -51,10 +51,10 @@
       ],
       "faces": {
         "up": {
-          "texture": "#glass"
+          "texture": "#roof"
         },
         "down": {
-          "texture": "#glass"
+          "texture": "#roof"
         }
       }
     }
