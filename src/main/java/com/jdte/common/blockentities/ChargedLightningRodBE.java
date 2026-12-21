@@ -61,6 +61,9 @@ public class ChargedLightningRodBE extends BaseMachineBE implements PoweredMachi
         ChargedLightningRodMode mode = getStrikeMode();
         if (mode == ChargedLightningRodMode.NORMAL && strikeCooldown > 0) return;
         if (energy.extractEnergy(mode.energyPerStrike, true) < mode.energyPerStrike) return;
+        // Block entities still run in border chunks where lightning cannot age or despawn.
+        BlockPos strikePos = getBlockPos().above(2);
+        if (!serverLevel.isPositionEntityTicking(strikePos)) return;
         updateLightningRod(serverLevel);
         if (!serverLevel.getBlockState(getBlockPos().above()).is(Blocks.LIGHTNING_ROD)) {
             return;
@@ -69,7 +72,6 @@ public class ChargedLightningRodBE extends BaseMachineBE implements PoweredMachi
             if (energy.extractEnergy(mode.energyPerStrike, true) < mode.energyPerStrike) break;
             LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(serverLevel);
             if (lightning == null) break;
-            BlockPos strikePos = getBlockPos().above(2);
             lightning.setPos(strikePos.getX() + 0.5, strikePos.getY(), strikePos.getZ() + 0.5);
             lightning.setVisualOnly(false);
             lightning.getPersistentData().putBoolean(NATURAL_LIGHTNING_TAG, true);
