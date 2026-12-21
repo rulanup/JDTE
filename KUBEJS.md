@@ -1,4 +1,4 @@
-# JDTE 0.6.0：KubeJS 与整合包内容控制
+# JDTE 1.0.0.0：KubeJS 与整合包内容控制
 
 本文说明 JDTE 在 KubeJS 整合包中的配方替换、配方禁用和动态 JEI 配方开关。KubeJS 脚本放在实例的 `kubejs/server_scripts/`，配置文件是 `config/jdte/jdte.toml`。
 
@@ -31,7 +31,7 @@ recipeGenerationEnabled = false
 # 方块仍保留注册 ID，避免旧存档坏档；但不会出现在创造栏，不能新放置、打开、运行或被自动化访问。
 disabledBlocks = [
   "advanced_item_collector",
-  "jdte:time_accelerator",
+  "jdte:basic_time_accelerator",
   "jdte:loot_fabricator"
 ]
 
@@ -45,6 +45,8 @@ disabledRecipes = [
 # 这两个开关覆盖所有三档时间加速器/两档时间冻结器；Extended Clicker 不受影响。
 timeAcceleratorEnabled = false
 timeFreezerEnabled = false
+# 装饰玩偶默认隐藏。更改后需重新进入世界。
+showFumoDolls = false
 ```
 
 `disabledRecipes` 的 ID 是资源配方 ID，而不是文件系统路径。例如 `data/jdte/recipe/greenhouse/wheat.json` 的 ID 是 `jdte:greenhouse/wheat`。Loot Fabricator 的动态条目使用 `jdte:jei/loot_fabricator/<namespace>/<path>/<page>`，如果要降低扫描开销，应优先关闭 `recipeGenerationEnabled`。
@@ -200,44 +202,44 @@ ServerEvents.recipes(event => {
 - `cooldown`：提取后的冷却时间（游戏 tick，600 = 30秒）。
 - `damage`：每次提取对生物造成的伤害点数（浮点数，默认 0.0）。
 
+内置鸡配方分别判定 2 根羽毛（75%）和 1 个鸡蛋（50%）。两次都落空的概率是 12.5%，仍会进入冷却，但不会扣能量或造成伤害。
+
 ## 7. Infusion Machine（灌注机）与 Life Extractor（生命提取机）配方
 
 ### Infusion Machine（`jdte:infusion`）
-现已全面支持 KubeJS：移除了 JSON 结构中强制的 `"id"` 字段限制，材料全面兼容 Tag 和物品堆计数，正确返回合成产物并在 JEI 中展示：
+
+把标签和数量分别写在 `input.ingredient` 和 `input.count`，用 `fluid` 指定输入流体，`output` 指定产物。能耗 `energy` 必须为正整数。
 
 ```js
 ServerEvents.recipes(event => {
   event.custom({
     type: 'jdte:infusion',
-    input: { tag: 'c:ingots/iron', count: 4 },
-    fluid_type: 'jdte:life_fluid_source',
-    fluid_amount: 500,
-    result: { id: 'minecraft:echo_shard', count: 1 },
-    energy: 10000,
-    time: 100
+    input: { ingredient: { tag: 'c:ingots/iron' }, count: 4 },
+    fluid: { id: 'jdte:life_fluid_source', amount: 500 },
+    output: { id: 'minecraft:echo_shard', count: 1 },
+    energy: 10000
   }).id('my_pack:infusion/iron_to_echo')
 })
 ```
 
 ### Life Extractor（`jdte:life_extractor`）
-现已提供自定义配方，可为指定实体定义专属提取流体与能量：
+
+生命提取机使用 `entity`、`output_fluid` 和可选的 `energy`（默认 300 FE）。此配方不读取 `damage` 或 `process_ticks`。
 
 ```js
 ServerEvents.recipes(event => {
   event.custom({
     type: 'jdte:life_extractor',
     entity: 'minecraft:warden',
-    fluid: { id: 'justdirethings:time_fluid_source', amount: 2000 },
-    energy: 50000,
-    process_ticks: 200,
-    damage: 10.0
+    output_fluid: { id: 'justdirethings:time_fluid_source', amount: 2000 },
+    energy: 50000
   }).id('my_pack:life_extractor/warden')
 })
 ```
 
 ## 8. Fluid Mixer（流体混合器）配方
 
-流体混合器支持双流体 + 单物品输入合成产物流体：
+必须提供输入罐 A、输出流体、处理时间和能耗。输入罐 B 和物品催化剂可省略。
 
 ```js
 ServerEvents.recipes(event => {
@@ -256,7 +258,39 @@ ServerEvents.recipes(event => {
 })
 ```
 
-## 9. 推荐的脚本组织方式
+## 9. 调整晦潮凝胶感染概率
+
+两条创造配方都用 `jdte:gel_catalysis`，`tier: 4` 代表晦潮凝胶，`ticks: 720` 是催化时长。每次成功率是 `1 / one_in`，分母为正整数。以下脚本把创造升级改为 2%，保留创造能量单元的 0.1%，两条配方可独立修改。
+
+| 配方 ID | 输入方块 | 成功时 | 默认分母 |
+|---|---|---|---:|
+| `jdte:gel_catalysis/creative_upgrade` | 扩展高级时间加速器 | `item_output` 掉落升级卡 | 100 |
+| `jdte:gel_catalysis/creative_energy_cell` | 高级能量传输器 | `output` 原位生成方块 | 1000 |
+
+```js
+ServerEvents.recipes(event => {
+  const upgrade = 'jdte:gel_catalysis/creative_upgrade'
+  const cell = 'jdte:gel_catalysis/creative_energy_cell'
+  event.remove({ id: upgrade })
+  event.remove({ id: cell })
+  event.custom({
+    type: 'jdte:gel_catalysis',
+    input: 'jdte:extended_time_accelerator',
+    item_output: 'jdte:creative_upgrade',
+    one_in: 50, tier: 4, ticks: 720
+  }).id(upgrade)
+  event.custom({
+    type: 'jdte:gel_catalysis',
+    input: 'jdte:advanced_energy_transmitter',
+    output: 'jdte:creative_energy_cell',
+    one_in: 1000, tier: 4, ticks: 720
+  }).id(cell)
+})
+```
+
+只填 `output` 或 `item_output` 中的一项。概率配方在世界中进行，失败会消耗输入机器，请先取出升级和库存。要禁用某一条，只保留对应的 `event.remove`，或将该配方 ID 加入 `disabledRecipes`。修改这里不会改变遗城隐藏宝箱。
+
+## 10. 推荐的脚本组织方式
 
 ```text
 kubejs/
@@ -266,6 +300,7 @@ kubejs/
    ├─ jdte_bio_extractor.js
    ├─ jdte_loot_fabricator.js
    ├─ jdte_infusion.js
+   ├─ jdte_gel_catalysis.js
    └─ jdte_recipe_cleanup.js
 ```
 
