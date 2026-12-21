@@ -3,6 +3,11 @@ package com.jdte.gametest;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.JDTE;
+import com.jdte.common.blockentities.AdvancedBioExtractorBE;
+import com.jdte.common.recipes.BioExtractorRecipe;
+import com.jdte.common.recipes.BioFactoryOutput;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import com.jdte.common.blockentities.ChargedLightningRodBE;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.server.level.TicketType;
@@ -48,9 +53,43 @@ public final class MachineGameTests {
         String fixture = System.getProperty("jdte.machineTestNamespace", JDTE.MODID) + ":solar_empty";
         return List.of(new TestFunction("machines", "machines.catalysis", fixture, 100, 0, true,
                 MachineGameTests::catalysis),
+                new TestFunction("machines", "machines.chicken", fixture, 100, 0, true, MachineGameTests::chicken),
                 new TestFunction("machines", "machines.lightning", fixture, 200, 0, true, MachineGameTests::lightning),
                 new TestFunction("machines", "machines.patterns", fixture, 100, 0, true, MachineGameTests::patterns),
                 new TestFunction("machines", "machines.upgrades", fixture, 100, 0, true, MachineGameTests::upgrades));
+    }
+
+    private static void chicken(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        // Exercise both extremes of the real chicken recipe without relying on a lucky roll.
+        class Extractor extends AdvancedBioExtractorBE {
+            float chance;
+            Extractor() { super(pos, JDTEBlocks.ADVANCED_BIO_EXTRACTOR.get().defaultBlockState()); }
+            void run() { executeOneExtractCycle(helper.getLevel()); }
+            @Override public BioExtractorRecipe findRecipe(LivingEntity target) {
+                var recipe = super.findRecipe(target);
+                return new BioExtractorRecipe(recipe.entityType(), recipe.outputFluid(), recipe.outputItems().stream()
+                        .map(output -> new BioFactoryOutput(output.stack(), chance)).toList(), recipe.energy(), recipe.cooldown(), recipe.damage());
+            }
+        }
+        var machine = new Extractor();
+        machine.setLevel(level);
+        machine.getEnergyStorage().setEnergy(10_000);
+        var chicken = EntityType.CHICKEN.create(level);
+        chicken.setPos(machine.getAABB(pos).getCenter());
+        level.addFreshEntity(chicken);
+        machine.run();
+        helper.assertTrue(machine.getEnergyStored() == 10_000 && chicken.getPersistentData().contains(Extractor.COOLDOWN_KEY),
+                "Empty roll should only start cooldown");
+        chicken.getPersistentData().remove(Extractor.COOLDOWN_KEY);
+        machine.chance = 1;
+        machine.run();
+        var outputs = machine.getMachineHandler();
+        helper.assertTrue(outputs.getStackInSlot(0).is(Items.FEATHER) && outputs.getStackInSlot(0).getCount() == 2
+                && outputs.getStackInSlot(1).is(Items.EGG) && machine.getEnergyStored() == 8_000, "Missing chicken products");
+        chicken.discard();
+        helper.succeed();
     }
 
     private static void lightning(GameTestHelper helper) {

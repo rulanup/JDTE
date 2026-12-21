@@ -338,7 +338,14 @@ public abstract class BioExtractorBE extends BaseMachineBE implements AreaAffect
 
             // Roll item outputs
             List<ItemStack> rolledItems = rollOutputs(recipe, living, serverLevel);
-            if (!storeOutputs(rolledItems, recipe.outputFluid().orElse(FluidStack.EMPTY))) {
+            FluidStack outputFluid = recipe.outputFluid().orElse(FluidStack.EMPTY);
+            if (rolledItems.isEmpty() && outputFluid.isEmpty()) {
+                // A probability miss still consumes this attempt, never power or animal health.
+                living.getPersistentData().putLong(COOLDOWN_KEY, serverLevel.getGameTime() + recipe.cooldown());
+                processed++;
+                continue;
+            }
+            if (!storeOutputs(rolledItems, outputFluid)) {
                 continue;
             }
 
