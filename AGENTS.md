@@ -10,7 +10,7 @@ JDT Extras (`jdte`) is a NeoForge extension for Just Dire Things (JDT). It adds 
 |----------|-------|
 | Mod ID | `jdte` |
 | Mod name | `JDT Extras` |
-| Current version | `0.6.6.0` |
+| Current version | `1.0.0.0` |
 | Minecraft | `1.21.1` |
 | NeoForge | `21.1.216+` |
 | Just Dire Things | `1.5.7+` |
@@ -26,7 +26,7 @@ Major features:
 - Crafting Pattern (`jdte:crafting_pattern`): server-validated 3×3 ghost recipe editor, one-XP anvil binding, one pattern per Essence Conversion Upgrade, three per Advanced Essence Conversion Upgrade (`jdte:advanced_essence_conversion_upgrade`), or 2,147,483,647 per Ultimate Essence Conversion Upgrade (`jdte:ultimate_essence_conversion_upgrade`). All three cards share `UpgradeType.ESSENCE_CONVERSION` and its one-card limit. Recipes sharing ingredients run round-robin with exact component matching, batch counts, crafting remainders and capacity checks. Every AE flush converts buffered output first and retains pending ingredients. Jade/tooltips expose patterns and validity; smithing the advanced/ultimate card preserves bound components.
 - Advanced Machine Settings Copier upgrades are exchanged transactionally: reuse matching installed cards, withdraw only missing cards from inventory/basic/advanced cases (including equipped advanced cases), and return surplus cards through the player's inventory/drop path. The common JDT fluid bar uses clamped long arithmetic when capacity shrinks.
 
-- Fluid Mixer (jdte:fluid_mixer) supports water plus Time Fluid Catalyst recipes and dedicated Mixing Parallel Upgrades (up to 8, or 2,147,483,647 with the Ultimate tier).
+- Advanced and Extended Fluid Mixers (`jdte:advanced_fluid_mixer`, `jdte:extended_fluid_mixer`) support water plus Time Fluid Catalyst recipes and dedicated Mixing Parallel Upgrades (one card, up to 8 batches or 2,147,483,647 with the Ultimate tier).
 - 20 standard UpgradeType categories: Capacity, Overclock, Underclock, Fluid, Fluid Storage, Generator, Range, Filter, Creative, Fortune, Precision, Essence Conversion, Seed Conversion, AE Acceleration, AE Crafting Read, AE Output, Advanced AE Output, Ultimate Overclock, Ultimate Capacity, and Thunderstorm. Advanced AE Output Upgrade (`jdte:advanced_ae_output_upgrade`, limit 1) extracts up to Integer.MAX_VALUE items and fluids directly to a linked AE2 network, running up to 10 extractions per tick and interleaving flushes during Ultimate Overclock execution. Ultimate Overclock Upgrade (`jdte:ultimate_overclock_upgrade`, limit 1) locks machine delay to 1 tick, runs 10 times per tick at 50x power, and can be applied to the Ultimate Time Wand to increase maximum acceleration up to 32768X. Ultimate Capacity Upgrade (`jdte:ultimate_capacity_upgrade`, limit 1) provides 50x capacity upgrade multiplier, scaling machine energy/fluid capacity, maximizing output slots, and expanding Greenhouse/Large Greenhouse/Bio Factory output slot stacking to 6,400,000. Looting and Sharpness are dedicated upgrade items outside UpgradeType. Energy Overload Upgrade (`jdte:energy_overload_upgrade`, limit 1) dedicated to Energy Transmitters removes all single-batch and per-tick transfer limits.
 - Charged Lightning Rod (`jdte:charged_lightning_rod`): full vanilla lightning carrying AE2LT's natural-weather marker, thunderstorm gating with a dedicated Thunderstorm Upgrade, 10,000 FE strikes every 200 ticks, machine-specific Overclock (40,000 FE, 5 strikes/tick) and Ultimate Overclock (100,000 FE, 50 strikes/tick), and synced independent rendering and sound controls. Its per-game-time guard and common ticker exclusion preserve these batch limits.
 - Upgrade Storage (`jdte:upgrade_storage`): a handheld 4×5 (20 slot) upgrade case dedicated to JDTE and JDT upgrades that allows storing up to 64 per slot, with real-time component persistence, Shift-click transfers, and `ItemHandler.ITEM` capability.
@@ -48,7 +48,7 @@ Major features:
 - Range Blocker with six-target event-driven containment, projectile boundary protection, player-magnet suppression, and public-event positional sound suppression.
 - Crystal Incubator with generic budding-block discovery, Time Fluid growth acceleration, Fortune harvesting, and batched area caching.
 - Original horizontally connectable Greenhouse with four reusable stackable plant templates, single-screen output store, bounded batch production, generic plant support, and public-API Mystical Agriculture/Agradditions support.
-- Glass-framed 3×3×2 Large Greenhouse with one controller, 17 stateless structure parts, nine client-rendered plants, nine reusable stackable plant templates, and a unified single-screen output store.
+- Glass-framed 3×3×2 Large Greenhouse with one controller, 17 stateless structure parts, nine client-rendered plants, 12 reusable stackable plant templates, and a unified single-screen output store.
 - Blazegold-framed Bio Factory with cached client-only creature rendering, data-driven animal products, four isolated fluid routes, eight default outputs, and public-API Productive Bees cages, flowering rules, hive products, Productivity Upgrades, and a non-self-breeding Life Fluid Bee production chain.
 - Life Breeder with three breeding/growth modes, 2x2 feed inputs, 4x2 collected-product outputs, direct biological-age advancement, standard `Animal` and Villager compatibility, spawn-egg entity filters, and bounded area processing.
 - Red-windowed 3×3×2 Life Synthesis Vat with one controller, 17 stateless structure parts, three data-driven recipe tiers, pending-queue backpressure, direct-neighbor distillation priority, Time Fluid doubling boost, and a client-rendered progress liquid column.
@@ -66,8 +66,19 @@ Major features:
 - Wither, Ender Dragon, and Elder Guardian essences.
 - Hidden client-only easter egg: typing exactly `2i` in chat (message cancelled, never sent) toggles filling every JDTE machine slot interior with the 512x512 `assets/jdte/textures/gui/easter_egg_2i_slot.png` through `SlotTextureEasterEgg` and `EasterEggMipmapTexture` (mip chain + trilinear filtering; `ContainerScreenEvent.Render.Background` overlay; no mixin). Player inventory squares and inactive filter slots are skipped; only menus of `com.jdte.*` block entities are affected.
 
-## pre6 maintenance contracts
+## Goo engineering and world interaction
 
+- `GelCatalysisRecipe` accepts exactly one of `output` and `item_output`. Chance and item results require world placement. Keep the generator filter consistent with `requiresWorld()`. Pattern and Glow coatings store chunk data. Morph Goo produces Phase Blocks and Tide Gates.
+- `GooControllerBE` routes resources between coated devices. The controller and bound terminal edit connections by material. Parasitic acceleration has separate host discovery and tick limits.
+- `GooSoilBlock` extends JDT’s `GooSoilBase`. Soil random ticks advance ordinary crops by 2, 4, 8 or 16 stages. Harvesting is optional. `GooSoilManager` discovers connected fields and adjacent inventories in bounded batches in loaded chunks. Excess drops at the harvest site.
+- `JDTEStructures` registers the structure and piece types used in all three dimensions. `GelRuinsPlan` describes the layout and `GelRuinsPiece` places chunk-sized sections. Ruin soils start with harvesting disabled. Hidden chest rolls of 5% for a Creative Upgrade and 1% for a Creative Energy Cell are mutually exclusive and independent of catalysis.
+- JDTE ships five solar panel tiers and both Fluid Mixers. `PlayerCloneManager` handles clone lifecycle and `CloneLaborManager` runs labor actions.
+- `JournalLibrary` reads Engineering Journal articles and indexes under `assets/jdte/journal/` with English articles in `_en_us/`. Run `validateDocs` to check item mappings, translations and article coverage.
+
+## Maintenance contracts
+
+- `ChargedLightningRodBE` checks entity ticking at the strike position before spawning or charging FE. Bio Extractors commit complete batches internally. Empty rolls retain the cooldown and skip FE, damage and sound.
+- Apply the 1, 3 and 2,147,483,647 pattern limits by card tier. Both persistence and network list codecs must accept the Ultimate tier.
 - `MachineDropDataHelper` removes only the known item-storage keys and attachments dropped separately by `onRemove`; retain native settings, experience, energy, fluids, filters, Auto I/O, and unknown machine NBT. Do not strip the entire `CUSTOM_DATA_1` component.
 - Runtime helpers called by transformed mixins belong outside `com.jdte.mixin`. `GeneratorUpgradeHelper` is public in `common/items` so the transformed JDT generator can call it.
 - Potion Brewer external and built-in Auto I/O share fuel validation. Slot 4 accepts six-sided and unspecified-side access; saved toggle values and Energy Brewing Upgrades remain authoritative. Fuel-mode Blaze Powder only enters an ingredient slot when that step explicitly locks it.
@@ -75,13 +86,13 @@ Major features:
 - Loot JEI synchronization reads the live reloadable loot registry through public codecs, with an encoding cache scoped to one synchronization. `/reload` must refresh edits and nested tables, including removals. Arbitrary runtime callbacks are not a complete static preview.
 - Botany Pots `BasicCrop` soil lookup expands declared soil ingredients; only custom crop implementations use the exhaustive fallback.
 - Botany Pots JEI crop enumeration is cached per RecipeManager and invalidated through `BotanyPotsGreenhouseIntegration.invalidateCrops()` on recipe sync, `/reload`, client level unload, and server stop. The fallback soil-item memo assumes soil matching never depends on the seed item. Reference the integration class only under `ModList.get().isLoaded("botanypots")` guards — it is an optional-dependency class and crashes mod loading otherwise.
-- Mineral survey analysis must pass the server's live registry provider to `MineralFeatureAnalyzer.analyze`. All optional codec inspection uses `MineralRegistryOps`, which preserves registry references, rejects missing registries and limits holder traversal per encode. Plain `JsonOps` recursively expands structure filters into self-referencing template pools; catching stack overflow is not the fix. Inspect placement modifiers only after finding ore targets. See [issue #22 diagnosis](docs/fixes/issue-22.md).
+- Mineral survey analysis must pass the server's live registry provider to `MineralFeatureAnalyzer.analyze`. All optional codec inspection uses `MineralRegistryOps`, which preserves registry references, rejects missing registries and limits holder traversal per encode. Plain `JsonOps` recursively expands structure filters into self-referencing template pools; catching stack overflow is not the fix. Inspect placement modifiers only after finding ore targets. See [issue #22](https://github.com/rulanup/JDTE/issues/22).
 - Fluid Mixer output tanks accept internal production; external fills are restricted by the combined fluid capability. Both normal and accelerated mixing store the complete batch before consuming resources and restore the prior tank contents on an incomplete fill. Auto I/O and AE output use the dedicated output tank, not input A.
 - Mineral Extractor base 1x production intentionally needs only FE. Fortune fluid is optional bonus yield, and acceleration fluid pays only for extra accelerated batches; both extractor sizes share this policy. Keep GUI/JEI and guides explicit about these optional roles. A zero configured fluid cost or Creative upgrade waives the corresponding cost.
 - Time Multitool attack gating is client-only. `jdte.timeMultitool.continuousMiningHoldDelayMillis` defaults to 250 in the existing local CLIENT config, allows 0-2000, and resets on release, focus loss, screen/world changes, and hotbar changes. Existing explicitly enabled JDT area abilities remain active.
 - Manual Ultimate Portal Gun destinations cost 25 mB/block up to 25,000 mB in the same dimension, or 500 mB across dimensions. Quick-added and previous destinations keep JDT pricing.
 
-Detailed release notes: [0.6.6.0](docs/releases/0.6.6.0.md).
+Detailed release notes: [1.0.0.0](docs/releases/1.0.0.0.md).
 
 ## Naming conventions
 
@@ -143,7 +154,7 @@ Important JDT packages:
 src/main/
 |-- java/com/jdte/
 |   |-- JDTE.java                         # Mod entry point, capabilities, networking hook
-|   |-- client/                           # Client setup, screens, rendering, client caches
+|   |-- client/                           # Setup, screens, rendering, journal, jei, emi, jade
 |   |-- common/
 |   |   |-- autoioconfig/                 # Absolute-direction auto I/O state and transfers
 |   |   |-- blockentities/                # Block entities and machine logic
@@ -152,7 +163,8 @@ src/main/
 |   |   |-- entities/                     # Time accelerator visual entities
 |   |   |-- integrations/                 # Apothic, Draconic Evolution, FTB Ultimine
 |   |   |-- items/                        # Upgrade cards, wrench, and conversion items
-|   |   |-- jei/                          # JEI plugin, recipe wrappers, and categories
+|   |   |-- manager/                      # Runtime managers and caches
+|   |   |-- worldgen/                     # Ruin layouts, pieces and placement
 |   |   |-- minerals/                      # Reload-built biome mineral index, surveys, and batch production
 |   |   |-- network/                      # Payloads and packet handlers
 |   |   |-- player/                       # Life Apple attachment and progression
@@ -177,19 +189,16 @@ The independent `jdte-ae/` Gradle subproject builds `jdte-ae-<version>.jar`. It 
 
 ## Registration Flow
 
-Core registration is performed from the `JDTE` constructor in this order:
+The constructor enables milk, registers configs, then attaches registries and event listeners in this order.
 
-1. `JDTEBlocks`
-2. `JDTEItems`
-3. `JDTEBlockEntities`
-4. `JDTEMenus`
-5. `JDTEAttachments`
-6. `JDTECreativeTabs`
-7. `JDTEEntities`
-8. `JDTEFluids` fluid types, fluids, blocks, and buckets
-9. `JDTERecipes` recipe types and serializers
-10. `JDTE.registerCapabilities()`
-11. `JDTEPacketHandler.registerNetworking()`
+1. `JDTEBlocks.BLOCKS`, `JDTEDataGenerators::gatherData`, `JDTEBlocks.BLOCK_TYPES`
+2. `JDTEItems`, `JDTEDataComponents`, `JDTEBlockEntities`, `JDTEMenus`
+3. `JDTEAttachments`, `JDTECreativeTabs`, `JDTEEntities`
+4. `GooFluid.register`, `JDTEFluids` (types, fluids, blocks, buckets)
+5. `JDTERecipes` (types, serializers), `JDTEStructures.register`
+6. `JDTEContentEvents::onCreativeTab`, `registerCapabilities`, `commonSetup`, `JDTEPacketHandler::registerNetworking`
+
+The capability listener delegates machine registration to `MachineCapabilities.register(event)`. Clone stations and Life Goo have separate registrations.
 
 Adding a machine usually requires coordinated changes to `JDTEBlocks`, `JDTEItems`, `JDTEBlockEntities`, `JDTEMenus`, `JDTECreativeTabs`, `JDTEClientSetup`, and `JDTE.registerCapabilities()`.
 
@@ -216,7 +225,7 @@ Adding a machine usually requires coordinated changes to `JDTEBlocks`, `JDTEItem
 | `AE_CRAFTING_READ` | `ae_crafting_read` | 1 | Compatible machines run only while a linked AE2 network has an active crafting task; optional AE2 integration |
 | `AE_OUTPUT` | `ae_output` | 1 | Flushes machine output items and fluids directly to a linked AE2 network; conflicts with Advanced AE Output |
 | `ADVANCED_AE_OUTPUT` | `advanced_ae_output` | 1 | Flushes up to Integer.MAX_VALUE items and fluids directly to a linked AE2 network 10 times per tick; conflicts with standard AE Output |
-| `ESSENCE_CONVERSION` | `essence_conversion` | 1 | Converts generated mob essences |
+| `ESSENCE_CONVERSION` | `essence_conversion` | 1 | Greenhouses convert harvests using bound patterns or unambiguous essence recipes |
 | `SEED_CONVERSION` | `seed_conversion` | 1 | Converts seed outputs |
 | `ULTIMATE_OVERCLOCK` | `ultimate_overclock` | 1 | Locks machine delay to 1 tick and runs 10 times per tick at 50x power |
 | `ULTIMATE_CAPACITY` | `ultimate_capacity` | 1 | 50x capacity multiplier for machine energy and fluid; expands Greenhouse and Bio Factory stacking to 6,400,000 |
@@ -226,6 +235,7 @@ Fortune and Precision are standard `UpgradeType` values restricted to supported 
 
 ### Upgrade Handlers
 
+- Keep empty-slot hints and insertion checks consistent with `SelectiveUpgradeMachine`, dedicated handlers and actual output routes. The Creative Energy Cell has no upgrade slots.
 - `UpgradeItemStackHandler` provides four standard slots.
 - `ExtendedUpgradeItemStackHandler` provides eight standard slots.
 - Each upgrade slot has a stack limit of one.
@@ -292,7 +302,7 @@ Rules:
 
 - Constructors must pass their own `JDTEBlockEntities` type, not a parent type.
 - Container `stillValid()` checks must recognize the actual extended block.
-- Every required capability must be registered explicitly in `JDTE.registerCapabilities()`.
+- Every required capability must be registered explicitly via `MachineCapabilities.register`.
 - Add conversion targets to `ExtendedUpgradeItem.UPGRADE_MAP`.
 
 ### Tiered machine families
@@ -317,7 +327,7 @@ JDTE machine families (Item/Fluid Sender and Receiver, Fluid Stabilizer, Glue Ac
 | Range Blocker | Single eight-slot tier | `RangeBlockerBE` | Contains six selectable entity categories, prevents player magnets, or suppresses positional sounds in a configured area |
 | Crystal Incubator | Single eight-slot tier | `CrystalIncubatorBE` | Accelerates tagged budding blocks with Time Fluid and FE, then Fortune- or Precision-harvests mature neighboring clusters |
 | Greenhouse | Single eight-slot tier | `GreenhouseBE` | Runs four stackable crop/flower/sapling templates in the original horizontally connectable machine |
-| Large Greenhouse | Single eight-slot tier | `LargeGreenhouseBE` | Runs nine stackable plant templates in one 3×3×2 controller-owned structure with 17 stateless parts |
+| Large Greenhouse | Single eight-slot tier | `LargeGreenhouseBE` | Runs 12 stackable plant templates in one 3×3×2 controller-owned structure with 17 stateless parts |
 | Bio Factory | Single eight-slot tier | `BioFactoryBE` | Produces animal or Productive Bees resources at adjustable 1-32x or 64x with Overclock/Creative from reusable specimens and food/flower inputs without spawning server entities |
 | Life Breeder | Single eight-slot tier | `LifeBreederBE` | Feeds compatible `Animal` or Villager pairs, advances baby age and adult breeding cooldowns, filters by spawn-egg entity type, and collects real item drops through bounded area batches |
 | Life Synthesis Vat | Single eight-slot tier | `LifeSynthesisVatBE` | Grows tissue from organic media and nutrient fluid, then distills Life Fluid with direct-neighbor export priority and a bounded pending queue |
@@ -335,7 +345,7 @@ Capability summary:
 - Time Accelerators expose fluid; Advanced and Extended variants also expose energy.
 - The Crystal Incubator exposes energy, Time Fluid input, and an extraction-only nine-slot item inventory; Auto I/O supports fluid input and item output.
 - The Greenhouse controller exposes the original four plant-template inventory and keeps its horizontally connected placement behavior.
-- The Large Greenhouse controller independently exposes energy, Time Fluid input, nine plant-template insertion slots, and 16-64 extraction-only output slots shown on one screen. Its 17 stateless `LargeGreenhousePartBlock` instances forward interactions and capabilities only to `LargeGreenhouseBE`; the renderer displays nine cached plant states without real world crops.
+- The Large Greenhouse controller independently exposes energy, Time Fluid input, 12 plant-template insertion slots, and 16-64 extraction-only output slots shown on one screen. Its 17 stateless `LargeGreenhousePartBlock` instances forward interactions and capabilities only to `LargeGreenhouseBE`; the renderer displays nine cached plant states without real world crops.
 - The Bio Factory exposes energy, one specimen plus three unordered material inputs, 8-32 item outputs shown on one screen, isolated Life/Time/culture fluid inputs, and a product-fluid-only output through capabilities and absolute-side auto I/O. Its old output indices remain stable and 34-slot saves expand without moving stored items. Its renderer caches one reduced-scale non-world entity per specimen and never runs server AI; native horizontal multipart connections update only on placement or neighbor changes. Dynamic external recipes default to 10x Time Fluid and 5x Life Fluid costs. Productive Bees compatibility stays in optional integration classes and uses public cage, flowering, gene, config, and production APIs; exact flowering items/fluids replace breeding-food fallback, while `flowerBlock` and block-tag-first `flowerTag` semantics support addon-defined flowering blocks. `entity_types` flowering reads the Amber item's vanilla entity-data component, applies Productive Bees entity-tag/inverse-tag semantics, and generates component-correct Amber variants for JEI. Bee Productivity and operation-condition genes follow Advanced Beehive semantics, the four Productivity tiers share a four-card limit, Omega enables comb-block output, and JEI expands active Advanced Beehive recipe data without reflection. Built-in JDTE recipes accept up to four Looting Upgrades.
 - The Life Breeder exposes energy, Life Fluid input, four insertion-only feed inputs, and eight extraction-only collected-product outputs. It queries loaded entity sections at a configurable interval, advances `AgeableMob` age values directly, creates animal offspring through `Animal.spawnChildFromBreeding()`, and adapts Villagers through their public offspring API plus vanilla food values. Spawn-egg filters are fingerprint-cached and select entity types using the shared allowlist state. Life Fluid derives from skipped biological ticks with a configurable 10x default multiplier; standard breeding costs 3000 mB by default. Empty-resource/feed states and full outputs skip their scans, and only real work dirties the block entity. Overclock/Creative settles remaining age or cooldown immediately, while Creative removes costs.
 - The Life Synthesis Vat exposes energy, nine insertion-only media inputs, and a combined fluid capability: the nutrient tank only accepts the recipe-matched fluid, the Time Fluid tank only accepts Time Fluid, and the Life Fluid tank is extraction-only. Production resolves one cached recipe per input composition via `level.getRecipeManager()` with generation-based invalidation, accumulates `cultureWork` in configurable settlements (default 20 ticks) at `elapsed × baseWorkRate × speedMultiplier × (Time Fluid boost ? 2 : 1)`, and completes batches while FE, nutrient, and the pending queue allow. Distillation fills boundary neighbors in cached most-recent-success order first, then the internal Life Fluid tank. Media and nutrient are consumed even with Creative, but FE and Time Fluid costs are waived.
@@ -437,7 +447,7 @@ Factory Packer v2 records use block-state NBT, mod-aware block entity move data,
 1. Create the block, block entity, container, and any client screen or renderer.
 2. Register it in `JDTEBlocks`, `JDTEItems`, `JDTEBlockEntities`, and `JDTEMenus`.
 3. Add it to `JDTECreativeTabs` and register the screen in `JDTEClientSetup`.
-4. Register all energy, fluid, and item capabilities in `JDTE.registerCapabilities()`.
+4. Register all energy, fluid, and item capabilities in `MachineCapabilities.register`.
 5. Add blockstate, models, textures, translations, loot table, recipe, and an Engineering Journal page.
 6. Implement `ExtendedUpgradeMachine` for eight-slot machines and update `ExtendedUpgradeItem.UPGRADE_MAP` when conversion is supported.
 7. Define auto-I/O item/fluid semantics and test all six absolute directions when supported.
@@ -459,9 +469,9 @@ Factory Packer v2 records use block-state NBT, mod-aware block entity move data,
 Recommended order:
 
 ```bash
-./gradlew compileJava
-./gradlew jar
-./gradlew runClient
+./gradlew :validateDocs :test :jar :jdte-ae:build
+./gradlew :runGameTestServer
+./gradlew :runClient
 ```
 
 | Problem | Common cause | Check |
@@ -477,116 +487,21 @@ Recommended order:
 | Purple/black block model | Missing model, texture, or blockstate | Check asset paths and resource IDs |
 | Recipe is unavailable | Invalid recipe path or JSON | Check `data/jdte/recipe/{name}.json` |
 
-## Version History
-
-### v0.5.8
-
-- Time Freezer machines now consume FE alongside Time Fluid, and their GUI exposes two independent toggles (time freeze / weather freeze); the Creative upgrade waives both costs.
-- Added the Ultimate Portal Gun (`jdte:ultimate_portal_gun`): an enhanced JDT Advanced Portal Gun with a 1000 B single large Portal Fluid tank, unlimited teleport slots in a paginated radial menu (V key, pages auto-create/auto-recycle), manual coordinate editing with dimension selection across the full server registry, per-slot fluid pricing (manual slots: 10 B/block same-dimension capped at 500 B, 1000 B cross-dimension; quick-added slots keep JDT distance rules), and a configurable teleport dimension blacklist.
-- Added the Big Fluid Tank (`jdte:big_fluid_tank`): 1000 B capacity with JDT Fluid Canister behavior plus a fourth fill mode (None / JDT / JDTE / All), a dedicated Curios `big_fluid_tank` slot auto-assigned to players, and login fallback that ensures the slot exists on legacy saves.
-- Bumped NeoForge to 21.1.216; pinned Enchantment Descriptions to a compatible build.
-- Fixed the missing `justdirethings.fillmode.jdteonly` localization, an English language file BOM corruption, and a Crystal Incubator compile error on `ItemStack.is(TagKey)`.
-
-### v0.5.6
-
-- Added the Time Freezer and Extended Time Freezer machines: they consume configurable Time Fluid per tick (default 100 mB) to freeze their dimension's day/night cycle and weather through a global freeze-target coordinator, support redstone control, 4/8 standard upgrade slots, Creative upgrade waivers, pipe and bucket fluid input, and the permission-4 `/jdte timefreezer list` server command that reports every machine with clickable teleport coordinates.
-
-### v0.5.5
-
-- Reworked all Time Accelerators to use a shared managed stacking scheduler with retained virtual ticks, chunk-based target discovery, fixed per-tick execution and scan budgets without MSPT pausing, and AE2 `IGridTickable` support.
-- Balanced tier limits and Time Fluid costs: Basic runs at 16x or 32x with Overclock/Creative, Advanced is adjustable to 64x or runs at 128x with Overclock/Creative, Extended remains adjustable to 512x or runs at 1024x, and Basic/Advanced/Extended use 1x/2x/5x Time Fluid cost rates.
-- Added the Crystal Incubator with adjustable 1-512x or overclocked 1024x Time Fluid growth acceleration, nine-slot automatic mature-cluster harvesting, Fortune VIII, common/extension tags, batched caching, and public-API Just Dyna Things support.
-- Added Crystal Incubator FE usage, automatic item output, AE2 Growth Accelerator-style ordinary budding ticks with six equivalent accelerators at 8x, exact Dyna target FE/Time Fluid provisioning and target-side charging, and the mutually exclusive Precision Upgrade backed by vanilla Silk Touch loot behavior.
-- Added the Greenhouse with a transparent Eclipse Alloy frame and Shadowpulse Soil base, four client-rendered plants, four reusable stackable plant templates, 16-64 paged output slots, a former-512-work 1x baseline adjustable to 32x or overclocked 64x, fair bounded settlements, mature crop loot sampling, generic crops/flowers/saplings, Fortune III, JEI recipes, and public Crop Registry support for Mystical Agriculture and Mystical Agradditions.
-- Added the Blazegold-framed Bio Factory with reusable animal/bee specimens, food and culture inputs, independent Life/Time/product fluids, adjustable 1-32x or 64x Overclock/Creative speed, auto I/O, 8-32 paged item outputs, data and loaded Productive Bees JEI recipes, reduced cached client-only entity display, and Productivity Upgrade support.
-- Added the Life Breeder with standard-animal automatic feeding and mating, direct 1-32x baby/cooldown advancement, instant Overclock/Creative settlement, three operating modes, eight collected-product outputs, area/redstone/auto-I/O support, and bounded processing budgets.
-- Added the 3×3×2 Life Synthesis Vat with nine media inputs, three fluid tanks, generation-invalidated recipe caching, batched culture settlements, Time Fluid doubling boost, bounded pending queue, and direct-neighbor distillation priority.
-- Added the Factory Packer and portable UUID packages with asynchronous compressed storage, bounded transactional relocation of populated block entities/entities/scheduled ticks, cached structure previews, horizontal rotation, internal-link remapping, AE2 move strategies, rollback, and restart recovery.
-- Factory Package rotation now remaps AE2 cable-bus parts and facades by side and rotates public AE2 orientation and Pattern Provider push-direction state.
-- Factory Packer cutting now removes captured entities before supporting blocks, and package rotation transforms public `AreaAffectingBE` radius and offset data.
-- Factory Packer permission probes now run after entity detachment, preventing simulated break events from destructively removing Logistics Networks nodes before capture.
-- Factory Packer base X/Y/Z radius now defaults to 10, running source topology receives up to three bounded recaptures, and fully selected Mekanism fission reactors are safely stopped before authoritative capture while partial selections are rejected with their full bounds.
-- Refined the Bio Factory GUI into a compact aligned layout with a specimen-backed four-slot input column, an always-visible production icon with JEI time tooltip, and three reusable-or-consumed material inputs. Expanded built-in production to vanilla bees, Mooshroom milk, Snow Golems, all wool colors, all Froglights, balanced Goat Horns, Suspicious Stew, Cat gifts, and Panda slime, and added native horizontal connected models.
-- Replaced the Advanced Potion Brewer's directional fuel setting with a binary external Blaze Powder input toggle while preserving the configurable AE2 pattern-provider guard.
-- Added AE2 Crystal Science file `8112039`, AE2 Lightning Tech, and Data Energistics to the local runtime test environment.
-- Fixed configured-area execution for the Extended Block Breaker, Block Swapper, Fluid Collector, Fluid Placer, and Sensor; added bounded existing-drop collection and capacity-triggered ME Interface bypass to the Advanced Item Collector.
-- Added the Entity Suppressor's six target modes to Range Blocker Containment and a public-event Silence mode with bounded active-loop cleanup; Demagnetization and Silence default to 1 FE/tick.
-
-### v0.5.4
-
-- Added the Eclipse Alloy Wrench crafting recipe.
-- Added the Gel Generator Fortune Upgrade.
-- Added the Entity Suppressor with entity update, spawn, entity-render, block-entity-render, and particle suppression modes plus six entity target modes.
-- Added the Range Blocker with Containment and Demagnetization modes.
-- Added the Advanced Item Collector with eight standard slots, pre-spawn collection, oversized Sophisticated Storage handling, and direct AE2/ExtendedAE interface insertion.
-- Added direct and FTB Ultimine bulk Upgrade Card insertion.
-- Added reusable two-corner Eclipse Alloy Wrench area selection with JDT-style preview and live dimensions.
-- Added Jade display for installed standard and dedicated upgrades.
-- Registered the Eclipse Alloy Wrench through conventional wrench tags for native rotation and dismantling support.
-- Added sided Mekanism capability interaction for Item Senders and Receivers.
-- Expanded absolute-direction Auto I/O to Disabled, Input/Output, Input, and Output states while skipping unsupported routes.
-- Increased Auto I/O and Sender/Receiver transfer batches, including Overclock and Creative behavior.
-- Renamed the Fluid Placer automation family to Fluid Sender.
-- Restricted Advanced Item Collector upgrade slots to Range and Filter Upgrades.
-- Batched machine area previews to reduce client rendering cost.
-- Updated FTB Ultimine compatibility for Eclipse Alloy Wrench range adjustment.
-
-### v0.5.3
-
-- Replaced draggable upgrade popups with fixed embedded panels. Four-slot machines use a right-side 1x4 panel; eight-slot machines use left and right 1x4 panels. `GuiUpgradeLayoutConfig` and `assets/jdte/gui_layout.json` centralize layout data and upgrade tooltips.
-- Added absolute-direction auto input/output state, networking, client caching, and server transfer helpers.
-- Added the Loot Fabricator with reusable spawn egg templates, parallel processing, paged output, Capacity and Looting upgrades, Boss multipliers, and Draconic Evolution compatibility.
-- Reworked Bio Crusher loot capture, FakePlayer attribution, spawner integration, adjusted XP handling, paged Extended output, and optional Chaos Guardian support.
-- Added dynamic spawn egg infusion, dedicated Wither/Dragon/Elder Guardian recipes, stable JEI IDs, and fluid-container filling.
-- Added the Advanced Potion Brewer with ordered six-step chains, server-authoritative recipe locking, restricted automation, and JEI chain display.
-- Added the Eclipse Alloy Wrench, NBT-preserving pickup, optional FTB Ultimine integration, and scroll-wheel range adjustment.
-- Changed Life Apples to uncapped permanent health, armor, and armor-toughness progression stored in player attachments.
-- Added JEI categories and progress-arrow navigation for the Gel Generator, Infusion Machine, Potion Brewer, and Loot Fabricator.
-- Fixed filter pagination, Extended Dropper/Clicker initialization, Extended Sensor GUI startup, fluid-container interaction, and Life Extractor drops/XP.
-- Balanced Time Accelerator fluid cost against the JDT Time Wand and added a runtime multiplier command.
-
-### v0.5.2
-
-- Fixed the Extended Dropper GUI crash by restoring nine machine slots and migrating old one-slot handlers.
-- Registered item capabilities for JDTE machines so external transport systems can insert and extract items.
-- Fixed Extended Sensor screen registration and compatibility with JDT 1.5.7, restored nine filter slots, and corrected dynamic filter indices and page controls.
-- Added Gel Generator slot tooltips and refined filter pagination visuals.
-
-### v0.5.1
-
-- Corrected GuideME bilingual page layout and added Life Extractor and Infusion Machine pages.
-- Fixed missing Life Fluid block assets, an invalid Glue Activator recipe symbol, and duplicate GuideME item IDs.
-- Standardized fluid bar placement, added filter pagination and network synchronization, and fixed empty whitelist behavior.
-
-### v0.5.0
-
-- Fixed global filter-slot state leakage and missing rotation transforms for 12 machines.
-- Added vanilla slot borders to upgrade/filter popups and English GuideME translations.
-
-### v0.4.0
-
-- Added Advanced and Extended Bio Crushers, Boss Essences, Looting and Sharpness upgrades, spawner interception, configuration support, Life Extractors, and Infusion Machines.
-
-### v0.3.0
-
-- Detailed changes were not recorded.
-
-### v0.2.0
-
-- Expanded the upgrade set, added all three Time Accelerator tiers and six automation families, introduced draggable upgrade/filter popups, dynamic filter slots, and synchronized documentation.
-
-### v0.1.0
-
-- Initial upgrade system, Basic and Advanced Time Accelerators, eight extended JDT T2 machines, and initial GuideME pages.
-
 ## Configuration
 
-JDTE uses NeoForge `ModConfigSpec` with COMMON settings. The config is available through Mods > Config and takes effect after restart where required.
+`JDTEConfig` assembles the groups under `setup/config/`. See [KUBEJS_EN.md](KUBEJS_EN.md) for modpack examples.
+
+| Scope | File |
+|---|---|
+| COMMON | `config/jdte/jdte.toml` |
+| CLIENT | `config/jdte/time-accelerator-local.toml` |
+| SERVER | `<world>/serverconfig/jdte/time-accelerator-server.toml` |
 
 Config class: `src/main/java/com/jdte/setup/JDTEConfig.java`
 
 | Category | Path | Purpose |
 |----------|------|---------|
+| Content controls | `jdte.content` | Disabled block and recipe IDs, time machine switches and doll visibility |
 | Upgrade system | `jdte.upgrades` | Filter slots, energy multipliers, tick speed, and area limits |
 | Time Accelerator | `jdte.timeAccelerator` | Fluid capacity, tier multipliers, energy/fluid costs, and shared scheduler execution, scan, queue, batch, refresh, and AE2 controls |
 | Bio Crusher | `jdte.bioCrusher` | Fluid, energy, damage, range, output scaling, and integrations |
