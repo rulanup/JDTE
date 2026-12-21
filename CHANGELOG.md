@@ -4,6 +4,8 @@
 
 #### Unreleased
 
+- Redrew the Greenhouse and Bio Factory in the Large Greenhouse and Life Synthesis Vat styles with flat, speckle-free frames and glazing bars that line up across connected blocks. The Bio Factory specimen now faces the block's front, and the block always takes a horizontal facing when placed.
+
 - Rebuilt the Nether Gel Foundry and End Phase Orrery. Separated farm beds from structural supports, cleared stairs and vault approaches, and replaced the coarse dirt fallback with empty nursery racks.
 
 - Furnished the ruins with a pump hall, laboratories and Pattern Goo finishes. Added permanent lighting, suppressed regular natural monster spawns inside the structure and tuned placement toward 5,000 blocks between neighboring sites.
