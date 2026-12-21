@@ -1,221 +1,36 @@
 # JDT Extras
 
-JDT Extras (`jdte`) is a NeoForge addon for [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things). It adds upgrade cards, extended machines, time acceleration, area control, and automation devices for JDT.
+![In-game tiered display of JDTE goos, soils, solar panels, machines and three assembled multiblock factories](docs/images/jdte-showcase.png)
 
-Current version: `0.6.6.0`
+**v1.0.0.0** · Minecraft 1.21.1 · NeoForge · [中文](README.md) · [Release notes](docs/releases/1.0.0.0.md) · [Changelog](CHANGELOG.md) · [KubeJS](KUBEJS_EN.md)
 
-## Goo production (development build)
+JDT Extras extends [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things). Grow a renewable mother rock from a single iron ore block, then connect a Crystal Incubator, an Item Sender and storage to automate your first mining line.
 
-Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. [Mineral Goo](src/main/resources/assets/jdte/journal/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/journal/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/journal/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/journal/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/journal/_en_us/parasitic-goo.md)
+## Start with a single goo
 
-Added [Gel Engineering Ruins](src/main/resources/assets/jdte/journal/_en_us/gel-ruins.md) across all three dimensions, with manual goo experiments, real mother rocks, randomized farms and hidden chests. Each hidden chest rolls an exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation uses chunk-sized pieces without a persistent structure controller.
+1. Craft the [Engineering Journal](src/main/resources/assets/jdte/journal/_en_us/getting-started.md) with a book and a slimeball. Carry it and Shift-right-click a documented block to open its entry.
+2. Feed sugar or rotten flesh to Rockmarrow Goo next to iron ore. Leave a face of the resulting mother rock open. Harvest the mature cluster and leave the rock in place to regrow it.
+3. Combine goo and dirt to make soil. The four tiers advance ordinary crops by 2, 4, 8 or 16 growth stages per soil random tick. A chest beside or under any tile serves the entire face-connected JDTE field. Sneak-right-click a side with an empty hand to toggle automatic harvesting.
 
-## What's new in 0.6.6.0
+## Goo engineering and exploration
 
-- Added the Player Clone and Clone Module: deploy a clone, swap bodies, move items between both inventories, trigger single actions or record up to five minutes of input and replay it in a loop. Half of the damage the clone takes is shared with you.
-- Added the Creative Energy Cell, and clicking a machine tank on its screen with a carried fluid container now fills or drains it.
-- Production machines share one screen layout; the large greenhouse, life synthesis vat and large mineral extractor are redrawn with running animations, and all 3x3x2 multiblocks share one hardened framework.
+Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. Connect devices with the Goo Brush, then drag between controller ports to route resources.
 
-See the [detailed release notes and installation guidance](docs/releases/0.6.6.0.md).
+[Mineral Goo](src/main/resources/assets/jdte/journal/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/journal/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/journal/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/journal/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/journal/_en_us/parasitic-goo.md)
 
-## What's new in 0.6.5.9
+[Gel Engineering Ruins](src/main/resources/assets/jdte/journal/_en_us/gel-ruins.md) generate across all three dimensions, with manual goo experiments, real mother rocks, randomized farms and hidden chests. Each hidden chest rolls an exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation uses chunk-sized pieces without a persistent structure controller.
 
-- Fixed the incompatibility with [Sunwell](https://www.curseforge.com/minecraft/mc-mods/sunwell): both mods redirected the same `Level#playLocalSound` call inside `LightningBolt#tick`, and the first-come-first-served redirector race made the loser fail its injection check at class load. The Charged Lightning Rod's sound gate now runs at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect.
+Use [Glow Goo](src/main/resources/assets/jdte/journal/_en_us/glow-goo.md) to light up your builds and [Morph Goo](src/main/resources/assets/jdte/journal/_en_us/morph-goo.md) to make interactive blocks. A [Player Clone](src/main/resources/assets/jdte/journal/_en_us/player-clone.md) can record and replay actions.
 
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.9.md).
+**Two high-risk Dusktide Goo recipes** work only in the world. An Extended Advanced Time Accelerator has a 1% chance to drop a Creative Upgrade. An Advanced Energy Transmitter has a 0.1% chance to become a Creative Energy Cell. Failure consumes the machine.
 
-## What's new in 0.6.5.4
-
-- Made Curios API an optional dependency rather than an undeclared hard requirement, resolving startup crashes when Curios is absent while preserving full Curios functionality when installed.
-- Decoupled `BigFluidTankItem` from `ICurioItem` and isolated Curios invocations in container menus to avoid class verification failure.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.4.md).
-
-## What's new in 0.6.5.3
-
-- Added Ultimate Essence Conversion Upgrade (`jdte:ultimate_essence_conversion_upgrade`): upgraded in a smithing table using Netherite Upgrade Smithing Template + Advanced Essence Conversion Upgrade + Time Crystal, preserving bound Crafting Patterns.
-- Supports binding up to 2,147,483,647 Crafting Patterns, sharing the one-card limit with normal and advanced essence conversion upgrades.
-- Enhanced Greenhouse pattern rotation handling and added tooltip folding for pattern overviews.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.3.md).
-
-## What's new in 0.6.5.2
-
-- Clarified that base 1x Mineral Extractor production needs only FE and both fluids are optional bonuses ([#24](https://github.com/rulanup/JDTE/issues/24)).
-- Machine and JEI tooltips explain fortune fluid for bonus yield and acceleration fluid for extra batches.
-- Updated bilingual GuideME/Patchouli and config help, with regression coverage for the resource policy and tooltips.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.2.md).
-
-## What's new in 0.6.5.1
-
-- Fixed recursive mineral survey metadata encoding and world-login stack overflow with Eternal Starlight ([#22](https://github.com/rulanup/JDTE/issues/22)).
-- Fixed Fluid Mixers consuming resources without producing fluid. Normal, parallel and accelerated mixing store the complete output before consuming resources.
-- Added the missing dedicated Fluid Mixer Auto I/O and AE fluid output route.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.1.md).
-
-## What's new in 0.6.5.0
-
-- Fixed upgrade loss during Advanced Machine Settings Copier pastes: reuse installed cards, draw missing cards from inventory/storage cases and return surplus cards to the player.
-- Clamped common fluid bars after capacity reductions to keep over-capacity contents inside the GUI.
-- Run conversion before AE export and retain incomplete crafting ingredients for later harvests.
-- Added [Crafting Patterns and Advanced Essence Conversion](src/main/resources/assets/jdte/journal/_en_us/crafting-patterns.md): a server-validated 3×3 ghost recipe editor, anvil binding, one/three patterns per normal/advanced card, and Jade/tooltips.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.5.0.md).
-
-## What's new in 0.6.4.6
-
-- **Ultimate Time Wand texture** (`jdte:ultimate_time_wand`): Installed the supplied 16×16 PNG with its original image data and handheld display transforms.
-- **Legacy resource pack**: Added the previously borrowed JDT wand texture and its model to `JDTE-Legacy-Textures.zip`. To refresh an existing exported pack, back it up, remove it, and restart the client.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.4.6.md).
-
-## What's new in 0.6.4.5
-
-- **14 item textures**: Refreshed Precision, Fortune, Essence Conversion, Seed Conversion, Ultimate Capacity and Ultimate Overclock upgrades, Time Fluid Catalyst, both Upgrade Storages, Advanced Machine Settings Copier, Large Fuel Canister, Large Potion Canister, Large Pocket Generator and Mineral Survey.
-- **State models**: Container fill states and the enabled generator share their respective new icons; separate state textures were not supplied in this update.
-- **Legacy resource pack**: Displaced textures and state models are included in `JDTE-Legacy-Textures.zip`, preserving its earlier contents. Existing exported packs are not overwritten. To refresh one, back up and remove the old pack, then restart the client to export the updated copy.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.4.5.md).
-
-## What's new in 0.6.4.3
-
-- **Charged Lightning Rod** (`jdte:charged_lightning_rod`): Generates full vanilla lightning with AE2LT's natural-lightning recognition marker. Requires a thunderstorm by default and uses 10,000 FE per strike at a 10-second interval.
-- **Thunderstorm Upgrade** (`jdte:thunderstorm_upgrade`): A machine-specific card, limited to one, that allows operation in other weather and dimensions.
-- **Overclocking and controls**: Standard Overclock uses 40,000 FE per strike at up to 5 strikes/tick; Ultimate Overclock uses 100,000 FE per strike at up to 50 strikes/tick. Independent rendering and sound buttons retain gameplay effects and AE2LT recognition.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.4.3.md).
-
-## What's new in 0.6.4.2
-
-Compatibility fix:
-
-- **Infinity world login fix**: Fixed the `ClassCastException` caused by Infinity 2.7.3's custom placement modifier during mineral scanning, which could prevent players from joining a world ([#21](https://github.com/rulanup/JDTE/issues/21)).
-- **Resilient mineral scanning**: Unreadable placement metadata is skipped while preserving other ore entries, count and height estimates, and disabled/retrogen filtering.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.4.2.md).
-
-## What's new in 0.6.4.1
-
-Texture and decoration update:
-
-- **Refreshed item textures**: Updated upgrade cards, tools, factory packages and boss essences, including animated essence textures.
-- **Optional legacy textures**: Client startup exports `JDTE-Legacy-Textures.zip` to `resourcepacks`. The pack is not enabled automatically, and an existing file is preserved.
-- **Optional fumo blocks**: Added Xingye, Yunyouwan and Maiqilin decorative dolls with horizontal placement and self drops. They are hidden from creative tabs, creative search and JEI by default. Set `showFumoDolls = true` under `[jdte.content]` in `config/jdte/jdte.toml`, then reopen the world to show them.
-
-See the [detailed release notes and installation guidance](docs/releases/0.6.4.1.md).
-
-## What's new in 0.6.4.0
-
-Feature & maintenance release:
-- **Fluid Mixer Time Fluid Recipe & Parallel Upgrades**: Time Fluid production now consumes water and a Time Fluid Catalyst. The Mixing Parallel Upgrade supports up to 8 parallel operations, and the Ultimate Mixing Parallel Upgrade supports up to 2,147,483,647, subject to available inputs, output space, and power.
-- **Ultimate Time Wand Smithing & AE Pattern Fix**: Corrected the entity-acceleration upgrade smithing recipe for the Ultimate Time Wand so it can be represented by AE crafting patterns.
-- **Mineral Extractor Ultimate Capacity**: Increased the output stack limit to 6,400,000 with the Ultimate Capacity Upgrade and fixed empty mineral-cache handling.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.4.0.md).
-
-## What's new in 0.6.3.3
-
-Feature & maintenance release:
-- **Bio Factory Stacking Expanded to 6,400,000 (`jdte:bio_factory`)**: The Ultimate Capacity Upgrade (`jdte:ultimate_capacity_upgrade`) now scales output slot stacking in the Bio Factory up to **6,400,000** items per slot with compact slot count rendering, preventing output stalls under high productivity and time acceleration.
-- **Bio Factory Ultimate Overclock GUI & Multiplier Alignment**: Aligned the Bio Factory's speed multiplier and GUI button with Greenhouse standards. Installing an Ultimate Overclock Upgrade locks `getMultiplier()` and `getMaxSelectableMultiplier()` to 640 (standard Overclock locks to 64), resolving the discrepancy where the GUI previously remained at 1~64 while internal processing ran at 640x.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.3.3.md).
-
-## What's new in 0.6.3.2
-
-Feature & maintenance release:
-- **Advanced AE Output Upgrade (`jdte:advanced_ae_output_upgrade`)**: Brand new upgrade card (limit 1, mutually exclusive with standard AE Output Upgrade). Binds to an AE2 Wireless Access Point to dump items and fluids directly into the ME network. Elevates single fluid extraction limit to 2.147 billion mB (`Integer.MAX_VALUE`), runs up to 10 extraction cycles per tick (1T 10 extractions), and interleaves flush operations between Ultimate Overclock machine executions to completely eliminate output buffer blockage under extreme speeds.
-- **Greenhouse & Large Greenhouse Stacking Expanded to 6,400,000**: The Ultimate Capacity Upgrade (`jdte:ultimate_capacity_upgrade`) now drastically expands single-slot product stacking in the Greenhouse and Large Greenhouse up to **6,400,000**, providing unlimited room for ultra-high-throughput agricultural automation.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.3.2.md).
-
-## What's new in 0.6.3.1
-
-Feature & maintenance release:
-- **Native 32768X & Extreme Wand Acceleration Optimization for JDTE Machines**: Overhauled and expanded `CoalescedAcceleratedMachine` batch execution across all JDTE production and processing machines (Bio Crushers, Bio Extractors, Bio Factory, Fluid Mixer, Gel Generator, Infusion Machines, Life Breeder, Life Extractor, Loot Fabricator, Advanced Potion Brewer, and Crystal Incubator). When receiving extreme acceleration from the Ultimate Time Wand (up to 32768X) or time accelerators, machines batch operations, pre-check energy and fluids, probe output capacity, and smoothly consume resources without frame drops or CPU lag; machines with Ultimate Overclock Upgrade smoothly receive 1-tick / 10-iteration acceleration benefits.
-- **Crystal Incubator Time Acceleration Fix**: Fixed a bug where the Crystal Incubator could not be accelerated by Time Accelerators or Time Wands. The anti-nesting `TimeAcceleratorMachine` marker has been precisely scoped to real time accelerators, while the Crystal Incubator now implements `CoalescedAcceleratedMachine` with up to 64 cycles/tick batch growth and harvest and 10x growth acceleration under Ultimate Overclock.
-- **Greenhouse & Large Greenhouse Jade Fluid Warning**: When a Greenhouse or Large Greenhouse has an Ultimate Overclock Upgrade installed without sufficient capacity upgrades, Jade displays a clear warning status explaining that Time Fluid capacity is insufficient to support Ultimate Overclock fluid consumption.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.3.1.md).
-
-## What's new in 0.6.3.0
-
-Feature & maintenance release:
-- **Mineral Extractor JEI Integration & Network Sync**: Added a dedicated JEI recipe category for the Mineral Extractor and Large Mineral Extractor, displaying extractable ores, base chances, and smelting outputs for every biome. The server-side biome mineral survey index is automatically synchronized to clients on connect and `/reload`.
-- **Modded Ore Feature Detection & Compatibility**: Overhauled the world-generation feature analyzer to recognize modded ores including Mekanism (`ResizableOreFeatureConfig`), BiomeModifiers, and JSON Codec fallbacks, ensuring all modded ore veins are correctly indexed and extractable.
-- **Ultimate Overclock Upgrade (`jdte:ultimate_overclock_upgrade`)**: High-tier overclock upgrade (limit 1). Locks machine delay to 1 tick, executes 10 times per tick at 50x power consumption; can also be applied to the Ultimate Time Wand to increase maximum acceleration up to 32768X.
-- **Ultimate Capacity Upgrade (`jdte:ultimate_capacity_upgrade`)**: High-tier capacity upgrade (limit 1). Provides a 50x capacity upgrade multiplier, massively scaling machine FE capacity, fluid capacity, and unlocking maximum output inventory space.
-- **GuideME & Patchouli In-Game Documentation**: Added comprehensive documentation in both English and Simplified Chinese for new upgrade cards and the Ultimate Time Wand.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.3.0.md).
-
-## What's new in 0.6.2.0
-
-Feature & maintenance release:
-- **Advanced & Extended Bio Extractors (`jdte:advanced_bio_extractor`, `jdte:extended_bio_extractor`)**: Machines that consume FE to extract biological fluids and item drops (e.g. cow milking into internal tanks, sheep shearing with accurate dye colors, chicken eggs, squid ink) from living entities in a configured area. Includes entity cooldown management, ghost spawn egg filtering, and in-world tier conversion via Extended Upgrade cards.
-- **Fluid Mixer UI & Recipe Overhaul (`jdte:fluid_mixer`)**: Redesigned machine GUI with streamlined central progress arrow (`mixer_arrow.png`), relocated catalyst slot to `(94, 14)` for clean vertical alignment, explicit tooltips for Tank A/B/Output, fully aligned JEI recipe displays, and complete Patchouli & GuideME documentation.
-- **Advanced Upgrade Storage Multi-Storage Pagination**: When carrying multiple Advanced Upgrade Storages across inventory and Curios slots, the docked machine side-panel now features footer pagination controls `[ < ]  X / Y  [ > ]` for quick switching; Shift-clicking from machine slots cascades smoothly into subsequent storages when the current one is full.
-- **Ultimate Time Wand DYNA Decoupling Fix**: Resolved an issue where the Ultimate Time Wand failed to function properly when JustDynaThings was not installed.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.2.0.md).
-
-## What's new in 0.6.1.0
-
-Feature release:
-- **Advanced Upgrade Storage (`jdte:advanced_upgrade_storage`)**: Enhanced 6×6 (36 slot) upgrade case with 64-stacking per slot and Curios support. While carried in player inventory or equipped in Curios, opening any JDT/JDTE machine interface automatically docks a live interactive 6×6 upgrade panel, allowing direct 1-click and Shift-click transfers between storage and machine slots.
-- **Entity Acceleration Upgrade (`jdte:entity_acceleration_upgrade`)**: Dedicated Ultimate Time Wand smithing/crafting upgrade allowing players to right-click living entities to accelerate them directly while automatically suspending target AI and navigation.
-- **Advanced & Extended Entity Accelerators (`jdte:advanced_entity_accelerator`, `jdte:extended_entity_accelerator`)**: Machines consuming Time Fluid and FE to accelerate living entities (`LivingEntity`) in a configured area with 1-64x speed (1-512x for Extended, up to 1024x overclocked). Automatically suspends entity AI, pathfinding, and mob pushing collisions during accelerated ticks to ensure stable biological ticking without erratic movement; supports ghost spawn egg filtering and automatically excludes players.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.1.0.md).
-
-## What's new in 0.6.0.3
-
-Feature release:
-- **Upgrade Storage (`jdte:upgrade_storage`)**: Portable storage case dedicated to JDTE and JDT upgrades with a 4×5 (20 slot) grid. Supports stacking upgrades up to 64 per slot, intuitive Shift-click fast transfers, real-time data persistence, and an `ItemHandler.ITEM` capability.
-- **Energy Overload Upgrade (`jdte:energy_overload_upgrade`)**: Dedicated Energy Transmitter upgrade (limit 1) removing all single-batch, per-tick transfer budgets, and ME energy extraction limits to charge all range targets and bound player inventories in a single tick.
-- **Greenhouse Crop Scaling Fix**: Resolved growth scaling discrepancies between vanilla and Mystical Agriculture crops in the Greenhouse under varying upgrade configurations.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0.3.md).
-
-## What's new in 0.6.0.2-fix1
-
-Hotfix release: fixes Extended Experience Holder UI display issues. Removed the erroneously implemented `FilterableBE` interface and redundant filter data from `ExtendedExperienceHolderBE`, eliminating overlapping allowlist/NBT buttons with the owner-only and target-level buttons, as well as ghost filter slots that intersected with the experience progress bar.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0.2-fix1.md).
-
-## What's new in 0.6.0.2
-
-Performance and stability optimization release: Time Accelerators now feature resource-readiness guards preventing empty idle work and scans when out of fluid or power; machine targets are cached in `MachineTargetCache` with periodic refreshes, cutting over 95% of per-tick chunk iterations; unfiltered accelerators pass blocks in O(1) time without fake players, while configured filters use a local `BlockState` cache; visual effect entities are updated locally by clients to eliminate per-tick packet spam, backed by a `timeAcceleratorEffectsEnabled` toggle and disconnect safety guards.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0.2.md).
-
-## What's new in 0.6.0.1
-
-Naming-normalization release: event-driven classes now follow unified semantic suffixes (`*Events` / `*Manager` / `*Helper` / `*Handler`), runtime managers moved into a dedicated `common/manager` package, the JEI and Jade plugins moved under `client/`, the `jdte-ae` addon aligned on the uppercase `AE` abbreviation, screen lang keys unified under `jdte.screen.*`, `fluidbar.png` renamed to `fluid_bar.png`, and the mod description refreshed. Registry IDs and config field names are unchanged, so worlds, datapacks, and player configs stay fully compatible.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0.1.md).
-
-## What's new in 0.6.0-fix1
-
-Hotfix release: the JEI greenhouse category now caches the Botany Pots crop enumeration per RecipeManager (world joins and `/reload` no longer re-resolve every crop); the Draconic Evolution stabilized spawner interception mixin no longer fails to apply and crash on spawner placement due to an exact-type accessor mismatch; and the hidden `2i` easter egg slot texture is upgraded to the full 512x512 artwork with a CPU mip chain and trilinear filtering.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0-fix1.md).
-
-## What's new in 0.6.0
-
-This release includes the full-grid AE2 acceleration addon, machine-settings and automation stability fixes, transactional Bio Factory output handling, Gel Generator extended conversion support, Loot Fabricator temporary-entity cleanup, and a paginated Ultimate Portal Gun dimension picker.
-
-See the [detailed release notes and upgrade guidance](docs/releases/0.6.0.md).
-
-[中文 README](README.md)
+> **Upgrading an old world?** Back up your save. Recover installed upgrades and dismantle Extended Energy Transmitters in the old version. This version removes that machine.
 
 ## Main Features
 
 ### Upgrade System
 
-Standard machines have four upgrade slots and extended machines have eight. Empty slots show supported upgrade types, installed counts, and limits. Sneak-right-click a machine with an Upgrade Card to insert it directly; FTB Ultimine can insert cards into selected machines in bulk.
+Most upgradable machines have four or eight slots. The Creative Energy Cell has none. Empty slots show supported upgrade types, installed counts, and limits. Sneak-right-click a machine with an Upgrade Card to insert it directly; FTB Ultimine can insert cards into selected machines in bulk.
 
 | Upgrade | Primary effect | Limit |
 |---|---|---:|
@@ -233,14 +48,20 @@ Standard machines have four upgrade slots and extended machines have eight. Empt
 | AE Acceleration | Time Accelerator tiers only; accelerates individual AE2 devices by default or a whole Grid with JDTE-AE | 1 |
 | AE Crafting Read | Lets compatible machines read active crafting tasks from a linked AE2 network; pauses when unlinked, offline, or idle | 1 |
 | AE Output | For supported item or fluid outputs and the Advanced Item Collector. Once bound in a Wireless Access Point it returns item or fluid products directly to that AE network | 1 |
-| Essence Conversion | Greenhouses only; converts harvested essences when they have exactly one essence-only crafting recipe | 1 |
+| Essence Conversion | Greenhouses accept one of three tiers with up to 1, 3 or 2,147,483,647 [crafting patterns](src/main/resources/assets/jdte/journal/_en_us/crafting-patterns.md) | 1 |
 | Seed Conversion | Greenhouses only; converts harvested copies of the planted Mystical Agriculture seed into its essence | 1 |
+| Advanced AE Output | Up to ten extractions per tick, mutually exclusive with AE Output | 1 |
+| Ultimate Overclock | Ten operations per tick at 50× energy cost | 1 |
+| Ultimate Capacity | 50× capacity multiplier and expanded output limits on supported machines | 1 |
+| Thunderstorm | Lets the Charged Lightning Rod operate without a thunderstorm | 1 |
+| Energy Overload | Removes batch and tick limits on energy transmitters | 1 |
+| Mixing Parallel | Up to 8 batches or 2,147,483,647 with the ultimate tier | 1 |
 | AE Extraction | Binds to a Wireless Access Point and refills carried JDT/JDTE FE and fluid items; supports Applied Flux | 1 |
 | Looting | Dedicated to Bio Crushers, the Loot Fabricator, and the Bio Factory | 6 / 3 / 4 |
 | Sharpness | Bio Crusher only; adds five damage per card | 6 |
 | Energy Brewing | Advanced Potion Brewer only; replaces Blaze Powder fuel with FE and disables the fuel slot while installed | 1 |
 
-Overclock and Underclock cannot be installed together. The Creative Upgrade also provides relevant Overclock behavior. The first sixteen rows above are standard upgrade cards backed by the `UpgradeType` enum; Looting, Sharpness, Energy Brewing, and AE Extraction are dedicated upgrade items whose installation slots and limits are defined by their own machines. The AE Crafting Read Upgrade must first be bound by placing it in an AE2 Wireless Access Point's linking input, then installed in a compatible machine's standard or extended upgrade slot. The machine pauses when unbound, when the access point is unloaded or offline, while the network is booting, or with no crafting task; it runs automatically when a task is available after recovery. AE2 remains optional for the main `jdte` mod; without the JDTE-AE addon, the AE Acceleration Upgrade retains its per-device fallback through `IGridTickable`.
+The first 20 rows cover standard upgrade types. Each machine sets its own limits for dedicated cards. Overclock and Underclock are mutually exclusive. The AE Crafting Read Upgrade must first be bound by placing it in an AE2 Wireless Access Point's linking input, then installed in a compatible machine's standard or extended upgrade slot. The machine pauses when unbound, when the access point is unloaded or offline, while the network is booting, or with no crafting task; it runs automatically when a task is available after recovery. AE2 remains optional for the main `jdte` mod; without the JDTE-AE addon, the AE Acceleration Upgrade retains its per-device fallback through `IGridTickable`.
 
 ### Time And Extended Machines
 
@@ -270,8 +91,11 @@ Overclock and Underclock cannot be installed together. The Creative Upgrade also
 | Item/Fluid Receivers | Pull items or fluid from area targets |
 | Crystal Incubator | Consumes Time Fluid and FE to accelerate conventional budding blocks at an adjustable 1-512x or 1024x when overclocked, auto-outputs mature clusters, and supports Fortune or Precision harvesting |
 | Greenhouse | Original horizontally connectable machine with four stackable plant templates, a 16-64 slot high-capacity output store shown on one screen, Fortune, JEI, real-tick-coalesced acceleration, and bounded Auto I/O |
-| Large Greenhouse | Places as one 3×3×2 machine with its sole controller at the front-center of the bottom layer, nine stackable plant templates, and up to 64 unified output slots; all base-layer faces accept input/output |
-| Greenhouse Matrix, Tiered Solar Panels | Moved to the standalone **JDTE-Matrix** addon (`jdte_matrix`); JDTE keeps only the member-side API its greenhouses need, while the matrix controller, structure blocks, and all five solar panel tiers ship in the new mod |
+| Large Greenhouse | Places as one 3×3×2 machine with its sole controller at the front-center of the bottom layer, 12 stackable plant templates, and up to 64 unified output slots; all base-layer faces accept input/output |
+| [Solar Panels](src/main/resources/assets/jdte/journal/_en_us/solar-panels.md) | Five tiers in JDTE. At least seven same-tier panels in a level 3×3 area grant a 2× adjacency bonus |
+| Charged Lightning Rod | Spends FE to summon lightning only where entities can tick |
+| Fluid Mixer | Mixes one or two fluids with an optional catalyst and a separate product tank |
+| Bio Extractor | Collects milk, wool, eggs, feathers and other products from nearby mobs |
 | Bio Factory | Uses reusable spawn eggs or Productive Bees cages, food/flowers, FE, and separate Life/Time/culture/product fluids; supports the Life Fluid Bee flowering on Life Extractors, adjustable 1-32x or 64x operation, auto I/O, eight default outputs, loaded bee JEI recipes, and all four Productivity Upgrade tiers |
 | Life Breeder | Automatically feeds and pairs standard animals or Villagers in a configured area, advances baby growth and breeding cooldowns at 1-32x, completes them with Overclock/Creative, supports spawn-egg allowlist/denylist filters and time-derived Life Fluid costs, and collects bounded batches of real drops into 4x2 outputs |
 | Life Synthesis Vat | Places as one 3×3×2 culture vat that grows tissue from organic media, Water, and FE and distills it into Life Fluid; plant/protein/enriched recipe tiers, Time Fluid doubling boost, direct-neighbor distillation priority, and a progress-tracking red viewport liquid column |
@@ -310,7 +134,7 @@ Unsupported modes are skipped. Senders expose Auto Input only and Receivers expo
 ### Compatibility And Information
 
 - Jade displays icons, localized names, and aggregated counts for installed upgrades, plus ME network and bound-player charging status for the Advanced Energy Transmitter.
-- JEI categories cover the Gel Generator, Infusion Machine, Advanced Potion Brewer, and Loot Fabricator.
+- JEI shows goo catalysis, machine recipes and output chances. With EMI installed, click the output grid scrollbar to browse products.
 - Optional integrations include FTB Ultimine, AE2/ExtendedAE, Mekanism, Apothic Spawners, Draconic Evolution, and Productive Bees; the latter adds a non-self-breeding Life Fluid Bee, Life Extractor flowering, and 250 mB centrifuge output per comb.
 
 ### Modpack Content Controls
@@ -333,11 +157,11 @@ The Greenhouse, Loot Fabricator, and Bio Factory `recipeGenerationEnabled` switc
 ## Requirements
 
 - Minecraft `1.21.1`
-- NeoForge `21.1.216+` (development builds use `21.1.233`)
+- NeoForge `21.1.216+` (development builds use `21.1.238`)
 - Just Dire Things `1.5.7+`
 - Java `21`
 
-Place `jdte-x.x.x.jar` in both the client and server `mods` folders. Full AE Grid acceleration additionally requires the matching `jdte-ae-x.x.x.jar` and AE2 19.2.17+ on both sides; the main mod alone does not require AE2.
+Place `jdte-1.0.0.0.jar` in both the client and server `mods` folders. Full AE Grid acceleration additionally requires the matching `jdte-ae-1.0.0.0.jar` and AE2 19.2.17+ on both sides; the main mod alone does not require AE2.
 
 ## Development Build
 
