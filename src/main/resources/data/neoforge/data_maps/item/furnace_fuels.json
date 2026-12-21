@@ -1,0 +1,28 @@
+{
+  "values": {
+    "jdte:flintvein_coal": {
+      "burn_time": 14400
+    },
+    "jdte:flintvein_coal_block": {
+      "burn_time": 144000
+    },
+    "jdte:scarlet_ember": {
+      "burn_time": 43200
+    },
+    "jdte:scarlet_ember_block": {
+      "burn_time": 432000
+    },
+    "jdte:starcrown_coal": {
+      "burn_time": 129600
+    },
+    "jdte:starcrown_coal_block": {
+      "burn_time": 1296000
+    },
+    "jdte:dusk_eclipse_ember": {
+      "burn_time": 388800
+    },
+    "jdte:dusk_eclipse_ember_block": {
+      "burn_time": 3888000
+    }
+  }
+}

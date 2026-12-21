@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_gel_generator" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SGS",
+    "CMC",
+    " K "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "G": {
+      "item": "jdte:starpendant_goo"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_gel_generator"
+    },
+    "K": {
+      "item": "minecraft:slime_ball"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_gel_generator"
+    "id": "jdte:extended_gel_generator",
+    "count": 1
   }
 }

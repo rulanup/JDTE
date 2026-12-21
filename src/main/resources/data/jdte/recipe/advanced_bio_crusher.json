@@ -3,17 +3,25 @@
   "category": "misc",
   "pattern": [
     "ABA",
-    "CDC",
+    "RGR",
     "ABA"
   ],
   "key": {
-    "A": { "item": "minecraft:diamond" },
-    "B": { "item": "minecraft:gold_ingot" },
-    "C": { "item": "minecraft:iron_ingot" },
-    "D": { "item": "minecraft:nether_star" }
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "B": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:grindstone"
+    }
   },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_bio_crusher"
+    "id": "jdte:advanced_bio_crusher",
+    "count": 1
   }
 }

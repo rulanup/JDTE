@@ -1,6 +1,9 @@
 package com.jdte.client.screens;
 
 import com.jdte.JDTE;
+import com.jdte.client.ControlledClonePlayback;
+import com.jdte.common.manager.PlayerCloneAutomationManager;
+import com.jdte.common.network.data.PlayerCloneRecordingPayload;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.containers.PlayerCloneContainer;
 import com.jdte.common.containers.PlayerCloneContainer.AccessorySlot;
@@ -44,6 +47,7 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
     private final ItemStack module = new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get());
     private final PlayerCloneAutomationWindow automation;
     private PlayerCloneEntity preview;
+    private int pendingPlayback = -1;
 
     public PlayerCloneScreen(PlayerCloneContainer menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -57,10 +61,15 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
         super.init();
         State state = menu.view().state();
         preview = null;
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> sendButton(PlayerCloneContainer.PREVIOUS))
+                .bounds(leftPos + 45, topPos + 4, 16, 16).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> sendButton(PlayerCloneContainer.NEXT))
+                .bounds(leftPos + 134, topPos + 4, 16, 16).build());
         if ((state == State.DEPLOYED || state == State.CONTROLLING) && minecraft.player != null) {
             var player = minecraft.player;
             preview = new PlayerCloneEntity(JDTEEntities.PLAYER_CLONE.get(), player.level());
             preview.initialize(player, menu::cloneEquipment);
+            preview.setAppearance(menu.view().appearance());
         }
         if (state == State.CONTROLLING) {
             addAction(155, SWITCH, "return", "return_tip", false, PlayerCloneContainer.SWITCH_BUTTON);
@@ -81,7 +90,22 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
                 () -> automation.toggle(panel, width / 2, height / 2, width, height)));
     }
 
+    public boolean accepts(PlayerCloneRecordingPayload.Playback playback) {
+        return menu.view().state() == State.CONTROLLING && playback.menuId() == menu.containerId
+                && PlayerCloneAutomationManager.isRecordingPlayback(pendingPlayback)
+                && playback.button() == pendingPlayback && playback.frames().length > 0;
+    }
+
     private void sendButton(int id) {
+        if (menu.view().state() == State.CONTROLLING) {
+            pendingPlayback = PlayerCloneAutomationManager.isRecordingPlayback(id) ? id : -1;
+            if (id == PlayerCloneAutomationManager.STOP) ControlledClonePlayback.stop();
+            if (PlayerCloneAutomationManager.isActionButton(id)
+                    || id >= PlayerCloneAutomationManager.STANCE && id < PlayerCloneAutomationManager.HOTBAR) {
+                ControlledClonePlayback.toggle(id);
+                return;
+            }
+        }
         if (minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
         }
@@ -111,7 +135,17 @@ public final class PlayerCloneScreen extends AbstractContainerScreen<PlayerClone
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 45, 9, TEXT_COLOR, false);
+        var number = Component.translatable(TEXT + "number", menu.cloneIndex() + 1, Math.max(1, menu.cloneCount()));
+        drawFitted(graphics, number, 64, 9, 68, TEXT_COLOR);
+        if (isHovering(62, 4, 71, 16, mouseX, mouseY)) {
+            var list = new java.util.ArrayList<Component>();
+            list.add(title);
+            for (int i = 0; i < menu.cloneCount(); i++) {
+                String key = menu.working(i) ? "action_running" : menu.deployed(i) ? "state.deployed" : "state.stored";
+                list.add(Component.literal((i == menu.cloneIndex() ? "> " : "  ") + (i + 1) + "  ").append(Component.translatable(TEXT + key)));
+            }
+            setTooltipForNextRenderPass(list.stream().map(Component::getVisualOrderText).toList());
+        }
         State state = menu.view().state();
         int light = switch (state) {
             case CONTROLLING -> 0xFFEAB04F;

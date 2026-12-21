@@ -2,17 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    "AQA",
+    "FUF",
+    "AQA"
   ],
   "key": {
-    "A": { "item": "minecraft:diamond" },
-    "B": { "item": "minecraft:iron_ingot" },
-    "C": { "item": "minecraft:flint" }
+    "A": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    }
   },
   "result": {
-    "count": 1,
-    "id": "jdte:sharpness_upgrade"
+    "id": "jdte:sharpness_upgrade",
+    "count": 1
   }
 }

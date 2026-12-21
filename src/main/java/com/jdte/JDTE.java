@@ -26,17 +26,14 @@ import com.jdte.common.content.JDTEContentControl;
 import com.jdte.common.content.JDTEContentEvents;
 import com.jdte.common.integrations.BotanyPotsGreenhouseIntegration;
 import com.jdte.common.integrations.JDTEUltimineIntegration;
-import com.jdte.common.items.UltimatePortalGunItem;
 import com.jdte.common.items.RepairTalismanEvents;
 import com.jdte.common.items.LargePocketGeneratorItem;
 import com.jdte.common.items.TimeMultitoolMiningEvents;
 import com.direwolf20.justdirethings.common.capabilities.EnergyStorageItemstack;
 import com.direwolf20.justdirethings.setup.Registration;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
-import com.jdte.common.integrations.ae2.AdvancedEnergyTransmitterEnergySources;
 import com.jdte.common.integrations.ae2.AEExtractionNetwork;
 import com.jdte.common.manager.AEExtractionPlayerManager;
 import com.jdte.common.integrations.ae2.AEOutputNetwork;
@@ -50,6 +47,8 @@ import com.jdte.common.recipes.GreenhouseCropResolver;
 import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.network.data.SpawnEggRecipeSyncPayload;
 import com.jdte.common.network.data.LootFabricatorLootSyncPayload;
+import com.jdte.common.minerals.MineralCatalysisHelper;
+import com.jdte.common.network.data.MineralCatalysisSyncPayload;
 import com.jdte.common.network.data.MineralSurveySyncPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -85,20 +84,26 @@ public class JDTE {
         JDTEAttachments.ATTACHMENT_TYPES.register(modEventBus);
         JDTECreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         JDTEEntities.ENTITIES.register(modEventBus);
+        com.jdte.common.fluid.GooFluid.register(modEventBus);
         JDTEFluids.FLUID_TYPES.register(modEventBus);
         JDTEFluids.FLUIDS.register(modEventBus);
         JDTEFluids.FLUID_BLOCKS.register(modEventBus);
         JDTEFluids.BUCKET_ITEMS.register(modEventBus);
         JDTERecipes.RECIPE_TYPES.register(modEventBus);
         JDTERecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        com.jdte.setup.JDTEStructures.register(modEventBus);
         modEventBus.addListener(JDTEContentEvents::onCreativeTab);
         modEventBus.addListener(this::registerCapabilities);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(JDTEPacketHandler::registerNetworking);
         NeoForge.EVENT_BUS.addListener(JDTECommands::register);
+        NeoForge.EVENT_BUS.addListener(com.jdte.common.player.CloneLaborHelper::onPickup);
+        NeoForge.EVENT_BUS.addListener(com.jdte.common.player.CloneLaborHelper::onHarvestDrops);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onClone);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onRespawn);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogin);
+        NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onTracking);
+        NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onDimensionChange);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onLogout);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlayerCloneManager::onServerStopping);
@@ -125,6 +130,7 @@ public class JDTE {
         NeoForge.EVENT_BUS.addListener(
                 EventPriority.LOWEST,
                 ExtendedTimeAccelerationManager::onServerTickPost);
+        NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onChunkSent);
         NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(ExtendedTimeAccelerationManager::onServerStopped);
         NeoForge.EVENT_BUS.addListener(com.jdte.common.integrations.ae2.AE2CraftingReadNetwork::onServerStopped);
@@ -167,13 +173,8 @@ public class JDTE {
     private void syncSpawnEggRecipes(OnDatapackSyncEvent event) {
         if (event.getPlayer() == null) {
             MineralSurveyIndex.rebuild(event.getPlayerList().getServer());
+            invalidateProductionCaches(event.getPlayerList().getServer());
         }
-        GreenhouseCropResolver.invalidateCaches();
-        RecipeCacheSignal.invalidate();
-        if (ModList.get().isLoaded("botanypots")) {
-            BotanyPotsGreenhouseIntegration.invalidateCrops();
-        }
-        MobLootSpawnEggHelper.invalidate(event.getPlayerList().getServer().getResourceManager());
         SpawnEggRecipeSyncPayload payload = new SpawnEggRecipeSyncPayload(
                 MobLootSpawnEggHelper.getRecipeIds(event.getPlayerList().getServer().getResourceManager()));
         JDTEContentControl content = JDTEContentControl.current();
@@ -192,14 +193,18 @@ public class JDTE {
                 mineralExtractorEnabled
                         ? MineralSurveyIndex.surveys(event.getPlayerList().getServer())
                         : java.util.List.of());
+        MineralCatalysisSyncPayload catalysisPayload = new MineralCatalysisSyncPayload(
+                MineralCatalysisHelper.universalSamples(event.getPlayerList().getServer().overworld()));
         if (event.getPlayer() != null) {
             PacketDistributor.sendToPlayer(event.getPlayer(), payload);
             PacketDistributor.sendToPlayer(event.getPlayer(), lootPayload);
             PacketDistributor.sendToPlayer(event.getPlayer(), mineralPayload);
+            PacketDistributor.sendToPlayer(event.getPlayer(), catalysisPayload);
         } else {
             PacketDistributor.sendToAllPlayers(payload);
             PacketDistributor.sendToAllPlayers(lootPayload);
             PacketDistributor.sendToAllPlayers(mineralPayload);
+            PacketDistributor.sendToAllPlayers(catalysisPayload);
         }
     }
 
@@ -207,12 +212,24 @@ public class JDTE {
         event.addListener(new MineralSourceReloadListener());
     }
 
+    private static void invalidateProductionCaches(net.minecraft.server.MinecraftServer server) {
+        GreenhouseCropResolver.invalidateCaches();
+        RecipeCacheSignal.invalidate();
+        if (ModList.get().isLoaded("botanypots")) BotanyPotsGreenhouseIntegration.invalidateCrops();
+        MobLootSpawnEggHelper.invalidate(server.getResourceManager());
+    }
+
     private void clearMineralIndex(ServerStoppedEvent event) {
         MineralSurveyIndex.clear(event.getServer());
+        invalidateProductionCaches(event.getServer());
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, JDTEBlockEntities.CLONE_STATION.get(), (station, side) -> station.tank);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, JDTEBlockEntities.CLONE_STATION.get(),
+                (station, side) -> station.getBlockState().is(JDTEBlocks.CLONE_LIFE_SUPPORT.get()) ? station.energy : null);
         MachineCapabilities.register(event);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, JDTEBlockEntities.LIFE_GOO.get(), (goo, side) -> goo.tank);
         event.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> new FluidHandlerItemStack(
                         com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents.FLUID_CONTAINER,
@@ -288,6 +305,7 @@ public class JDTE {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            com.jdte.common.fluid.GooBucketItem.registerDispensers();
             AEOutputNetwork.registerLinkable();
             com.jdte.common.integrations.ae2.AE2CraftingReadNetwork.registerLinkable();
             AEExtractionNetwork.registerLinkable();

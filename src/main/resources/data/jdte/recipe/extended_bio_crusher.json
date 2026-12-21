@@ -8,7 +8,7 @@
   ],
   "key": {
     "A": { "item": "minecraft:diamond" },
-    "B": { "item": "minecraft:netherite_ingot" },
+    "B": { "item": "jdte:starprism_ingot" },
     "C": { "item": "minecraft:ender_pearl" },
     "D": { "item": "jdte:advanced_bio_crusher" }
   },

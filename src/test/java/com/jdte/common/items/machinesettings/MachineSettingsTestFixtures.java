@@ -7,7 +7,6 @@ import com.jdte.common.blockentities.AdvancedLifeExtractorBE;
 import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
 import com.jdte.common.blockentities.AdvancedTimeAcceleratorBE;
 import com.jdte.common.blockentities.BioFactoryBE;
-import com.jdte.common.blockentities.BasicTimeAcceleratorBE;
 import com.direwolf20.justdirethings.common.blockentities.ClickerT2BE;
 import com.direwolf20.justdirethings.common.blockentities.BlockBreakerT1BE;
 import com.direwolf20.justdirethings.common.blockentities.BlockBreakerT2BE;
@@ -20,13 +19,11 @@ import com.direwolf20.justdirethings.common.blockentities.EnergyTransmitterBE;
 import com.direwolf20.justdirethings.common.blockentities.ExperienceHolderBE;
 import com.direwolf20.justdirethings.common.blockentities.ItemCollectorBE;
 import com.jdte.common.blockentities.EntitySuppressorBE;
-import com.jdte.common.blockentities.ExtendedBioCrusherBE;
 import com.jdte.common.blockentities.ExtendedBlockBreakerBE;
 import com.jdte.common.blockentities.ExtendedBlockPlacerBE;
 import com.jdte.common.blockentities.ExtendedBlockSwapperBE;
 import com.jdte.common.blockentities.ExtendedClickerBE;
 import com.jdte.common.blockentities.ExtendedDropperBE;
-import com.jdte.common.blockentities.ExtendedEnergyTransmitterBE;
 import com.jdte.common.blockentities.ExtendedExperienceHolderBE;
 import com.jdte.common.blockentities.ExtendedFluidCollectorBE;
 import com.jdte.common.blockentities.ExtendedFluidPlacerBE;
@@ -47,7 +44,6 @@ import com.jdte.common.blockentities.RangeBlockerBE;
 import com.direwolf20.justdirethings.common.blockentities.SensorT2BE;
 import com.jdte.common.blockentities.TimeFreezerBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
-import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -277,11 +273,6 @@ public final class MachineSettingsTestFixtures {
 
     public static ExtendedFluidPlacerBE extendedFluidPlacer() {
         return new ExtendedFluidPlacerBE(BlockPos.ZERO, JDTEBlocks.EXTENDED_FLUID_PLACER.get().defaultBlockState());
-    }
-
-    public static ExtendedEnergyTransmitterBE extendedEnergyTransmitter() {
-        return new ExtendedEnergyTransmitterBE(BlockPos.ZERO,
-                JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get().defaultBlockState());
     }
 
     public static AdvancedPotionBrewerBE potionBrewer() {

@@ -56,6 +56,7 @@ public final class PlayerCloneRenderer extends EntityRenderer<PlayerCloneEntity>
         preview.setPose(clone.isPassenger() ? Pose.SITTING : (animation & 1) != 0 ? Pose.CROUCHING : Pose.STANDING);
         preview.setSprinting((animation & 2) != 0);
         preview.animate(clone.tickCount, (animation & 4) != 0, animation >> 3);
+        if (CloneAppearanceEvents.render(preview, clone.appearance(), yaw, partialTick, poseStack, buffers, packedLight)) return;
         entityRenderDispatcher.getRenderer(preview).render(preview, yaw, partialTick, poseStack, buffers, packedLight);
     }
 

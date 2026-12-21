@@ -1,0 +1,19 @@
+{
+  "type": "jdte:fluid_mixer",
+  "fluid_input_a": {
+    "id": "justdirethings:refined_t4_fluid_source",
+    "amount": 1000
+  },
+  "item_input": {
+    "ingredient": {
+      "item": "jdte:dusk_eclipse_ember"
+    },
+    "count": 1
+  },
+  "output": {
+    "id": "jdte:unrefined_dusk_eclipse_fuel_source",
+    "amount": 1000
+  },
+  "process_ticks": 100,
+  "energy": 5000
+}

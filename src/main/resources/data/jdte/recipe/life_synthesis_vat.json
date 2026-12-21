@@ -1,12 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "GLG",
+    "ECE",
+    "GMG"
+  ],
   "key": {
-    "C": { "item": "justdirethings:celestigem" },
-    "E": { "item": "justdirethings:eclipsealloy_ingot" },
-    "G": { "item": "minecraft:red_stained_glass" },
-    "H": { "item": "jdte:large_greenhouse" }
+    "G": {
+      "item": "minecraft:red_stained_glass"
+    },
+    "L": {
+      "item": "jdte:life_fluid_bucket"
+    },
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "C": {
+      "item": "jdte:advanced_consciousness_core"
+    },
+    "M": {
+      "item": "jdte:life_goo"
+    }
   },
-  "pattern": ["GCG", "EHE", "GEG"],
-  "result": { "count": 1, "id": "jdte:life_synthesis_vat" }
+  "result": {
+    "id": "jdte:life_synthesis_vat",
+    "count": 1
+  }
 }

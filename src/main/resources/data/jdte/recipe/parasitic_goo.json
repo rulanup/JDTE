@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "SGS",
+    " I "
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:vine"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "G": {
+      "item": "jdte:embercalyx_goo"
+    },
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:parasitic_goo"
+  }
+}

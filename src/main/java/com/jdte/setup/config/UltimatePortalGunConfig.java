@@ -28,7 +28,7 @@ public class UltimatePortalGunConfig {
         teleportDimensionBlacklist = builder
                 .comment("Dimensions excluded from the teleport dimension picker, using resource location ids (e.g. \"minecraft:the_end\")")
                 .translation("config.jdte.jdte.ultimatePortalGun.teleportDimensionBlacklist")
-                .defineListAllowEmpty("teleportDimensionBlacklist", List.of(),
+                .defineListAllowEmpty("teleportDimensionBlacklist", List.of(), () -> "",
                         entry -> entry instanceof String);
         builder.pop();
     }

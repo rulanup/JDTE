@@ -115,14 +115,14 @@ class UltimateOverclockAndCapacityUpgradeTest {
                     locale + " missing jade.jdte.greenhouse.ultimate_capacity_warning");
         }
 
-        // 6. GuideME Documentation
-        String zhGuide = Files.readString(source("src/main/resources/assets/jdte/guides/jdte/guide/upgrades.md"), StandardCharsets.UTF_8);
-        assertTrue(zhGuide.contains("jdte:ultimate_overclock_upgrade"), "GuideME zh_cn missing ultimate_overclock_upgrade");
-        assertTrue(zhGuide.contains("jdte:ultimate_capacity_upgrade"), "GuideME zh_cn missing ultimate_capacity_upgrade");
+        // 6. Journal Documentation
+        String zhGuide = Files.readString(source("src/main/resources/assets/jdte/journal/upgrades.md"), StandardCharsets.UTF_8);
+        assertTrue(zhGuide.contains("jdte:ultimate_overclock_upgrade"), "Journal zh_cn missing ultimate_overclock_upgrade");
+        assertTrue(zhGuide.contains("jdte:ultimate_capacity_upgrade"), "Journal zh_cn missing ultimate_capacity_upgrade");
 
-        String enGuide = Files.readString(source("src/main/resources/assets/jdte/guides/jdte/guide/_en_us/upgrades.md"), StandardCharsets.UTF_8);
-        assertTrue(enGuide.contains("jdte:ultimate_overclock_upgrade"), "GuideME en_us missing ultimate_overclock_upgrade");
-        assertTrue(enGuide.contains("jdte:ultimate_capacity_upgrade"), "GuideME en_us missing ultimate_capacity_upgrade");
+        String enGuide = Files.readString(source("src/main/resources/assets/jdte/journal/_en_us/upgrades.md"), StandardCharsets.UTF_8);
+        assertTrue(enGuide.contains("jdte:ultimate_overclock_upgrade"), "Journal en_us missing ultimate_overclock_upgrade");
+        assertTrue(enGuide.contains("jdte:ultimate_capacity_upgrade"), "Journal en_us missing ultimate_capacity_upgrade");
     }
 
     @Test

@@ -129,7 +129,7 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
             if (!batchingOutputChanges || slot < OUTPUT_START_SLOT) setChanged();
         }
     };
-    private final IItemHandler automationItemHandler = new IItemHandler() {
+    private final IItemHandler automationItemHandler = new GooBulkOutputHandler(itemHandler, OUTPUT_START_SLOT, OUTPUT_START_SLOT) {
         @Override public int getSlots() { return INPUT_SLOTS + getActiveOutputSlots(); }
         @Override public ItemStack getStackInSlot(int slot) { return valid(slot) ? itemHandler.getStackInSlot(slot) : ItemStack.EMPTY; }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
@@ -370,10 +370,6 @@ public class GreenhouseBE extends BaseMachineBE implements PoweredMachineBE, Flu
     private static int applyMatrixEfficiency(int cost, GreenhouseMatrixRuntime.Effects effects) {
         if (effects == null || !effects.enabled()) return cost;
         return Math.max(cost > 0 ? 1 : 0, cost * (100 - effects.efficiencyPercent()) / 100);
-    }
-
-    private void advanceProductionTicks(int ticks) {
-        advanceProductionTicks(ticks, UpgradeHelper.mayRunWithUpgrades(this), false);
     }
 
     private void advanceProductionTicks(int ticks, boolean allowed, boolean isAccelerated) {

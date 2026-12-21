@@ -18,6 +18,12 @@ public class JDTEFluidTank extends FluidTank implements INBTSerializable<Compoun
     }
 
     @Override
+    public int fill(FluidStack resource, FluidAction action) {
+        // Retain fluid above a downgraded capacity until it is drained.
+        return getFluidAmount() >= capacity ? 0 : super.fill(resource, action);
+    }
+
+    @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         return writeToNBT(provider, new CompoundTag());
     }

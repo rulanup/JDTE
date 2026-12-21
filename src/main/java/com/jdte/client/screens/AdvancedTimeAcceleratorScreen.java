@@ -2,7 +2,6 @@ package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.direwolf20.justdirethings.client.screens.widgets.NumberButton;
-import com.jdte.common.blockentities.AdvancedTimeAcceleratorBE;
 import com.jdte.common.containers.AdvancedTimeAcceleratorContainer;
 import com.jdte.common.network.data.TimeAcceleratorPayload;
 import net.minecraft.network.chat.Component;

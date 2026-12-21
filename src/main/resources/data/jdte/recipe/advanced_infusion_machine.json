@@ -1,19 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "B": { "item": "jdte:basic_fluid_stabilizer" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "D": { "item": "minecraft:diamond" },
-    "R": { "item": "minecraft:redstone" }
-  },
   "pattern": [
-    "GRG",
-    "DBD",
-    "GRG"
+    "ABA",
+    "RGR",
+    "ACA"
   ],
+  "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:brewing_stand"
+    },
+    "C": {
+      "item": "justdirethings:blazegold_ingot"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_infusion_machine"
+    "id": "jdte:advanced_infusion_machine",
+    "count": 1
   }
 }

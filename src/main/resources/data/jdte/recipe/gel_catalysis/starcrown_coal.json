@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:coalblock_t3",
+  "output": "jdte:raw_starcrown_coal_cluster",
+  "tier": 3,
+  "ticks": 620
+}

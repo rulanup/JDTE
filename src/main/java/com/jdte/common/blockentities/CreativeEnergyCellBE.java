@@ -12,7 +12,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * Creative Energy Cell: a creative-only, inexhaustible FE source. Every operation it pushes energy into every
+ * The Creative Energy Cell is an inexhaustible FE source. Every operation it pushes energy into every
  * adjacent energy handler. Its two options mirror the Advanced Energy Transmitter's overload behaviour:
  * "per-second transfer" pushes once a second in one full top-up instead of once a tick, and
  * "ignore transfer limit" lifts the per-tick budget so each neighbour is filled as far as it accepts.

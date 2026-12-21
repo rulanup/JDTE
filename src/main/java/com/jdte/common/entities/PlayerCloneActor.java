@@ -46,15 +46,22 @@ import static com.jdte.common.player.PlayerCloneRecording.*;
 /** Executes world interactions for a parked body. The visible entity remains the clone shell. */
 public final class PlayerCloneActor extends FakePlayer {
     private final ServerPlayer owner;
+    private ItemStack pickupModule = ItemStack.EMPTY;
+    private BlockPos harvestPosition;
     private BlockHitResult mining;
     private float miningProgress;
     private int useDelay;
     private boolean ridingShell;
+    private boolean laboring;
     private boolean forwardingDamage;
     private final EmbeddedChannel network;
 
     public PlayerCloneActor(ServerPlayer owner, ServerLevel level) {
-        super(level, new GameProfile(UUID.nameUUIDFromBytes(("jdte:clone:" + owner.getUUID())
+        this(owner, level, com.jdte.common.player.PlayerCloneData.current(owner).id());
+    }
+
+    public PlayerCloneActor(ServerPlayer owner, ServerLevel level, UUID cloneId) {
+        super(level, new GameProfile(UUID.nameUUIDFromBytes(("jdte:clone:" + owner.getUUID() + ":" + cloneId)
                 .getBytes(StandardCharsets.UTF_8)), "JDTEClone"));
         this.owner = owner;
         // Mods can query negotiated channels from tick hooks. Give each actor an empty local channel.
@@ -75,13 +82,29 @@ public final class PlayerCloneActor extends FakePlayer {
         };
     }
 
+    public void setPickupModule(ItemStack module) { pickupModule = module; }
+
+    public ItemStack pickupModule() { return pickupModule; }
+
+    @Nullable
+    public BlockPos harvestPosition() { return harvestPosition; }
+
+    public boolean harvest(BlockPos pos) {
+        harvestPosition = pos;
+        try {
+            return gameMode.destroyBlock(pos);
+        } finally {
+            harvestPosition = null;
+        }
+    }
+
     public boolean areaLoaded() {
         return areaLoaded(serverLevel(), blockPosition());
     }
 
     public static boolean areaLoaded(ServerLevel level, BlockPos pos) {
         return level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
-                && level.hasChunksAt(pos.offset(-6, -1, -6), pos.offset(6, 2, 6));
+                && level.isAreaLoaded(pos, 6);
     }
 
     public void initializeHealth(float health) {
@@ -142,7 +165,17 @@ public final class PlayerCloneActor extends FakePlayer {
         return hurt;
     }
 
+    @Override
+    public boolean canTrample(net.minecraft.world.level.block.state.BlockState state, BlockPos pos, float fallDistance) {
+        return !laboring && super.canTrample(state, pos, fallDistance);
+    }
+
     public void act(int input, PlayerCloneEntity shell) {
+        act(input, shell, false);
+    }
+
+    public void act(int input, PlayerCloneEntity shell, boolean autonomous) {
+        laboring = autonomous;
         refreshHealthLimit();
         if (invulnerableTime > 0) {
             invulnerableTime--;
@@ -279,7 +312,7 @@ public final class PlayerCloneActor extends FakePlayer {
 
     private void stopMining() {
         if (mining != null) {
-            if (level().hasChunkAt(mining.getBlockPos())) {
+            if (level().isLoaded(mining.getBlockPos())) {
                 mine(Action.ABORT_DESTROY_BLOCK);
             }
             mining = null;
@@ -327,7 +360,7 @@ public final class PlayerCloneActor extends FakePlayer {
 
     @Override
     public boolean mayInteract(Level level, BlockPos pos) {
-        return level.hasChunkAt(pos) && level.getWorldBorder().isWithinBounds(pos)
+        return level.isLoaded(pos) && level.getWorldBorder().isWithinBounds(pos)
                 && level.mayInteract(owner, pos) && super.mayInteract(level, pos);
     }
 

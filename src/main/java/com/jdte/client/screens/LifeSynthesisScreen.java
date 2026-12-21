@@ -120,7 +120,6 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
         FluidStack time = vat.getTimeFluidTank().getFluid();
         FluidStack life = vat.getLifeFluidTank().getFluid();
         boolean hasNutrient = vatContainer.getNutrientFluid() > 0 && !nutrient.isEmpty();
-        boolean hasTime = vatContainer.getTimeFluid() > 0 && !time.isEmpty();
 
         MachineFluidBarRenderer.renderBar(graphics, nutrient, vatContainer.getNutrientFluid(), capacity, left + NUTRIENT_X, top + BAR_Y);
         MachineFluidBarRenderer.renderBar(graphics, time, vatContainer.getTimeFluid(), capacity, left + TIME_X, top + BAR_Y);
@@ -158,7 +157,6 @@ public class LifeSynthesisScreen extends BaseMachineScreen<LifeSynthesisContaine
 
         // tier lamps: plant / protein / enriched, the running recipe lit
         int tier = vatContainer.getTierCode();
-        String[] icons = {"wheat", "beef", "golden_apple"};
         for (int k = 0; k < 3; k++) {
             int x = vx0 + k * 17;
             boolean on = tier == k + 1;

@@ -1,5 +1,6 @@
 {
   "values": [
+    "jdte:mineral_crystal_cluster",
     "#c:clusters",
     {
       "id": "minecraft:amethyst_cluster",
@@ -8,7 +9,8 @@
     {
       "id": "data_energistics:data_crystal_cluster",
       "required": false
-    }
+    },
+    "jdte:bio_pod"
   ],
   "remove": [
     {

@@ -1,0 +1,8 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:advanced_energy_transmitter",
+  "output": "jdte:creative_energy_cell",
+  "one_in": 1000,
+  "tier": 4,
+  "ticks": 720
+}

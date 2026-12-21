@@ -1,11 +1,17 @@
 package com.jdte.setup;
 
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T1;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T2;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T3;
+import com.direwolf20.justdirethings.common.blocks.resources.CoalBlock_T4;
+import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseRawOre;
 import com.jdte.JDTE;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import com.jdte.common.blocks.*;
 import com.jdte.common.solar.SolarPanelTier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -15,6 +21,95 @@ public class JDTEBlocks {
             DeferredRegister.create(Registries.BLOCK_TYPE, JDTE.MODID);
     public static final DeferredHolder<MapCodec<? extends Block>, MapCodec<DecorativeFumoBlock>> DECORATIVE_FUMO_CODEC =
             BLOCK_TYPES.register("decorative_fumo", () -> DecorativeFumoBlock.CODEC);
+
+    public static final DeferredHolder<Block, com.jdte.common.blocks.WarmLightTorchBlock> WARM_LIGHT_TORCH =
+            BLOCKS.register("warm_light_torch", com.jdte.common.blocks.WarmLightTorchBlock::new);
+    public static final DeferredHolder<Block, CatalysisGooBlock> ROCKMARROW_GOO =
+            BLOCKS.register("rockmarrow_goo", () -> new CatalysisGooBlock(1));
+    public static final DeferredHolder<Block, CatalysisGooBlock> EMBERCALYX_GOO =
+            BLOCKS.register("embercalyx_goo", () -> new CatalysisGooBlock(2));
+    public static final DeferredHolder<Block, CatalysisGooBlock> STARPENDANT_GOO =
+            BLOCKS.register("starpendant_goo", () -> new CatalysisGooBlock(3));
+    public static final DeferredHolder<Block, CatalysisGooBlock> DUSKTIDE_GOO =
+            BLOCKS.register("dusktide_goo", () -> new CatalysisGooBlock(4));
+    public static final DeferredHolder<Block, CatalysisGooBlock> MORPH_GOO =
+            BLOCKS.register("morph_goo", () -> new CatalysisGooBlock(4));
+    public static final DeferredHolder<Block, PhaseBlock> PHASE_BLOCK =
+            BLOCKS.register("phase_block", PhaseBlock::new);
+    public static final DeferredHolder<Block, TideGateBlock> TIDE_GATE =
+            BLOCKS.register("tide_gate", TideGateBlock::new);
+    public static final DeferredHolder<Block, Block> ROCKVEIN_IRON_BLOCK =
+            BLOCKS.register("rockvein_iron_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
+    public static final DeferredHolder<Block, Block> ASHBLOOM_GOLD_BLOCK =
+            BLOCKS.register("ashbloom_gold_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.GOLD_BLOCK)));
+    public static final DeferredHolder<Block, Block> STARPRISM_BLOCK =
+            BLOCKS.register("starprism_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.DIAMOND_BLOCK)));
+    public static final DeferredHolder<Block, Block> TIDE_ETCHED_ALLOY_BLOCK =
+            BLOCKS.register("tide_etched_alloy_block", () -> new Block(Block.Properties.ofFullCopy(Blocks.NETHERITE_BLOCK)));
+
+    public static final DeferredHolder<Block, BaseRawOre> RAW_ROCKVEIN_IRON_CLUSTER =
+            BLOCKS.register("raw_rockvein_iron_cluster",
+                    () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_ASHBLOOM_GOLD_CLUSTER =
+            BLOCKS.register("raw_ashbloom_gold_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_STARPRISM_CLUSTER =
+            BLOCKS.register("raw_starprism_cluster", () -> new BaseRawOre(mineralClusterProperties(5.0F)));
+    public static final DeferredHolder<Block, BaseRawOre> RAW_TIDE_ETCHED_ALLOY_CLUSTER =
+            BLOCKS.register("raw_tide_etched_alloy_cluster", () -> new BaseRawOre(mineralClusterProperties(6.0F)));
+
+    public static final DeferredHolder<Block, Block> FLINTVEIN_COAL_BLOCK =
+            BLOCKS.register("flintvein_coal_block", CoalBlock_T1::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_FLINTVEIN_COAL_CLUSTER =
+            BLOCKS.register("raw_flintvein_coal_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, Block> SCARLET_EMBER_BLOCK =
+            BLOCKS.register("scarlet_ember_block", CoalBlock_T2::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_SCARLET_EMBER_CLUSTER =
+            BLOCKS.register("raw_scarlet_ember_cluster", () -> new BaseRawOre(mineralClusterProperties(4.0F)));
+    public static final DeferredHolder<Block, Block> STARCROWN_COAL_BLOCK =
+            BLOCKS.register("starcrown_coal_block", CoalBlock_T3::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_STARCROWN_COAL_CLUSTER =
+            BLOCKS.register("raw_starcrown_coal_cluster", () -> new BaseRawOre(mineralClusterProperties(5.0F)));
+    public static final DeferredHolder<Block, Block> DUSK_ECLIPSE_EMBER_BLOCK =
+            BLOCKS.register("dusk_eclipse_ember_block", CoalBlock_T4::new);
+    public static final DeferredHolder<Block, BaseRawOre> RAW_DUSK_ECLIPSE_EMBER_CLUSTER =
+            BLOCKS.register("raw_dusk_eclipse_ember_cluster", () -> new BaseRawOre(mineralClusterProperties(6.0F)));
+
+    private static Block.Properties mineralClusterProperties(float hardness) {
+        return Block.Properties.of().strength(hardness, 6.0F).requiresCorrectToolForDrops().noOcclusion();
+    }
+
+    public static final DeferredHolder<Block, MineralMotherRockBlock> MINERAL_MOTHER_ROCK =
+            BLOCKS.register("mineral_mother_rock", MineralMotherRockBlock::new);
+    public static final DeferredHolder<Block, MineralCrystalClusterBlock> MINERAL_CRYSTAL_CLUSTER =
+            BLOCKS.register("mineral_crystal_cluster", MineralCrystalClusterBlock::new);
+    public static final DeferredHolder<Block, BioMotherRockBlock> BIO_MOTHER_ROCK =
+            BLOCKS.register("bio_mother_rock", BioMotherRockBlock::new);
+    public static final DeferredHolder<Block, BioPodBlock> BIO_POD =
+            BLOCKS.register("bio_pod", BioPodBlock::new);
+    public static final DeferredHolder<Block, CloneStationBlock> CLONE_CHAMBER = BLOCKS.register("clone_chamber", CloneStationBlock::new);
+    public static final DeferredHolder<Block, CloneStationBlock> CLONE_LIFE_SUPPORT = BLOCKS.register("clone_life_support", CloneStationBlock::new);
+    public static final DeferredHolder<Block, LifeGooBlock> LIFE_GOO = BLOCKS.register("life_goo", LifeGooBlock::new);
+    public static final DeferredHolder<Block, TerrainGooBlock> TERRAIN_GOO =
+            BLOCKS.register("terrain_goo", TerrainGooBlock::new);
+    public static final DeferredHolder<Block, GooControllerBlock> GOO_CONTROLLER =
+            BLOCKS.register("goo_controller", GooControllerBlock::new);
+    public static final DeferredHolder<Block, GlowGooBlock> GLOW_GOO = BLOCKS.register("glow_goo", GlowGooBlock::new);
+    public static final DeferredHolder<Block, ParasiticGooBlock> PARASITIC_GOO =
+            BLOCKS.register("parasitic_goo", ParasiticGooBlock::new);
+    public static final DeferredHolder<Block, PatternGooBlock> PATTERN_RESTORE_GOO =
+            BLOCKS.register("pattern_restore_goo", PatternGooBlock::new);
+    public static final DeferredHolder<Block, PatternGooBlock> PATTERN_GOO =
+            BLOCKS.register("pattern_goo", PatternGooBlock::new);
+    public static final DeferredHolder<Block, GooSoilBlock> ROCKMARROW_SOIL =
+            BLOCKS.register("rockmarrow_soil", () -> new GooSoilBlock(1));
+    public static final DeferredHolder<Block, GooSoilBlock> EMBERCALYX_SOIL =
+            BLOCKS.register("embercalyx_soil", () -> new GooSoilBlock(2));
+    public static final DeferredHolder<Block, GooSoilBlock> STARPENDANT_SOIL =
+            BLOCKS.register("starpendant_soil", () -> new GooSoilBlock(3));
+    public static final DeferredHolder<Block, GooSoilBlock> DUSKTIDE_SOIL =
+            BLOCKS.register("dusktide_soil", () -> new GooSoilBlock(4));
+    public static final DeferredHolder<Block, SampledStairsBlock> SAMPLED_STAIRS =
+            BLOCKS.register("sampled_stairs", SampledStairsBlock::new);
 
     public static final DeferredHolder<Block, BasicTimeAcceleratorBlock> BASIC_TIME_ACCELERATOR = BLOCKS.register("basic_time_accelerator", BasicTimeAcceleratorBlock::new);
     public static final DeferredHolder<Block, AdvancedTimeAcceleratorBlock> ADVANCED_TIME_ACCELERATOR = BLOCKS.register("advanced_time_accelerator", AdvancedTimeAcceleratorBlock::new);
@@ -27,7 +122,6 @@ public class JDTEBlocks {
     public static final DeferredHolder<Block, ExtendedGeneratorBlock> EXTENDED_GENERATOR = BLOCKS.register("extended_generator", ExtendedGeneratorBlock::new);
     public static final DeferredHolder<Block, ExtendedExperienceHolderBlock> EXTENDED_EXPERIENCE_HOLDER = BLOCKS.register("extended_experience_holder", ExtendedExperienceHolderBlock::new);
     public static final DeferredHolder<Block, ExtendedFluidGeneratorBlock> EXTENDED_FLUID_GENERATOR = BLOCKS.register("extended_fluid_generator", ExtendedFluidGeneratorBlock::new);
-    public static final DeferredHolder<Block, ExtendedEnergyTransmitterBlock> EXTENDED_ENERGY_TRANSMITTER = BLOCKS.register("extended_energy_transmitter", ExtendedEnergyTransmitterBlock::new);
     public static final DeferredHolder<Block, ExtendedBlockBreakerBlock> EXTENDED_BLOCK_BREAKER = BLOCKS.register("extended_block_breaker", ExtendedBlockBreakerBlock::new);
     public static final DeferredHolder<Block, ExtendedBlockPlacerBlock> EXTENDED_BLOCK_PLACER = BLOCKS.register("extended_block_placer", ExtendedBlockPlacerBlock::new);
     public static final DeferredHolder<Block, ExtendedBlockSwapperBlock> EXTENDED_BLOCK_SWAPPER = BLOCKS.register("extended_block_swapper", ExtendedBlockSwapperBlock::new);

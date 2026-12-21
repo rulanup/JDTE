@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:ashbloom_gold_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:ashbloom_gold_block"
+  }
+}

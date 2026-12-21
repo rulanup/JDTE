@@ -37,6 +37,9 @@ public class RangeBlockerScreen extends BaseMachineScreen<RangeBlockerContainer>
     private int mode;
     private int target;
     private boolean blacklist;
+    private ToggleButton modeButton;
+
+    public ToggleButton modeButton() { return modeButton; }
     private ToggleButton targetButton;
     private ToggleButton listButton;
 
@@ -66,7 +69,7 @@ public class RangeBlockerScreen extends BaseMachineScreen<RangeBlockerContainer>
     @Override
     public void init() {
         super.init();
-        addRenderableWidget(new ToggleButton(leftPos + 80, topSectionTop + 62, 16, 16,
+        modeButton = addRenderableWidget(new ToggleButton(leftPos + 80, topSectionTop + 62, 16, 16,
                 MODE_TEXTURES, mode, button -> {
                     mode = ((ToggleButton) button).getTexturePosition();
                     updateFilterButtons();

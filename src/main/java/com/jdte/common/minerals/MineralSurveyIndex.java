@@ -11,9 +11,11 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class MineralSurveyIndex {
     private static final Map<MinecraftServer, Snapshot> SERVERS = new IdentityHashMap<>();
@@ -23,6 +25,7 @@ public final class MineralSurveyIndex {
     }
 
     public static synchronized void rebuild(MinecraftServer server) {
+        MineralCatalysisHelper.invalidate();
         Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
         try {
             var modifierRegistry = server.registryAccess().registry(NeoForgeRegistries.Keys.BIOME_MODIFIERS);
@@ -39,13 +42,14 @@ public final class MineralSurveyIndex {
         } catch (Throwable ignored) {
         }
         Map<ResourceLocation, List<MineralEntry>> profiles = new java.util.LinkedHashMap<>();
+        Set<ResourceLocation> detectedOres = new HashSet<>();
         for (Map.Entry<ResourceKey<Biome>, Biome> entry : biomes.entrySet()) {
             Holder<Biome> holder = biomes.getHolder(entry.getKey())
                     .map(h -> (Holder<Biome>) h)
                     .orElseGet(() -> biomes.wrapAsHolder(entry.getValue()));
             ResourceLocation biomeId = entry.getKey().location();
             List<MineralEntry> minerals = new java.util.ArrayList<>(
-                    MineralFeatureAnalyzer.analyze(holder, DEFAULT_MAX_ENTRIES, server.registryAccess()));
+                    MineralFeatureAnalyzer.analyze(holder, DEFAULT_MAX_ENTRIES, server.registryAccess(), detectedOres));
             for (MineralSourceOverride override : MineralSourceReloadListener.overrides()) {
                 if (!override.matches(biomeId, holder)) continue;
                 if (override.replace()) minerals.clear();
@@ -76,7 +80,7 @@ public final class MineralSurveyIndex {
             ResourceLocation dimId = biomeDimensions.getOrDefault(biomeId, ResourceLocation.withDefaultNamespace("overworld"));
             surveys.put(biomeId, MineralSurveyData.create(version, biomeId, dimId, p.getValue()));
         }
-        SERVERS.put(server, new Snapshot(immutableProfiles, Map.copyOf(surveys), version));
+        SERVERS.put(server, new Snapshot(immutableProfiles, Map.copyOf(surveys), Set.copyOf(detectedOres), version));
     }
 
     public static synchronized Profile profile(ServerLevel level, Holder<Biome> biome) {
@@ -100,6 +104,10 @@ public final class MineralSurveyIndex {
         return snapshot(server).profiles();
     }
 
+    public static synchronized Set<ResourceLocation> detectedOres(MinecraftServer server) {
+        return snapshot(server).detectedOres();
+    }
+
     public static synchronized long version(MinecraftServer server) {
         return snapshot(server).version();
     }
@@ -114,6 +122,7 @@ public final class MineralSurveyIndex {
     }
 
     public static synchronized void clear(MinecraftServer server) {
+        MineralCatalysisHelper.invalidate();
         SERVERS.remove(server);
     }
 
@@ -175,6 +184,7 @@ public final class MineralSurveyIndex {
     private record Snapshot(
             Map<ResourceLocation, List<MineralEntry>> profiles,
             Map<ResourceLocation, MineralSurveyData> surveys,
+            Set<ResourceLocation> detectedOres,
             long version) {
     }
 }

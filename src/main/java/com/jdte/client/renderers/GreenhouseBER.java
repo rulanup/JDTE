@@ -1,5 +1,6 @@
 package com.jdte.client.renderers;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.jdte.common.blockentities.GreenhouseBE;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,9 +30,9 @@ public class GreenhouseBER implements BlockEntityRenderer<GreenhouseBE> {
             double x = slot % 2 == 0 ? 0.12D : 0.55D;
             double z = slot / 2 == 0 ? 0.12D : 0.55D;
             poseStack.pushPose();
-            poseStack.translate(x, 0.18D, z);
+            poseStack.translate(x, 0.25D, z);
             poseStack.scale(0.33F, 0.33F, 0.33F);
-            blockRenderer.renderSingleBlock(crop, poseStack, buffers, packedLight, OverlayTexture.NO_OVERLAY);
+            blockRenderer.renderSingleBlock(crop, poseStack, buffers, packedLight, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             poseStack.popPose();
         }
     }

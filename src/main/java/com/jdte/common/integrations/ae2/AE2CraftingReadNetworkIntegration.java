@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.stream.Stream;
 
 final class AE2CraftingReadNetworkIntegration {
-    private static final long CACHE_TICKS = 5L;
     private static boolean registered;
 
     private AE2CraftingReadNetworkIntegration() {

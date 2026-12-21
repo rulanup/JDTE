@@ -30,6 +30,8 @@ public class LifeBreederScreen extends BaseMachineScreen<LifeBreederContainer> {
     private NumberButton multiplierButton;
     private ToggleButton modeButton;
 
+    public ToggleButton modeButton() { return modeButton; }
+
     public LifeBreederScreen(LifeBreederContainer container, Inventory inventory, Component title) {
         super(container, inventory, title);
         breederContainer = container;

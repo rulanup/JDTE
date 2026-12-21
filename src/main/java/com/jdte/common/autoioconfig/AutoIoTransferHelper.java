@@ -12,6 +12,7 @@ import com.direwolf20.justdirethings.common.blockentities.basebe.FluidMachineBE;
 import com.direwolf20.justdirethings.util.ItemStackKey;
 import com.jdte.common.blockentities.AdvancedPotionBrewerBE;
 import com.jdte.common.blockentities.BioCrusherBE;
+import com.jdte.common.blockentities.BioExtractorBE;
 import com.jdte.common.blockentities.FluidMixerBE;
 import com.jdte.common.blockentities.FluidReceiverBE;
 import com.jdte.common.blockentities.FluidSenderBE;
@@ -23,9 +24,6 @@ import com.jdte.common.blockentities.ItemReceiverBE;
 import com.jdte.common.blockentities.ItemSenderBE;
 import com.jdte.common.blockentities.LargeGreenhouseBE;
 import com.jdte.common.blockentities.LargeMineralExtractorBE;
-import com.jdte.common.blocks.LargeGreenhouseStructure;
-import com.jdte.common.blocks.LargeMineralExtractorStructure;
-import com.jdte.common.blocks.LifeSynthesisStructure;
 import com.jdte.common.blockentities.LifeExtractorBE;
 import com.jdte.common.blockentities.LifeSynthesisVatBE;
 import com.jdte.common.blockentities.LootFabricatorBE;
@@ -95,7 +93,7 @@ public final class AutoIoTransferHelper {
     }
 
     public static AEOutputRoutes getAEOutputRoutes(BaseMachineBE machine) {
-        if (machine == null || machine instanceof ItemReceiverBE || machine instanceof FluidReceiverBE) {
+        if (!allowsAEOutput(machine)) {
             return AEOutputRoutes.EMPTY;
         }
         IoRoutes routes = getRoutes(machine);
@@ -103,8 +101,11 @@ public final class AutoIoTransferHelper {
     }
 
     public static boolean supportsAEOutput(BaseMachineBE machine) {
-        // AE 返回升级现已面向任意机器开放；无输出路由的机器装卡后不会回流
-        return machine != null;
+        return allowsAEOutput(machine) && (machine instanceof ICreativeGreenhouse || supportsOutput(machine));
+    }
+
+    private static boolean allowsAEOutput(BaseMachineBE machine) {
+        return machine != null && !(machine instanceof ItemReceiverBE || machine instanceof FluidReceiverBE);
     }
 
     public static void tick(BaseMachineBE machine) {
@@ -121,7 +122,8 @@ public final class AutoIoTransferHelper {
         }
         int inputMask = data.getInputMask();
         int outputMask = data.getOutputMask();
-        if (UpgradeHelper.hasAEOutputUpgrade(machine) || GreenhouseMatrixRuntime.hasAEOutput(machine)) outputMask = 0;
+        if (allowsAEOutput(machine)
+                && (UpgradeHelper.hasAEOutputUpgrade(machine) || GreenhouseMatrixRuntime.hasAEOutput(machine))) outputMask = 0;
         boolean eventDrivenOutput = machine instanceof GreenhouseBE || machine instanceof ICreativeGreenhouse || machine instanceof LargeGreenhouseBE
                 || machine instanceof MineralExtractorBE;
         int periodicOutputMask = eventDrivenOutput ? 0 : outputMask;
@@ -344,14 +346,8 @@ public final class AutoIoTransferHelper {
         IFluidHandler fluidOutput = null;
 
         if (machine instanceof GelGeneratorBE generator) {
-            itemInputs = boundedSlots(handler,
-                    GelGeneratorBE.GEL_SLOT,
-                    GelGeneratorBE.FOOD_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT,
-                    GelGeneratorBE.INPUT_START_SLOT + 1,
-                    GelGeneratorBE.INPUT_START_SLOT + 2,
-                    GelGeneratorBE.INPUT_START_SLOT + 3);
-            itemOutputs = boundedSlots(handler, range(GelGeneratorBE.OUTPUT_START_SLOT, GelGeneratorBE.OUTPUT_SLOTS));
+            itemInputs = boundedSlots(handler, range(0, generator.outputStart()));
+            itemOutputs = boundedSlots(handler, range(generator.outputStart(), generator.outputSlots()));
             fluidInput = generator.getFluidTank();
             fluidOutput = generator.getOutputFluidTank();
         } else if (machine instanceof FluidMixerBE mixer) {
@@ -396,6 +392,9 @@ public final class AutoIoTransferHelper {
             fluidInput = sender.getFluidTank();
         } else if (machine instanceof FluidReceiverBE receiver) {
             fluidOutput = receiver.getFluidTank();
+        } else if (machine instanceof BioExtractorBE extractor) {
+            itemOutputs = allSlots(handler);
+            fluidOutput = extractor.getFluidTank();
         } else if (machine instanceof BioCrusherBE crusher) {
             itemOutputs = crusher.hasOutputInventory() ? boundedSlots(handler, range(0, crusher.getActiveOutputSlotCount())) : NO_SLOTS;
             fluidOutput = crusher.getFluidTank();

@@ -2,7 +2,31 @@
 
 ### English
 
-#### v0.6.6.0 (Current) — 2026-12-07
+#### v1.0.0.0 (Current) — 2026-12-21
+
+[Upgrade notes and gameplay changes](docs/releases/1.0.0.0.md#english)
+
+- Back up saves and recover installed upgrades before updating. Removed the Extended Energy Transmitter without automatic conversion. The Advanced Energy Transmitter uses Starprism Ingots.
+- Added in-world Dusktide Goo recipes for Creative Upgrades (1% from an Extended Advanced Time Accelerator) and Creative Energy Cells (0.1% from an Advanced Energy Transmitter). Misses consume the input.
+- Consolidated help in the Engineering Journal. Fixed lookup focus, combined the shortcut hint, removed inventory badges and used the journal as the creative tab icon.
+- Connected trample-proof soils share adjacent inventories, harvest and replant. The four tiers advance ordinary crops by 2/4/8/16 stages per soil random tick.
+- Added typed goo network ports, a bound terminal, clone labor and memory chips. JDTE ships five solar panel tiers. Large Greenhouses accept 12 plant templates.
+- Matched upgrade hints to machine support, corrected pickaxe tags and updated client rendering and JEI scroll grids.
+- Fixed lightning buildup in chunks without entity ticks (#40), Bio Extractor product delivery and empty rolls (#48), and saving and syncing more than three Ultimate Essence Conversion patterns (#51).
+
+- Redrew the Greenhouse and Bio Factory in the Large Greenhouse and Life Synthesis Vat styles as JDT-style machines: a kerb with a dark band and light stripe, corner piers, bevelled posts and a framed roof plate, with glazing bars and joints that line up across connected blocks. The Bio Factory specimen now faces the block's front, and the block always takes a horizontal facing when placed.
+
+- Rebuilt the Nether Gel Foundry and End Phase Orrery. Separated farm beds from structural supports, cleared stairs and vault approaches, and replaced the coarse dirt fallback with empty nursery racks.
+
+- Furnished the ruins with a pump hall, laboratories and Pattern Goo finishes. Added permanent lighting, suppressed regular natural monster spawns inside the structure and tuned placement toward 5,000 blocks between neighboring sites.
+
+- Added dimension-themed Gel Engineering Ruins with manual Pattern/Glow Goo experiments, Phase Blocks, Tide Gates, weighted mother rock specimens, randomized soils and ordinary/hidden chests. Each hidden chest rolls one exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation is split by chunk and adds no persistent structure controller.
+
+- Mineral and Pattern Goos have animated active skins and distinct dormant skins. Raw clusters use JDT's item presentation and crystal facets through the growth stages.
+- Terrain Goo replaces the actual biome in its chunk and probabilistically converts the surface. Life Goo converts nearby mobs using Life Fluid. Pattern Goo coats existing blocks in place. Parasitic Goo accelerates up to 32 connected machines within four blocks of its first host.
+- Machine recipes now use the four mineral ingots according to their function. The Crystal Incubator, Greenhouse and Life Breeder are available before the extended machine tier.
+
+#### v0.6.6.0 — 2026-12-07
 
 - Added the Player Clone and Clone Module: deploy a clone, swap bodies with it, move items between both inventories (including Curios accessories), trigger single actions or record up to five minutes of input and replay it once or in a loop. The clone acts through a full server-side player, and half of the damage it takes is shared with its owner through the `jdte:clone_link` damage type.
 - Added the Creative Energy Cell, and machine screens now fill or drain a tank when clicked with a carried fluid container.
@@ -14,7 +38,7 @@ Full details: [0.6.6.0 release notes](docs/releases/0.6.6.0.md).
 
 #### v0.6.5.9 — 2026-12-05
 
-- Fixed the Sunwell incompatibility: both mods used to `@Redirect` the same `Level#playLocalSound` invoke inside `LightningBolt#tick`, so whichever lost the redirector race threw a critical mixin injection failure at class load. The Charged Lightning Rod's sound gate now lives in a new client mixin at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect. See [diagnosis](docs/fixes/sunwell-mixin-conflict.md).
+- Fixed the Sunwell incompatibility: both mods used to `@Redirect` the same `Level#playLocalSound` invoke inside `LightningBolt#tick`, so whichever lost the redirector race threw a critical mixin injection failure at class load. The Charged Lightning Rod's sound gate now lives in a new client mixin at `ClientLevel#playLocalSound` entry instead, which cannot collide with a call-site redirect.
 - Updated JDTE and the matching optional JDTE-AE addon to 0.6.5.9.
 
 Full details: [0.6.5.9 release notes](docs/releases/0.6.5.9.md).
@@ -76,7 +100,7 @@ Full details: [0.6.5.2 release notes](docs/releases/0.6.5.2.md).
 #### v0.6.5.1 — 2026-10-21
 
 - Fixed Fluid Mixer batches consuming inputs and FE without producing fluid: internal output storage now accepts generated fluids, and both normal and accelerated mixing commit the complete output before consuming resources. Added the missing dedicated Auto I/O and AE fluid output route; external fills remain limited to the two input tanks.
-- Fixed the world-login mineral survey crash with Eternal Starlight 0.9.1 ([#22](https://github.com/rulanup/JDTE/issues/22)). Optional world-generation metadata now uses the server's live registry context, preserving named references instead of recursively expanding structure template pools. Missing registry context and excessive inline holder traversal are rejected before stack exhaustion. Non-ore features no longer serialize placement modifiers; unsupported metadata preserves other ore estimates. [Diagnosis and fix](docs/fixes/issue-22.md).
+- Fixed the world-login mineral survey crash with Eternal Starlight 0.9.1 ([#22](https://github.com/rulanup/JDTE/issues/22)). Optional world-generation metadata now uses the server's live registry context, preserving named references instead of recursively expanding structure template pools. Missing registry context and excessive inline holder traversal are rejected before stack exhaustion. Non-ore features no longer serialize placement modifiers; unsupported metadata preserves other ore estimates.
 - Updated JDTE and the matching optional JDTE-AE addon to 0.6.5.1.
 
 Full details: [0.6.5.1 release notes](docs/releases/0.6.5.1.md).
@@ -498,7 +522,29 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 
 ### 中文
 
-#### v0.6.6.0（当前）— 2026-12-07
+#### v1.0.0.0（当前）— 2026-12-21
+
+[存档升级说明与玩法变化](docs/releases/1.0.0.0.md#中文)
+
+- 扩展能量传输器已移除，不会自动替换。请先备份存档并在旧版取回升级卡。高级能量传输器改用星棱锭。
+- 晦潮凝胶在世界中感染扩展高级时间加速器，有 1% 概率掉落创造升级。感染高级能量传输器，有 0.1% 概率生成创造能量单元。失败消耗机器。
+- 游戏内说明统一到凝胶工程手记。修复跳转后玩家仍能移动的问题，合并快捷键提示，取消物品角标，创造栏改用手记图标。
+- 四档防踩踏土壤可自动收获补种，面相连的田地共用紧邻容器。每次土壤随机刻分别推进普通作物 2、4、8、16 个生长阶段。
+- 凝胶网络按资源类型连接端口，支持绑定终端。克隆体支持劳工模块与记忆芯片。主模组包含五档太阳能板。大型温室可放 12 个植物模板。
+- 升级槽按机器能力提示，补齐镐挖掘标签，更新客户端渲染与 JEI 产物滚动网格。重绘温室和生物工厂，生物样本跟随机器朝向。
+- 修复带电引雷针在不更新实体的区块堆积闪电（#40）、生物提取机产物入槽和空抽扣费（#48）、顶级精华转化升级无法存取和同步超过三个样板（#51）。
+
+- 重构下界熔胶铸炉与末地折相星仪，拆分育苗床，移开侵入农田、楼梯和密室入口的支柱。无耕地时改为废弃育苗架。
+
+- 遗城新增地下泵房、实验室内饰、纹铸饰面和永久照明，限制结构内的常规怪物自然生成。按相邻遗城约 5000 格的目标重新调整三维度分布。
+
+- 新增主世界、下界和末地的凝胶工程遗城，包含纹铸与荧光凝胶试验、折相门、潮幕水闸、按稀有度加权的母岩样本、概率农田及普通和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元和 94% 普通珍贵物资。结构按区块分段生成，无常驻结构控制器。
+
+- 矿化凝胶和纹铸凝胶区分活跃动画与休眠外观，矿簇各生长阶段和手持视角沿用 JDT 的晶面与陈列角度。
+- 地貌凝胶永久转化本区块的群系并概率转化地表。生命凝胶消耗生命流体感染生物，纹铸凝胶就地伪装已有方块。寄生凝胶可为首台宿主四格范围内最多 32 台相接机器提速。
+- 四档矿簇锭按设备用途进入合成配方，水晶培育机、温室和生命繁育器在扩展机器之前即可制作。
+
+#### v0.6.6.0— 2026-12-07
 
 - 新增玩家克隆体与克隆模块：可部署克隆体、切换身体、在两份背包（含 Curios 饰品）间互传物品、执行单个动作，或录制最长五分钟的操作并单次或循环回放。克隆体通过完整的服务端玩家执行动作，受到的伤害有一半通过 `jdte:clone_link` 伤害类型传给本体。
 - 新增创造能量单元；手持流体容器点击机器界面储罐即可注入或抽取。
@@ -535,7 +581,7 @@ Stability and automation prerelease for Minecraft 1.21.1, NeoForge 21.1.216+, JD
 #### v0.6.5.1 — 2026-10-21
 
 - 修复混合器扣除原料和 FE 后不产出流体的问题：允许机器内部向输出罐写入产物，普通及加速混合均先完整存入产物再扣除资源。补齐自动 I/O 与 AE 的独立流体输出路由，外部灌入仍只进入两个输入罐。
-- 修复与永恒星光 0.9.1 同装时，登录世界构建矿物清单导致栈溢出的崩溃（[#22](https://github.com/rulanup/JDTE/issues/22)）。世界生成元数据编码改用服务器注册表上下文，保留引用 ID，避免递归展开结构模板池；注册表上下文缺失或内联引用遍历超限时提前退出。非矿物特征不再编码放置条件，不支持的元数据仍保留其余矿物估算。[定位及修复说明](docs/fixes/issue-22.md)。
+- 修复与永恒星光 0.9.1 同装时，登录世界构建矿物清单导致栈溢出的崩溃（[#22](https://github.com/rulanup/JDTE/issues/22)）。世界生成元数据编码改用服务器注册表上下文，保留引用 ID，避免递归展开结构模板池；注册表上下文缺失或内联引用遍历超限时提前退出。非矿物特征不再编码放置条件，不支持的元数据仍保留其余矿物估算。
 - 主模组与配套可选 JDTE-AE 附属版本统一升级为 0.6.5.1。
 
 完整说明：[0.6.5.1 发布说明](docs/releases/0.6.5.1.md)。

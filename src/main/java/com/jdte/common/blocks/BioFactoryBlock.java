@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -54,6 +55,8 @@ public class BioFactoryBlock extends BaseMachineBlock {
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
         if (state == null) return null;
+        // always a horizontal front, so the displayed specimen can face the player who placed it
+        state = state.setValue(BlockStateProperties.FACING, context.getHorizontalDirection().getOpposite());
         BlockPos pos = context.getClickedPos();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             state = state.setValue(connectionProperty(direction),

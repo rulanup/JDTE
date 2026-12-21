@@ -8,17 +8,20 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Shared JDT / vanilla brewing-stand-style engraved drawing primitives, vertical centering math,
@@ -216,29 +219,33 @@ public final class MachineGuiStyle {
 
         enableScissor(graphics, x0 + 1, y0 + 1, x1 - 1, y1 - 1);
         PoseStack pose = graphics.pose();
-        pose.pushPose();
+        var originalPose = pose.last();
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
             float centerX = (x0 + x1) * 0.5F;
             float baseY = y1 - 3.0F - Math.max(0.0F, (boxH - height * scale) * 0.35F);
+            Quaternionf spin = Axis.YP.rotationDegrees(yawDegrees);
+            if (entity instanceof LivingEntity living) {
+                // The inventory renderer flips Z. Rotate an extra half turn to keep the preview upright.
+                InventoryScreen.renderEntityInInventory(graphics, centerX, baseY, scale, new Vector3f(),
+                        Axis.XP.rotationDegrees(180.0F + 14.0F).mul(spin), null, living);
+                return;
+            }
+
+            pose.pushPose();
             pose.translate(centerX, baseY, 50.0F);
             pose.scale(scale, -scale, scale);
-            Quaternionf tilt = Axis.XP.rotationDegrees(14.0F);
-            Quaternionf spin = Axis.YP.rotationDegrees(yawDegrees);
-            pose.mulPose(tilt);
-            pose.mulPose(spin);
-
+            pose.mulPose(Axis.XP.rotationDegrees(14.0F).mul(spin));
             Lighting.setupForEntityInInventory();
-            EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
             dispatcher.setRenderShadow(false);
-            RenderSystem.runAsFancy(() ->
-                    dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F,
-                            pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT));
+            dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F,
+                    pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT);
             graphics.flush();
-            dispatcher.setRenderShadow(true);
         } catch (Throwable ignored) {
             // Never let a modded entity renderer break the machine GUI.
         } finally {
-            pose.popPose();
+            dispatcher.setRenderShadow(true);
+            while (pose.last() != originalPose && !pose.clear()) pose.popPose();
             Lighting.setupFor3DItems();
             graphics.disableScissor();
         }

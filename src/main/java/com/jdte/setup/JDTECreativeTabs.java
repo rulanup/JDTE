@@ -4,6 +4,7 @@ import com.jdte.JDTE;
 import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +18,64 @@ public class JDTECreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_MODE_TABS.register(JDTE.MODID, () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.jdte"))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .icon(() -> new ItemStack(JDTEItems.CAPACITY_UPGRADE.get()))
+            .icon(() -> new ItemStack(JDTEItems.ENGINEERING_JOURNAL.get()))
             .displayItems((parameters, output) -> {
+                output.accept(JDTEItems.ENGINEERING_JOURNAL.get());
+                output.accept(JDTEItems.ROCKMARROW_GOO.get());
+                output.accept(JDTEItems.RAW_ROCKVEIN_IRON_CLUSTER.get());
+                output.accept(JDTEItems.RAW_ROCKVEIN_IRON.get());
+                output.accept(JDTEItems.ROCKVEIN_IRON_INGOT.get());
+                output.accept(JDTEItems.ROCKVEIN_IRON_BLOCK.get());
+                output.accept(JDTEItems.EMBERCALYX_GOO.get());
+                output.accept(JDTEItems.RAW_ASHBLOOM_GOLD_CLUSTER.get());
+                output.accept(JDTEItems.RAW_ASHBLOOM_GOLD.get());
+                output.accept(JDTEItems.ASHBLOOM_GOLD_INGOT.get());
+                output.accept(JDTEItems.ASHBLOOM_GOLD_BLOCK.get());
+                output.accept(JDTEItems.STARPENDANT_GOO.get());
+                output.accept(JDTEItems.RAW_STARPRISM_CLUSTER.get());
+                output.accept(JDTEItems.RAW_STARPRISM.get());
+                output.accept(JDTEItems.STARPRISM_INGOT.get());
+                output.accept(JDTEItems.STARPRISM_BLOCK.get());
+                output.accept(JDTEItems.DUSKTIDE_GOO.get());
+                output.accept(JDTEItems.ROCKMARROW_SOIL.get());
+                output.accept(JDTEItems.EMBERCALYX_SOIL.get());
+                output.accept(JDTEItems.STARPENDANT_SOIL.get());
+                output.accept(JDTEItems.DUSKTIDE_SOIL.get());
+                output.accept(JDTEItems.RAW_TIDE_ETCHED_ALLOY_CLUSTER.get());
+                output.accept(JDTEItems.RAW_TIDE_ETCHED_ALLOY.get());
+                output.accept(JDTEItems.TIDE_ETCHED_ALLOY_INGOT.get());
+                output.accept(JDTEItems.TIDE_ETCHED_ALLOY_BLOCK.get());
+                output.accept(JDTEItems.RAW_FLINTVEIN_COAL_CLUSTER.get());
+                output.accept(JDTEItems.FLINTVEIN_COAL.get());
+                output.accept(JDTEItems.FLINTVEIN_COAL_BLOCK.get());
+                output.accept(JDTEItems.RAW_SCARLET_EMBER_CLUSTER.get());
+                output.accept(JDTEItems.SCARLET_EMBER.get());
+                output.accept(JDTEItems.SCARLET_EMBER_BLOCK.get());
+                output.accept(JDTEItems.RAW_STARCROWN_COAL_CLUSTER.get());
+                output.accept(JDTEItems.STARCROWN_COAL.get());
+                output.accept(JDTEItems.STARCROWN_COAL_BLOCK.get());
+                output.accept(JDTEItems.RAW_DUSK_ECLIPSE_EMBER_CLUSTER.get());
+                output.accept(JDTEItems.DUSK_ECLIPSE_EMBER.get());
+                output.accept(JDTEItems.DUSK_ECLIPSE_EMBER_BLOCK.get());
+                ItemStack ironMotherRock = new ItemStack(JDTEItems.MINERAL_MOTHER_ROCK.get());
+                ironMotherRock.set(JDTEDataComponents.MINERAL_SOURCE.get(), ResourceLocation.withDefaultNamespace("iron_ore"));
+                output.accept(ironMotherRock);
+                output.accept(JDTEItems.BIO_MOTHER_ROCK.get());
+                output.accept(JDTEItems.LIFE_GOO.get());
+                output.accept(JDTEItems.TERRAIN_GOO.get());
+                output.accept(JDTEItems.PARASITIC_GOO.get());
+                output.accept(JDTEItems.GOO_CONTROLLER.get());
+                output.accept(JDTEItems.GLOW_GOO.get());
+                output.accept(JDTEItems.GOO_BRUSH.get());
+                output.accept(JDTEItems.GLOW_GOO_BRUSH.get());
+                output.accept(JDTEItems.GOO_TERMINAL.get());
+                output.accept(JDTEItems.MORPH_GOO.get());
+                output.accept(JDTEItems.PHASE_BLOCK.get());
+                output.accept(JDTEItems.TIDE_GATE.get());
+                output.accept(JDTEItems.PATTERN_GOO.get());
+                output.accept(JDTEItems.PATTERN_RESTORE_GOO.get());
+                output.accept(JDTEItems.BLOCK_SAMPLER.get());
+
                 // Upgrade cards
                 JDTEItems.upgrades().forEach(item -> output.accept(item.get()));
                 output.accept(JDTEItems.LOOTING_UPGRADE.get());
@@ -48,6 +105,14 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.MINERAL_SURVEY.get());
                 output.accept(JDTEItems.CRAFTING_PATTERN.get());
                 output.accept(JDTEItems.PLAYER_CLONE_MODULE.get());
+                output.accept(JDTEItems.LIFE_SUPPORT_MODULE.get());
+                output.accept(JDTEItems.RECOVERY_MODULE.get());
+                output.accept(JDTEItems.HARVEST_MODULE.get());
+                output.accept(JDTEItems.MEMORY_CHIP.get());
+                output.accept(JDTEItems.CLONE_CHAMBER.get());
+                output.accept(JDTEItems.CLONE_LIFE_SUPPORT.get());
+                output.accept(JDTEItems.CONSCIOUSNESS_CORE.get());
+                output.accept(JDTEItems.ADVANCED_CONSCIOUSNESS_CORE.get());
 
                 // Time Accelerators
                 output.accept(JDTEItems.BASIC_TIME_ACCELERATOR.get());
@@ -65,7 +130,6 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.EXTENDED_GENERATOR.get());
                 output.accept(JDTEItems.EXTENDED_EXPERIENCE_HOLDER.get());
                 output.accept(JDTEItems.EXTENDED_FLUID_GENERATOR.get());
-                output.accept(JDTEItems.EXTENDED_ENERGY_TRANSMITTER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_BREAKER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_PLACER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_SWAPPER.get());
@@ -130,7 +194,10 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.ADVANCED_LIFE_EXTRACTOR.get());
                 output.accept(JDTEItems.EXTENDED_LIFE_EXTRACTOR.get());
                 output.accept(JDTEItems.LIFE_APPLE.get());
+                output.accept(JDTEItems.WARM_LIGHT_TORCH.get());
                 output.accept(JDTEFluids.LIFE_FLUID_BUCKET.get());
+                for (var goo : com.jdte.common.fluid.GooFluid.values()) output.accept(goo.bucket.get());
+                for (var fuel : JDTEFluids.FUELS) output.accept(fuel.bucket.get());
 
                 // Bio Extractor
                 output.accept(JDTEItems.ADVANCED_BIO_EXTRACTOR.get());

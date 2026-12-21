@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_fluid_stabilizer" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SPS",
+    "CMC",
+    " T "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "P": {
+      "item": "justdirethings:polymorphic_catalyst"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_fluid_stabilizer"
+    },
+    "T": {
+      "item": "jdte:time_fluid_catalyst"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_fluid_stabilizer"
+    "id": "jdte:extended_fluid_stabilizer",
+    "count": 1
   }
 }

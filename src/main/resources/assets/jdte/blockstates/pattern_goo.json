@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "alive=false": {
+      "model": "jdte:block/pattern_goo_dormant"
+    },
+    "alive=true": {
+      "model": "jdte:block/pattern_goo"
+    }
+  }
+}

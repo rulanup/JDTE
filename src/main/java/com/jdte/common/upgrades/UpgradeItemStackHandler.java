@@ -75,20 +75,19 @@ public class UpgradeItemStackHandler extends ItemStackHandler {
         }
 
         UpgradeType type = upgradeCard.getType();
-        if (!UpgradeHelper.isUpgradeCompatible(machine, type)) {
-            return false;
-        }
-        if (type.isSpeedUpgrade() && hasOppositeSpeedUpgrade(type, slot)) {
-            return false;
-        }
-        if (hasConflictingHarvestUpgrade(type, slot)) {
-            return false;
-        }
-        if (type.isAeOutputUpgrade() && hasConflictingAeOutputUpgrade(type, slot)) {
-            return false;
-        }
+        // Detached attachment handlers only enforce counts and conflicts.
+        return (machine == null || UpgradeHelper.isUpgradeCompatible(machine, type)) && hasRoomFor(type, slot);
+    }
 
-        return count(type, slot) < UpgradeHelper.getMaxUpgrades(machine, type);
+    /** Shared by insertion and the empty-slot preview after machine compatibility is checked. */
+    public boolean hasRoomFor(UpgradeType type, int slot) {
+        return !hasConflict(type, slot) && count(type, slot) < UpgradeHelper.getMaxUpgrades(machine, type);
+    }
+
+    public boolean hasConflict(UpgradeType type, int slot) {
+        return type.isSpeedUpgrade() && hasOppositeSpeedUpgrade(type, slot)
+                || hasConflictingHarvestUpgrade(type, slot)
+                || type.isAeOutputUpgrade() && hasConflictingAeOutputUpgrade(type, slot);
     }
 
     @Override

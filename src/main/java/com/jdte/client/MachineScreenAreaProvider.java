@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface MachineScreenAreaProvider {
     List<Rect2i> jdte$getMachineScreenAreas();
+    List<Rect2i> jdte$getAutoIoConfigExtraAreas();
 }

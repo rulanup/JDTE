@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:ashbloom_gold_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:ashbloom_gold_ingot",
+    "count": 9
+  }
+}

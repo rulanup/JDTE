@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:rockmarrow_goo",
+  "output": "jdte:starpendant_goo",
+  "tier": 3,
+  "ticks": 600
+}

@@ -7,6 +7,14 @@ import com.jdte.common.blockentities.BioCrusherBE;
 import com.jdte.common.blockentities.AdvancedEnergyTransmitterBE;
 import com.jdte.common.blockentities.GreenhouseBE;
 import com.jdte.common.blockentities.LargeGreenhouseBE;
+import com.jdte.common.blockentities.BioMotherRockBE;
+import com.jdte.common.blockentities.SampledStairsBE;
+import com.jdte.common.blocks.BioPodBlock;
+import com.jdte.common.blocks.MineralCrystalClusterBlock;
+import com.jdte.common.blocks.SampledStairsBlock;
+import com.jdte.common.blockentities.MineralGrowthBE;
+import com.jdte.common.blockentities.PatternGooBE;
+import com.jdte.common.blockentities.TerrainGooBE;
 import com.jdte.common.blockentities.MineralExtractorBE;
 import com.jdte.common.blockentities.SolarPanelBE;
 import com.jdte.common.blocks.AdvancedEnergyTransmitterBlock;
@@ -15,6 +23,10 @@ import com.jdte.common.blocks.LargeGreenhouseBlock;
 import com.jdte.common.blocks.LargeGreenhousePartBlock;
 import com.jdte.common.blocks.LargeMineralExtractorBlock;
 import com.jdte.common.blocks.LargeMineralExtractorPartBlock;
+import com.jdte.common.blocks.BioMotherRockBlock;
+import com.jdte.common.blocks.MineralMotherRockBlock;
+import com.jdte.common.blocks.PatternGooBlock;
+import com.jdte.common.blocks.TerrainGooBlock;
 import com.jdte.common.blocks.MineralExtractorBlock;
 import com.jdte.common.blocks.SolarPanelBlock;
 import com.jdte.common.integrations.ae2.AdvancedEnergyTransmitterEnergySource;
@@ -27,10 +39,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -40,13 +49,7 @@ import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.IElementHelper;
-import snownee.jade.api.view.ClientViewGroup;
-import snownee.jade.api.view.FluidView;
-import snownee.jade.api.view.IClientExtensionProvider;
-import snownee.jade.api.view.IServerExtensionProvider;
-import snownee.jade.api.view.ViewGroup;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +62,7 @@ public class JDTEJadePlugin implements IWailaPlugin {
     private static final ResourceLocation MINERAL_EXTRACTOR_STATUS_UID = JDTE.id("mineral_extractor_status");
     private static final ResourceLocation GREENHOUSE_STATUS_UID = JDTE.id("greenhouse_status");
     private static final ResourceLocation SOLAR_PANEL_STATUS_UID = JDTE.id("solar_panel_status");
+    private static final ResourceLocation SAMPLE_DATA_UID = JDTE.id("sample_data");
     private static final String TAG_SOLAR_ACTIVE = "jdte_solar_active";
     private static final String TAG_SOLAR_CREATIVE = "jdte_solar_creative";
     private static final String TAG_SOLAR_BASE = "jdte_solar_base";
@@ -86,6 +90,7 @@ public class JDTEJadePlugin implements IWailaPlugin {
             new MineralExtractorStatusProvider();
     private static final GreenhouseStatusProvider GREENHOUSE_STATUS_PROVIDER =
             new GreenhouseStatusProvider();
+    private static final SampleDataProvider SAMPLE_DATA_PROVIDER = new SampleDataProvider();
 
     @Override
     public void register(IWailaCommonRegistration registration) {
@@ -105,6 +110,12 @@ public class JDTEJadePlugin implements IWailaPlugin {
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhouseBE.class);
         registration.registerBlockDataProvider(
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhousePartBlock.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, TerrainGooBE.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, BioPodBlock.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, SampledStairsBE.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, PatternGooBE.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, BioMotherRockBE.class);
+        registration.registerBlockDataProvider(SAMPLE_DATA_PROVIDER, MineralGrowthBE.class);
     }
 
     @Override
@@ -127,6 +138,84 @@ public class JDTEJadePlugin implements IWailaPlugin {
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhouseBlock.class);
         registration.registerBlockComponent(
                 GREENHOUSE_STATUS_PROVIDER, LargeGreenhousePartBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, TerrainGooBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, BioPodBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, SampledStairsBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, MineralCrystalClusterBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, PatternGooBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, BioMotherRockBlock.class);
+        registration.registerBlockComponent(SAMPLE_DATA_PROVIDER, MineralMotherRockBlock.class);
+    }
+
+    private static final class SampleDataProvider implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
+        private static final String TYPE = "jdte_sample_type";
+        private static final String VALUE = "jdte_sample_value";
+        private static final String DETAIL = "jdte_sample_detail";
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            var blockEntity = accessor.getBlockEntity();
+            if (accessor.getBlock() instanceof BioPodBlock) {
+                var support = accessor.getPosition().relative(accessor.getBlockState().getValue(BioPodBlock.FACING).getOpposite());
+                if (!accessor.getLevel().isLoaded(support)) return;
+                blockEntity = accessor.getLevel().getBlockEntity(support);
+            }
+            if (blockEntity instanceof TerrainGooBE terrain) {
+                data.putString(TYPE, "terrain");
+                var biome = terrain.biomeSample();
+                data.putString(VALUE, biome == null ? "" : biome.toString());
+                data.putInt(DETAIL, terrain.paletteSize());
+                data.putInt("jdte_progress", terrain.progressPercent());
+            } else if (blockEntity instanceof SampledStairsBE stairs) {
+                data.putString(TYPE, "pattern");
+                if (stairs.sample() != null) data.putString(VALUE, stairs.sample().toString());
+            } else if (blockEntity instanceof PatternGooBE pattern && !accessor.getBlockState().is(com.jdte.setup.JDTEBlocks.PATTERN_RESTORE_GOO.get())) {
+                data.putString(TYPE, "pattern");
+                data.putString(VALUE, pattern.sample() == null ? "" : pattern.sample().toString());
+            } else if (blockEntity instanceof BioMotherRockBE bio && bio.sample() != null) {
+                data.putString(TYPE, "bio");
+                data.putString(VALUE, bio.sample().type().toString());
+                data.putString(DETAIL, bio.sample().color().map(color -> color.getName()).orElse(""));
+            } else if (blockEntity instanceof MineralGrowthBE mineral && mineral.source() != null) {
+                data.putString(TYPE, "mineral");
+                data.putString(VALUE, mineral.source().toString());
+            }
+        }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            CompoundTag data = accessor.getServerData();
+            String type = data.getString(TYPE);
+            String value = data.getString(VALUE);
+            if (type.isEmpty()) return;
+            var id = ResourceLocation.tryParse(value);
+            if (id == null || id.getPath().isBlank()) {
+                tooltip.add(Component.translatable("jade.jdte.sample." + type, Component.translatable("jdte.jade.not_saved")));
+                return;
+            }
+            Component sample = switch (type) {
+                case "terrain" -> Component.translatableWithFallback(id.toLanguageKey("biome"),value);
+                case "bio" -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id)
+                        .map(entity -> entity.getDescription()).orElse(Component.literal(value));
+                case "mineral", "pattern" -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(id)
+                        .<Component>map(block -> block.getName()).orElse(Component.literal(value));
+                default -> null;
+            };
+            if (sample == null) return;
+            if (type.equals("bio") && !data.getString(DETAIL).isBlank())
+                sample = sample.copy().append(" · ").append(Component.translatable("block.minecraft." + data.getString(DETAIL) + "_wool"));
+            tooltip.add(Component.translatable("jade.jdte.sample." + type, sample));
+            if (type.equals("terrain")) {
+                int count = data.getInt(DETAIL);
+                if (count > 0) tooltip.add(Component.translatable("jade.jdte.sample.palette", count));
+                tooltip.add(Component.translatable("jdte.jade.terrain_progress", data.getInt("jdte_progress")));
+            }
+            if (accessor.getPlayer().isShiftKeyDown())
+                tooltip.add(Component.literal(value).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+
+        @Override
+        public ResourceLocation getUid() { return SAMPLE_DATA_UID; }
     }
 
     private static class SolarPanelStatusProvider

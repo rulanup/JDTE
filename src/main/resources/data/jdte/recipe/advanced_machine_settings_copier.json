@@ -3,16 +3,23 @@
   "category": "misc",
   "group": "justdirethings",
   "pattern": [
-    " e ",
-    "ece",
-    " e "
+    " E ",
+    "MCM",
+    " E "
   ],
   "key": {
-    "e": { "item": "justdirethings:eclipsealloy_ingot" },
-    "c": { "item": "justdirethings:machinesettingscopier" }
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "M": {
+      "item": "jdte:memory_chip"
+    },
+    "C": {
+      "item": "justdirethings:machinesettingscopier"
+    }
   },
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_machine_settings_copier"
+    "id": "jdte:advanced_machine_settings_copier",
+    "count": 1
   }
 }

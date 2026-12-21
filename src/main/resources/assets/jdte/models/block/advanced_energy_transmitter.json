@@ -1,3 +1,8 @@
 {
-  "parent": "justdirethings:block/energytransmitter"
+  "parent": "justdirethings:block/energytransmitter",
+  "textures": {
+    "0": "jdte:block/advanced_energy_transmitter",
+    "1": "jdte:block/advanced_energy_transmitter_animation",
+    "particle": "jdte:block/advanced_energy_transmitter"
+  }
 }

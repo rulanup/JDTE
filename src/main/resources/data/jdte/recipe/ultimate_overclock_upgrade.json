@@ -1,27 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "TET",
+    "WOW",
+    "TET"
+  ],
   "key": {
-    "E": {
-      "item": "justdirethings:eclipsealloy_ingot"
+    "T": {
+      "item": "justdirethings:time_crystal"
     },
-    "N": {
-      "item": "minecraft:nether_star"
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "W": {
+      "item": "jdte:wither_essence"
     },
     "O": {
       "item": "jdte:overclock_upgrade"
-    },
-    "T": {
-      "item": "justdirethings:time_crystal"
     }
   },
-  "pattern": [
-    "TET",
-    "NON",
-    "TET"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:ultimate_overclock_upgrade"
+    "id": "jdte:ultimate_overclock_upgrade",
+    "count": 1
   }
 }

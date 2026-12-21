@@ -12,11 +12,15 @@ import com.direwolf20.justdirethings.util.interfacehelpers.AreaAffectingData;
 import com.direwolf20.justdirethings.util.interfacehelpers.FilterData;
 import com.jdte.setup.JDTEBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -52,7 +56,8 @@ public class ExtendedBlockSwapperBE extends BlockSwapperT1BE implements PoweredM
         if (state.isAir()) return true;
         ItemStack cloneStack;
         try {
-            cloneStack = state.getBlock().getCloneItemStack(serverLevel, pos, state);
+            var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+            cloneStack = state.getCloneItemStack(hit, serverLevel, pos, FakePlayerFactory.getMinecraft(serverLevel));
         } catch (Throwable t) {
             cloneStack = state.getBlock().asItem().getDefaultInstance();
         }

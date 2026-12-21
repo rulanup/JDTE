@@ -10,6 +10,7 @@ import com.direwolf20.justdirethings.common.network.data.TickSpeedPayload;
 import com.jdte.common.containers.DynamicFilterSlot;
 import com.jdte.common.containers.ItemReceiverContainerBase;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
+import com.jdte.client.screens.util.MachineInventoryPageButton;
 import com.jdte.common.upgrades.UpgradeHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,14 @@ public abstract class ItemReceiverScreenBase<T extends ItemReceiverContainerBase
     }
 
     protected abstract boolean useBasicLayout();
+
+    @Override
+    public void init() {
+        super.init();
+        if (getMenu().pageCount() > 1) {
+            addRenderableWidget(new MachineInventoryPageButton(getMenu(), getGuiLeft() + 125, getGuiTop() + 72));
+        }
+    }
 
     private int allowlistX(GuiUpgradeLayoutConfig config) {
         return useBasicLayout() ? config.getBasicItemReceiverAllowlistX() : config.getItemReceiverAllowlistX();
@@ -167,7 +176,7 @@ public abstract class ItemReceiverScreenBase<T extends ItemReceiverContainerBase
         super.renderTooltip(guiGraphics, mouseX, mouseY);
         if (hoveredSlot == null || hoveredSlot.hasItem()) return;
 
-        if (hoveredSlot.index < 9) {
+        if (hoveredSlot.index < container.MACHINE_SLOTS) {
             guiGraphics.renderTooltip(font, ITEM_SLOT_TOOLTIP, mouseX, mouseY);
         } else if (hoveredSlot instanceof DynamicFilterSlot) {
             guiGraphics.renderTooltip(font, FILTER_SLOT_TOOLTIP, mouseX, mouseY);

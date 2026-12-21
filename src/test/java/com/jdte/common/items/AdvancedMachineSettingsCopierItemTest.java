@@ -12,7 +12,9 @@ import com.jdte.common.items.machinesettings.MachineSettingsCodec;
 import com.jdte.common.items.machinesettings.MachineSettingsCodecRegistry;
 import com.jdte.common.items.machinesettings.MachineSettingsSnapshot;
 import com.jdte.common.items.machinesettings.MachineUpgradeHandlers;
+import com.jdte.common.upgrades.SelectiveUpgradeMachine;
 import com.jdte.common.upgrades.UpgradeHelper;
+import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.core.HolderLookup;
@@ -541,7 +543,12 @@ class AdvancedMachineSettingsCopierItemTest {
         }
     }
 
-    private static final class TestMachine extends BaseMachineBE {
+    private static final class TestMachine extends BaseMachineBE implements SelectiveUpgradeMachine {
+        @Override
+        public boolean isUpgradeAllowed(UpgradeType type) {
+            return type == UpgradeType.CAPACITY || type == UpgradeType.OVERCLOCK;
+        }
+
         private final ResourceLocation typeId;
         private final boolean configurableIo;
         private int parentSetting;

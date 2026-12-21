@@ -4,7 +4,6 @@ import com.jdte.common.blockentities.TimeAcceleratorBE;
 import com.jdte.common.blockentities.TimeAccelerationTargetProxy;
 import com.jdte.common.blockentities.TimeAccelerationTarget;
 import com.jdte.common.blockentities.CoalescedAcceleratedMachine;
-import com.jdte.common.manager.ExtendedTimeAccelerationManager;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackend;

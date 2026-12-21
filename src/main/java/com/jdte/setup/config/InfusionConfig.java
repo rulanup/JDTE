@@ -17,7 +17,7 @@ public class InfusionConfig {
                         + "for those spawn eggs and they can no longer be produced from mob loot. Full item or entity "
                         + "resource location ids (e.g. \"occultism:debug_familiar_spawn_egg\") are also accepted.")
                 .translation("config.jdte.jdte.infusion.spawnEggModBlacklist")
-                .defineListAllowEmpty("spawnEggModBlacklist", List.of("occultism"),
+                .defineListAllowEmpty("spawnEggModBlacklist", List.of("occultism"), () -> "",
                         entry -> entry instanceof String);
         builder.pop();
     }

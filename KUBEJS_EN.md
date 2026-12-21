@@ -1,4 +1,4 @@
-# JDTE 0.6.0: KubeJS and Modpack Content Controls
+# JDTE 1.0.0.0: KubeJS and Modpack Content Controls
 
 This guide covers JDTE recipe replacement, recipe disabling, and dynamic JEI recipe switches in KubeJS modpacks. Put KubeJS scripts in the instance's `kubejs/server_scripts/` directory. The JDTE configuration file is `config/jdte/jdte.toml`.
 
@@ -32,7 +32,7 @@ These switches stop the expensive dynamic JEI enumeration only. They do not remo
 # Creative tabs and cannot be newly placed, opened, ticked, or automated.
 disabledBlocks = [
   "advanced_item_collector",
-  "jdte:time_accelerator",
+  "jdte:basic_time_accelerator",
   "jdte:loot_fabricator"
 ]
 
@@ -47,6 +47,8 @@ disabledRecipes = [
 # Extended Clickers are unaffected.
 timeAcceleratorEnabled = false
 timeFreezerEnabled = false
+# Decorative dolls are hidden by default. Reopen the world after changing this setting.
+showFumoDolls = false
 ```
 
 `disabledRecipes` values are resource recipe IDs, not filesystem paths. For example, `data/jdte/recipe/greenhouse/wheat.json` has the ID `jdte:greenhouse/wheat`. Loot Fabricator dynamic entries use `jdte:jei/loot_fabricator/<namespace>/<path>/<page>`. If the goal is to reduce scanning work, prefer the family's `recipeGenerationEnabled = false` switch.
@@ -202,44 +204,44 @@ Field reference:
 - `cooldown`: Cooldown ticks applied to the entity (600 = 30s).
 - `damage`: Damage dealt to the entity per extraction (float, default 0.0).
 
+The bundled chicken recipe rolls two feathers at 75% and one egg at 50% independently. A 12.5% empty roll starts the cooldown without spending FE or damaging the chicken.
+
 ## 7. Infusion Machine and Life Extractor Recipes
 
 ### Infusion Machine (`jdte:infusion`)
-Fully supports KubeJS recipes: removed mandatory `"id"` field constraints from the JSON codec, fully compatible with item tags and stack counts, and accurately reports result items to JEI:
+
+Use `input.ingredient` and `input.count` for counted tags, `fluid` for the fluid stack and `output` for the product. Supply a positive integer for `energy`.
 
 ```js
 ServerEvents.recipes(event => {
   event.custom({
     type: 'jdte:infusion',
-    input: { tag: 'c:ingots/iron', count: 4 },
-    fluid_type: 'jdte:life_fluid_source',
-    fluid_amount: 500,
-    result: { id: 'minecraft:echo_shard', count: 1 },
-    energy: 10000,
-    time: 100
+    input: { ingredient: { tag: 'c:ingots/iron' }, count: 4 },
+    fluid: { id: 'jdte:life_fluid_source', amount: 500 },
+    output: { id: 'minecraft:echo_shard', count: 1 },
+    energy: 10000
   }).id('my_pack:infusion/iron_to_echo')
 })
 ```
 
 ### Life Extractor (`jdte:life_extractor`)
-Now supports custom recipes defining fluid and energy extraction for specific entities:
+
+Life Extractor reads `entity`, `output_fluid` and optional `energy` (default 300 FE). The recipe ignores `damage` and `process_ticks`.
 
 ```js
 ServerEvents.recipes(event => {
   event.custom({
     type: 'jdte:life_extractor',
     entity: 'minecraft:warden',
-    fluid: { id: 'justdirethings:time_fluid_source', amount: 2000 },
-    energy: 50000,
-    process_ticks: 200,
-    damage: 10.0
+    output_fluid: { id: 'justdirethings:time_fluid_source', amount: 2000 },
+    energy: 50000
   }).id('my_pack:life_extractor/warden')
 })
 ```
 
 ## 8. Fluid Mixer Recipes
 
-The Fluid Mixer combines two input fluids and one item into an output fluid:
+Supply input A, output, process ticks and energy. Input B and the item catalyst are optional.
 
 ```js
 ServerEvents.recipes(event => {
@@ -258,7 +260,39 @@ ServerEvents.recipes(event => {
 })
 ```
 
-## 9. Recommended Script Layout
+## 9. Change Dusktide Goo odds
+
+Both recipes use `jdte:gel_catalysis`, tier 4 and 720 processing ticks. Success probability is `1 / one_in` with a positive integer denominator. This script changes the Creative Upgrade to 2% and leaves the Creative Energy Cell at 0.1%. Each replacement works independently.
+
+| Recipe ID | Input block | Success | Default denominator |
+|---|---|---|---:|
+| `jdte:gel_catalysis/creative_upgrade` | Extended Advanced Time Accelerator | `item_output` drops a card | 100 |
+| `jdte:gel_catalysis/creative_energy_cell` | Advanced Energy Transmitter | `output` replaces the block | 1000 |
+
+```js
+ServerEvents.recipes(event => {
+  const upgrade = 'jdte:gel_catalysis/creative_upgrade'
+  const cell = 'jdte:gel_catalysis/creative_energy_cell'
+  event.remove({ id: upgrade })
+  event.remove({ id: cell })
+  event.custom({
+    type: 'jdte:gel_catalysis',
+    input: 'jdte:extended_time_accelerator',
+    item_output: 'jdte:creative_upgrade',
+    one_in: 50, tier: 4, ticks: 720
+  }).id(upgrade)
+  event.custom({
+    type: 'jdte:gel_catalysis',
+    input: 'jdte:advanced_energy_transmitter',
+    output: 'jdte:creative_energy_cell',
+    one_in: 1000, tier: 4, ticks: 720
+  }).id(cell)
+})
+```
+
+Specify exactly one of `output` and `item_output`. Chance recipes run in the world and consume the machine on failure. Recover upgrades and contents first. To disable a recipe, keep its removal without the replacement or add its ID to `disabledRecipes`. These edits leave hidden chest loot unchanged.
+
+## 10. Recommended Script Layout
 
 ```text
 kubejs/
@@ -268,6 +302,7 @@ kubejs/
    ├─ jdte_bio_extractor.js
    ├─ jdte_loot_fabricator.js
    ├─ jdte_infusion.js
+   ├─ jdte_gel_catalysis.js
    └─ jdte_recipe_cleanup.js
 ```
 

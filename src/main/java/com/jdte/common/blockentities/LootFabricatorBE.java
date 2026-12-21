@@ -10,6 +10,7 @@ import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.mojang.authlib.GameProfile;
 import com.jdte.common.integrations.DraconicEvolutionIntegration;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.LootFabricatorUpgradeItemStackHandler;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
@@ -26,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -48,7 +48,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.fml.ModList;
-import com.jdte.mixin.FluidTankAccessor;
 
 import com.jdte.common.recipes.BioFactoryOutput;
 import com.jdte.common.recipes.LootFabricatorRecipe;
@@ -121,8 +120,8 @@ public class LootFabricatorBE extends BaseMachineBE implements PoweredMachineBE,
         tickSpeed = PROCESS_TIME;
         energyStorage = new MachineEnergyStorage(getMaxEnergy());
         poweredMachineData = new PoweredMachineContainerData(this);
-        lifeFluidTank = new JDTEFluidTank(BASE_FLUID_CAPACITY, fluid -> fluid.is(JDTEFluids.LIFE_FLUID_SOURCE.get()));
-        timeFluidTank = new JDTEFluidTank(BASE_FLUID_CAPACITY, fluid -> fluid.getFluid() instanceof TimeFluid);
+        lifeFluidTank = new UpgradeableFluidTank(this::getMaxFluidCapacity, fluid -> fluid.is(JDTEFluids.LIFE_FLUID_SOURCE.get()));
+        timeFluidTank = new UpgradeableFluidTank(this::getMaxFluidCapacity, fluid -> fluid.getFluid() instanceof TimeFluid);
         itemHandler = new ItemStackHandler(MACHINE_SLOTS) {
             @Override public int getSlotLimit(int slot) { return slot < INPUT_SLOTS ? 1 : 64; }
             @Override public boolean isItemValid(int slot, ItemStack stack) {
@@ -207,7 +206,6 @@ public class LootFabricatorBE extends BaseMachineBE implements PoweredMachineBE,
 
     @Override public void tickServer() {
         super.tickServer();
-        if (level != null && level.getGameTime() % 20L == 0L) syncFluidCapacities();
         if (!isActiveRedstone() || !canRun()) {
             resetProgress();
             return;
@@ -593,18 +591,6 @@ public class LootFabricatorBE extends BaseMachineBE implements PoweredMachineBE,
     @Override public RedstoneControlData getRedstoneControlData() { return redstoneControlData; }
     @Override public BlockEntity getBlockEntity() { return this; }
 
-    private void syncFluidCapacities() {
-        int capacity = getMaxFluidCapacity();
-        syncTankCapacity(lifeFluidTank, capacity);
-        syncTankCapacity(timeFluidTank, capacity);
-    }
-
-    private void syncTankCapacity(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
-    }
-
     @Override public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.put("inventory", itemHandler.serializeNBT(provider));
@@ -630,7 +616,6 @@ public class LootFabricatorBE extends BaseMachineBE implements PoweredMachineBE,
                 tag.getInt("timeFluidCreditUnits"), 0, LootFabricatorFluidCost.UNITS_PER_MB - 1);
         if (!tag.contains("tickspeed") && tag.contains("tickSpeed")) tickSpeed = tag.getInt("tickSpeed");
         tickSpeed = clampRawTickSpeed(tickSpeed);
-        syncFluidCapacities();
         costCacheFresh = false;
         inputCacheDirty = true;
     }

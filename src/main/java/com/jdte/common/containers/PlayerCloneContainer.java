@@ -1,8 +1,10 @@
 package com.jdte.common.containers;
 
 import com.jdte.common.manager.PlayerCloneManager;
+import com.jdte.common.items.EntitySample;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.entities.PlayerCloneEntity;
+import com.jdte.common.player.CloneLaborHelper;
 import com.jdte.common.player.PlayerCloneAccessories;
 import com.jdte.common.player.PlayerCloneAccessories.Access;
 import com.jdte.common.player.PlayerCloneAccessories.Key;
@@ -60,6 +62,20 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD
     );
 
+    public static final int PREVIOUS = 7;
+    public static final int NEXT = 8;
+    public static final int APPLY_FORM = 9;
+    public static final int CLEAR_FORM = 10;
+    private final DataSlot count = DataSlot.standalone();
+    private final DataSlot target = DataSlot.standalone();
+    private final DataSlot working = DataSlot.standalone();
+    private final DataSlot deployed = DataSlot.standalone();
+
+    public int cloneCount() { return count.get(); }
+    public int cloneIndex() { return target.get(); }
+    public boolean working(int i) { return (working.get() & (1 << i)) != 0; }
+    public boolean deployed(int i) { return (deployed.get() & (1 << i)) != 0; }
+
     private final Player owner;
     private final View view;
     private final Inventory liveInventory;
@@ -107,7 +123,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         }
         persistedInventoryChanges = parkedInventory.getTimesChanged();
         if (owner instanceof ServerPlayer serverPlayer) {
-            var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
+            var data = PlayerCloneData.current(serverPlayer);
             inventoryRevision = data.inventoryRevision();
             accessoriesRevision = data.accessoriesRevision();
         }
@@ -117,6 +133,10 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             loadParkedAccessories();
         }
 
+        addDataSlot(count);
+        addDataSlot(target);
+        addDataSlot(working);
+        addDataSlot(deployed);
         addDataSlot(clonePage);
         addDataSlot(playerPage);
         addDataSlot(automation);
@@ -145,7 +165,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             return;
         }
         PlayerCloneAutomationManager.finishRecording(player);
-        PlayerCloneData data = player.getData(JDTEAttachments.PLAYER_CLONE);
+        PlayerCloneData data = PlayerCloneData.current(player);
         var access = PlayerCloneAccessories.find(player);
         View view = View.of(player, data, access);
         player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
@@ -216,7 +236,19 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         if (!(owner instanceof ServerPlayer player)) {
             return;
         }
-        var data = player.getData(JDTEAttachments.PLAYER_CLONE);
+        var data = PlayerCloneData.current(player);
+        var roster = player.getData(JDTEAttachments.PLAYER_CLONE);
+        count.set(roster.size());
+        target.set(roster.index());
+        int active = 0;
+        int placed = 0;
+        for (int i = 0; i < roster.size(); i++) {
+            var record = roster.at(i);
+            if (record.deployed()) placed |= 1 << i;
+            if (PlayerCloneAutomationManager.status(player, record) != 0) active |= 1 << i;
+        }
+        working.set(active);
+        deployed.set(placed);
         automation.set(PlayerCloneAutomationManager.status(player));
         actions.set(PlayerCloneAutomationManager.heldActions(player));
         progress.set(PlayerCloneAutomationManager.progress(player));
@@ -294,7 +326,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         return player == owner && player.isAlive() && (!(player instanceof ServerPlayer serverPlayer)
                 || PlayerCloneManager.canOpenControls(serverPlayer)
-                && sameInventory(serverPlayer.getData(JDTEAttachments.PLAYER_CLONE)));
+                && sameInventory(PlayerCloneData.current(serverPlayer)));
     }
 
     private boolean sameInventory(PlayerCloneData data) {
@@ -310,11 +342,26 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             return;
         }
         refreshParkedInventory();
+        var before = idleModules();
         try {
             super.clicked(slotId, button, clickType, player);
         } finally {
             persistParked();
         }
+        if (before != null) {
+            var after = idleModules();
+            if (after != null && (CloneLaborHelper.newlyBound(before.harvest(), after.harvest())
+                    || CloneLaborHelper.newlyBound(before.recovery(), after.recovery()))) {
+                PlayerCloneAutomationManager.command((ServerPlayer) owner, PlayerCloneAutomationManager.LABOR);
+            }
+        }
+    }
+
+    private @Nullable CloneLaborHelper.Modules idleModules() {
+        if (!(owner instanceof ServerPlayer player) || view.state() != State.DEPLOYED || running()) return null;
+        var data = PlayerCloneData.current(player);
+        if (data.work.command != 0 || !PlayerCloneManager.hasModule(player)) return null;
+        return CloneLaborHelper.modules(displayedParkedInventory(), data.coreTier());
     }
 
     @Override
@@ -371,7 +418,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
         if (!(owner instanceof ServerPlayer serverPlayer) || parkedBody == null) {
             return;
         }
-        var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
+        var data = PlayerCloneData.current(serverPlayer);
         if (!sameInventory(data)) {
             return;
         }
@@ -408,7 +455,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
 
     private void refreshParkedInventory() {
         if (owner instanceof ServerPlayer serverPlayer && parkedBody != null) {
-            var data = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
+            var data = PlayerCloneData.current(serverPlayer);
             if (!sameInventory(data)) {
                 return;
             }
@@ -455,9 +502,23 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             return false;
         }
         persistParked();
+        if (button == PREVIOUS || button == NEXT) {
+            var roster = serverPlayer.getData(JDTEAttachments.PLAYER_CLONE);
+            if (roster.size() < 2) return false;
+            int index = Math.floorMod(roster.index() + (button == NEXT ? 1 : -1), roster.size());
+            if (!PlayerCloneManager.select(serverPlayer, index)) return false;
+            open(serverPlayer);
+            return true;
+        }
         if (button >= PlayerCloneAutomationManager.STOP) {
             resetQuickCraft();
             return PlayerCloneAutomationManager.command(serverPlayer, button);
+        }
+        if (button == APPLY_FORM || button == CLEAR_FORM) {
+            if (!PlayerCloneManager.changeAppearance(serverPlayer, button == CLEAR_FORM)) return false;
+            serverPlayer.closeContainer();
+            open(serverPlayer);
+            return true;
         }
         int result = switch (button) {
             case DEPLOY_BUTTON -> PlayerCloneManager.place(serverPlayer);
@@ -641,7 +702,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
     }
 
     public record View(State state, @Nullable ResourceLocation dimension, @Nullable BlockPos position,
-                       int parkedSelected, boolean curiosInstalled, List<Key> parkedKeys, List<Key> liveKeys) {
+                       int parkedSelected, boolean curiosInstalled, List<Key> parkedKeys, List<Key> liveKeys,
+                       @Nullable EntitySample appearance) {
         public boolean isLive(boolean clone) {
             return clone == (state == State.CONTROLLING);
         }
@@ -671,7 +733,7 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             };
             return new View(state, position == null ? null : position.dimension().location(),
                     position == null ? null : position.blockPos(), parked == null ? 0 : parked.selectedSlot(),
-                    access != null, List.copyOf(saved), equipped);
+                    access != null, List.copyOf(saved), equipped, data.appearance());
         }
 
         private static View read(RegistryFriendlyByteBuf buffer) {
@@ -682,7 +744,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             int selected = buffer.readVarInt();
             boolean curios = buffer.readBoolean();
             return new View(state, dimension, pos, selected, curios,
-                    buffer.readList(Key::read), buffer.readList(Key::read));
+                    buffer.readList(Key::read), buffer.readList(Key::read),
+                    buffer.readBoolean() ? EntitySample.STREAM_CODEC.decode(buffer) : null);
         }
 
         private void write(RegistryFriendlyByteBuf buffer) {
@@ -696,6 +759,8 @@ public final class PlayerCloneContainer extends AbstractContainerMenu {
             buffer.writeBoolean(curiosInstalled);
             buffer.writeCollection(parkedKeys, (target, key) -> key.write(target));
             buffer.writeCollection(liveKeys, (target, key) -> key.write(target));
+            buffer.writeBoolean(appearance != null);
+            if (appearance != null) EntitySample.STREAM_CODEC.encode(buffer, appearance);
         }
     }
 }

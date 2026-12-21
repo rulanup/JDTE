@@ -1,27 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "GEG",
+    "WCW",
+    "GEG"
+  ],
   "key": {
-    "C": {
-      "item": "jdte:capacity_upgrade"
-    },
-    "E": {
-      "item": "justdirethings:eclipsealloy_ingot"
-    },
     "G": {
       "item": "justdirethings:celestigem_block"
     },
-    "N": {
-      "item": "minecraft:nether_star"
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "W": {
+      "item": "jdte:elder_guardian_essence"
+    },
+    "C": {
+      "item": "jdte:capacity_upgrade"
     }
   },
-  "pattern": [
-    "GEG",
-    "NCN",
-    "GEG"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:ultimate_capacity_upgrade"
+    "id": "jdte:ultimate_capacity_upgrade",
+    "count": 1
   }
 }

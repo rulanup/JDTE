@@ -1,0 +1,13 @@
+{
+  "type": "jdte:gel_ruins",
+  "variant": "end",
+  "biomes": "#jdte:has_structure/gel_ruins_end",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "none"
+}

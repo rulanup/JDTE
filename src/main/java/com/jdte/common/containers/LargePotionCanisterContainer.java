@@ -1,7 +1,6 @@
 package com.jdte.common.containers;
 
 import com.direwolf20.justdirethings.common.containers.basecontainers.BaseContainer;
-import com.direwolf20.justdirethings.common.items.PotionCanister;
 import com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents;
 import com.jdte.common.containers.handlers.LargePotionCanisterHandler;
 import com.jdte.common.items.LargePotionCanisterItem;

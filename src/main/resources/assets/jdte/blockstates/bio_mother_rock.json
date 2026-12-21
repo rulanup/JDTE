@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "form=0": {
+      "model": "jdte:block/bio_mother_rock"
+    },
+    "form=1": {
+      "model": "jdte:block/bio_mother_rock_1"
+    },
+    "form=2": {
+      "model": "jdte:block/bio_mother_rock_2"
+    },
+    "form=3": {
+      "model": "jdte:block/bio_mother_rock_3"
+    },
+    "form=4": {
+      "model": "jdte:block/bio_mother_rock_4"
+    },
+    "form=5": {
+      "model": "jdte:block/bio_mother_rock_5"
+    }
+  }
+}

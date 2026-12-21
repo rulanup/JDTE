@@ -1,5 +1,6 @@
 package com.jdte.common.recipes;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.jdte.setup.JDTERecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -122,7 +123,7 @@ public record LifeSynthesisRecipe(List<InputSlot> inputs, List<FluidStack> fluid
     public static final class Serializer implements RecipeSerializer<LifeSynthesisRecipe> {
         private static final StreamCodec<RegistryFriendlyByteBuf, FluidStack> FLUID_STACK_CODEC = StreamCodec.of(
                 (buf, stack) -> {
-                    ByteBufCodecs.holderRegistry(Registries.FLUID).encode(buf, stack.getFluid().builtInRegistryHolder());
+                    ByteBufCodecs.holderRegistry(Registries.FLUID).encode(buf, BuiltInRegistries.FLUID.wrapAsHolder(stack.getFluid()));
                     ByteBufCodecs.INT.encode(buf, stack.getAmount());
                 },
                 buf -> new FluidStack(ByteBufCodecs.holderRegistry(Registries.FLUID).decode(buf).value(),

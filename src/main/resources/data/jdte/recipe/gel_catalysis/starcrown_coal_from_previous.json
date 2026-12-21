@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:scarlet_ember_block",
+  "output": "jdte:raw_starcrown_coal_cluster",
+  "tier": 3,
+  "ticks": 620
+}

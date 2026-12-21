@@ -40,7 +40,6 @@ public class ExtendedUpgradeItem extends Item {
         UPGRADE_MAP.put(Registration.GeneratorT1.get(), JDTEBlocks.EXTENDED_GENERATOR.get());
         UPGRADE_MAP.put(Registration.GeneratorFluidT1.get(), JDTEBlocks.EXTENDED_FLUID_GENERATOR.get());
         UPGRADE_MAP.put(Registration.ExperienceHolder.get(), JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get());
-        UPGRADE_MAP.put(Registration.EnergyTransmitter.get(), JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get());
         UPGRADE_MAP.put(JDTEBlocks.ADVANCED_TIME_ACCELERATOR.get(), JDTEBlocks.EXTENDED_TIME_ACCELERATOR.get());
         UPGRADE_MAP.put(JDTEBlocks.TIME_FREEZER.get(), JDTEBlocks.EXTENDED_TIME_FREEZER.get());
         UPGRADE_MAP.put(JDTEBlocks.ADVANCED_FLUID_STABILIZER.get(), JDTEBlocks.EXTENDED_FLUID_STABILIZER.get());
@@ -102,7 +101,7 @@ public class ExtendedUpgradeItem extends Item {
         BlockEntity oldBE = level.getBlockEntity(pos);
         if (oldBE == null
                 || oldBE.isRemoved()
-                || oldBE.getBlockState().getBlock() != block
+                || oldBE.getBlockState() != state
                 || !oldBE.getType().isValid(state)) {
             return InteractionResult.FAIL;
         }
@@ -168,7 +167,6 @@ public class ExtendedUpgradeItem extends Item {
 
             BlockEntity restoredBE = level.getBlockEntity(pos);
             if (restoredBE == null || !restoredBE.getType().isValid(state)) {
-                oldBE.setBlockState(state);
                 oldBE.clearRemoved();
                 level.setBlockEntity(oldBE);
                 restoredBE = oldBE;

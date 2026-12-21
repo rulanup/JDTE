@@ -3,10 +3,6 @@ dependencies {
     // Core dependencies
     // ========================================
 
-    // GuideME - game guide framework
-    compileOnly "org.appliedenergistics:guideme:${guideme_version}:api"
-    localRuntime "org.appliedenergistics:guideme:${guideme_version}"
-
     // Just Dire Things - via CurseMaven
     compileOnly "curse.maven:just-dire-things-1002348:7463040"
     testCompileOnly "curse.maven:just-dire-things-1002348:7463040"
@@ -23,6 +19,7 @@ dependencies {
 
     // HUD / overlay mods
     compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "curse.maven:just-enough-characters-250702:${jech_file}"
     testCompileOnly "maven.modrinth:jade:${jade_version}"
     testRuntimeOnly "maven.modrinth:jade:${jade_version}"
 
@@ -71,12 +68,13 @@ dependencies {
     localRuntime "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
     localRuntime "curse.maven:ftb-ultimine-forge-386134:8231400"
     localRuntime "curse.maven:appleskin-248787:7854442"
-    localRuntime "curse.maven:patchouli-306770:7730942"
     localRuntime "curse.maven:titanium-287342:7951516"
     localRuntime "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
 
     // Recipe viewers
-    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    // The distribution jar contains JEI's common, GUI and library classes.
+    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_runtime_version}") { transitive = false }
+    localRuntime "net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1"
     // localRuntime "dev.emi:emi-neoforge:${emi_version}"
 
     // HUD / overlay
@@ -112,6 +110,8 @@ dependencies {
     localRuntime "curse.maven:sophisticated-core-618298:${sophisticated_core_file}"
     localRuntime "curse.maven:cloth-config-348521:${cloth_config_file}"
     localRuntime "curse.maven:logistics-network-1448257:${logistics_network_file}"
+    // Botany Pots exposes Bookshelf side annotations on its public API.
+    compileOnly "curse.maven:bookshelf-228525:7606240"
     localRuntime "curse.maven:bookshelf-228525:7606240"
     localRuntime "curse.maven:placebo-283644:6926281"
     localRuntime "curse.maven:prickle-1023259:6961457"
@@ -125,6 +125,8 @@ dependencies {
     localRuntime "curse.maven:projecte-226410:6611984"
 
     // AE2 ecosystem (from WCWT)
+    // AE2, Applied Flux and ExtendedAE require GuideME in development runs.
+    localRuntime "org.appliedenergistics:guideme:${guideme_version}"
     localRuntime "org.appliedenergistics:appliedenergistics2:${ae2_version}"
     localRuntime "de.mari_023:ae2wtlib:${ae2wtlib_version}"
     localRuntime "curse.maven:advancedae-1084104:${advancedae_file}"
@@ -141,7 +143,7 @@ dependencies {
     localRuntime "curse.maven:ae2-lightning-tech-1527395:8422767"
     localRuntime "curse.maven:data-energistics-1565514:8429524"
     localRuntime "curse.maven:neo-eco-ae-extension-1460639:8463264"
-    localRuntime "com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:2.2.8:all"
+    localRuntime "com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:2.2.48:all"
 
     // ========================================
     // Client-only runtime mods

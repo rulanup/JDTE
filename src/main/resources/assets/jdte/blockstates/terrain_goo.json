@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "habitat=blank": {
+      "model": "jdte:block/terrain_goo_blank"
+    },
+    "habitat=frost": {
+      "model": "jdte:block/terrain_goo_frost"
+    },
+    "habitat=reef": {
+      "model": "jdte:block/terrain_goo_reef"
+    },
+    "habitat=mycelium": {
+      "model": "jdte:block/terrain_goo_mycelium"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:extended_time_accelerator",
+  "item_output": "jdte:creative_upgrade",
+  "one_in": 100,
+  "tier": 4,
+  "ticks": 720
+}

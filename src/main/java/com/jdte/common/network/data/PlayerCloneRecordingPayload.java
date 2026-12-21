@@ -3,6 +3,8 @@ package com.jdte.common.network.data;
 import com.jdte.JDTE;
 import com.jdte.client.PlayerCloneClientEvents;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
+import com.jdte.common.player.PlayerCloneRecording;
+import net.minecraft.network.FriendlyByteBuf;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,6 +27,26 @@ public final class PlayerCloneRecordingPayload {
 
         public static void handle(State state, IPayloadContext context) {
             context.enqueueWork(() -> PlayerCloneClientEvents.recordingChanged(state.session()));
+        }
+    }
+
+    public record Playback(int menuId, int button, int delay, long[] frames) implements CustomPacketPayload {
+        public static final Type<Playback> TYPE = new Type<>(JDTE.id("clone_playback"));
+        public static final StreamCodec<FriendlyByteBuf, Playback> CODEC = StreamCodec.of((buffer, value) -> {
+            buffer.writeVarInt(value.menuId());
+            buffer.writeVarInt(value.button());
+            buffer.writeVarInt(value.delay());
+            buffer.writeLongArray(value.frames());
+        }, buffer -> new Playback(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                buffer.readLongArray(null, PlayerCloneRecording.MAX_TICKS * PlayerCloneRecording.CLIPS)));
+
+        @Override
+        public Type<Playback> type() {
+            return TYPE;
+        }
+
+        public static void handle(Playback playback, IPayloadContext context) {
+            context.enqueueWork(() -> PlayerCloneClientEvents.play(playback));
         }
     }
 

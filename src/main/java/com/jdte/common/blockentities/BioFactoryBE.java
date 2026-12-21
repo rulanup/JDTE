@@ -11,10 +11,10 @@ import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
 import com.jdte.common.recipes.BioFactoryRecipe;
 import com.jdte.common.upgrades.BioFactoryUpgradeItemStackHandler;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
-import com.jdte.mixin.FluidTankAccessor;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEFluids;
@@ -46,7 +46,6 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import com.jdte.common.manager.MachineOutputManager;
 import java.util.List;
 
@@ -118,7 +117,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
             clientSyncPending = true;
         }
     };
-    private final IItemHandler automationItemHandler = new IItemHandler() {
+    private final IItemHandler automationItemHandler = new GooBulkOutputHandler(itemHandler, 1 + INPUT_SLOTS, OUTPUT_START_SLOT) {
         @Override public int getSlots() { return 1 + INPUT_SLOTS + getActiveOutputSlots(); }
         @Override public ItemStack getStackInSlot(int slot) {
             int storageSlot = toStorageSlot(slot);
@@ -241,11 +240,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     private int syncedMaxMultiplier = 32;
     private BioFactoryRecipe cachedRecipe;
     private Bee cachedBee;
-    private ItemStack cachedSpecimen = ItemStack.EMPTY;
-    private final ItemStack[] cachedInputs = new ItemStack[INPUT_SLOTS];
     private int[] cachedRecipeInputSlots;
-    private Fluid cachedProcessFluid;
-    private int cachedProcessFluidAmount;
     private ItemStack cachedBeeFood = ItemStack.EMPTY;
     private boolean cachedBeeUsesItemFood;
     private boolean cacheResolved;
@@ -261,7 +256,6 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         MACHINE_SLOTS = TOTAL_SLOTS;
         tickSpeed = 1;
         multiplier = JDTEConfig.COMMON.bioFactoryDefaultSpeedMultiplier.get();
-        Arrays.fill(cachedInputs, ItemStack.EMPTY);
     }
 
     @Override public void tickServer() {
@@ -335,15 +329,10 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
 
     private boolean resolveRecipe() {
         ItemStack specimen = itemHandler.getStackInSlot(SPECIMEN_SLOT);
-        Fluid fluid = processFluidTank.getFluid().getFluid();
         if (cacheResolved) {
             return cachedRecipe != null || cachedBee != null;
         }
         clearRecipeCache();
-        cachedSpecimen = specimen.copy();
-        for (int i = 0; i < INPUT_SLOTS; i++) cachedInputs[i] = itemHandler.getStackInSlot(inputStorageSlot(i)).copy();
-        cachedProcessFluid = fluid;
-        cachedProcessFluidAmount = processFluidTank.getFluidAmount();
         cacheResolved = true;
         if (level == null || specimen.isEmpty()) return false;
         List<ItemStack> inputs = getInputStacks();
@@ -639,7 +628,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     }
 
     private JDTEFluidTank createTank(java.util.function.Predicate<FluidStack> validator, boolean clearsCache) {
-        return new JDTEFluidTank(getMaxFluidCapacity(), validator) {
+        return new UpgradeableFluidTank(this::getMaxFluidCapacity, validator) {
             private Fluid lastSyncedFluid = Fluids.EMPTY;
             private int lastSyncedAmount;
             @Override protected void onContentsChanged() {
@@ -664,11 +653,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         cacheResolved = false;
         cachedRecipe = null;
         cachedBee = null;
-        cachedSpecimen = ItemStack.EMPTY;
-        Arrays.fill(cachedInputs, ItemStack.EMPTY);
         cachedRecipeInputSlots = null;
-        cachedProcessFluid = null;
-        cachedProcessFluidAmount = 0;
         cachedBeeFood = ItemStack.EMPTY;
         cachedBeeUsesItemFood = false;
         environmentCacheWindow = Long.MIN_VALUE;
@@ -678,15 +663,6 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
         List<ItemStack> inputs = new ArrayList<>(INPUT_SLOTS);
         for (int slot = 0; slot < INPUT_SLOTS; slot++) inputs.add(itemHandler.getStackInSlot(inputStorageSlot(slot)));
         return inputs;
-    }
-
-    private boolean inputsMatchCache() {
-        for (int i = 0; i < INPUT_SLOTS; i++) {
-            ItemStack input = itemHandler.getStackInSlot(inputStorageSlot(i));
-            if (!ItemStack.isSameItemSameComponents(input, cachedInputs[i])
-                    || input.getCount() != cachedInputs[i].getCount()) return false;
-        }
-        return true;
     }
 
     private boolean canCachedBeeOperate() {
@@ -757,16 +733,7 @@ public class BioFactoryBE extends BaseMachineBE implements PoweredMachineBE, Red
     private void syncCapacities() {
         outputSlotLimitTick = Long.MIN_VALUE;
         activeOutputSlotsTick = Long.MIN_VALUE;
-        int fluidCapacity = getMaxFluidCapacity();
-        syncTank(lifeFluidTank, fluidCapacity);
-        syncTank(timeFluidTank, fluidCapacity);
-        syncTank(processFluidTank, fluidCapacity);
-        syncTank(productFluidTank, fluidCapacity);
         UpgradeHelper.syncCapacities(this);
-    }
-
-    private static void syncTank(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof FluidTankAccessor accessor) accessor.jdte$setCapacity(capacity);
     }
 
     @Override public boolean canRun() { return !itemHandler.getStackInSlot(SPECIMEN_SLOT).isEmpty(); }

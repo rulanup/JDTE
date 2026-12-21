@@ -1,24 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "FIF",
+    "RCR",
+    "FIF"
+  ],
   "key": {
+    "F": {
+      "item": "justdirethings:ferricore_ingot"
+    },
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
     "C": {
-      "item": "justdirethings:celestigem"
-    },
-    "E": {
-      "item": "justdirethings:eclipsealloy_ingot"
-    },
-    "S": {
       "item": "minecraft:chest"
     }
   },
-  "pattern": [
-    "ECE",
-    "CSC",
-    "ECE"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:upgrade_storage"
+    "id": "jdte:upgrade_storage",
+    "count": 1
   }
 }

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jdte:terrain_goo",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "jdte:terrain_goo",
+              "properties": [
+                "habitat"
+              ]
+            },
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "jdte:biome_sample",
+                "jdte:surface_palette"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

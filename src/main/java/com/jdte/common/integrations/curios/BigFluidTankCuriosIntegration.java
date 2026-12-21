@@ -1,9 +1,10 @@
 package com.jdte.common.integrations.curios;
 
-import com.jdte.common.containers.LargePortableContainerMenus;
 import com.jdte.JDTE;
+import com.jdte.common.containers.LargePortableContainerMenus;
 import com.jdte.setup.JDTEItems;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -58,17 +59,14 @@ public class BigFluidTankCuriosIntegration {
         if (!ModList.get().isLoaded("curios")) {
             return;
         }
-        top.theillusivec4.curios.api.type.util.ISlotHelper slotHelper = top.theillusivec4.curios.api.CuriosApi.getSlotHelper();
-        if (slotHelper == null) {
-            return;
-        }
-        for (String slotId : SLOT_IDS) {
-            if (slotHelper.getSlotType(slotId).isEmpty()) {
-                continue;
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).ifPresent(inventory -> {
+            for (String slotId : SLOT_IDS) {
+                if (top.theillusivec4.curios.api.CuriosApi.getSlot(slotId, player.level()).isPresent()
+                        && inventory.getStacksHandler(slotId).map(handler -> handler.getSlots()).orElse(0) == 0) {
+                    inventory.addPermanentSlotModifier(slotId, JDTE.id("legacy_slot/" + slotId), 1,
+                            AttributeModifier.Operation.ADD_VALUE);
+                }
             }
-            if (slotHelper.getSlotsForType(player, slotId) <= 0) {
-                slotHelper.setSlotsForType(slotId, player, 1);
-            }
-        }
+        });
     }
 }

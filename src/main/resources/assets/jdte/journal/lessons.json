@@ -1,0 +1,26 @@
+{
+  "glow-goo": [
+    ["wall", "砌一面紧密相连的石砖墙。", "Build a wall of touching stone bricks."],
+    ["brush", "拿起荧光凝胶刷，左键空气。", "Hold the Glow Goo Brush and left-click air."],
+    ["dim", "点减号，把亮度降到 14。", "Click minus to lower the light to 14."],
+    ["dim", "再点一次，降到 13。", "Click again to reach 13."],
+    ["save", "点完成，把亮度保存到刷子。", "Click Done to save the setting."],
+    ["paint", "刷过墙面，检查涂层亮度。", "Coat the wall. Check the light level."]
+  ],
+  "creative-energy-cell": [
+    ["cell", "放下创造能量单元。", "Place the Creative Energy Cell."],
+    ["load", "紧贴一面放下用电设备。", "Place a powered machine against one face."],
+    ["open", "右键能量单元，打开控制面板。", "Right-click the cell to open its controls."],
+    ["instant", "点上方按钮，切换每秒传输。", "Toggle per-second transfer with the upper button."],
+    ["limit", "点下方按钮，切换传输上限。", "Toggle the transfer cap with the lower button."],
+    ["close", "关闭面板，检查两项设置。", "Close the panel and check both settings."]
+  ],
+  "rockmarrow-goo": [
+    ["goo", "放下岩髓凝胶。", "Place Rockmarrow Goo."],
+    ["feed", "拿糖右键喂醒凝胶。", "Use sugar to wake it."],
+    ["ore", "让铁矿石紧贴凝胶，顶面留空。", "Place iron ore against it. Keep the top free."],
+    ["rock", "等待转化。这里加快了生长过程。", "Wait for the rock. Growth is sped up here."],
+    ["grow", "等晶簇成熟，保留下面的母岩。", "Let the cluster mature. Keep the rock below."],
+    ["harvest", "只挖晶簇，原来的位置还能再长。", "Mine the cluster only. It will grow back."]
+  ]
+}

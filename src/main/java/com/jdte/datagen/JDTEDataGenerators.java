@@ -1,5 +1,4 @@
 package com.jdte.datagen;
-import com.jdte.JDTE;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.data.event.GatherDataEvent;

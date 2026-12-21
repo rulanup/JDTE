@@ -96,13 +96,10 @@ public abstract class FluidSenderBE extends BaseMachineBE implements FilterableB
             return;
         }
         if (isActiveRedstone() && canRun()) {
-            if (OverclockDirectTransferHelper.isEnabled(this)) {
-                int moved = canRunDirectTransfer() ? OverclockDirectTransferHelper.transfer(this) : 0;
-                if (moved > 0) onDirectTransferSuccess();
-                updateTransferBackoff(moved > 0);
-                return;
-            }
-            updateTransferBackoff(sendFluid() > 0);
+            boolean moved = canRunTransfer() && (OverclockDirectTransferHelper.isEnabled(this)
+                    ? OverclockDirectTransferHelper.transfer(this) > 0 : sendFluid() > 0);
+            if (moved) onTransferSuccess();
+            updateTransferBackoff(moved);
         }
     }
 
@@ -195,7 +192,7 @@ public abstract class FluidSenderBE extends BaseMachineBE implements FilterableB
         int maxY = Mth.ceil(area.maxY) - 1;
         int maxZ = Mth.ceil(area.maxZ) - 1;
         for (BlockPos targetPos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (targetPos.equals(getBlockPos()) || !serverLevel.hasChunkAt(targetPos)) continue;
+            if (targetPos.equals(getBlockPos()) || !serverLevel.isLoaded(targetPos)) continue;
             if (hasFluidTarget(serverLevel, targetPos)) targets.add(targetPos.immutable());
         }
 
@@ -273,16 +270,16 @@ public abstract class FluidSenderBE extends BaseMachineBE implements FilterableB
         transferFailureBackoff = 0;
     }
 
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return true;
     }
 
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
     }
 
     @Override
     public int getMaxMB() {
-        return UpgradeHelper.adjustFluidCapacity(this, BASE_FLUID_CAPACITY);
+        return UpgradeHelper.adjustFluidCapacity(this, JDTEConfig.COMMON.fluidSenderFluidCapacity.get());
     }
 
     @Override

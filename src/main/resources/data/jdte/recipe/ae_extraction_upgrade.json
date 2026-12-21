@@ -1,12 +1,36 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    { "item": "ae2:wireless_receiver" },
-    { "item": "ae2:export_bus" },
-    { "item": "jdte:capacity_upgrade" }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "EUB",
+    " R "
   ],
-  "result": { "id": "jdte:ae_extraction_upgrade", "count": 1 },
+  "key": {
+    "W": {
+      "item": "ae2:wireless_receiver"
+    },
+    "E": {
+      "item": "ae2:export_bus"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "B": {
+      "item": "jdte:capacity_upgrade"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "jdte:ae_extraction_upgrade",
+    "count": 1
+  },
   "neoforge:conditions": [
-    { "type": "neoforge:mod_loaded", "modid": "ae2" }
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
   ]
 }

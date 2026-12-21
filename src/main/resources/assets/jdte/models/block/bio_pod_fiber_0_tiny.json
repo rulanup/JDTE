@@ -1,0 +1,236 @@
+{
+  "textures": {
+    "pod": "jdte:block/bio_pod_fiber",
+    "particle": "#pod"
+  },
+  "elements": [
+    {
+      "from": [
+        6.7,
+        0.0,
+        6.7
+      ],
+      "to": [
+        9.3,
+        1.14,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6.05,
+        1.14,
+        6.7
+      ],
+      "to": [
+        9.95,
+        2.28,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        6.7,
+        2.28,
+        7.35
+      ],
+      "to": [
+        9.3,
+        3.42,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4.75,
+        0.57,
+        7.35
+      ],
+      "to": [
+        6.05,
+        1.71,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        9.95,
+        0.57,
+        6.7
+      ],
+      "to": [
+        11.25,
+        1.14,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        7.35,
+        0.57,
+        4.75
+      ],
+      "to": [
+        9.3,
+        1.14,
+        6.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

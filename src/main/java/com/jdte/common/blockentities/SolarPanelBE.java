@@ -35,6 +35,10 @@ public class SolarPanelBE extends BlockEntity {
     private int outputCursor;
     private int lastGeneration;
     private boolean lastCanGenerate;
+    private boolean lastIsDay;
+    private boolean lastSeesSky;
+    private int lastNeighbors;
+    private int lastHeightPercent = 100;
 
     public SolarPanelBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -86,6 +90,26 @@ public class SolarPanelBE extends BlockEntity {
         return lastCanGenerate;
     }
 
+    public int storedEnergy() {
+        return energyStorage.getEnergyStored();
+    }
+
+    public boolean lastIsDay() {
+        return lastIsDay;
+    }
+
+    public boolean lastSeesSky() {
+        return lastSeesSky;
+    }
+
+    public int lastNeighbors() {
+        return lastNeighbors;
+    }
+
+    public int lastHeightPercent() {
+        return lastHeightPercent;
+    }
+
     public static void tickServer(Level level, BlockPos pos, BlockState state, SolarPanelBE panel) {
         if (level instanceof ServerLevel serverLevel) {
             panel.serverTick(serverLevel, pos, state);
@@ -101,13 +125,22 @@ public class SolarPanelBE extends BlockEntity {
         if (!tier.creative()) {
             energyStorage.setCapacity(capacity());
         }
-        boolean canGenerate = tier.creative() || (level.isDay()
-                && level.canSeeSkyFromBelowWater(pos.above())
+        boolean isDay = tier.creative() || level.isDay();
+        boolean seesSky = tier.creative() || (level.canSeeSkyFromBelowWater(pos.above())
                 && level.getBlockState(pos.above()).isAir());
+        int neighbors = tier.creative() ? 0 : sameTierNeighbors(level, pos);
+        int heightPct = tier.creative() ? 100
+                : Math.round(SolarGenerationPolicy.heightMultiplier(
+                level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, pos.getY()) * 100.0F);
+        boolean canGenerate = tier.creative() || (isDay && seesSky);
         int generation = canGenerate && !tier.creative()
-                ? SolarGenerationPolicy.generatedPerTick(baseGeneration(), sameTierNeighbors(level, pos),
+                ? SolarGenerationPolicy.generatedPerTick(baseGeneration(), neighbors,
                 level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, pos.getY())
                 : tier.creative() ? Integer.MAX_VALUE : 0;
+        lastIsDay = isDay;
+        lastSeesSky = seesSky;
+        lastNeighbors = neighbors;
+        lastHeightPercent = heightPct;
         lastCanGenerate = canGenerate;
         lastGeneration = generation;
 

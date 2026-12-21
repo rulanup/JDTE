@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "S": { "item": "minecraft:slime_ball" },
-    "R": { "item": "minecraft:redstone" },
-    "I": { "item": "minecraft:iron_ingot" }
-  },
   "pattern": [
     "SRS",
-    "I I",
+    "FIF",
     "SRS"
   ],
+  "key": {
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "F": {
+      "item": "justdirethings:ferricore_ingot"
+    },
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:basic_glue_activator"
+    "id": "jdte:basic_glue_activator",
+    "count": 1
   }
 }

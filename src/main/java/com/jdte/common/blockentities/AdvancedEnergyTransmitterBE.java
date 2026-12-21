@@ -852,10 +852,6 @@ public class AdvancedEnergyTransmitterBE extends BaseMachineBE
         }
     }
 
-    private long effectiveBudget(long configuredBudget) {
-        return effectiveBudget(configuredBudget, 1L);
-    }
-
     private long effectiveBudget(long configuredBudget, long operationMultiplier) {
         int upgradeMultiplier = UpgradeHelper.hasOverclock(this)
                 ? JDTEConfig.COMMON.advancedEnergyTransmitterOverclockTransferMultiplier.get()

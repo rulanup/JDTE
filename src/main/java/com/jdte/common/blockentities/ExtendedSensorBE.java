@@ -2,7 +2,6 @@ package com.jdte.common.blockentities;
 
 import com.direwolf20.justdirethings.common.blockentities.SensorT1BE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE;
-import com.direwolf20.justdirethings.common.blockentities.basebe.FilterableBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.PoweredMachineBE;
 import com.direwolf20.justdirethings.common.blockentities.basebe.PoweredMachineContainerData;
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
@@ -20,7 +19,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class ExtendedSensorBE extends SensorT1BE implements FilterableBE, PoweredMachineBE, AreaAffectingBE, ExtendedUpgradeMachine {
+public class ExtendedSensorBE extends SensorT1BE implements PoweredMachineBE, AreaAffectingBE, ExtendedUpgradeMachine {
     public AreaAffectingData areaAffectingData = new AreaAffectingData(getBlockState().getValue(BlockStateProperties.FACING));
     public final PoweredMachineContainerData poweredMachineData;
 

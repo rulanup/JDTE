@@ -1,10 +1,7 @@
 package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
-import com.direwolf20.justdirethings.common.blockentities.basebe.AreaAffectingBE;
-import com.direwolf20.justdirethings.util.MiscTools;
 import com.jdte.client.screens.util.MachineGuiStyle;
-import com.jdte.common.blockentities.BioExtractorBE;
 import com.jdte.common.containers.BioExtractorContainer;
 import com.jdte.common.upgrades.UpgradeSlot;
 import net.minecraft.ChatFormatting;
@@ -14,9 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -34,12 +29,12 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     /** Stage band (pasture, chevrons, store), relative to guiTop; sits between the option buttons and the filter row. */
     public static final int STAGE_Y = -5;
     public static final int STAGE_H = 54;
-    private static final int PASTURE_X0 = 7;
-    private static final int SCAN_INTERVAL_TICKS = 10;
+    public static final int PASTURE_X0 = 7;
+    private Map<Integer, Integer> snapshot;
 
     private final List<LivingEntity> targets = new ArrayList<>();
     private final Map<EntityType<?>, Integer> targetCounts = new LinkedHashMap<>();
-    private int scanTicker;
+
 
     protected BioExtractorScreen(T container, Inventory inv, Component name) {
         super(container, inv, name);
@@ -116,29 +111,42 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (++scanTicker >= SCAN_INTERVAL_TICKS) {
-            scanTicker = 0;
-            scanTargets();
-        }
+        scanTargets();
     }
 
-    /** Harvestable animals currently inside the machine's work area, as the client sees them. */
     private void scanTargets() {
+        if (minecraft == null || minecraft.level == null || snapshot == getMenu().preview) return;
+        snapshot = getMenu().preview;
         targets.clear();
         targetCounts.clear();
-        if (minecraft == null || minecraft.level == null
-                || !(baseMachineBE instanceof BioExtractorBE extractor)
-                || !(baseMachineBE instanceof AreaAffectingBE area)) {
-            return;
+        snapshot.forEach((id, count) -> {
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.byId(id);
+            if (type == null) return;
+            targetCounts.put(type, count);
+            if (type.create(minecraft.level) instanceof LivingEntity living) targets.add(living);
+        });
+    }
+
+    private static boolean viewerAvailable() {
+        var mods = net.neoforged.fml.ModList.get();
+        return mods.isLoaded("emi") || mods.isLoaded("jei");
+    }
+
+    public int previewWidth() {
+        return storeLeft() - 1 - PASTURE_X0;
+    }
+
+    private boolean overPreview(double x, double y) {
+        return x >= getGuiLeft() + PASTURE_X0 && x < getGuiLeft() + PASTURE_X0 + previewWidth()
+                && y >= getGuiTop() + STAGE_Y && y < getGuiTop() + STAGE_Y + STAGE_H;
+    }
+
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (button == 0 && overPreview(x, y)) {
+            var mods = net.neoforged.fml.ModList.get();
+            if (mods.isLoaded("emi") && com.jdte.client.emi.EmiViewer.showExtractor()) return true;
         }
-        AABB box = area.getAABB(baseMachineBE.getBlockPos());
-        for (LivingEntity entity : minecraft.level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && !(e instanceof Player) && !e.isSpectator())) {
-            if (extractor.findRecipe(entity) == null) continue;
-            if (targetCounts.merge(entity.getType(), 1, Integer::sum) == 1) {
-                targets.add(entity);
-            }
-        }
+        return super.mouseClicked(x, y, button);
     }
 
     private int totalTargets() {
@@ -196,9 +204,7 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
-        int px0 = getGuiLeft() + PASTURE_X0;
-        int px1 = getGuiLeft() + storeLeft() - 1 - chevronGap();
-        if (!MiscTools.inBounds(px0, getGuiTop() + STAGE_Y, px1 - px0, STAGE_H, mouseX, mouseY)) return;
+        if (!overPreview(mouseX, mouseY)) return;
         List<Component> lines = new ArrayList<>();
         if (targetCounts.isEmpty()) {
             lines.add(Component.translatable("jdte.screen.bio_extractor.no_targets").withStyle(ChatFormatting.GRAY));
@@ -208,6 +214,7 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
             targetCounts.forEach((type, count) -> lines.add(Component.literal("  ")
                     .append(type.getDescription()).append(" x" + count).withStyle(ChatFormatting.GRAY)));
         }
+        if (viewerAvailable()) lines.add(Component.translatable("jdte.screen.bio_extractor.recipes").withStyle(ChatFormatting.YELLOW));
         graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "jdte:tide_etched_alloy_block",
+    "jdte:starprism_block",
+    "jdte:ashbloom_gold_block",
+    "jdte:scarlet_ember_block",
+    "jdte:raw_scarlet_ember_cluster",
+    "jdte:raw_ashbloom_gold_cluster",
+    "jdte:starcrown_coal_block",
+    "jdte:raw_starcrown_coal_cluster",
+    "jdte:raw_starprism_cluster",
+    "jdte:dusk_eclipse_ember_block",
+    "jdte:raw_dusk_eclipse_ember_cluster",
+    "jdte:raw_tide_etched_alloy_cluster"
+  ]
+}

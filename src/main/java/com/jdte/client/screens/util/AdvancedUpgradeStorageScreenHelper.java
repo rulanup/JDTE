@@ -22,7 +22,7 @@ import com.jdte.common.network.data.AdvancedUpgradeStorageActionPayload;
 import com.jdte.common.upgrades.LootFabricatorUpgradeItemStackHandler;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeItemStackHandler;
-import com.jdte.common.upgrades.UpgradeType;
+import com.jdte.common.upgrades.BioFactoryUpgradeItemStackHandler;
 import com.jdte.common.utils.UpgradeSlotStorage;
 import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEItems;
@@ -328,7 +328,7 @@ public final class AdvancedUpgradeStorageScreenHelper {
                                 tooltip.add(Component.translatable("jdte.screen.advanced_upgrade_storage.compatible_simple")
                                         .withStyle(ChatFormatting.GREEN));
                             }
-                        } else if (isOppositeSpeedConflict(baseMachineBE, stack)) {
+                        } else if (hasConflict(baseMachineBE, stack)) {
                             tooltip.add(Component.translatable("jdte.screen.advanced_upgrade_storage.conflict")
                                     .withStyle(ChatFormatting.RED));
                         } else if (isAtMaxLimit(baseMachineBE, stack)) {
@@ -514,26 +514,15 @@ public final class AdvancedUpgradeStorageScreenHelper {
         return false;
     }
 
-    public static boolean isOppositeSpeedConflict(BaseMachineBE machine, ItemStack stack) {
-        if (machine == null || stack.isEmpty()) {
-            return false;
-        }
+    private static boolean hasConflict(BaseMachineBE machine, ItemStack stack) {
+        if (machine == null || stack.isEmpty()) return false;
         if (stack.getItem() instanceof UpgradeCardItem card) {
-            UpgradeType type = card.getType();
-            if (type == UpgradeType.OVERCLOCK) {
-                return UpgradeHelper.countUpgrades(machine, UpgradeType.UNDERCLOCK) > 0
-                        || UpgradeHelper.countUpgrades(machine, UpgradeType.ULTIMATE_OVERCLOCK) > 0;
-            }
-            if (type == UpgradeType.ULTIMATE_OVERCLOCK) {
-                return UpgradeHelper.countUpgrades(machine, UpgradeType.UNDERCLOCK) > 0
-                        || UpgradeHelper.countUpgrades(machine, UpgradeType.OVERCLOCK) > 0;
-            }
-            if (type == UpgradeType.UNDERCLOCK) {
-                return UpgradeHelper.countUpgrades(machine, UpgradeType.OVERCLOCK) > 0
-                        || UpgradeHelper.countUpgrades(machine, UpgradeType.ULTIMATE_OVERCLOCK) > 0;
-            }
+            return UpgradeHelper.isUpgradeCompatible(machine, card.getType())
+                    && UpgradeHelper.getUpgradeHandler(machine).hasConflict(card.getType(), -1);
         }
-        return false;
+        return machine instanceof FluidMixerBE && UpgradeHelper.hasMixingUpgrade(machine)
+                && (UpgradeHelper.isMixingUpgrade(stack) || UpgradeHelper.isUltimateMixingParallelUpgrade(stack))
+                && getUpgradeCount(machine, stack) == 0;
     }
 
     public static boolean isAtMaxLimit(BaseMachineBE machine, ItemStack stack) {
@@ -579,8 +568,8 @@ public final class AdvancedUpgradeStorageScreenHelper {
             if (machine instanceof LootFabricatorBE fabricator) {
                 return fabricator.getLootingLevel();
             }
-            if (machine instanceof BioFactoryBE) {
-                return UpgradeHelper.countUpgrades(machine, UpgradeType.FORTUNE);
+            if (machine instanceof BioFactoryBE factory) {
+                return factory.getUpgradeHandler().getLootingCount();
             }
         }
         if (stack.getItem() instanceof SharpnessUpgradeItem && machine instanceof BioCrusherBE crusher) {
@@ -598,7 +587,7 @@ public final class AdvancedUpgradeStorageScreenHelper {
             return 0;
         }
         if (stack.getItem() instanceof UpgradeCardItem card) {
-            return UpgradeHelper.getMaxUpgrades(machine, card.getType());
+            return UpgradeHelper.isUpgradeCompatible(machine, card.getType()) ? UpgradeHelper.getMaxUpgrades(machine, card.getType()) : 0;
         }
         if (stack.getItem() instanceof EnergyOverloadUpgradeItem) {
             return UpgradeHelper.isEnergyTransmitter(machine) ? 1 : 0;
@@ -618,7 +607,7 @@ public final class AdvancedUpgradeStorageScreenHelper {
                 return LootFabricatorUpgradeItemStackHandler.MAX_LOOTING;
             }
             if (machine instanceof BioFactoryBE) {
-                return 8;
+                return BioFactoryUpgradeItemStackHandler.MAX_LOOTING;
             }
         }
         if (stack.getItem() instanceof SharpnessUpgradeItem && machine instanceof BioCrusherBE) {

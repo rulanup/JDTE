@@ -11,6 +11,38 @@ import com.jdte.common.blockentities.CreativeEnergyCellBE;
 public class JDTEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, JDTE.MODID);
 
+    // Keep the original block entity registry ID for existing Rockmarrow Goo.
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CatalysisGooBE>> MINERAL_GOO =
+            BLOCK_ENTITIES.register("rockmarrow_goo",
+                    () -> BlockEntityType.Builder.of(CatalysisGooBE::new, JDTEBlocks.ROCKMARROW_GOO.get(),
+                            JDTEBlocks.EMBERCALYX_GOO.get(), JDTEBlocks.STARPENDANT_GOO.get(),
+                            JDTEBlocks.DUSKTIDE_GOO.get(), JDTEBlocks.MORPH_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineralGrowthBE>> MINERAL_GROWTH =
+            BLOCK_ENTITIES.register("mineral_growth", () -> BlockEntityType.Builder.of(MineralGrowthBE::new,
+                    JDTEBlocks.MINERAL_MOTHER_ROCK.get(), JDTEBlocks.MINERAL_CRYSTAL_CLUSTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMotherRockBE>> BIO_MOTHER_ROCK =
+            BLOCK_ENTITIES.register("bio_mother_rock",
+                    () -> BlockEntityType.Builder.of(BioMotherRockBE::new, JDTEBlocks.BIO_MOTHER_ROCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CloneStationBE>> CLONE_STATION =
+            BLOCK_ENTITIES.register("clone_station", () -> BlockEntityType.Builder.of(CloneStationBE::new,
+                    JDTEBlocks.CLONE_CHAMBER.get(), JDTEBlocks.CLONE_LIFE_SUPPORT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LifeGooBE>> LIFE_GOO =
+            BLOCK_ENTITIES.register("life_goo", () -> BlockEntityType.Builder.of(LifeGooBE::new, JDTEBlocks.LIFE_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerrainGooBE>> TERRAIN_GOO =
+            BLOCK_ENTITIES.register("terrain_goo", () -> BlockEntityType.Builder.of(TerrainGooBE::new, JDTEBlocks.TERRAIN_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GooControllerBE>> GOO_CONTROLLER =
+            BLOCK_ENTITIES.register("goo_controller", () -> BlockEntityType.Builder.of(GooControllerBE::new, JDTEBlocks.GOO_CONTROLLER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlowGooBE>> GLOW_GOO =
+            BLOCK_ENTITIES.register("glow_goo", () -> BlockEntityType.Builder.of(GlowGooBE::new, JDTEBlocks.GLOW_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParasiticGooBE>> PARASITIC_GOO =
+            BLOCK_ENTITIES.register("parasitic_goo", () -> BlockEntityType.Builder.of(ParasiticGooBE::new, JDTEBlocks.PARASITIC_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternGooBE>> PATTERN_GOO =
+            BLOCK_ENTITIES.register("pattern_goo",
+                    () -> BlockEntityType.Builder.of(PatternGooBE::new, JDTEBlocks.PATTERN_GOO.get(), JDTEBlocks.PATTERN_RESTORE_GOO.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SampledStairsBE>> SAMPLED_STAIRS =
+            BLOCK_ENTITIES.register("sampled_stairs",
+                    () -> BlockEntityType.Builder.of(SampledStairsBE::new, JDTEBlocks.SAMPLED_STAIRS.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicTimeAcceleratorBE>> BASIC_TIME_ACCELERATOR = BLOCK_ENTITIES.register(
             "basic_time_accelerator", () -> BlockEntityType.Builder.of(BasicTimeAcceleratorBE::new, JDTEBlocks.BASIC_TIME_ACCELERATOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdvancedTimeAcceleratorBE>> ADVANCED_TIME_ACCELERATOR = BLOCK_ENTITIES.register(
@@ -35,8 +67,6 @@ public class JDTEBlockEntities {
             "extended_experience_holder", () -> BlockEntityType.Builder.of(ExtendedExperienceHolderBE::new, JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtendedFluidGeneratorBE>> EXTENDED_FLUID_GENERATOR = BLOCK_ENTITIES.register(
             "extended_fluid_generator", () -> BlockEntityType.Builder.of(ExtendedFluidGeneratorBE::new, JDTEBlocks.EXTENDED_FLUID_GENERATOR.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtendedEnergyTransmitterBE>> EXTENDED_ENERGY_TRANSMITTER = BLOCK_ENTITIES.register(
-            "extended_energy_transmitter", () -> BlockEntityType.Builder.of(ExtendedEnergyTransmitterBE::new, JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtendedBlockBreakerBE>> EXTENDED_BLOCK_BREAKER = BLOCK_ENTITIES.register(
             "extended_block_breaker", () -> BlockEntityType.Builder.of(ExtendedBlockBreakerBE::new, JDTEBlocks.EXTENDED_BLOCK_BREAKER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtendedBlockPlacerBE>> EXTENDED_BLOCK_PLACER = BLOCK_ENTITIES.register(

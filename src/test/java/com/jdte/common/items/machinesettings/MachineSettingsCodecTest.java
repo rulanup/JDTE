@@ -22,18 +22,9 @@ import com.jdte.common.blockentities.BioCrusherBE;
 import com.jdte.common.blockentities.BioFactoryBE;
 import com.jdte.common.blockentities.CrystalIncubatorBE;
 import com.jdte.common.blockentities.EntitySuppressorBE;
-import com.jdte.common.blockentities.ExtendedBioCrusherBE;
-import com.jdte.common.blockentities.ExtendedBlockBreakerBE;
 import com.jdte.common.blockentities.ExtendedBlockPlacerBE;
-import com.jdte.common.blockentities.ExtendedBlockSwapperBE;
-import com.jdte.common.blockentities.ExtendedClickerBE;
-import com.jdte.common.blockentities.ExtendedDropperBE;
-import com.jdte.common.blockentities.ExtendedEnergyTransmitterBE;
 import com.jdte.common.blockentities.ExtendedExperienceHolderBE;
-import com.jdte.common.blockentities.ExtendedFluidCollectorBE;
-import com.jdte.common.blockentities.ExtendedFluidPlacerBE;
 import com.jdte.common.blockentities.ExtendedGelGeneratorBE;
-import com.jdte.common.blockentities.ExtendedSensorBE;
 import com.jdte.common.blockentities.ExtendedTimeAcceleratorBE;
 import com.jdte.common.blockentities.ExtendedTimeFreezerBE;
 import com.jdte.common.blockentities.GreenhouseBE;
@@ -515,7 +506,6 @@ class MachineSettingsCodecTest {
                 MachineSettingsTestFixtures.extendedSensor(),
                 MachineSettingsTestFixtures.extendedFluidCollector(),
                 MachineSettingsTestFixtures.extendedFluidPlacer(),
-                MachineSettingsTestFixtures.extendedEnergyTransmitter(),
                 MachineSettingsTestFixtures.extendedExperienceHolder());
 
         for (BaseMachineBE machine : machines) {
@@ -791,6 +781,17 @@ class MachineSettingsCodecTest {
 
         // Solar panels are plain BlockEntities, not BaseMachineBE, so they have no copier settings.
         expected.remove(typeId(JDTEBlockEntities.SOLAR_PANEL.get()));
+        expected.remove(typeId(JDTEBlockEntities.MINERAL_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.MINERAL_GROWTH.get()));
+        expected.remove(typeId(JDTEBlockEntities.BIO_MOTHER_ROCK.get()));
+        expected.remove(typeId(JDTEBlockEntities.PARASITIC_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.GLOW_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.GOO_CONTROLLER.get()));
+        expected.remove(typeId(JDTEBlockEntities.LIFE_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.CLONE_STATION.get()));
+        expected.remove(typeId(JDTEBlockEntities.TERRAIN_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.PATTERN_GOO.get()));
+        expected.remove(typeId(JDTEBlockEntities.SAMPLED_STAIRS.get()));
 
         assertEquals(expected, MachineSettingsCodecRegistry.registeredTypeIds());
     }

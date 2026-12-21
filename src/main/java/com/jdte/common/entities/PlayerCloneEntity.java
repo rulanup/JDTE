@@ -1,6 +1,9 @@
 package com.jdte.common.entities;
 
 import com.jdte.common.containers.PlayerCloneContainer;
+import com.jdte.common.items.EntitySample;
+import com.jdte.setup.JDTEDataComponents;
+import com.jdte.setup.JDTEItems;
 import com.jdte.common.manager.PlayerCloneAutomationManager;
 import com.jdte.common.manager.PlayerCloneManager;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +33,8 @@ import java.util.function.Function;
 
 /** Visible representation of the inactive body. Its items are render data only. */
 public final class PlayerCloneEntity extends Entity {
+    private static final EntityDataAccessor<ItemStack> FORM = SynchedEntityData.defineId(
+            PlayerCloneEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(
             PlayerCloneEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> LEFT_HANDED = SynchedEntityData.defineId(
@@ -83,6 +88,19 @@ public final class PlayerCloneEntity extends Entity {
         return entityData.get(ANIMATION);
     }
 
+    public void setAppearance(EntitySample sample) {
+        var stack = ItemStack.EMPTY;
+        if (sample != null) {
+            stack = new ItemStack(JDTEItems.PLAYER_CLONE_MODULE.get());
+            stack.set(JDTEDataComponents.ENTITY_SAMPLE.get(), sample);
+        }
+        entityData.set(FORM, stack);
+    }
+
+    public EntitySample appearance() {
+        return entityData.get(FORM).get(JDTEDataComponents.ENTITY_SAMPLE.get());
+    }
+
     public static ItemStack equipmentFrom(Inventory inventory, EquipmentSlot slot) {
         return switch (slot) {
             case MAINHAND -> inventory.getSelected();
@@ -91,6 +109,11 @@ public final class PlayerCloneEntity extends Entity {
             default -> ItemStack.EMPTY;
         };
     }
+
+    private UUID cloneId;
+
+    public void bind(UUID id) { cloneId = id; }
+    public UUID cloneId() { return cloneId; }
 
     public UUID skinOwner() {
         return entityData.get(OWNER).orElse(getUUID());
@@ -129,6 +152,14 @@ public final class PlayerCloneEntity extends Entity {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer owner) {
+            var roster = owner.getData(com.jdte.setup.JDTEAttachments.PLAYER_CLONE);
+            var target = PlayerCloneManager.resolve(owner, this);
+            if (target == null) return InteractionResult.PASS;
+            if (target != roster.selected()) {
+                for (int i = 0; i < roster.size(); i++) {
+                    if (roster.at(i) == target && !PlayerCloneManager.select(owner, i)) return InteractionResult.FAIL;
+                }
+            }
             if (owner.isShiftKeyDown()) {
                 PlayerCloneManager.store(owner);
             } else {
@@ -141,6 +172,7 @@ public final class PlayerCloneEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, Optional.empty()).define(LEFT_HANDED, false).define(MODEL_PARTS, 0).define(ANIMATION, 0);
+        builder.define(FORM, ItemStack.EMPTY);
         EQUIPMENT.values().forEach(accessor -> builder.define(accessor, ItemStack.EMPTY));
     }
 

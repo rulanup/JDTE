@@ -4,6 +4,7 @@ import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.common.blockentities.ExtendedGelGeneratorBE;
 import com.jdte.common.containers.ExtendedGelGeneratorContainer;
 import net.minecraft.core.BlockPos;
+import com.jdte.common.containers.PagedMachineContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -41,9 +42,7 @@ public class ExtendedGelGeneratorBlock extends BaseMachineBlock {
     @Override
     public void openMenu(Player player, BlockPos blockPos) {
         player.openMenu(new SimpleMenuProvider(
-                (windowId, playerInventory, playerEntity) -> new ExtendedGelGeneratorContainer(windowId, playerInventory, blockPos), Component.translatable("block.jdte.extended_gel_generator")), (buf -> {
-            buf.writeBlockPos(blockPos);
-        }));
+                (windowId, playerInventory, playerEntity) -> new ExtendedGelGeneratorContainer(windowId, playerInventory, blockPos), Component.translatable("block.jdte.extended_gel_generator")), buf -> PagedMachineContainer.writeOpeningData(buf, player, blockPos));
     }
 
     @Override

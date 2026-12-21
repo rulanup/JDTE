@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "jdte:block/clone_chamber_top",
+    "bottom": "jdte:block/clone_chamber_bottom",
+    "side": "jdte:block/clone_chamber_side"
+  }
+}

@@ -1,5 +1,6 @@
 package com.jdte.client.renderers;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.jdte.JDTE;
 import com.jdte.common.blockentities.LargeMineralExtractorBE;
 import com.jdte.common.blockentities.MineralExtractorBE;
@@ -56,7 +57,7 @@ public final class MineralExtractorBER implements BlockEntityRenderer<MineralExt
         poseStack.scale(CORE_WIDTH, CORE_HEIGHT, CORE_WIDTH);
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState(), poseStack, buffers, packedLight, packedOverlay);
+                Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState(), poseStack, buffers, packedLight, packedOverlay, ModelData.EMPTY, null);
         poseStack.popPose();
     }
 
@@ -83,7 +84,7 @@ public final class MineralExtractorBER implements BlockEntityRenderer<MineralExt
         int light = Math.max(packedLight, LightTexture.pack(10, 10));
         BakedModel drill = modelManager.getModel(DRILL);
         blockRenderer.renderModel(poseStack.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null, drill,
-                1.0F, 1.0F, 1.0F, light, packedOverlay);
+                1.0F, 1.0F, 1.0F, light, packedOverlay, ModelData.EMPTY, null);
         poseStack.popPose();
     }
 

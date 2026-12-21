@@ -259,7 +259,7 @@ public class BigFluidTankItem extends Item implements FluidContainingItem {
             fluid.getFluidType().onVaporize(player, level, pos, fluidStack);
             return true;
         }
-        if (!level.isClientSide && canBeReplaced && !blockState.liquid()) {
+        if (!level.isClientSide && canBeReplaced && !(blockState.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
             level.destroyBlock(pos, true);
         }
         if (level.setBlock(pos, fluid.defaultFluidState().createLegacyBlock(), 11)
@@ -274,7 +274,7 @@ public class BigFluidTankItem extends Item implements FluidContainingItem {
         SoundEvent soundevent = fluid.getFluidType().getSound(pPlayer, pLevel, pPos,
                 net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY);
         if (soundevent == null) {
-            soundevent = fluid.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+            soundevent = fluid.defaultFluidState().is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
         }
         pLevel.playSound(pPlayer, pPos, soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
         pLevel.gameEvent(pPlayer, GameEvent.FLUID_PLACE, pPos);

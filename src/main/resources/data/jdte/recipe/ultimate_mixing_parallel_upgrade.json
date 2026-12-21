@@ -1,20 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "E": { "item": "justdirethings:eclipsealloy_ingot" },
-    "N": { "item": "minecraft:nether_star" },
-    "M": { "item": "jdte:mixing_upgrade" },
-    "U": { "item": "jdte:ultimate_overclock_upgrade" },
-    "T": { "item": "justdirethings:time_crystal" }
-  },
   "pattern": [
     "TET",
-    "NMN",
-    "TUT"
+    "DMU",
+    "TET"
   ],
+  "key": {
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "E": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    },
+    "D": {
+      "item": "jdte:ender_dragon_essence"
+    },
+    "M": {
+      "item": "jdte:mixing_upgrade"
+    },
+    "U": {
+      "item": "jdte:ultimate_overclock_upgrade"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:ultimate_mixing_parallel_upgrade"
+    "id": "jdte:ultimate_mixing_parallel_upgrade",
+    "count": 1
   }
 }

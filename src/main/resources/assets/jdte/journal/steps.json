@@ -1,0 +1,1005 @@
+{
+  "getting-started": {
+    "icons": [
+      "minecraft:book",
+      "minecraft:slime_ball",
+      "jdte:engineering_journal"
+    ],
+    "zh": [
+      "准备一本书。",
+      "和一个黏液球无序合成。",
+      "手持手记右键打开，潜行右键查方块。"
+    ],
+    "en": [
+      "Start with a book.",
+      "Craft it with one slimeball.",
+      "Right-click to read. Sneak-right-click a block with the journal to look it up."
+    ]
+  },
+  "glue-activator": {
+    "icons": [
+      "jdte:advanced_glue_activator",
+      "jdte:rockmarrow_goo",
+      "minecraft:sugar"
+    ],
+    "zh": [
+      "把工作范围对准休眠的凝胶。",
+      "用岩髓凝胶试机，先检查红石模式。",
+      "供应糖，观察凝胶醒来。初级版无需供电。"
+    ],
+    "en": [
+      "Cover dormant goo with the work area.",
+      "Test with Rockmarrow. Check redstone mode.",
+      "Supply sugar. The basic tier needs no FE."
+    ]
+  },
+  "gel-generator": {
+    "icons": [
+      "jdte:extended_gel_generator",
+      "jdte:rockmarrow_goo",
+      "minecraft:iron_ore"
+    ],
+    "zh": [
+      "给扩展版接电，腾出输出槽。",
+      "放入岩髓凝胶，补充糖或腐肉。",
+      "输入铁矿石，取出记录了铁矿的母岩。"
+    ],
+    "en": [
+      "Power the extended tier. Clear the output.",
+      "Load Rockmarrow Goo and sugar or rotten flesh.",
+      "Feed iron ore to get a sampled mother rock."
+    ]
+  },
+  "fluid-mixer": {
+    "icons": [
+      "jdte:advanced_fluid_mixer",
+      "jdte:glow_goo",
+      "jdte:glow_goo_fluid_bucket"
+    ],
+    "zh": [
+      "接电，注入 1 B 多态流体。",
+      "在物品槽放一份荧光凝胶。",
+      "从输出罐取出 1 B 凝胶流体。"
+    ],
+    "en": [
+      "Supply FE and 1 B of Polymorphic Fluid.",
+      "Put Glow Goo in the item slot.",
+      "Drain 1 B of liquid goo from the output tank."
+    ]
+  },
+  "fluid-stabilizer": {
+    "icons": [
+      "minecraft:bucket",
+      "jdte:advanced_fluid_stabilizer",
+      "minecraft:hopper"
+    ],
+    "zh": [
+      "在工作范围内准备配方指定的源方块。",
+      "放入匹配的催化剂，检查红石状态。",
+      "让输出端保持畅通，补充原料。"
+    ],
+    "en": [
+      "Place the recipe's source in range.",
+      "Load its catalyst. Check redstone mode.",
+      "Keep outputs clear and restock inputs."
+    ]
+  },
+  "catalyzed-coal": {
+    "icons": [
+      "jdte:flintvein_coal",
+      "jdte:unrefined_flintvein_fuel_bucket",
+      "jdte:rockmarrow_goo"
+    ],
+    "zh": [
+      "将燧脉煤炭投入多态流体源。",
+      "保留未精炼燃液源，在旁边放岩髓凝胶。",
+      "喂醒凝胶，等精炼完成后抽出燃液。"
+    ],
+    "en": [
+      "Drop the coal into Polymorphic Fluid.",
+      "Leave the raw fuel in place. Set goo beside it.",
+      "Feed Rockmarrow Goo, then drain refined fuel."
+    ]
+  },
+  "rockmarrow-goo": {
+    "icons": [
+      "minecraft:sugar",
+      "minecraft:iron_ore",
+      "jdte:mineral_mother_rock"
+    ],
+    "zh": [
+      "右键喂糖，唤醒岩髓凝胶。",
+      "把铁矿石紧贴凝胶放下，等它变成母岩。",
+      "留出空面。晶簇长到第四阶段再采收。"
+    ],
+    "en": [
+      "Feed sugar to wake Rockmarrow Goo.",
+      "Place iron ore against it and wait.",
+      "Leave a face clear. Harvest stage four."
+    ]
+  },
+  "crystal-incubator": {
+    "icons": [
+      "jdte:mineral_mother_rock",
+      "jdte:crystal_incubator",
+      "jdte:fortune_upgrade"
+    ],
+    "zh": [
+      "给母岩留出长晶簇的空间。",
+      "接入时间流体和电源，范围覆盖母岩。",
+      "时运增加掉落，精准采集保留晶簇。两者选一。"
+    ],
+    "en": [
+      "Leave a free face for crystal growth.",
+      "Supply Time Fluid and FE. Cover the rock.",
+      "Pick Fortune for drops or Silk Touch for clusters."
+    ]
+  },
+  "mineral-extractor": {
+    "icons": [
+      "jdte:mineral_extractor",
+      "jdte:mineral_survey",
+      "jdte:large_mineral_extractor"
+    ],
+    "zh": [
+      "接上 FE 即可按本地群系出矿。",
+      "想产异地矿？在目标群系右键清单，放入左槽。",
+      "大型机可合并四张清单。过期清单要重新记录。"
+    ],
+    "en": [
+      "Connect FE to mine local ores.",
+      "Right-click a survey elsewhere. Insert it on the left.",
+      "Combine four surveys in the large tier. Refresh stale ones."
+    ]
+  },
+  "glow-goo": {
+    "icons": [
+      "minecraft:stone_bricks",
+      "jdte:glow_goo",
+      "jdte:glow_goo_brush"
+    ],
+    "zh": [
+      "砌一面石砖墙，砖块要面对面相连。",
+      "贴上凝胶，右键调光。单团最多覆盖 32 块。",
+      "手持刷子左键空气调亮度，再刷目标。"
+    ],
+    "en": [
+      "Build a wall of face-connected stone bricks.",
+      "Apply goo. Right-click to dim up to 32 blocks.",
+      "Left-click air with the brush to set its light."
+    ]
+  },
+  "pattern-goo": {
+    "icons": [
+      "minecraft:oak_planks",
+      "jdte:pattern_goo",
+      "minecraft:stone_stairs"
+    ],
+    "zh": [
+      "拿取样器潜行右键木板，保存木纹。",
+      "右键把样本交给凝胶，用下界疣喂醒。",
+      "楼梯贴着凝胶摆放，约 8 秒后换上木纹。"
+    ],
+    "en": [
+      "Sneak-use the sampler on planks.",
+      "Use it on goo. Feed Nether Wart.",
+      "Place stairs beside it. Wait 8 s for wood grain."
+    ]
+  },
+  "morph-goo": {
+    "icons": [
+      "minecraft:sculk",
+      "minecraft:tinted_glass",
+      "jdte:tide_gate"
+    ],
+    "zh": [
+      "用幽匿块喂醒形态凝胶。",
+      "贴着放遮光玻璃，等 5 秒得到折相方块。",
+      "改放传送流体源，等 8 秒得到水闸。右键整组开关。"
+    ],
+    "en": [
+      "Feed sculk to Morph Goo.",
+      "Use tinted glass next to it for a phase block in 5 s.",
+      "Use Portal Fluid for a gate in 8 s. Click to toggle the group."
+    ]
+  },
+  "terrain-goo": {
+    "icons": [
+      "minecraft:compass",
+      "jdte:terrain_goo",
+      "minecraft:grass_block"
+    ],
+    "zh": [
+      "在喜欢的群系潜行右键取样。",
+      "到目标区块放下凝胶，等约 13 秒。",
+      "整块群系都会改变，地表只有部分方块替换。"
+    ],
+    "en": [
+      "Sneak-use in the biome you want.",
+      "Place in the target chunk. Wait about 13 s.",
+      "Biome changes throughout. Only some surface blocks change."
+    ]
+  },
+  "warm-light-torch": {
+    "icons": [
+      "jdte:warm_light_torch",
+      "minecraft:torch",
+      "minecraft:redstone_block"
+    ],
+    "zh": [
+      "把火把插在墙上或地面。",
+      "打开面板调半径和亮度。多层厂房选均匀光。",
+      "接入红石信号可暂时熄灯。"
+    ],
+    "en": [
+      "Place on a wall or floor.",
+      "Set radius and light. Use uniform light across floors.",
+      "Apply redstone power to switch it off."
+    ]
+  },
+  "decorations": {
+    "icons": [
+      "minecraft:oak_slab",
+      "jdte:cainiaoyo_fumo",
+      "minecraft:lantern"
+    ],
+    "zh": [
+      "用半砖搭一张小桌，桌面留平。",
+      "摆上喜欢的装饰。",
+      "旁边挂一盏灯，给机器区做个地标。"
+    ],
+    "en": [
+      "Build a flat desk with slabs.",
+      "Set a decoration on top.",
+      "Hang a light nearby as a workshop landmark."
+    ]
+  },
+  "bio-mother-rock": {
+    "icons": [
+      "jdte:life_goo",
+      "minecraft:sheep_spawn_egg",
+      "jdte:bio_mother_rock"
+    ],
+    "zh": [
+      "向生命凝胶注入生命流体。",
+      "把羊留在三格内 5 秒，脚下留出可替换空间。",
+      "羊会变成母岩。等荚囊成熟再采收。"
+    ],
+    "en": [
+      "Fill Life Goo with Life Fluid.",
+      "Keep a sheep within 3 blocks for 5 s. Clear its feet.",
+      "It becomes a rock. Harvest ripe pods."
+    ]
+  },
+  "bio-extractor": {
+    "icons": [
+      "minecraft:cow_spawn_egg",
+      "jdte:advanced_bio_extractor",
+      "minecraft:milk_bucket"
+    ],
+    "zh": [
+      "把牛带进机器范围内，接好电源。",
+      "在预览里确认牛的数量，点预览查配方。",
+      "给牛奶留出储罐，接上流体输出管。"
+    ],
+    "en": [
+      "Power the machine. Bring cows into range.",
+      "Check the count. Click the preview for recipes.",
+      "Leave space for milk and connect an output pipe."
+    ]
+  },
+  "life-breeder": {
+    "icons": [
+      "minecraft:cow_spawn_egg",
+      "jdte:life_breeder",
+      "minecraft:wheat"
+    ],
+    "zh": [
+      "确保工作区里有两头成年牛。",
+      "接入 FE 和生命流体，选择仅繁殖。",
+      "放入两份小麦，等小牛出生。"
+    ],
+    "en": [
+      "Keep two adult cows in range.",
+      "Supply FE and Life Fluid. Choose Breeding Only.",
+      "Add two wheat and watch for the calf."
+    ]
+  },
+  "bio-crusher": {
+    "icons": [
+      "jdte:advanced_bio_crusher",
+      "minecraft:zombie_spawn_egg",
+      "minecraft:rotten_flesh"
+    ],
+    "zh": [
+      "先把范围缩到刷怪室内。",
+      "确认目标模式，再接上电源。",
+      "及时抽走掉落物，按需安装抢夺升级。"
+    ],
+    "en": [
+      "Limit the work area to the mob room.",
+      "Check targets before connecting FE.",
+      "Drain drops. Add Looting if needed."
+    ]
+  },
+  "life-extractor": {
+    "icons": [
+      "jdte:advanced_life_extractor",
+      "minecraft:zombie_spawn_egg",
+      "minecraft:bucket"
+    ],
+    "zh": [
+      "圈定工作范围并接电，先用敌对模式。",
+      "目标会消失，无法同时获得普通掉落。",
+      "抽出生命流体，送到灌注机。"
+    ],
+    "en": [
+      "Start in hostile mode. Set bounds and FE.",
+      "Targets vanish without normal drops.",
+      "Drain Life Fluid into an infusion machine."
+    ]
+  },
+  "life-synthesis-vat": {
+    "icons": [
+      "jdte:greenhouse",
+      "jdte:life_synthesis_vat",
+      "minecraft:bucket"
+    ],
+    "zh": [
+      "用温室生产有机培养基和养分流体。",
+      "留出 3×3×2 空间，放下合成舱培养组织。",
+      "再蒸馏组织，抽出生命流体。"
+    ],
+    "en": [
+      "Produce medium and nutrients in a greenhouse.",
+      "Leave 3×3×2 clear. Grow tissue in the vat.",
+      "Distill the tissue and drain Life Fluid."
+    ]
+  },
+  "infusion-machine": {
+    "icons": [
+      "minecraft:book",
+      "minecraft:bucket",
+      "jdte:advanced_infusion_machine"
+    ],
+    "zh": [
+      "先在配方页查目标物品。",
+      "按配方注入流体，检查用量。",
+      "放入对应物品并供电，取走灌注产物。"
+    ],
+    "en": [
+      "Find your output in the recipe viewer.",
+      "Fill the required fluid amount.",
+      "Add the matching item and power the machine."
+    ]
+  },
+  "player-clone": {
+    "icons": [
+      "jdte:bio_mother_rock",
+      "jdte:player_clone_module",
+      "minecraft:player_head"
+    ],
+    "zh": [
+      "用克隆模块右键生物母岩记录外观。",
+      "在终端选中克隆体，打开录制面板。",
+      "应用外观，想切回时点恢复玩家外观。"
+    ],
+    "en": [
+      "Use a clone module on a mob rock.",
+      "Select a clone. Open its recording panel.",
+      "Apply the look or restore the player skin."
+    ]
+  },
+  "bio-factory": {
+    "icons": [
+      "minecraft:cow_spawn_egg",
+      "jdte:bio_factory",
+      "minecraft:hopper"
+    ],
+    "zh": [
+      "在样本槽放入刷怪蛋，样本可以重复使用。",
+      "按配方接入对应流体、材料和电源。",
+      "定时抽走产物，检查各路流体有没有接反。"
+    ],
+    "en": [
+      "Insert a reusable spawn egg sample.",
+      "Connect FE, materials and recipe fluids.",
+      "Drain products. Check the four fluid routes."
+    ]
+  },
+  "loot-fabricator": {
+    "icons": [
+      "minecraft:zombie_spawn_egg",
+      "jdte:loot_fabricator",
+      "minecraft:chest"
+    ],
+    "zh": [
+      "放一个刷怪蛋当模板。",
+      "提供电力、生命流体和时间流体。",
+      "取走战利品，模板可留在机器里。"
+    ],
+    "en": [
+      "Insert one spawn egg as a template.",
+      "Supply FE, Life Fluid and Time Fluid.",
+      "Collect loot. Leave the egg in place."
+    ]
+  },
+  "extended-machines": {
+    "icons": [
+      "jdte:starprism_ingot",
+      "jdte:extended_clicker",
+      "jdte:capacity_upgrade"
+    ],
+    "zh": [
+      "按扩展高级点击器配方备好星棱锭等材料。",
+      "在工作台合成扩展高级点击器。",
+      "打开八槽面板，按各类上限装卡。"
+    ],
+    "en": [
+      "Gather Starprism Ingots and the other ingredients.",
+      "Craft the Extended Clicker T2 at a crafting table.",
+      "Install cards in the eight slots within each type’s limit."
+    ]
+  },
+  "greenhouse": {
+    "icons": [
+      "minecraft:wheat_seeds",
+      "jdte:greenhouse",
+      "minecraft:wheat"
+    ],
+    "zh": [
+      "放一份种子作模板，留在槽里。",
+      "供电并注入配方流体，默认用时间流体。",
+      "从输出仓取作物。模板会继续生产。"
+    ],
+    "en": [
+      "Leave a seed in a template slot.",
+      "Supply FE and recipe fluid, usually Time Fluid.",
+      "Collect crops. The template stays in place."
+    ]
+  },
+  "large-greenhouse": {
+    "icons": [
+      "jdte:large_greenhouse",
+      "minecraft:wheat_seeds",
+      "minecraft:barrel"
+    ],
+    "zh": [
+      "底层接入 FE 和时间流体。",
+      "在 12 个模板槽中任选一格放小麦种子。",
+      "东侧底层贴木桶，设东侧自动输出。"
+    ],
+    "en": [
+      "Supply FE and Time Fluid through the base.",
+      "Put wheat seeds in any of the 12 template slots.",
+      "Place a barrel against the east base and enable east auto-output."
+    ]
+  },
+  "solar-panels": {
+    "icons": [
+      "minecraft:daylight_detector",
+      "jdte:concentrated_solar_panel",
+      "jdte:singularity_solar_panel"
+    ],
+    "zh": [
+      "先在露天位置测试发电。",
+      "接入用电设备，观察缓冲区。",
+      "需求升高后换奇点板，基础发电提升至四倍。"
+    ],
+    "en": [
+      "Test under open sky.",
+      "Connect a load. Watch the buffer.",
+      "Upgrade to Singularity for 4× base generation."
+    ]
+  },
+  "advanced-energy-transmitter": {
+    "icons": [
+      "jdte:advanced_energy_transmitter",
+      "jdte:advanced_time_accelerator",
+      "jdte:energy_overload_upgrade"
+    ],
+    "zh": [
+      "给传输器供电。",
+      "把高级时间加速器放在传输器正上方，观察储能条。",
+      "传输量触顶时再装能量过载升级。"
+    ],
+    "en": [
+      "Power the transmitter.",
+      "Place an Advanced Time Accelerator directly above it and check its FE bar.",
+      "Add Energy Overload if you hit transfer limits."
+    ]
+  },
+  "advanced-item-collector": {
+    "icons": [
+      "jdte:advanced_item_collector",
+      "minecraft:apple",
+      "minecraft:chest"
+    ],
+    "zh": [
+      "在拾取器朝向面紧贴一个箱子。",
+      "在工作区里丢一个苹果。",
+      "检查箱子。没收到时核对朝向和过滤。"
+    ],
+    "en": [
+      "Place a chest against the collector’s facing side.",
+      "Drop an apple in the work area.",
+      "Check the chest. If empty, check facing and filters."
+    ]
+  },
+  "advanced-potion-brewer": {
+    "icons": [
+      "minecraft:potion",
+      "minecraft:nether_wart",
+      "minecraft:blaze_powder"
+    ],
+    "zh": [
+      "把水瓶放入瓶槽。",
+      "第一步放下界疣，后续材料按顺序排好。",
+      "放入烈焰粉，或用能量酿造升级替代。"
+    ],
+    "en": [
+      "Load water bottles.",
+      "Start with Nether Wart. Queue ingredients in order.",
+      "Fuel with blaze powder or Energy Brewing."
+    ]
+  },
+  "charged-lightning-rod": {
+    "icons": [
+      "jdte:charged_lightning_rod",
+      "minecraft:lightning_rod",
+      "jdte:thunderstorm_upgrade"
+    ],
+    "zh": [
+      "接电，确保落点允许实体更新。",
+      "雷暴天气下，每 200 刻消耗一万 FE 引雷。",
+      "想晴天运行可装雷暴升级。"
+    ],
+    "en": [
+      "Connect power and keep the strike within entity ticking range.",
+      "During storms, spend 10,000 FE per strike every 200 ticks.",
+      "Use the storm upgrade for clear weather."
+    ]
+  },
+  "creative-energy-cell": {
+    "icons": [
+      "jdte:dusktide_goo",
+      "jdte:advanced_energy_transmitter",
+      "jdte:creative_energy_cell"
+    ],
+    "zh": [
+      "用晦潮凝胶感染高级能量传输器，成功率 0.1%，失败消耗机器。",
+      "把用电机器紧贴任意一面。",
+      "在面板切换每秒传输，或解除传输上限。"
+    ],
+    "en": [
+      "Infect an Advanced Energy Transmitter with Dusktide Goo. Success is 0.1%. Failure consumes the machine.",
+      "Place a load against any face.",
+      "Toggle per-second transfer or remove the cap."
+    ]
+  },
+  "parasitic-goo": {
+    "icons": [
+      "minecraft:barrel",
+      "jdte:goo_brush",
+      "jdte:goo_controller"
+    ],
+    "zh": [
+      "摆两个木桶，给桶和中间地板刷上涂层。",
+      "贴着涂层放控制器，打开节点编辑，选通道 1。",
+      "从首桶输出拖到次桶输入，放入物品试跑。"
+    ],
+    "en": [
+      "Coat two barrels and the floor between.",
+      "Attach the controller. Open Nodes and pick channel 1.",
+      "Drag output to input. Test with one item."
+    ]
+  },
+  "item-sender": {
+    "icons": [
+      "minecraft:apple",
+      "jdte:advanced_item_sender",
+      "minecraft:barrel"
+    ],
+    "zh": [
+      "先放一个苹果作测试。",
+      "让发送器覆盖目标桶，检查红石模式。",
+      "确认苹果进入木桶再批量上料。"
+    ],
+    "en": [
+      "Start with one apple.",
+      "Cover a barrel. Check the redstone mode.",
+      "Check the barrel before loading more."
+    ]
+  },
+  "item-receiver": {
+    "icons": [
+      "minecraft:barrel",
+      "jdte:advanced_item_receiver",
+      "minecraft:apple"
+    ],
+    "zh": [
+      "把苹果放进工作区的桶。",
+      "接收器对准桶，给接收端留空位。",
+      "确认只取走需要的物品，再接入生产线。"
+    ],
+    "en": [
+      "Put an apple in a nearby barrel.",
+      "Aim at the barrel. Leave room for output.",
+      "Verify the pull before connecting the line."
+    ]
+  },
+  "fluid-sender": {
+    "icons": [
+      "minecraft:water_bucket",
+      "jdte:advanced_fluid_sender",
+      "jdte:big_fluid_tank"
+    ],
+    "zh": [
+      "把水注入发送器。",
+      "工作范围内准备能接收水的储罐。",
+      "观察目标液位。它只向容器输送。"
+    ],
+    "en": [
+      "Fill the sender with water.",
+      "Place an accepting tank in range.",
+      "Watch its level. Only containers receive fluid."
+    ]
+  },
+  "fluid-receiver": {
+    "icons": [
+      "jdte:big_fluid_tank",
+      "jdte:advanced_fluid_receiver",
+      "minecraft:bucket"
+    ],
+    "zh": [
+      "在工作区放一只装水的储罐。",
+      "让接收器覆盖储罐，确认可以抽出。",
+      "留足内部空间，接好下游管道。"
+    ],
+    "en": [
+      "Place a water tank in range.",
+      "Cover it. Allow draining on the tank.",
+      "Leave room in the receiver. Connect the next pipe."
+    ]
+  },
+  "time-accelerator": {
+    "icons": [
+      "jdte:basic_time_accelerator",
+      "minecraft:furnace",
+      "minecraft:clock"
+    ],
+    "zh": [
+      "给初级机接入时间流体。",
+      "让范围刚好罩住工作中的熔炉。",
+      "默认 16 倍包含熔炉本来的那一刻。"
+    ],
+    "en": [
+      "Supply the basic tier with Time Fluid.",
+      "Cover just the active furnace.",
+      "Default 16× includes its own tick."
+    ]
+  },
+  "entity-accelerator": {
+    "icons": [
+      "jdte:advanced_entity_accelerator",
+      "minecraft:cow_spawn_egg",
+      "minecraft:wheat"
+    ],
+    "zh": [
+      "给机器提供 FE 和时间流体。",
+      "用刷怪蛋设置过滤，范围罩住小牛。",
+      "观察幼体成长，缩小范围可减少消耗。"
+    ],
+    "en": [
+      "Supply FE and Time Fluid.",
+      "Filter by egg. Cover the calf.",
+      "Watch it grow. Keep the area tight."
+    ]
+  },
+  "time-freezer": {
+    "icons": [
+      "minecraft:clock",
+      "jdte:time_freezer",
+      "minecraft:redstone"
+    ],
+    "zh": [
+      "等到想保留的时间和天气。",
+      "接入时间流体并启用机器。",
+      "影响整个维度。需要恢复时停机。"
+    ],
+    "en": [
+      "Wait for the desired time and weather.",
+      "Supply Time Fluid. Enable the machine.",
+      "Stop it to resume time across the dimension."
+    ]
+  },
+  "ultimate-time-wand": {
+    "icons": [
+      "jdte:ultimate_time_wand",
+      "minecraft:furnace",
+      "jdte:ultimate_overclock_upgrade"
+    ],
+    "zh": [
+      "补充电力和时间流体，潜行右键换档。",
+      "右键熔炉加速，再次右键可叠加。",
+      "顶级超频升级将上限提高到 32768 倍。"
+    ],
+    "en": [
+      "Charge and fill. Sneak-use to change step.",
+      "Click the furnace again to stack speed.",
+      "Ultimate Overclock raises the cap to 32768×."
+    ]
+  },
+  "entity-suppressor": {
+    "icons": [
+      "jdte:entity_suppressor",
+      "minecraft:zombie_spawn_egg",
+      "minecraft:redstone"
+    ],
+    "zh": [
+      "先用小范围测试，避开养殖区。",
+      "选定目标生物，再选择抑制生成或活动。",
+      "用开关切换，确认边界内外效果。"
+    ],
+    "en": [
+      "Test away from livestock.",
+      "Choose targets and suppress spawning or ticks.",
+      "Toggle and check both sides of the boundary."
+    ]
+  },
+  "range-blocker": {
+    "icons": [
+      "jdte:range_blocker",
+      "minecraft:note_block",
+      "minecraft:lever"
+    ],
+    "zh": [
+      "把范围对准吵闹的设备。",
+      "只打开声音屏蔽，走到边界两侧试听。",
+      "确认效果后再接开关控制。"
+    ],
+    "en": [
+      "Cover a noisy machine.",
+      "Enable sound blocking. Listen on both sides.",
+      "Add a switch after testing the boundary."
+    ]
+  },
+  "eclipsealloy-wrench": {
+    "icons": [
+      "minecraft:gold_block",
+      "minecraft:emerald_block",
+      "jdte:advanced_item_collector"
+    ],
+    "zh": [
+      "拿起扳手，左键金块选第一个角。",
+      "左键绿宝石块，检查选区大小。",
+      "左键拾取器应用选区。潜行左键清除选区。"
+    ],
+    "en": [
+      "Left-click gold with the wrench.",
+      "Left-click emerald. Check the outline.",
+      "Left-click the collector to apply. Sneak-left-click to clear."
+    ]
+  },
+  "time-multitool": {
+    "icons": [
+      "minecraft:stone",
+      "minecraft:dirt",
+      "jdte:time_multitool"
+    ],
+    "zh": [
+      "对石头直接使用镐功能。",
+      "对泥土可直接挖掘，无需手动切换工具。",
+      "加速采掘前先补充电力和时间流体。"
+    ],
+    "en": [
+      "Mine stone with the pick function.",
+      "Dig dirt without switching tools.",
+      "Supply FE and Time Fluid for faster mining."
+    ]
+  },
+  "factory-packer": {
+    "icons": [
+      "jdte:factory_packer",
+      "minecraft:chest",
+      "minecraft:compass"
+    ],
+    "zh": [
+      "把整套机器和连接件都选进范围再打包。",
+      "手持包裹看预览，右键固定位置。",
+      "按左 Alt 滚轮旋转，确认空间后再还原。"
+    ],
+    "en": [
+      "Select all machines and links before packing.",
+      "Hold the parcel. Right-click to pin the preview.",
+      "Alt-scroll to rotate. Check clearance before restoring."
+    ]
+  },
+  "ultimate-portal-gun": {
+    "icons": [
+      "jdte:ultimate_portal_gun",
+      "minecraft:compass",
+      "minecraft:map"
+    ],
+    "zh": [
+      "接入 FE，右键传送流体源补充储罐。",
+      "按 V 打开菜单，选择空槽保存位置。",
+      "手动设点时确认维度和坐标。"
+    ],
+    "en": [
+      "Charge it. Use a Portal Fluid source to fill it.",
+      "Press V. Save your position in a free slot.",
+      "Check dimension and coordinates for manual points."
+    ]
+  },
+  "repair-talisman": {
+    "icons": [
+      "jdte:repair_talisman",
+      "jdte:large_pocket_generator",
+      "minecraft:diamond_pickaxe"
+    ],
+    "zh": [
+      "把护符放在背包中。",
+      "携带储有 FE 的装备，确认电力充足。",
+      "观察受损工具的耐久恢复。"
+    ],
+    "en": [
+      "Keep the talisman in your inventory.",
+      "Carry a charged FE item.",
+      "Watch a worn tool regain durability."
+    ]
+  },
+  "big-fluid-tank": {
+    "icons": [
+      "minecraft:water_bucket",
+      "jdte:big_fluid_tank",
+      "minecraft:bucket"
+    ],
+    "zh": [
+      "先决定要储存哪种流体。",
+      "每罐只装一种，上限 1000 B。",
+      "换装其他流体前先排空。"
+    ],
+    "en": [
+      "Pick a fluid to store.",
+      "Each tank holds one fluid, up to 1000 B.",
+      "Empty it before switching fluids."
+    ]
+  },
+  "large-pocket-generator": {
+    "icons": [
+      "minecraft:coal",
+      "jdte:large_pocket_generator",
+      "minecraft:redstone"
+    ],
+    "zh": [
+      "准备兼容的燃料。",
+      "放入燃料槽，开启便携发电机。",
+      "检查内部电量，容量为基础版的四倍。"
+    ],
+    "en": [
+      "Prepare compatible fuel.",
+      "Fill the fuel slot and switch on.",
+      "Check the charge. Capacity is quadrupled."
+    ]
+  },
+  "large-fuel-canister": {
+    "icons": [
+      "jdte:large_fuel_canister",
+      "minecraft:coal",
+      "jdte:large_pocket_generator"
+    ],
+    "zh": [
+      "按 JDT 燃料罐的方式装填。",
+      "容量上限为 4000 万燃料单位。",
+      "出发前检查余量，带好用燃料的设备。"
+    ],
+    "en": [
+      "Fill it like a JDT fuel canister.",
+      "Store up to 40 million fuel units.",
+      "Check the reserve before leaving base."
+    ]
+  },
+  "large-potion-canister": {
+    "icons": [
+      "minecraft:potion",
+      "jdte:large_potion_canister",
+      "minecraft:glass_bottle"
+    ],
+    "zh": [
+      "准备需要随身携带的药水。",
+      "按 JDT 药水罐的方式装填。",
+      "容量为 4000 mB，换药水前先清空。"
+    ],
+    "en": [
+      "Prepare the potion to carry.",
+      "Fill as for the JDT potion canister.",
+      "Capacity is 4000 mB. Empty before switching."
+    ]
+  },
+  "upgrades": {
+    "icons": [
+      "jdte:range_upgrade",
+      "jdte:advanced_time_accelerator",
+      "jdte:ae_output_upgrade"
+    ],
+    "zh": [
+      "打开机器，把兼容的卡放进升级槽。",
+      "手持同类卡潜行右键，可以连续安装。",
+      "AE 输出卡先去无线访问点绑定。实机课可切换示例。"
+    ],
+    "en": [
+      "Open the machine and place a compatible upgrade.",
+      "Sneak-use a stack to install several.",
+      "Link AE output cards first. Switch lessons for the demo."
+    ]
+  },
+  "extended-upgrade": {
+    "icons": [
+      "jdte:extended_upgrade",
+      "jdte:advanced_time_accelerator",
+      "jdte:extended_time_accelerator"
+    ],
+    "zh": [
+      "手持旧存档中的扩展升级。",
+      "右键高级时间加速器。",
+      "检查扩展版的八个升级槽和原设置。"
+    ],
+    "en": [
+      "Hold an Extended Upgrade from an older world.",
+      "Right-click an Advanced Time Accelerator.",
+      "Check the eight slots and retained settings."
+    ]
+  },
+  "crafting-patterns": {
+    "icons": [
+      "jdte:crafting_pattern",
+      "minecraft:crafting_table",
+      "minecraft:anvil"
+    ],
+    "zh": [
+      "右键打开样板，按配方点选九宫格。",
+      "检查结果格，样品不会被消耗。",
+      "在铁砧上花一级经验绑定精华转化升级。"
+    ],
+    "en": [
+      "Right-click. Lay out the recipe in the grid.",
+      "Check the result. Samples are retained.",
+      "Bind to Essence Conversion at an anvil for one level."
+    ]
+  },
+  "boss-essences": {
+    "icons": [
+      "jdte:advanced_bio_crusher",
+      "minecraft:wither_skeleton_skull",
+      "jdte:wither_essence"
+    ],
+    "zh": [
+      "准备生物粉碎机，先清空输出仓。",
+      "使凋灵位于范围中，确认目标设置。",
+      "机器击败凋灵后查看精华掉落。"
+    ],
+    "en": [
+      "Prepare a Bio Crusher. Clear its output.",
+      "Check that the Wither is targeted in range.",
+      "Check the output for essence after the kill."
+    ]
+  },
+  "gel-ruins": {
+    "icons": [
+      "jdte:pattern_goo",
+      "jdte:mineral_mother_rock",
+      "minecraft:chest"
+    ],
+    "zh": [
+      "在三个维度探索新生成区块。",
+      "按标牌操作凝胶试验，采收母岩与农田。",
+      "每个隐藏箱有 5% 概率出创造升级、1% 出创造能量单元，两者互斥。"
+    ],
+    "en": [
+      "Explore newly generated chunks in all three dimensions.",
+      "Follow signs to operate goo experiments and harvest specimens.",
+      "Each hidden chest has a 5% chance of a Creative Upgrade and 1% of a Creative Energy Cell. It cannot roll both."
+    ]
+  }
+}

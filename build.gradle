@@ -5,6 +5,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.137'
 }
 
+import java.lang.management.ManagementFactory
 import org.gradle.api.Action
 import org.gradle.api.file.FileCopyDetails
 
@@ -74,11 +75,13 @@ neoForge {
 
         client {
             client()
-            // The full development pack has a large native footprint. Keep the
-            // client below the default 25%-of-RAM heap on 16 GB machines so
-            // G1 can reserve its native regions without taking down the JVM.
+            // Reserve native memory on smaller hosts and leave CPU time for the render and server threads.
+            def host = ManagementFactory.operatingSystemMXBean
+            def largeHost = host instanceof com.sun.management.OperatingSystemMXBean && host.totalMemorySize >= 24L * 1024 * 1024 * 1024
+            def clientHeap = providers.gradleProperty('jdteClientHeap').getOrElse(largeHost ? '4G' : '2G')
             jvmArgument '-Xms512m'
-            jvmArgument '-Xmx2G'
+            jvmArgument "-Xmx${clientHeap}"
+            jvmArgument "-XX:ActiveProcessorCount=${Math.min(8, Runtime.runtime.availableProcessors())}"
             programArguments.addAll '--username', 'JDTEDev'
             sourceSet = sourceSets.clientRuntime
         }
@@ -293,10 +296,10 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.register('validateDocs', Exec) {
     group = 'verification'
-    description = 'Validate lang keys, block registrations, and GuideME pages are consistent.'
+    description = 'Validate lang keys, block registrations, and Engineering Journal pages are consistent.'
     workingDir = rootDir
     if (System.getProperty('os.name').toLowerCase().contains('windows')) {
-        commandLine 'py', '-3', 'scripts/validate_docs.py'
+        commandLine 'python', '-X', 'utf8', 'scripts/validate_docs.py'
     } else {
         commandLine 'python3', 'scripts/validate_docs.py'
     }

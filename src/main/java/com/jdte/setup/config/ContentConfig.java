@@ -23,12 +23,12 @@ public class ContentConfig {
         disabledBlocks = builder
                 .comment("Block ids or directory prefixes to disable. Missing namespaces default to jdte, so greenhouse means jdte:greenhouse.")
                 .translation("config.jdte.jdte.content.disabledBlocks")
-                .defineListAllowEmpty("disabledBlocks", List.of(), entry -> entry instanceof String value
+                .defineListAllowEmpty("disabledBlocks", List.of(), () -> "", entry -> entry instanceof String value
                         && ContentSelection.isValid(value));
         disabledRecipes = builder
                 .comment("Recipe ids or directory prefixes to disable. Missing namespaces default to jdte, so greenhouse means jdte:greenhouse.")
                 .translation("config.jdte.jdte.content.disabledRecipes")
-                .defineListAllowEmpty("disabledRecipes", List.of(), entry -> entry instanceof String value
+                .defineListAllowEmpty("disabledRecipes", List.of(), () -> "", entry -> entry instanceof String value
                         && ContentSelection.isValid(value));
         timeAcceleratorEnabled = builder
                 .comment("When disabled, all Time Accelerator blocks and their bundled crafting recipes remain registered but cannot be used.")

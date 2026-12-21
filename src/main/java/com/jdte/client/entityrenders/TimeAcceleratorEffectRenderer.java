@@ -1,7 +1,6 @@
 package com.jdte.client.entityrenders;
 
 import com.direwolf20.justdirethings.client.renderers.RenderHelpers;
-import com.direwolf20.justdirethings.common.entities.TimeWandEntity;
 import com.jdte.common.entities.TimeAcceleratorEffectEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

@@ -1,17 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "A": { "item": "jdte:advanced_infusion_machine" },
-    "E": { "item": "jdte:extended_upgrade" }
-  },
   "pattern": [
-    " E ",
-    " A ",
-    "   "
+    "SGS",
+    "CMC",
+    " B "
   ],
+  "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "G": {
+      "item": "minecraft:brewing_stand"
+    },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
+      "item": "jdte:advanced_infusion_machine"
+    },
+    "B": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:extended_infusion_machine"
+    "id": "jdte:extended_infusion_machine",
+    "count": 1
   }
 }

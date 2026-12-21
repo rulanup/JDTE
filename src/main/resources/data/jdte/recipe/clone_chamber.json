@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GAG",
+    "MLM",
+    "GOG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "M": {
+      "item": "jdte:life_goo"
+    },
+    "L": {
+      "item": "jdte:life_fluid_bucket"
+    },
+    "O": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "jdte:clone_chamber",
+    "count": 1
+  }
+}

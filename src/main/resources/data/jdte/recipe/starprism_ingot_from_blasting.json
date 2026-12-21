@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "jdte:raw_starprism"
+  },
+  "result": {
+    "id": "jdte:starprism_ingot",
+    "count": 1
+  },
+  "experience": 1.5,
+  "cookingtime": 100
+}

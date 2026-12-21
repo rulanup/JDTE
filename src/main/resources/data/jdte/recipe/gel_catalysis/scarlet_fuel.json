@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:unrefined_scarlet_fuel_block",
+  "output": "jdte:scarlet_fuel_block",
+  "tier": 2,
+  "ticks": 520
+}

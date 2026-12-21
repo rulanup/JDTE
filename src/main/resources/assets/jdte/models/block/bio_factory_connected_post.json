@@ -1,10 +1,57 @@
 {
   "parent": "jdte:block/bio_factory_connected_component",
   "elements": [
-    { "from": [0, 3, 0], "to": [2, 16, 2], "faces": {
-      "up": { "texture": "#frame" }, "down": { "texture": "#frame" },
-      "north": { "texture": "#frame", "cullface": "north" }, "south": { "texture": "#frame" },
-      "west": { "texture": "#frame", "cullface": "west" }, "east": { "texture": "#frame" }
-    }}
+    {
+      "from": [
+        0,
+        4,
+        0
+      ],
+      "to": [
+        3,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7,
+            0,
+            16
+          ],
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            7,
+            3,
+            16
+          ],
+          "texture": "#frame",
+          "cullface": "west"
+        },
+        "south": {
+          "uv": [
+            0,
+            7,
+            3,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            3,
+            7,
+            0,
+            16
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
   ]
 }

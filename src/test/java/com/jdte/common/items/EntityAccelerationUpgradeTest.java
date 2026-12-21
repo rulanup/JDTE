@@ -6,7 +6,6 @@ import com.jdte.common.entities.EntityAccelerationData;
 import com.jdte.common.manager.EntityAccelerationManager;
 import com.jdte.common.recipes.EntityAccelerationSmithingRecipe;
 import com.jdte.common.recipes.UltimateTimeWandUpgradeRecipe;
-import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
 import com.direwolf20.justdirethings.setup.Registration;
 import net.minecraft.world.inventory.ClickAction;
@@ -64,7 +63,7 @@ class EntityAccelerationUpgradeTest {
             assertTrue(lang.has("tooltip.jdte.ultimate_time_wand.entity_acceleration_installed"), locale + " missing installed tooltip");
             assertTrue(lang.has("message.jdte.ultimate_time_wand.requires_entity_acceleration"), locale + " missing message");
 
-            String guide = Files.readString(source("src/main/resources/assets/jdte/guides/jdte/guide/" +
+            String guide = Files.readString(source("src/main/resources/assets/jdte/journal/" +
                     (locale.equals("en_us") ? "_en_us/" : "") + "upgrades.md"));
             assertTrue(guide.contains("entity_acceleration_upgrade"), locale + " guide missing item reference");
         }

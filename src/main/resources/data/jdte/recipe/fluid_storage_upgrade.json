@@ -1,27 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "BTB",
+    "SFS",
+    "BCB"
+  ],
   "key": {
     "B": {
       "item": "minecraft:bucket"
     },
-    "C": {
-      "item": "justdirethings:clickert1"
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "S": {
+      "item": "jdte:starprism_ingot"
     },
     "F": {
       "item": "jdte:fluid_upgrade"
     },
-    "T": {
-      "item": "justdirethings:time_crystal"
+    "C": {
+      "item": "justdirethings:fluid_canister"
     }
   },
-  "pattern": [
-    "BTB",
-    "TFT",
-    "BCB"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:fluid_storage_upgrade"
+    "id": "jdte:fluid_storage_upgrade",
+    "count": 1
   }
 }

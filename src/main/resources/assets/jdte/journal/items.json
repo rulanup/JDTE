@@ -1,0 +1,1072 @@
+{
+  "advanced_ae_output_upgrade": {
+    "topic": "upgrades",
+    "zh": "绑定无线访问点后用于高速产线，每刻最多抽取十次。网络存储已满时产物会留在机器。",
+    "en": "Link at an access point for up to ten extractions per tick. Outputs stay buffered when ME storage fills."
+  },
+  "advanced_bio_crusher": {
+    "topic": "bio-crusher",
+    "zh": "让怪物进入工作区，接电后从原地收取掉落物。搭配高级物品拾取器，经验从流体端抽走。",
+    "en": "Supply FE and collect drops where the mob fell. Pair with an item collector and drain experience as fluid."
+  },
+  "advanced_bio_extractor": {
+    "topic": "bio-extractor",
+    "zh": "接电后从范围内的牛提取牛奶。机器自带 9 个物品槽和 16 B 储罐。整批产物都能放下才会提取。",
+    "en": "Supply FE and keep cows in range for milk. The machine has nine item slots and a 16 B tank. Extraction requires room for the entire batch."
+  },
+  "advanced_consciousness_core": {
+    "topic": "player-clone",
+    "zh": "取样后准备 4 个回刻合金锭和 2 B 生命流体。培育的高级身体能同时启用三种劳工模块。",
+    "en": "Sample yourself, then supply four Tide-Etched Alloy ingots and 2 B of Life Fluid. The advanced body runs three labor modules."
+  },
+  "advanced_energy_transmitter": {
+    "topic": "advanced-energy-transmitter",
+    "zh": "接入 FE，把用电设备圈进工作区。也可以绑定玩家，跨维度给随身装备充电。能量过载升级可解除传输上限。",
+    "en": "Supply FE and include receivers in the work area. Bind a player to charge gear across dimensions. Energy Overload removes transfer limits."
+  },
+  "advanced_entity_accelerator": {
+    "topic": "entity-accelerator",
+    "zh": "圈住幼体，接入时间流体和电力。用刷怪蛋限定目标，额外刻推进成长而不重复寻路。",
+    "en": "Enclose young animals and supply Time Fluid and FE. Filter by spawn egg to advance growth without extra pathfinding."
+  },
+  "advanced_essence_conversion_upgrade": {
+    "topic": "crafting-patterns",
+    "zh": "可绑定三个样板，共用原料的配方轮流合成。锻造升级时保留原有样板。",
+    "en": "Bind three patterns. Recipes sharing inputs take turns. Smithing retains earlier bindings."
+  },
+  "advanced_fluid_mixer": {
+    "topic": "fluid-mixer",
+    "zh": "给输入罐加 1 B 多态流体，物品槽放荧光凝胶。接电后从单独的输出罐取出凝胶流体。",
+    "en": "Add 1 B of Polymorphic Fluid and Glow Goo. Supply FE and drain the separate output tank."
+  },
+  "advanced_fluid_receiver": {
+    "topic": "fluid-receiver",
+    "zh": "给机器接电，设置抽取范围。源罐必须允许排液，接收器内也要留足空间。",
+    "en": "Power the receiver and set its area. Enable draining on the source tank and leave room inside the receiver."
+  },
+  "advanced_fluid_sender": {
+    "topic": "fluid-sender",
+    "zh": "接电后向范围内储罐送液。先用水测试，再切换到需要持续补液的生产线。",
+    "en": "Supply FE and distribute fluid to tanks in range. Test with water before connecting production."
+  },
+  "advanced_fluid_stabilizer": {
+    "topic": "fluid-stabilizer",
+    "zh": "接电后默认每 20 刻转换一个源方块。每次成功消耗一份催化剂，水流不能替代水源。",
+    "en": "Supply FE for a source conversion every 20 ticks by default. Each success costs one catalyst. Flowing water will not work."
+  },
+  "advanced_gel_generator": {
+    "topic": "gel-generator",
+    "zh": "放入 JDT 凝胶、对应食物和可催化原料，接电后收取产物。时运可以提高支持配方的产量。",
+    "en": "Supply JDT goo, matching food, a catalyst target and power. Fortune improves yields on supported recipes."
+  },
+  "advanced_glue_activator": {
+    "topic": "glue-activator",
+    "zh": "接电并补充对应食物。让工作区覆盖休眠凝胶，检查过滤与红石模式后自动喂食。",
+    "en": "Connect FE and stock the correct food. Cover dormant goo and check redstone and filtering for automatic feeding."
+  },
+  "advanced_infusion_machine": {
+    "topic": "infusion-machine",
+    "zh": "左侧放入原料，按配方注液并供电。右侧收货。遇到大用量配方先检查储罐容量。",
+    "en": "Supply an input on the left, recipe fluid and FE. Collect on the right. Check tank capacity for expensive recipes."
+  },
+  "advanced_item_collector": {
+    "topic": "advanced-item-collector",
+    "zh": "拾取器没有内部库存。在朝向面紧贴一个箱子，或接入 AE 输出。把落点圈进工作区，丢一个物品测试过滤。",
+    "en": "The collector has no internal inventory. Place a chest against its facing side or configure AE Output. Drop one item in range to test the filter."
+  },
+  "advanced_item_receiver": {
+    "topic": "item-receiver",
+    "zh": "接电后从范围内库存抽取。把样品放进过滤页，只取产线需要的材料。",
+    "en": "Power to pull from inventories in range. Filter by sample to collect only required materials."
+  },
+  "advanced_item_sender": {
+    "topic": "item-sender",
+    "zh": "接电并选定目标容器。启用自动输入和超频后，可将输入侧库存直接送往范围内目标。",
+    "en": "Power it and select recipients. With overclocking and auto input, relay from adjacent storage directly to targets."
+  },
+  "advanced_life_extractor": {
+    "topic": "life-extractor",
+    "zh": "接电后选择目标类别，按剩余生命值转成生命流体。目标会消失，不产生普通掉落物。",
+    "en": "Select a target group and supply power. Remaining health becomes Life Fluid. The mob is consumed without ordinary drops."
+  },
+  "advanced_machine_settings_copier": {
+    "topic": "eclipsealloy-wrench",
+    "zh": "先读取源机器设置，再应用到目标。复制升级时只需备齐缺少的卡，多出的卡会退回。",
+    "en": "Read the source settings, then apply them to the target. Supply missing cards only. Extra cards return to you."
+  },
+  "advanced_potion_brewer": {
+    "topic": "advanced-potion-brewer",
+    "zh": "放入水瓶和烈焰粉，第一步用下界疣酿粗制药水。最多排列六步，锁定材料可防止管道放错。",
+    "en": "Add water bottles and blaze powder. Brew awkward potions with nether wart first. Lock ingredients for up to six steps."
+  },
+  "advanced_time_accelerator": {
+    "topic": "time-accelerator",
+    "zh": "接入 FE 和时间流体，在面板选择 1 至 64 倍。使用超频时上限为 128 倍，先缩小范围试运行。",
+    "en": "Supply FE and Time Fluid. Set 1–64× or up to 128× with Overclock. Test a small area first."
+  },
+  "advanced_upgrade_storage": {
+    "topic": "upgrades",
+    "zh": "36 格升级盒可放饰品栏。打开兼容机器时在侧栏直接装卸卡片，省去来回打开背包。",
+    "en": "Equip this 36-slot case in Curios. Install or remove cards from the side panel of compatible machine screens."
+  },
+  "ae_acceleration_upgrade": {
+    "topic": "upgrades",
+    "zh": "装入时间加速器以加速 AE 设备。安装配套 JDTE-AE 后可作用于整个在线网络，大网络先试低倍率。",
+    "en": "Accelerate AE devices with a time accelerator. With JDTE-AE the whole online grid runs faster. Start with a low multiplier."
+  },
+  "ae_crafting_read_upgrade": {
+    "topic": "upgrades",
+    "zh": "先放进 ME 无线访问点绑定，再装进机器。网络没有合成任务时机器会暂停。",
+    "en": "Link at an ME Wireless Access Point, then install. The machine pauses when no crafting job is active."
+  },
+  "ae_extraction_upgrade": {
+    "topic": "upgrades",
+    "zh": "绑定无线访问点后通过锻造安装。启用后从网络给随身装备补液或补电，供电需兼容的能量存储。",
+    "en": "Link at a wireless access point and apply by smithing. Enable to refill carried gear. Charging requires compatible energy storage."
+  },
+  "ae_output_upgrade": {
+    "topic": "upgrades",
+    "zh": "在 ME 无线访问点绑定，把卡装进产出机器。物品和流体直接回到网络，普通自动输出停用。",
+    "en": "Link at an ME Wireless Access Point. Install in a producer to export items and fluids to ME in place of regular auto output."
+  },
+  "ashbloom_gold_block": {
+    "topic": "rockmarrow-goo",
+    "zh": "九个烬花金锭合成一块。用它节省仓位，制作高级物品放置器前再拆回锭。",
+    "en": "Compress nine Ashbloom Gold ingots into one block. Unpack before crafting an advanced item sender."
+  },
+  "ashbloom_gold_ingot": {
+    "topic": "rockmarrow-goo",
+    "zh": "烧炼粗烬花金获得。用于合成高级物品放置器，多余的锭可以按九个一组压块。",
+    "en": "Smelt raw Ashbloom Gold and use the ingot to craft an advanced item sender. Pack nine into a storage block."
+  },
+  "basic_fluid_receiver": {
+    "topic": "fluid-receiver",
+    "zh": "无需电力。把装水的可排液储罐放进范围，接收器会将水抽到内罐。",
+    "en": "Place a drainable water tank in range. The receiver pulls into its own tank without power."
+  },
+  "basic_fluid_sender": {
+    "topic": "fluid-sender",
+    "zh": "向内罐注水，把可接收水的储罐放入范围。无需电力，观察目标液位上升。",
+    "en": "Fill with water and place a compatible tank in range. Watch the target level rise without FE."
+  },
+  "basic_fluid_stabilizer": {
+    "topic": "fluid-stabilizer",
+    "zh": "无需 FE。范围内放一格水源，插入时间流体催化剂，默认每 40 刻尝试一次。",
+    "en": "Insert a Time Fluid Catalyst with a water source in range. Tries every 40 ticks by default without FE."
+  },
+  "basic_glue_activator": {
+    "topic": "glue-activator",
+    "zh": "无需 FE。圈住休眠的岩髓凝胶，在激活器中放糖，检查凝胶是否苏醒。",
+    "en": "Target dormant Rockmarrow Goo and insert sugar to wake it without FE."
+  },
+  "basic_item_receiver": {
+    "topic": "item-receiver",
+    "zh": "无需 FE。让装有苹果的木桶落在范围内，机器会从桶中取回物品。",
+    "en": "Put a stocked barrel in range and check the internal inventory for apples. Runs without FE."
+  },
+  "basic_item_sender": {
+    "topic": "item-sender",
+    "zh": "无需电力。把苹果放进内部库存，将范围对准木桶，确认物品送达。",
+    "en": "No power required. Insert an apple and target a barrel. Check that it arrives."
+  },
+  "basic_time_accelerator": {
+    "topic": "time-accelerator",
+    "zh": "给正在工作的熔炉划定范围，注入时间流体。初级默认 16 倍，无需 FE，重叠范围只算一次自然刻。",
+    "en": "Aim at a working furnace and supply Time Fluid for 16× by default. No FE needed. Overlap counts the natural tick once."
+  },
+  "big_fluid_tank": {
+    "topic": "big-fluid-tank",
+    "zh": "携带 1000 B 同种流体。潜行右键空气切换自动补充对象。更换流体前先排空。",
+    "en": "Carry 1000 B of one fluid. Sneak-use air to cycle refill targets. Empty before switching fluids."
+  },
+  "bio_factory": {
+    "topic": "bio-factory",
+    "zh": "把刷怪蛋放进样本槽，按配方补充食物并接电。物品和流体分别输出，留意各自的储量。",
+    "en": "Insert a spawn egg as a reusable sample. Supply the specified food and FE. Collect item and fluid products separately."
+  },
+  "bio_mother_rock": {
+    "topic": "bio-mother-rock",
+    "zh": "由生命凝胶感染生物得到。留空相邻面，采收成熟荚囊获取对应掉落物，留下母岩继续生长。",
+    "en": "Convert a mob with Life Goo. Keep a face free and harvest mature pods for that mob’s drops. Leave the rock in place."
+  },
+  "blazebloom_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "混合 1 B 多态流体与对应 JDT 凝胶。让液流经过金块，按原凝胶的催化配方处理。",
+    "en": "Mix the corresponding JDT goo with 1 B of Polymorphic Fluid. Run it past gold blocks to apply its original conversion."
+  },
+  "block_sampler": {
+    "topic": "pattern-goo",
+    "zh": "潜行右键方块记录材质，再右键纹铸凝胶。先试一块楼梯，确认外形保留。",
+    "en": "Sneak-use a block to sample its surface. Use the sample on Pattern Goo and test the finish on stairs."
+  },
+  "cainiaoyo_fumo": {
+    "topic": "decorations",
+    "zh": "云游玩造型的摆件。放在入口旁作集合点，给相似的车间做醒目标记。",
+    "en": "A Cainiaoyo display doll. Place it by a workshop entrance as a meeting marker."
+  },
+  "capacity_upgrade": {
+    "topic": "upgrades",
+    "zh": "每张卡让机器的储能和储液容量翻倍，最多三张。温室每张再解锁 16 个输出格，全部在同一屏。",
+    "en": "Each card doubles FE and fluid capacity, up to three cards. Greenhouses unlock 16 more output slots per card on the same screen."
+  },
+  "charged_lightning_rod": {
+    "topic": "charged-lightning-rod",
+    "zh": "接电并确保落点允许实体更新。雷暴时默认每 200 刻引雷一次，每道消耗 10,000 FE。晴天运行需雷暴升级。",
+    "en": "Power the rod and keep the strike position within entity ticking range. During storms it spends 10,000 FE per strike every 200 ticks. Use a Thunderstorm Upgrade for clear weather."
+  },
+  "clone_chamber": {
+    "topic": "player-clone",
+    "zh": "向舱内注入生命流体，用已取样的意识核心右键。普通培育还需随身携带 4 个烬花金锭。",
+    "en": "Fill with Life Fluid. Use a sampled consciousness core on the chamber. Keep four Ashbloom Gold ingots for the standard body."
+  },
+  "clone_life_support": {
+    "topic": "player-clone",
+    "zh": "终端选中身体，用克隆模块右键维生站绑定。接通 FE 和生命流体后再部署，红石可暂停。",
+    "en": "Select a body and use the clone module on the station. Supply FE and Life Fluid before deployment. Power with redstone to pause."
+  },
+  "concentrated_solar_panel": {
+    "topic": "solar-panels",
+    "zh": "白天露天发电，默认基础产量 46,080 FE/t，缓存 4,608,000 FE。同层 3×3 内至少七块同级面板可翻倍。",
+    "en": "Base output 46,080 FE/t with a 4,608,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
+  },
+  "consciousness_core": {
+    "topic": "player-clone",
+    "zh": "本体手持核心右键空气取样。准备 4 个烬花金锭和舱内 1 B 生命流体，右键培育普通身体。",
+    "en": "Use in air as your original body. Bring four Ashbloom Gold ingots and use a chamber containing 1 B of Life Fluid."
+  },
+  "crafting_pattern": {
+    "topic": "crafting-patterns",
+    "zh": "右键编辑 3×3 样板，材料只记样品。铁砧左槽放精华转化卡，右槽放样板，消耗一级经验绑定。",
+    "en": "Record a 3×3 recipe with ghost ingredients. Bind at an anvil with a conversion card on the left and the pattern on the right for one level."
+  },
+  "creative_energy_cell": {
+    "topic": "creative-energy-cell",
+    "zh": "晦潮凝胶感染高级能量传输器有 0.1% 概率成功，失败消耗机器。紧贴耗电设备即可供电，界面可切换每秒传输或忽略传输上限。",
+    "en": "Dusktide Goo consumes an Advanced Energy Transmitter with a 0.1% chance of success. Switch to per-second transfer or ignore throughput limits in its panel."
+  },
+  "creative_solar_panel": {
+    "topic": "solar-panels",
+    "zh": "创造模式持续供电，不受昼夜和遮挡影响。紧贴用电设备，单次请求最多 2147483647 FE。",
+    "en": "Supplies creative power day and night under cover. A single FE request can draw at most 2,147,483,647."
+  },
+  "creative_upgrade": {
+    "topic": "upgrades",
+    "zh": "晦潮凝胶感染扩展高级时间加速器有 1% 概率掉落，失败消耗机器。免除 FE 消耗并提供超频效果。时间加速器还免时间流体，其他配方原料仍需按机器规则供应。",
+    "en": "Dusktide Goo consumes an Extended Time Accelerator for a 1% chance of dropping this card. Waives FE and enables overclocking. Time accelerators also skip Time Fluid costs. Check remaining recipe inputs."
+  },
+  "crystal_incubator": {
+    "topic": "crystal-incubator",
+    "zh": "用工作区框住母岩，留出晶簇生长面，接入 FE 和时间流体。选时运增产或精准采集保留晶簇。",
+    "en": "Cover budding blocks and leave space for growth. Supply FE and Time Fluid. Choose Fortune for yield or Silk Touch for intact clusters."
+  },
+  "dimensional_collapse_solar_panel": {
+    "topic": "solar-panels",
+    "zh": "白天露天发电，默认基础产量 2,949,120 FE/t，缓存 294,912,000 FE。同层 3×3 内至少七块同级面板可翻倍。",
+    "en": "Base output 2,949,120 FE/t with a 294,912,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
+  },
+  "dusk_eclipse_ember": {
+    "topic": "catalyzed-coal",
+    "zh": "从对应煤簇采收。每份可烧炼 1944 件物品，也能投入星冕燃液源制备未精炼燃液。",
+    "en": "Mine the cluster to smelt 1944 items per piece. Drop one in Starcrown Fuel to start refining fuel."
+  },
+  "dusk_eclipse_ember_block": {
+    "topic": "catalyzed-coal",
+    "zh": "九份晦蚀烬质合成一块。整块燃烧可烧炼 19440 件物品，相当于十份散装燃料。",
+    "en": "Combine nine Dusk Eclipse Ember. Burning the block smelts 19440 items, equal to ten loose pieces."
+  },
+  "dusk_eclipse_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "用晦潮凝胶精炼得到。送入燃液发电器，每毫桶提供 12150 FE。",
+    "en": "Refine with Dusktide Goo and feed a fluid generator for 12150 FE per mB."
+  },
+  "dusktide_goo": {
+    "topic": "rockmarrow-goo",
+    "zh": "用幽匿块或幽匿催发体喂醒。贴着蚀空合金块生成粗回刻合金矿簇，也能把远古残骸及兼容的模组矿石转为母岩。",
+    "en": "Feed sculk or a sculk catalyst. Convert Eclipse Alloy blocks to raw Tide Etched Alloy clusters or turn ancient debris and compatible mod ores into mother rocks."
+  },
+  "dusktide_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "用晦潮凝胶与 1 B 多态流体混合。引流经过远古残骸及兼容的模组矿石，批量催生矿物母岩。",
+    "en": "Mix Dusktide Goo with 1 B of Polymorphic Fluid. Flow over ancient debris and compatible mod ores to form mother rocks."
+  },
+  "dusktide_soil": {
+    "topic": "rockmarrow-goo",
+    "zh": "用一份晦潮凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 16 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。将容器贴在田边或土壤下方，整片面相连的凝胶土壤都能输出。",
+    "en": "Craft four with one Dusktide Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 16 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting. Place storage beside or below any soil block to collect from the entire connected JDTE field."
+  },
+  "eclipsealloy_wrench": {
+    "topic": "eclipsealloy-wrench",
+    "zh": "左键选两个角，再左键范围机器应用。按 Ctrl 滚轮调整指向的面，潜行左键清除。右键可旋转机器。",
+    "en": "Left-click two corners and then an area machine. Ctrl-scroll a face to resize. Sneak-left-click to clear. Use to rotate machines."
+  },
+  "elder_guardian_essence": {
+    "topic": "boss-essences",
+    "zh": "由生物粉碎机击败远古守卫者获取。配合 64 B 生命流体和 100000 FE 灌注成远古守卫者刷怪蛋。",
+    "en": "Obtain from a Elder Guardian with a Bio Crusher. Infuse with 64 B of Life Fluid and 100,000 FE to make its spawn egg."
+  },
+  "embercalyx_goo": {
+    "topic": "rockmarrow-goo",
+    "zh": "用下界疣或烈焰粉喂醒。贴着烈焰金块生成粗烬花金矿簇，也能把金矿石、红石矿石和青金石矿石转为母岩。",
+    "en": "Feed nether wart or blaze powder. Convert Blazegold blocks to raw Ashbloom Gold clusters or turn gold, redstone and lapis ores into mother rocks."
+  },
+  "embercalyx_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "用烬萼凝胶与 1 B 多态流体混合。引流经过金矿石、红石矿石和青金石矿石，批量催生矿物母岩。",
+    "en": "Mix Embercalyx Goo with 1 B of Polymorphic Fluid. Flow over gold, redstone and lapis ores to form mother rocks."
+  },
+  "embercalyx_soil": {
+    "topic": "rockmarrow-goo",
+    "zh": "用一份烬萼凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 4 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。将容器贴在田边或土壤下方，整片面相连的凝胶土壤都能输出。",
+    "en": "Craft four with one Embercalyx Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 4 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting. Place storage beside or below any soil block to collect from the entire connected JDTE field."
+  },
+  "ender_dragon_essence": {
+    "topic": "boss-essences",
+    "zh": "由生物粉碎机击败末影龙获取。配合 64 B 生命流体和 100000 FE 灌注成末影龙刷怪蛋。",
+    "en": "Obtain from a Ender Dragon with a Bio Crusher. Infuse with 64 B of Life Fluid and 100,000 FE to make its spawn egg."
+  },
+  "ender_dragon_spawn_egg": {
+    "topic": "infusion-machine",
+    "zh": "通过末影龙精华灌注获得。把蛋放入兼容机器的样本槽，检查产出配方。",
+    "en": "Infuse Ender Dragon Essence. Check available recipes before using the egg as a machine sample."
+  },
+  "energy_brewing_upgrade": {
+    "topic": "upgrades",
+    "zh": "装到高级炼药机，以 FE 代替烈焰粉。安装期间燃料槽禁用，酿造材料仍需提供。",
+    "en": "Install in the Advanced Potion Brewer to pay FE instead of blaze powder. The fuel slot locks. Supply ingredients as usual."
+  },
+  "energy_overload_upgrade": {
+    "topic": "upgrades",
+    "zh": "装在能量传输器上取消单批和每刻传输限制。实际速度仍受供电端和受电端影响。",
+    "en": "Removes batch and tick limits on energy transmitters. Source and receiver capabilities still bound transfer."
+  },
+  "engineering_journal": {
+    "topic": "getting-started",
+    "zh": "手持手记右键打开，潜行右键方块查用法。随身携带时，在背包里悬停物品并按住查询键（默认 H）直达专页。",
+    "en": "Right-click with the journal to read it or sneak-right-click a block to look it up. With the journal in your inventory, hover over an item and hold the lookup key (default H)."
+  },
+  "entity_acceleration_upgrade": {
+    "topic": "upgrades",
+    "zh": "装到顶级时间手杖上以加速生物。可用于观察幼体成长，额外刻不会加快寻路。",
+    "en": "Install in the Ultimate Time Wand for entity acceleration. Test on a young animal. Extra ticks skip pathfinding."
+  },
+  "entity_suppressor": {
+    "topic": "entity-suppressor",
+    "zh": "先圈小范围，选择生物类别，再决定限制生成、活动或画面显示。避免把养殖区也划进去。",
+    "en": "Choose a small zone and a target group. Restrict spawning, ticking or rendering. Keep breeding pens outside."
+  },
+  "essence_conversion_upgrade": {
+    "topic": "upgrades",
+    "zh": "温室产出前自动转换只有一种配方的精华。用铁砧绑定一个样板可指定配方。",
+    "en": "Auto-converts single-recipe essence in greenhouses. Bind one pattern at an anvil to specify a recipe."
+  },
+  "extended_bio_crusher": {
+    "topic": "bio-crusher",
+    "zh": "优先把战利品送入分页输出槽。及时抽走物品，装满后多余掉落物会从顶部溢出。",
+    "en": "Collect loot in the paged output. Empty it regularly or surplus drops spill above the machine."
+  },
+  "extended_bio_extractor": {
+    "topic": "bio-extractor",
+    "zh": "扩展版有 18 个物品槽和 32 B 储罐。鸡的羽毛和鸡蛋分别判定，都没抽中时仍有冷却，但不耗电。",
+    "en": "The extended tier has 18 item slots and a 32 B tank. Chickens roll feathers and eggs separately. An empty roll starts the cooldown without spending FE."
+  },
+  "extended_block_breaker": {
+    "topic": "extended-machines",
+    "zh": "把工作区对准要拆的方块，接好输出容器和 FE。先用一块圆石测试掉落物去向。",
+    "en": "Target blocks to harvest. Supply FE and connect an output container. Try one cobblestone to check drop routing."
+  },
+  "extended_block_placer": {
+    "topic": "extended-machines",
+    "zh": "把放置区设在空位，放入建筑方块并接电。连续施工时让管道补充输入槽。",
+    "en": "Target an empty space, insert building blocks and connect FE. Refill the input by pipe for repeated placement."
+  },
+  "extended_block_swapper": {
+    "topic": "extended-machines",
+    "zh": "配对两台替换器并分别供电。两端按相对位置交换方块，先用同一偏移量选一格，再给一端红石脉冲。",
+    "en": "Link two swappers and power both. Select a single position at the same offset on both sides, then pulse one machine to swap blocks."
+  },
+  "extended_clicker": {
+    "topic": "extended-machines",
+    "zh": "把目标对准可交互方块并放入工具。选择点击方式，使用流体容器时可装储液升级自动补充。",
+    "en": "Aim at an interactive block. Insert a tool and choose the click action. Fluid Storage can refill slotted containers."
+  },
+  "extended_dropper": {
+    "topic": "extended-machines",
+    "zh": "设置掉落位置，把物品放进机器。用红石脉冲控制投放节奏，适合往流体源投料。",
+    "en": "Set a drop location and load items. Use pulses to control timing when feeding a fluid source."
+  },
+  "extended_entity_accelerator": {
+    "topic": "entity-accelerator",
+    "zh": "适合多栏牧场。使用扩展槽增加范围和过滤能力，确认预期幼体在选区后再提高倍率。",
+    "en": "Use extra slots for range and filtering across pens. Check which juveniles are covered before increasing the multiplier."
+  },
+  "extended_experience_holder": {
+    "topic": "extended-machines",
+    "zh": "把经验球来源圈进范围，设置目标等级和所有者。需要储罐集中管理时接入经验流体管道。",
+    "en": "Cover the orb source and set the owner and target level. Connect an experience fluid pipe for central storage."
+  },
+  "extended_fluid_collector": {
+    "topic": "extended-machines",
+    "zh": "把工作区对准流体源，接好输出罐。检查液位后再扩展范围，避免混入其他流体。",
+    "en": "Target fluid sources and attach an output tank. Verify its contents before widening the area to avoid mixing fluids."
+  },
+  "extended_fluid_generator": {
+    "topic": "extended-machines",
+    "zh": "注入已精炼燃液，检查储能增长。未精炼燃液需先用同档凝胶处理。",
+    "en": "Feed refined fuel and check the energy buffer. Process unrefined fuel with matching goo first."
+  },
+  "extended_fluid_mixer": {
+    "topic": "fluid-mixer",
+    "zh": "八槽版适合并行提炼。把低档燃液和下一档燃料送入混合器，将未精炼产物送到凝胶发生器。",
+    "en": "Use eight slots for parallel work. Mix lower-tier fuel fluid with higher-tier solid fuel and send the unrefined result for processing."
+  },
+  "extended_fluid_placer": {
+    "topic": "extended-machines",
+    "zh": "向储罐注入流体，圈出要生成源方块的空位。先做好围挡，再启用供液。",
+    "en": "Fill the tank and select empty positions for source blocks. Contain the area before enabling placement."
+  },
+  "extended_fluid_receiver": {
+    "topic": "fluid-receiver",
+    "zh": "八槽版适合集中回收。规划各生产线的排液面，按桶过滤同种流体后集中输出。",
+    "en": "Collect from several outputs using the eight-slot receiver. Select matching fluid by bucket before routing it onward."
+  },
+  "extended_fluid_sender": {
+    "topic": "fluid-sender",
+    "zh": "八槽版可给多台机器补液。扩大范围前用桶设过滤，避免把液体送入错误储罐。",
+    "en": "Use extra slots to supply several machines. Filter by bucket before expanding the delivery area."
+  },
+  "extended_fluid_stabilizer": {
+    "topic": "fluid-stabilizer",
+    "zh": "八槽版适合连续转化。用桶限定要处理的流体，在工作区补充源方块和对应催化剂。",
+    "en": "Use eight slots for sustained conversion. Filter by bucket and replenish both sources and matching catalysts."
+  },
+  "extended_gel_generator": {
+    "topic": "gel-generator",
+    "zh": "放岩髓凝胶、糖和铁矿石生产母岩。也可接入未精炼燃液，用同档凝胶精炼。",
+    "en": "Use Rockmarrow Goo, sugar and iron ore for a mother rock. Refine liquid fuels with matching goo in the same machine."
+  },
+  "extended_generator": {
+    "topic": "extended-machines",
+    "zh": "把煤炭或催化煤炭放入燃料槽，旁边接用电设备。发电机升级可用双倍燃料换三倍发电。",
+    "en": "Load coal or catalyzed coal and attach a consumer. A Generator Upgrade trades double fuel for triple power."
+  },
+  "extended_glue_activator": {
+    "topic": "glue-activator",
+    "zh": "八槽版适合多排凝胶。扩展覆盖面，按凝胶需要分开供给糖、下界疣等食物。",
+    "en": "Use eight slots for larger goo arrays. Separate sugar and nether wart supplies by the diet of each row."
+  },
+  "extended_infusion_machine": {
+    "topic": "infusion-machine",
+    "zh": "八槽版本适合高耗液灌注。用流体升级增加储量，备好足量生命流体后再放入精华。",
+    "en": "Use the eight slots to expand fluid capacity. Stock Life Fluid before adding essence for large infusions."
+  },
+  "extended_item_receiver": {
+    "topic": "item-receiver",
+    "zh": "八槽版可同时扩展范围和过滤页。把多个输出箱划入范围，留出自动输出方向。",
+    "en": "Cover several output chests with extra range and filters. Reserve a side to export collected items."
+  },
+  "extended_item_sender": {
+    "topic": "item-sender",
+    "zh": "八槽发送器适合多目标分发。先用过滤页限制发出的种类，再设置输入侧和目标范围。",
+    "en": "Use the eight-slot sender to supply multiple containers. Filter dispatched items and set the input face and area."
+  },
+  "extended_life_extractor": {
+    "topic": "life-extractor",
+    "zh": "用扩展槽增加范围或容量。把生命流体送往合成线，先设置目标类别以保护附近牲畜。",
+    "en": "Expand range or capacity and pipe Life Fluid to production. Select targets before enabling to protect nearby livestock."
+  },
+  "extended_sensor": {
+    "topic": "extended-machines",
+    "zh": "用范围限制检测区，设置目标条件。让目标进入和离开，观察相邻红石线路的变化。",
+    "en": "Mark a detection area and choose a condition. Check the redstone line as the target enters and leaves."
+  },
+  "extended_time_accelerator": {
+    "topic": "time-accelerator",
+    "zh": "八槽版本可调至 512 倍，超频可达 1024 倍。保障 FE 和时间流体供给，避免覆盖无关设备。",
+    "en": "Eight slots and up to 512×, or 1024× with Overclock. Supply FE and Time Fluid and exclude unrelated machines."
+  },
+  "extended_time_freezer": {
+    "topic": "time-freezer",
+    "zh": "八槽定格器适合长时间维持昼夜和天气。用容量或流体升级延长续航，断供后时间继续流逝。",
+    "en": "Use the eight slots for larger Time Fluid reserves to hold daylight and weather for longer. Time resumes when the tank runs dry."
+  },
+  "extended_upgrade": {
+    "topic": "extended-upgrade",
+    "zh": "生存模式直接合成扩展机器。旧存档里的扩展升级仍可右键部分机器，例如高级时间加速器，原地转换并保留设置。",
+    "en": "Craft extended machines directly in survival. Cards from older worlds can still convert supported machines such as the Advanced Time Accelerator in place, keeping their settings."
+  },
+  "factory_package": {
+    "topic": "factory-packer",
+    "zh": "保存打包得到的机器与内部状态。手持查看预览，右键指定位置，按 Alt 滚轮旋转后用打包机还原。",
+    "en": "Carries a packed installation. Preview it in hand, use to anchor and Alt-scroll to rotate before restoring with the packer."
+  },
+  "factory_packer": {
+    "topic": "factory-packer",
+    "zh": "框住整套产线，检查边界和黑名单提示后打包。还原前预览占地，确保目标区域空闲。",
+    "en": "Select the entire line and check the boundary warnings before packing. Preview the destination and clear its footprint."
+  },
+  "filter_upgrade": {
+    "topic": "upgrades",
+    "zh": "每张增加九个过滤格。切到新增的过滤页放入样品，核对允许或排除模式。",
+    "en": "Adds nine filter slots per card. Set samples on the extra page and check allow or deny mode."
+  },
+  "flintvein_coal": {
+    "topic": "catalyzed-coal",
+    "zh": "从对应煤簇采收。每份可烧炼 72 件物品，也能投入多态流体源制备未精炼燃液。",
+    "en": "Mine the cluster to smelt 72 items per piece. Drop one in Polymorphic Fluid to start refining fuel."
+  },
+  "flintvein_coal_block": {
+    "topic": "catalyzed-coal",
+    "zh": "九份燧脉煤炭合成一块。整块燃烧可烧炼 720 件物品，相当于十份散装燃料。",
+    "en": "Combine nine Flintvein Coal. Burning the block smelts 720 items, equal to ten loose pieces."
+  },
+  "flintvein_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "用岩髓凝胶精炼得到。送入燃液发电器，每毫桶提供 450 FE。",
+    "en": "Refine with Rockmarrow Goo and feed a fluid generator for 450 FE per mB."
+  },
+  "fluid_storage_upgrade": {
+    "topic": "upgrades",
+    "zh": "给点击器增加内部储罐。接入流体后，机器会自动补充槽内兼容容器。",
+    "en": "Adds a Clicker tank that refills compatible containers in its slot when supplied with fluid."
+  },
+  "fluid_upgrade": {
+    "topic": "upgrades",
+    "zh": "只扩大机器储液量，每张翻倍。储能已够但经常缺液时使用。",
+    "en": "Doubles tank capacity per card. Use when the energy buffer already lasts long enough."
+  },
+  "fortune_upgrade": {
+    "topic": "upgrades",
+    "zh": "增加收获量。水晶培育机与精准采集互斥，温室每张平均增产 10%，最多三张。",
+    "en": "Boosts yield. Incompatible with Silk Touch in the incubator. Greenhouses gain 10% on average per card, up to three."
+  },
+  "generator_upgrade": {
+    "topic": "upgrades",
+    "zh": "在发电器中用双倍燃料换取三倍发电量。固体燃料至少留两份才能运行一批。",
+    "en": "Trade double fuel for triple generation. Keep two solid fuel items available for each batch."
+  },
+  "glow_goo": {
+    "topic": "glow-goo",
+    "zh": "附着在需要照明的方块上，右键调光。同类方块连在一起会蔓延，最多覆盖 32 块。",
+    "en": "Apply to a block and use to adjust brightness. Light spreads through up to 32 connected blocks of the same kind."
+  },
+  "glow_goo_brush": {
+    "topic": "glow-goo",
+    "zh": "对空左键设定亮度。潜行右键空气切换区域模式，依次点两个角涂刷。亮度设为零可擦除。",
+    "en": "Left-click air to set brightness. Sneak-use air for area mode, then select two corners. Set brightness to zero to erase."
+  },
+  "glow_goo_fluid_bucket": {
+    "topic": "glow-goo",
+    "zh": "让液体沿墙面流下，接触处留下发光涂层。大面积照明时先规划流向。",
+    "en": "Pour down a wall to leave luminous coating along the flow path. Plan drainage before lighting large surfaces."
+  },
+  "goo_brush": {
+    "topic": "parasitic-goo",
+    "zh": "给参与物流的容器和机器涂层。区域模式选两角，先看预览再落刷，潜行涂刷可移除。",
+    "en": "Coat machines and storage for routing. Preview the two corners in area mode. Sneak-brush to remove the coating."
+  },
+  "goo_controller": {
+    "topic": "parasitic-goo",
+    "zh": "让控制器接入涂层网络。在节点编辑器选择通道，从货源拖线到目的地，再点连线设置过滤。",
+    "en": "Connect the controller to the coating. Choose a channel, drag from source to destination and click the wire to filter."
+  },
+  "goo_terminal": {
+    "topic": "parasitic-goo",
+    "zh": "先绑定凝胶控制器。检查终端上记录的维度和坐标，再从终端打开目标网络。",
+    "en": "Bind to the controller, check the stored dimension and coordinates, then access its network remotely."
+  },
+  "greenhouse": {
+    "topic": "greenhouse",
+    "zh": "把种子放进四个模板槽之一，接入 FE 和配方流体。模板能反复使用，堆叠同种模板可提高并行量。",
+    "en": "Supply power and recipe fluid. Stack seeds in one of four reusable template slots to grow more plants per batch."
+  },
+  "harvest_module": {
+    "topic": "player-clone",
+    "zh": "左键选农田两角，放入空闲克隆体背包。准备种子让它收割后补种，也可播种空耕地。",
+    "en": "Select two farm corners and give this to an idle clone. Provide seeds for replanting and empty farmland."
+  },
+  "large_fuel_canister": {
+    "topic": "large-fuel-canister",
+    "zh": "储存燃料供随身设备补给，容量 4000 万燃料单位。按住 Shift 核对准确余量。",
+    "en": "Carry up to 40 million fuel units for portable devices. Hold Shift for the exact balance."
+  },
+  "large_greenhouse": {
+    "topic": "large-greenhouse",
+    "zh": "放置前留出 3×3×2 空间。12 个模板槽共用输出仓，棚内显示前 9 株。管道接在底层基座。",
+    "en": "Clear a 3×3×2 space. All 12 template slots share one output store. The first nine plants appear inside. Connect pipes to the base layer."
+  },
+  "large_mineral_extractor": {
+    "topic": "mineral-extractor",
+    "zh": "预留 3×3×2 空间。最多合并四份清单，基础工作量为小型的四倍。只接 FE 即可生产，管道接外壳。",
+    "en": "Clear 3×3×2 blocks. Merge up to four surveys at four times the base work rate. FE alone suffices. Connect pipes to the shell."
+  },
+  "large_pocket_generator": {
+    "topic": "large-pocket-generator",
+    "zh": "把燃料装进随身发电器，检查背包里的耗电装备是否开始充电。长途采矿前备好燃料。",
+    "en": "Load fuel and check that powered gear in your inventory begins charging. Stock up before mining."
+  },
+  "large_potion_canister": {
+    "topic": "large-potion-canister",
+    "zh": "可装 4000 mB 药水。装入前先核对效果与时长，换药水时排空旧内容。",
+    "en": "Holds 4000 mB of potion. Check effects and duration before filling. Empty before changing potion."
+  },
+  "life_apple": {
+    "topic": "infusion-machine",
+    "zh": "食用后获得永久成长。可以继续食用累积效果，先在灌注机中备好所需的生命流体。",
+    "en": "Eat for permanent progression. Effects accumulate across apples. Stock Life Fluid for infusion."
+  },
+  "life_breeder": {
+    "topic": "life-breeder",
+    "zh": "把两头成年牛圈进工作区，接电和生命流体。选择仅繁殖并放入两份小麦。要催熟小牛再切换到仅成长。",
+    "en": "Keep two adult cows in range. Supply FE and Life Fluid, select Breeding Only and add two wheat. Switch modes to grow the calf."
+  },
+  "life_fluid_bucket": {
+    "topic": "life-extractor",
+    "zh": "携带 1 B 生命流体。可从生命提取器或生命合成舱取得，用于培育克隆体和灌注。",
+    "en": "Carries 1 B of Life Fluid from extraction or synthesis. Supply a clone chamber or an infusion recipe."
+  },
+  "life_goo": {
+    "topic": "bio-mother-rock",
+    "zh": "注入生命流体，将目标生物留在感染范围内。转换会消耗该生物，血量和攻击力影响流体用量。",
+    "en": "Add Life Fluid and keep a mob in range. Conversion consumes the mob. Stronger mobs cost more fluid."
+  },
+  "life_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "先检查桶内生命流体余量。让液流接触要转化的生物，给生成的生物母岩留空间。",
+    "en": "Check the Life Fluid reserve. Bring mobs into contact with the flow and leave room for biological mother rocks."
+  },
+  "life_support_module": {
+    "topic": "player-clone",
+    "zh": "放入克隆体背包，配上能部分排液的容器。默认每秒花费 25 mB 生命流体恢复 1 点生命。",
+    "en": "Give the clone a partially drainable Life Fluid container. By default 25 mB restores one health point per second."
+  },
+  "life_synthesis_vat": {
+    "topic": "life-synthesis-vat",
+    "zh": "清出 3×3×2 空间，接入水和电，放入小麦培养组织。生命流体优先送往相邻容器，剩余留在输出罐。",
+    "en": "Clear 3×3×2 blocks. Feed wheat, water and FE to grow tissue. Distilled Life Fluid goes to adjacent tanks first."
+  },
+  "loot_fabricator": {
+    "topic": "loot-fabricator",
+    "zh": "插入刷怪蛋作模板，接入生命流体、时间流体和 FE。产物留在输出区，可用抢夺升级提高掉落。",
+    "en": "Supply a spawn egg template, Life Fluid, Time Fluid and FE. Collect the drops and add Looting to improve yield."
+  },
+  "looting_upgrade": {
+    "topic": "upgrades",
+    "zh": "放入生物粉碎机专用槽提高掉落收益，最多六张。战利品制造机也可安装，最多三张。",
+    "en": "Use the dedicated crusher slot for increased loot, up to six cards. The Loot Fabricator accepts up to three."
+  },
+  "maiqilin_fumo": {
+    "topic": "decorations",
+    "zh": "麦淇淋造型的装饰玩偶。可摆在柜台上，给交易区或仓库做标识。",
+    "en": "A Maiqilin doll for a counter or storage desk. Use it to mark a trading area."
+  },
+  "memory_chip": {
+    "topic": "player-clone",
+    "zh": "选中源身体，右键写入录制动作。潜行右键选循环间隔，再把芯片交给目标身体并启动循环。",
+    "en": "Select the source body and use the chip to copy recordings. Sneak-use to set the delay, then loop it on another clone."
+  },
+  "mineral_extractor": {
+    "topic": "mineral-extractor",
+    "zh": "只接 FE 即可开采本地矿物。插入清单可换矿源，时运流体和加速流体仅用于增产和额外批次。",
+    "en": "Use FE alone for local ores. Insert a survey to change sources. Fortune and acceleration fluids are optional bonuses."
+  },
+  "mineral_mother_rock": {
+    "topic": "rockmarrow-goo",
+    "zh": "用对应档位凝胶感染矿石。母岩保留矿种，给相邻面留空气，只收成熟晶簇即可重复采矿。",
+    "en": "Convert ore with a suitable goo tier. Leave an exposed face. Harvest mature clusters repeatedly without breaking the ore-bearing rock."
+  },
+  "mineral_survey": {
+    "topic": "mineral-extractor",
+    "zh": "到想开采的群系右键记录矿种和权重。带回提取机放入清单槽。数据包改变矿物分布后重新取样。",
+    "en": "Use in the desired biome to record minerals and weights. Bring the survey back to the extractor. Resample after ore generation changes."
+  },
+  "mixing_upgrade": {
+    "topic": "fluid-mixer",
+    "zh": "装入流体混合器的普通升级槽，最多并行八批。两档并行升级只能选一张。",
+    "en": "Use a standard mixer upgrade slot to run up to eight batches in parallel. Install only one parallel card across both tiers."
+  },
+  "morph_goo": {
+    "topic": "morph-goo",
+    "zh": "喂幽匿块或幽匿催发体。贴着遮光玻璃生产折相方块，贴着传送流体源生产潮幕水闸。",
+    "en": "Feed sculk or a sculk catalyst. Place next to tinted glass for phase blocks or Portal Fluid sources for gates."
+  },
+  "morph_goo_fluid_bucket": {
+    "topic": "morph-goo",
+    "zh": "引流到遮光玻璃或传送流体源旁，分别催化折相方块和潮幕水闸。",
+    "en": "Guide the flow past tinted glass or Portal Fluid sources to form phase blocks or gates."
+  },
+  "overclock_upgrade": {
+    "topic": "upgrades",
+    "zh": "锁定一刻间隔并允许额外执行，单次耗电变为三倍。与降频互斥。",
+    "en": "Sets a one-tick interval and enables extra work for triple FE per operation. Conflicts with Underclock."
+  },
+  "parasitic_goo": {
+    "topic": "parasitic-goo",
+    "zh": "贴在可运行的设备上，为相连的同类机器额外执行工作。相互重叠的菌落不会重复加速同一台机器。",
+    "en": "Attach to a ticking device to accelerate nearby matching machines. Overlapping colonies share one bonus tick per host."
+  },
+  "parasitic_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "沿紧贴机器和容器的沟槽引流，形成寄生涂层。铺设网络时先检查机器相邻关系。",
+    "en": "Route along containers and machines to apply parasitic coating. Check adjoining faces before laying out the network."
+  },
+  "pattern_goo": {
+    "topic": "pattern-goo",
+    "zh": "用方块取样器写入材质，喂下界疣或烈焰粉。把要换皮的方块放在旁边，楼梯仍保留台阶。",
+    "en": "Apply a block sample, feed nether wart or blaze powder and place blocks alongside. Stairs keep their shape."
+  },
+  "pattern_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "先确认桶上的材质样本。让流体沿建筑外墙经过，给接触的方块换上样本外观。",
+    "en": "Verify the stored surface sample. Guide the flow along an exterior wall to apply the sampled finish."
+  },
+  "pattern_restore_goo": {
+    "topic": "pattern-goo",
+    "zh": "放在伪装方块旁，用下界疣唤醒。清除六面相邻方块的纹铸外观，保留朝向、库存和其他涂层。先移走仍在工作的纹铸凝胶。",
+    "en": "Place next to disguised blocks and feed Nether Wart. Clears camouflage on all six sides without changing inventories or orientation. Remove active Pattern Goo first."
+  },
+  "pattern_restore_goo_fluid_bucket": {
+    "topic": "pattern-goo",
+    "zh": "在混合器中用 1 B 多态流体和一份纹铸复原凝胶混合。让流体沿墙面流下，清除接触到的伪装。源头运行十分钟后蒸发。",
+    "en": "Mix one Pattern Restore Goo with 1 B of Polymorphic Fluid. Pour down a wall to remove camouflage on contact. The source expires after ten minutes of operation."
+  },
+  "phase_block": {
+    "topic": "morph-goo",
+    "zh": "用形态凝胶转化遮光玻璃。将方块拼成一面墙，右键或接红石切换相连方块的模式。",
+    "en": "Convert tinted glass with Morph Goo. Build a connected wall and use it or supply redstone to switch the group."
+  },
+  "player_clone_module": {
+    "topic": "player-clone",
+    "zh": "潜行右键地面部署分身。右键生物母岩保存外观，再从终端应用到选中的身体。",
+    "en": "Sneak-use the ground to deploy a clone. Sample a biological mother rock and apply the appearance in the terminal."
+  },
+  "precision_upgrade": {
+    "topic": "upgrades",
+    "zh": "水晶培育机专用。按精准采集规则回收完整晶簇，安装前取出时运升级。",
+    "en": "Use in the Crystal Incubator to harvest intact clusters with Silk Touch. Remove Fortune first."
+  },
+  "primogel_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "混合 1 B 多态流体与对应 JDT 凝胶。让液流经过铁块，按原凝胶的催化配方处理。",
+    "en": "Mix the corresponding JDT goo with 1 B of Polymorphic Fluid. Run it past iron blocks to apply its original conversion."
+  },
+  "range_blocker": {
+    "topic": "range-blocker",
+    "zh": "用选区包住噪声源并打开声音屏蔽。要保留物品流通时，别同时启用掉落物或磁铁限制。",
+    "en": "Cover a noisy machine and enable sound blocking. Leave item and magnet restrictions off if drops must pass through."
+  },
+  "range_upgrade": {
+    "topic": "upgrades",
+    "zh": "提高范围和偏移上限。装入后重新调节工作区，或用蚀空合金扳手把新选区传给机器。",
+    "en": "Raises area and offset limits. Resize the area after installation or apply a wrench selection."
+  },
+  "raw_ashbloom_gold": {
+    "topic": "rockmarrow-goo",
+    "zh": "开采粗烬花金矿簇取得。每份烧炼成一个烬花金锭，可继续制作高级物品放置器。",
+    "en": "Mine a raw Ashbloom Gold cluster. Smelt each piece into an ingot for an advanced item sender."
+  },
+  "raw_ashbloom_gold_cluster": {
+    "topic": "rockmarrow-goo",
+    "zh": "把烈焰金块紧贴已喂食的烬萼凝胶催化得到。用镐开采获得 3 至 4 个粗烬花金，精准采集保留整簇。",
+    "en": "Use Embercalyx Goo on Blazegold blocks. Mine for 3–4 raw Ashbloom Gold or use Silk Touch to keep the cluster."
+  },
+  "raw_dusk_eclipse_ember_cluster": {
+    "topic": "catalyzed-coal",
+    "zh": "用晦潮凝胶催化蚀空烬质块或星冕煤炭块。用镐采收可直接得到 3 至 4 个晦蚀烬质，不需要烧炼。",
+    "en": "Apply Dusktide Goo to a Starcrown Coal block. Mine the cluster for 3–4 Dusk Eclipse Ember ready to burn."
+  },
+  "raw_flintvein_coal_cluster": {
+    "topic": "catalyzed-coal",
+    "zh": "用岩髓凝胶催化原初煤炭块。用镐采收可直接得到 3 至 4 个燧脉煤炭，不需要烧炼。",
+    "en": "Apply Rockmarrow Goo to a Primogel Coal block. Mine the cluster for 3–4 Flintvein Coal ready to burn."
+  },
+  "raw_rockvein_iron": {
+    "topic": "rockmarrow-goo",
+    "zh": "开采粗岩纹铁矿簇取得。每份烧炼成一个岩纹铁锭，可继续制作初级物品放置器。",
+    "en": "Mine a raw Rockvein Iron cluster. Smelt each piece into an ingot for a basic item sender."
+  },
+  "raw_rockvein_iron_cluster": {
+    "topic": "rockmarrow-goo",
+    "zh": "把核源铁块紧贴已喂食的岩髓凝胶催化得到。用镐开采获得 3 至 4 个粗岩纹铁，精准采集保留整簇。",
+    "en": "Use Rockmarrow Goo on Ferricore blocks. Mine for 3–4 raw Rockvein Iron or use Silk Touch to keep the cluster."
+  },
+  "raw_scarlet_ember_cluster": {
+    "topic": "catalyzed-coal",
+    "zh": "用烬萼凝胶催化烈焰烬质块或燧脉煤炭块。用镐采收可直接得到 3 至 4 个绯焰烬质，不需要烧炼。",
+    "en": "Apply Embercalyx Goo to a Flintvein Coal block. Mine the cluster for 3–4 Scarlet Ember ready to burn."
+  },
+  "raw_starcrown_coal_cluster": {
+    "topic": "catalyzed-coal",
+    "zh": "用垂星凝胶催化虚炎煤炭块或绯焰烬质块。用镐采收可直接得到 3 至 4 个星冕煤炭，不需要烧炼。",
+    "en": "Apply Starpendant Goo to a Scarlet Ember block. Mine the cluster for 3–4 Starcrown Coal ready to burn."
+  },
+  "raw_starprism": {
+    "topic": "rockmarrow-goo",
+    "zh": "开采粗星棱矿簇取得。每份烧炼成一个星棱锭，可继续制作扩展物品放置器。",
+    "en": "Mine a raw Starprism cluster. Smelt each piece into an ingot for an extended item sender."
+  },
+  "raw_starprism_cluster": {
+    "topic": "rockmarrow-goo",
+    "zh": "把苍穹晶块紧贴已喂食的垂星凝胶催化得到。用镐开采获得 3 至 4 个粗星棱，精准采集保留整簇。",
+    "en": "Use Starpendant Goo on Celestigem blocks. Mine for 3–4 raw Starprism or use Silk Touch to keep the cluster."
+  },
+  "raw_tide_etched_alloy": {
+    "topic": "rockmarrow-goo",
+    "zh": "开采粗回刻合金矿簇取得。每份烧炼成一个回刻合金锭，可继续制作顶级容量升级。",
+    "en": "Mine a raw Tide Etched Alloy cluster. Smelt each piece into an ingot for the Ultimate Capacity Upgrade."
+  },
+  "raw_tide_etched_alloy_cluster": {
+    "topic": "rockmarrow-goo",
+    "zh": "把蚀空合金块紧贴已喂食的晦潮凝胶催化得到。用镐开采获得 3 至 4 个粗回刻合金，精准采集保留整簇。",
+    "en": "Use Dusktide Goo on Eclipse Alloy blocks. Mine for 3–4 raw Tide Etched Alloy or use Silk Touch to keep the cluster."
+  },
+  "recovery_module": {
+    "topic": "player-clone",
+    "zh": "圈出掉落物区域后交给克隆体。给它留背包空间和可通行的小路，方便拾取散落物品。",
+    "en": "Mark a collection area and give the module to a clone. Keep a path and free inventory space for loose items."
+  },
+  "repair_talisman": {
+    "topic": "repair-talisman",
+    "zh": "随身携带即可消耗背包中的 FE 修复受损装备。默认每点耐久需要 10000 FE，记得留电。",
+    "en": "Carry with charged equipment to repair worn gear. Reserve 10,000 FE per point of durability at default settings."
+  },
+  "rockmarrow_goo": {
+    "topic": "rockmarrow-goo",
+    "zh": "用糖或腐肉喂醒。贴着核源铁块生成粗岩纹铁矿簇，也能把煤矿石、铜矿石和铁矿石转为母岩。",
+    "en": "Feed sugar or rotten flesh. Convert Ferricore blocks to raw Rockvein Iron clusters or turn coal, copper and iron ores into mother rocks."
+  },
+  "rockmarrow_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "用岩髓凝胶与 1 B 多态流体混合。引流经过煤矿石、铜矿石和铁矿石，批量催生矿物母岩。",
+    "en": "Mix Rockmarrow Goo with 1 B of Polymorphic Fluid. Flow over coal, copper and iron ores to form mother rocks."
+  },
+  "rockmarrow_soil": {
+    "topic": "rockmarrow-goo",
+    "zh": "用一份岩髓凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 2 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。将容器贴在田边或土壤下方，整片面相连的凝胶土壤都能输出。",
+    "en": "Craft four with one Rockmarrow Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 2 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting. Place storage beside or below any soil block to collect from the entire connected JDTE field."
+  },
+  "rockvein_iron_block": {
+    "topic": "rockmarrow-goo",
+    "zh": "九个岩纹铁锭合成一块。用它节省仓位，制作初级物品放置器前再拆回锭。",
+    "en": "Compress nine Rockvein Iron ingots into one block. Unpack before crafting a basic item sender."
+  },
+  "rockvein_iron_ingot": {
+    "topic": "rockmarrow-goo",
+    "zh": "烧炼粗岩纹铁获得。用于合成初级物品放置器，多余的锭可以按九个一组压块。",
+    "en": "Smelt raw Rockvein Iron and use the ingot to craft a basic item sender. Pack nine into a storage block."
+  },
+  "sampled_stairs": {
+    "topic": "pattern-goo",
+    "zh": "用保存的样本给楼梯换外观。先确定朝向，再用纹铸凝胶让邻近方块采用相同材质。",
+    "en": "Set the stair orientation, then use the stored surface sample to match nearby Pattern Goo finishes."
+  },
+  "scarlet_ember": {
+    "topic": "catalyzed-coal",
+    "zh": "从对应煤簇采收。每份可烧炼 216 件物品，也能投入燧脉燃液源制备未精炼燃液。",
+    "en": "Mine the cluster to smelt 216 items per piece. Drop one in Flintvein Fuel to start refining fuel."
+  },
+  "scarlet_ember_block": {
+    "topic": "catalyzed-coal",
+    "zh": "九份绯焰烬质合成一块。整块燃烧可烧炼 2160 件物品，相当于十份散装燃料。",
+    "en": "Combine nine Scarlet Ember. Burning the block smelts 2160 items, equal to ten loose pieces."
+  },
+  "scarlet_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "用烬萼凝胶精炼得到。送入燃液发电器，每毫桶提供 1350 FE。",
+    "en": "Refine with Embercalyx Goo and feed a fluid generator for 1350 FE per mB."
+  },
+  "seed_conversion_upgrade": {
+    "topic": "upgrades",
+    "zh": "温室收获时将匹配当前模板的神秘农业种子转成对应精华。想保留多余种子时取下。",
+    "en": "Converts harvested Mystical Agriculture seeds matching the template to essence. Remove to save spare seeds."
+  },
+  "shadowpulse_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "混合 1 B 多态流体与对应 JDT 凝胶。让液流经过远古残骸，按原凝胶的催化配方处理。",
+    "en": "Mix the corresponding JDT goo with 1 B of Polymorphic Fluid. Run it past ancient debris to apply its original conversion."
+  },
+  "sharpness_upgrade": {
+    "topic": "upgrades",
+    "zh": "放进生物粉碎机的锋利槽，每级增加五点伤害，最多六级。",
+    "en": "Place in the crusher’s Sharpness slot for five more damage per level, up to six levels."
+  },
+  "singularity_solar_panel": {
+    "topic": "solar-panels",
+    "zh": "白天露天发电，默认基础产量 184,320 FE/t，缓存 18,432,000 FE。同层 3×3 内至少七块同级面板可翻倍。",
+    "en": "Base output 184,320 FE/t with an 18,432,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
+  },
+  "starcrown_coal": {
+    "topic": "catalyzed-coal",
+    "zh": "从对应煤簇采收。每份可烧炼 648 件物品，也能投入绯焰燃液源制备未精炼燃液。",
+    "en": "Mine the cluster to smelt 648 items per piece. Drop one in Scarlet Fuel to start refining fuel."
+  },
+  "starcrown_coal_block": {
+    "topic": "catalyzed-coal",
+    "zh": "九份星冕煤炭合成一块。整块燃烧可烧炼 6480 件物品，相当于十份散装燃料。",
+    "en": "Combine nine Starcrown Coal. Burning the block smelts 6480 items, equal to ten loose pieces."
+  },
+  "starcrown_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "用垂星凝胶精炼得到。送入燃液发电器，每毫桶提供 4050 FE。",
+    "en": "Refine with Starpendant Goo and feed a fluid generator for 4050 FE per mB."
+  },
+  "starpendant_goo": {
+    "topic": "rockmarrow-goo",
+    "zh": "用紫颂果或末影珍珠喂醒。贴着苍穹晶块生成粗星棱矿簇，也能把钻石矿石和绿宝石矿石转为母岩。",
+    "en": "Feed chorus fruit or ender pearls. Convert Celestigem blocks to raw Starprism clusters or turn diamond and emerald ores into mother rocks."
+  },
+  "starpendant_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "用垂星凝胶与 1 B 多态流体混合。引流经过钻石矿石和绿宝石矿石，批量催生矿物母岩。",
+    "en": "Mix Starpendant Goo with 1 B of Polymorphic Fluid. Flow over diamond and emerald ores to form mother rocks."
+  },
+  "starpendant_soil": {
+    "topic": "rockmarrow-goo",
+    "zh": "用一份垂星凝胶和四块泥土合成四块。免灌溉，防踩踏。土壤每次随机刻推进普通作物 8 个阶段，自动收获补种后继续生长。潜行空手右键土壤可切换自动收获。将容器贴在田边或土壤下方，整片面相连的凝胶土壤都能输出。",
+    "en": "Craft four with one Starpendant Goo and four dirt. Stays wet and resists trampling. Each soil random tick advances ordinary crops by 8 stages, including growth after automatic replanting. Sneak and right-click with an empty hand to toggle harvesting. Place storage beside or below any soil block to collect from the entire connected JDTE field."
+  },
+  "starprism_block": {
+    "topic": "rockmarrow-goo",
+    "zh": "九个星棱锭合成一块。用它节省仓位，制作扩展物品放置器前再拆回锭。",
+    "en": "Compress nine Starprism ingots into one block. Unpack before crafting an extended item sender."
+  },
+  "starprism_ingot": {
+    "topic": "rockmarrow-goo",
+    "zh": "烧炼粗星棱获得。用于合成扩展物品放置器，多余的锭可以按九个一组压块。",
+    "en": "Smelt raw Starprism and use the ingot to craft an extended item sender. Pack nine into a storage block."
+  },
+  "stellar_fusion_solar_panel": {
+    "topic": "solar-panels",
+    "zh": "白天露天发电，默认基础产量 737,280 FE/t，缓存 73,728,000 FE。同层 3×3 内至少七块同级面板可翻倍。",
+    "en": "Base output 737,280 FE/t with a 73,728,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
+  },
+  "terrain_goo": {
+    "topic": "terrain-goo",
+    "zh": "在目标群系潜行右键取样，回到待改造区块再放置。群系整块更新，地表只替换部分位置。",
+    "en": "Sneak-use in the desired biome. Place it in the destination chunk to change the biome and scatter matching surface blocks."
+  },
+  "terrain_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "核对桶上保存的群系再倾倒。注意区块边界，改造前先在隔离区域测试流向。",
+    "en": "Check the stored biome and chunk boundaries. Test the flow in an isolated area before changing terrain."
+  },
+  "thunderstorm_upgrade": {
+    "topic": "charged-lightning-rod",
+    "zh": "带电引雷针专用。晴天也能引雷，仍需供电，每台限一张。",
+    "en": "Allows a Charged Lightning Rod to operate in clear weather. Supply FE. Limit one per rod."
+  },
+  "tide_etched_alloy_block": {
+    "topic": "rockmarrow-goo",
+    "zh": "九个回刻合金锭合成一块。用它节省仓位，制作顶级容量升级前再拆回锭。",
+    "en": "Compress nine Tide Etched Alloy ingots into one block. Unpack before crafting the Ultimate Capacity Upgrade."
+  },
+  "tide_etched_alloy_ingot": {
+    "topic": "rockmarrow-goo",
+    "zh": "烧炼粗回刻合金获得。用于合成顶级容量升级，多余的锭可以按九个一组压块。",
+    "en": "Smelt raw Tide Etched Alloy and use the ingot to craft the Ultimate Capacity Upgrade. Pack nine into a storage block."
+  },
+  "tide_gate": {
+    "topic": "morph-goo",
+    "zh": "用形态凝胶转化传送流体源。把水闸接成一排，右键或接红石控制整排流体通断。",
+    "en": "Convert a Portal Fluid source with Morph Goo. Join gates in a row. Use or power one gate to control fluid flow."
+  },
+  "time_fluid_catalyst": {
+    "topic": "fluid-stabilizer",
+    "zh": "放入流体稳定器，把范围内的水源变为时间流体。也可在流体混合器中处理水。",
+    "en": "Insert in a stabilizer to convert a nearby water source into Time Fluid. Also works with water in the mixer."
+  },
+  "time_freezer": {
+    "topic": "time-freezer",
+    "zh": "在想保留的时刻注入时间流体，默认消耗 100 mB/t。影响整个维度，建议用红石控制启停。",
+    "en": "Supply Time Fluid at the desired hour. The default cost is 100 mB/t. Switch with redstone because the whole dimension is affected."
+  },
+  "time_multitool": {
+    "topic": "time-multitool",
+    "zh": "兼具挖掘、伐木和耕地功能。潜行右键空气换档，右键方块打开设置。高速模式需要时间流体和 FE。",
+    "en": "Mine, chop or till with one tool. Sneak-use air to change speed or a block for settings. Supply FE and Time Fluid."
+  },
+  "ultimate_capacity_upgrade": {
+    "topic": "upgrades",
+    "zh": "提供 50 倍容量升级效果，并把支持的输出槽扩到最大。优先用于大量并行生产的温室。",
+    "en": "Grants a 50× capacity bonus and maximizes supported output slots. Useful for high-volume growing."
+  },
+  "ultimate_essence_conversion_upgrade": {
+    "topic": "crafting-patterns",
+    "zh": "用于管理大量样板。原料齐备后先合成再输出到 AE，取卡后可收回预留材料。",
+    "en": "Manage large pattern libraries. Craft before AE export and remove the card to reclaim reserved ingredients."
+  },
+  "ultimate_mixing_parallel_upgrade": {
+    "topic": "fluid-mixer",
+    "zh": "把混合器并行上限提高到 2147483647 批。实际批量取决于原料、电力和剩余输出空间。",
+    "en": "Raises the mixer ceiling to 2,147,483,647 batches. Ingredients, power and free output capacity determine actual work."
+  },
+  "ultimate_overclock_upgrade": {
+    "topic": "upgrades",
+    "zh": "每刻工作十次，耗电变为 50 倍。也能安装到顶级时间手杖，解锁最高 32768 倍。",
+    "en": "Runs ten times per tick for 50× FE. Also unlocks up to 32768× on the Ultimate Time Wand."
+  },
+  "ultimate_portal_gun": {
+    "topic": "ultimate-portal-gun",
+    "zh": "补充传送流体和 FE。按 V 选择传送槽，可手填坐标和维度。跨维度手动目标消耗 500 mB。",
+    "en": "Supply Portal Fluid and FE. Press V to select a slot or enter coordinates. Manual cross-dimensional destinations cost 500 mB."
+  },
+  "ultimate_time_wand": {
+    "topic": "ultimate-time-wand",
+    "zh": "潜行右键切换加速档位，对运行中的方块右键叠加限时加速。先检查时间流体和 FE。",
+    "en": "Sneak-use to cycle modes. Use on a working block to stack temporary acceleration. Check Time Fluid and FE first."
+  },
+  "underclock_upgrade": {
+    "topic": "upgrades",
+    "zh": "把间隔延长到 40 刻，单次只消耗 20% 电力。适合低频补货，装入前先取出超频卡。",
+    "en": "Runs every 40 ticks at 20% FE per operation. Remove Overclock before using it for occasional restocking."
+  },
+  "unrefined_dusk_eclipse_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "将晦蚀烬质投入星冕燃液源获得。放出源方块并接触晦潮凝胶，精炼后再送去发电。",
+    "en": "Drop Dusk Eclipse Ember in Starcrown Fuel. Place the resulting source beside Dusktide Goo to refine it before generation."
+  },
+  "unrefined_flintvein_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "将燧脉煤炭投入多态流体源获得。放出源方块并接触岩髓凝胶，精炼后再送去发电。",
+    "en": "Drop Flintvein Coal in Polymorphic Fluid. Place the resulting source beside Rockmarrow Goo to refine it before generation."
+  },
+  "unrefined_scarlet_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "将绯焰烬质投入燧脉燃液源获得。放出源方块并接触烬萼凝胶，精炼后再送去发电。",
+    "en": "Drop Scarlet Ember in Flintvein Fuel. Place the resulting source beside Embercalyx Goo to refine it before generation."
+  },
+  "unrefined_starcrown_fuel_bucket": {
+    "topic": "catalyzed-coal",
+    "zh": "将星冕煤炭投入绯焰燃液源获得。放出源方块并接触垂星凝胶，精炼后再送去发电。",
+    "en": "Drop Starcrown Coal in Scarlet Fuel. Place the resulting source beside Starpendant Goo to refine it before generation."
+  },
+  "upgrade_storage": {
+    "topic": "upgrades",
+    "zh": "右键打开 20 格升级盒。每格可叠 64 张，装入 JDT 或 JDTE 升级卡，按 Shift 查看清单。",
+    "en": "Open the 20-slot case. Each slot holds up to 64 JDT or JDTE upgrades. Hold Shift for contents."
+  },
+  "voidshimmer_goo_fluid_bucket": {
+    "topic": "fluid-mixer",
+    "zh": "混合 1 B 多态流体与对应 JDT 凝胶。让液流经过钻石块，按原凝胶的催化配方处理。",
+    "en": "Mix the corresponding JDT goo with 1 B of Polymorphic Fluid. Run it past diamond blocks to apply its original conversion."
+  },
+  "warm_light_torch": {
+    "topic": "warm-light-torch",
+    "zh": "右键设定半径和亮度。厂房适合均匀照明，庭院可选距离递减。接红石可临时熄灭。",
+    "en": "Set radius and light level. Use uniform light for workshops or falloff for paths. Redstone switches the torch off."
+  },
+  "wither_essence": {
+    "topic": "boss-essences",
+    "zh": "由生物粉碎机击败凋灵获取。配合 64 B 生命流体和 100000 FE 灌注成凋灵刷怪蛋。",
+    "en": "Obtain from a Wither with a Bio Crusher. Infuse with 64 B of Life Fluid and 100,000 FE to make its spawn egg."
+  },
+  "wither_spawn_egg": {
+    "topic": "infusion-machine",
+    "zh": "用凋灵精华灌注获得。若只需要战利品，将蛋作为战利品制造机模板即可避免在基地生成凋灵。",
+    "en": "Infuse Wither Essence. Use as a Loot Fabricator template to produce drops without spawning a Wither at home."
+  },
+  "xingye_fumo": {
+    "topic": "decorations",
+    "zh": "星野造型的装饰玩偶。放在平坦的展示台上，搭配暖光火把照亮展位。",
+    "en": "A Xingye display doll. Set it on a plinth and light the display with a Warm Light Torch."
+  }
+}

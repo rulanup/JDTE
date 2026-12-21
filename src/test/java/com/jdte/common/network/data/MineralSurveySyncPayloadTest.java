@@ -1,5 +1,6 @@
 package com.jdte.common.network.data;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import com.jdte.common.minerals.MineralEntry;
 import com.jdte.common.minerals.MineralSurveyData;
 import io.netty.buffer.Unpooled;
@@ -14,6 +15,22 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MineralSurveySyncPayloadTest {
+    @Test
+    void catalysisSyncSendsModdedSamplesAndEmptyReloads() {
+        for (var expected : List.of(
+                new MineralCatalysisSyncPayload(List.of(ResourceLocation.parse("mekanism:osmium_ore"))),
+                new MineralCatalysisSyncPayload(List.of()))) {
+            RegistryFriendlyByteBuf buffer = buffer();
+            try {
+                MineralCatalysisSyncPayload.STREAM_CODEC.encode(buffer, expected);
+                assertEquals(expected, MineralCatalysisSyncPayload.STREAM_CODEC.decode(buffer));
+                assertEquals(0, buffer.readableBytes());
+            } finally {
+                buffer.release();
+            }
+        }
+    }
+
     @Test
     void syncPayloadUsesJdteIdentityAndRoundTrips() {
         assertEquals("jdte", MineralSurveySyncPayload.TYPE.id().getNamespace());
@@ -52,6 +69,6 @@ class MineralSurveySyncPayloadTest {
 
     private static RegistryFriendlyByteBuf buffer() {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(),
-                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.NEOFORGE);
     }
 }

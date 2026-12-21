@@ -2,7 +2,6 @@ package com.jdte.client.screens;
 
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.direwolf20.justdirethings.util.MiscTools;
-import com.jdte.JDTE;
 import com.jdte.common.utils.GuiUpgradeLayoutConfig;
 import com.jdte.common.blockentities.LifeExtractorBE;
 import com.jdte.common.containers.LifeExtractorContainer;
@@ -26,6 +25,10 @@ public abstract class LifeExtractorScreen<T extends LifeExtractorContainer> exte
     private int localMode;
     private int modeBtnX;
     private int modeBtnY;
+
+    public net.minecraft.client.renderer.Rect2i modeBounds() {
+        return new net.minecraft.client.renderer.Rect2i(modeBtnX, modeBtnY, 16, 16);
+    }
 
     protected LifeExtractorScreen(T container, Inventory inv, Component name) {
         super(container, inv, name);

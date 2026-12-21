@@ -1,7 +1,6 @@
 package com.jdte.common.blockentities;
 
 import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
-import com.direwolf20.justdirethings.common.fluids.timefluid.TimeFluid;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.upgrades.JDTEFluidTank;
 import net.minecraft.core.BlockPos;

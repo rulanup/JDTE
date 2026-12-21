@@ -21,6 +21,9 @@ public class ExtendedExperienceHolderScreen extends BaseMachineScreen<ExtendedEx
     private int targetExp;
     private boolean ownerOnly;
     private boolean collectExp;
+    private net.minecraft.client.gui.components.AbstractWidget collectButton;
+
+    public net.minecraft.client.gui.components.AbstractWidget collectButton() { return collectButton; }
     public boolean showParticles = true;
     private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE =
             ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
@@ -75,7 +78,7 @@ public class ExtendedExperienceHolderScreen extends BaseMachineScreen<ExtendedEx
                     ((GrayscaleButton) button).toggleActive();
                     saveSettings();
                 }));
-        addRenderableWidget(ToggleButtonFactory.COLLECTEXPBUTTON(
+        collectButton = addRenderableWidget(ToggleButtonFactory.COLLECTEXPBUTTON(
                 topSectionLeft + (topSectionWidth / 2) + 15, topSectionTop + 42, collectExp, button -> {
                     collectExp = !collectExp;
                     ((GrayscaleButton) button).toggleActive();

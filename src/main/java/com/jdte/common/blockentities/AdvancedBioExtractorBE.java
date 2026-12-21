@@ -1,7 +1,6 @@
 package com.jdte.common.blockentities;
 
 import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.setup.JDTEBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;

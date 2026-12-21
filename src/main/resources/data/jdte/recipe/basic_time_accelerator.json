@@ -1,18 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "C": { "item": "minecraft:copper_block" },
-    "F": { "item": "jdte:fluid_upgrade" },
-    "T": { "item": "justdirethings:time_crystal" }
-  },
   "pattern": [
     "TCT",
-    "CFC",
+    "AFA",
     "TCT"
   ],
+  "key": {
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "C": {
+      "item": "justdirethings:blazegold_ingot"
+    },
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "F": {
+      "item": "jdte:fluid_upgrade"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:basic_time_accelerator"
+    "id": "jdte:basic_time_accelerator",
+    "count": 1
   }
 }

@@ -2,7 +2,6 @@ package com.jdte.common.containers;
 
 import com.direwolf20.justdirethings.common.containers.ClickerT2Container;
 import com.jdte.setup.JDTEBlocks;
-import com.jdte.setup.JDTEMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;

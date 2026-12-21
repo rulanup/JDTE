@@ -35,10 +35,12 @@ public final class CraftingPatternItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         CraftingPatternData pattern = stack.get(JDTEDataComponents.CRAFTING_PATTERN);
+        if (pattern == null) tooltip.add(Component.translatable("jdte.tooltip.crafting_pattern.blank").withStyle(ChatFormatting.YELLOW));
+        else tooltip.add(pattern.result().getHoverName().copy().withStyle(ChatFormatting.GREEN));
+        if (!ItemTooltipHelper.details(stack, tooltip)) return;
         tooltip.add(Component.translatable("jdte.tooltip.crafting_pattern.open").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("jdte.tooltip.crafting_pattern.ghost").withStyle(ChatFormatting.DARK_GRAY));
-        if (pattern == null) tooltip.add(Component.translatable("jdte.tooltip.crafting_pattern.blank").withStyle(ChatFormatting.YELLOW));
-        else {
+        if (pattern != null) {
             EssenceConversionUpgradeItem.appendPatternTooltip(tooltip, pattern, 1);
             if (context.level() != null && pattern.resolve(context.level()).isEmpty()) {
                 tooltip.add(Component.translatable("jdte.tooltip.essence_conversion.invalid", 1).withStyle(ChatFormatting.RED));

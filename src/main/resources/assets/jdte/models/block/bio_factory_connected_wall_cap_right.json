@@ -1,0 +1,38 @@
+{
+  "parent": "jdte:block/bio_factory_connected_component",
+  "elements": [
+    {
+      "from": [
+        13,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            9
+          ],
+          "texture": "#glass",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            16,
+            9
+          ],
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

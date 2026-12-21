@@ -608,11 +608,32 @@ public class JDTEConfig {
     }
 
     public static class Server {
+        public final ModConfigSpec.IntValue maxClones;
+        public final ModConfigSpec.IntValue maxDeployed;
+        public final ModConfigSpec.IntValue actionsPerTick;
+        public final ModConfigSpec.IntValue lifePerSecond;
+        public final ModConfigSpec.IntValue energyPerSecond;
+        public final ModConfigSpec.IntValue recallSeconds;
+
         public final TimeAcceleratorServerConfig timeAccelerator;
 
         public Server(ModConfigSpec.Builder builder) {
             builder.comment("JDT Extras Server Settings").translation("config.jdte.jdte.server").push("jdte");
             timeAccelerator = new TimeAcceleratorServerConfig(builder);
+            builder.translation("config.jdte.jdte.clones").push("clones");
+            maxClones = builder.translation("config.jdte.jdte.clones.maxClones")
+                    .defineInRange("maxClones", 8, 1, 16);
+            maxDeployed = builder.translation("config.jdte.jdte.clones.maxDeployed")
+                    .defineInRange("maxDeployed", 4, 1, 16);
+            actionsPerTick = builder.translation("config.jdte.jdte.clones.actionsPerTick")
+                    .defineInRange("actionsPerTick", 64, 1, 4096);
+            lifePerSecond = builder.translation("config.jdte.jdte.clones.lifePerSecond")
+                    .defineInRange("lifePerSecond", 5, 0, 1000);
+            energyPerSecond = builder.translation("config.jdte.jdte.clones.energyPerSecond")
+                    .defineInRange("energyPerSecond", 200, 0, 100000);
+            recallSeconds = builder.translation("config.jdte.jdte.clones.recallSeconds")
+                    .defineInRange("recallSeconds", 60, 1, 3600);
+            builder.pop();
             builder.pop();
         }
     }

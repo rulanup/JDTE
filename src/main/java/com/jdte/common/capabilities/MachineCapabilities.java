@@ -11,7 +11,6 @@ import com.jdte.common.blockentities.BioCrusherBE;
 import com.jdte.common.blockentities.BioFactoryBE;
 import com.jdte.common.blockentities.ExtendedBioCrusherBE;
 import com.jdte.common.blockentities.ExtendedExperienceHolderBE;
-import com.jdte.common.blockentities.ExtendedEnergyTransmitterBE;
 import com.jdte.common.blockentities.FactoryPackerBE;
 import com.jdte.common.blockentities.FluidReceiverBE;
 import com.jdte.common.blockentities.FluidSenderBE;
@@ -33,7 +32,6 @@ import com.jdte.common.blocks.LifeSynthesisPartBlock;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -85,11 +83,6 @@ public final class MachineCapabilities {
     /** 与 JDT 原版传输器一致，只允许朝向面上的相邻设备向传输器输入 FE。 */
     private static final IBlockCapabilityProvider<IEnergyStorage, Direction> TRANSMITTER_INPUT_ENERGY =
             (level, pos, state, be, side) -> be instanceof AdvancedEnergyTransmitterBE transmitter
-                    && side != null && side == state.getValue(BlockStateProperties.FACING)
-                    ? transmitter.getEnergyStorage() : null;
-
-    private static final IBlockCapabilityProvider<IEnergyStorage, Direction> EXTENDED_TRANSMITTER_INPUT_ENERGY =
-            (level, pos, state, be, side) -> be instanceof ExtendedEnergyTransmitterBE transmitter
                     && side != null && side == state.getValue(BlockStateProperties.FACING)
                     ? transmitter.getEnergyStorage() : null;
 
@@ -176,7 +169,7 @@ public final class MachineCapabilities {
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> LIFE_EXTRACTOR_TANK =
             (level, pos, state, be, side) -> be instanceof LifeExtractorBE extractor ? extractor.getFluidTank() : null;
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> BIO_EXTRACTOR_TANK =
-            (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getFluidTank() : null;
+            (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getAutomationFluidHandler() : null;
     private static final IBlockCapabilityProvider<IItemHandler, Direction> BIO_EXTRACTOR_ITEMS =
             (level, pos, state, be, side) -> be instanceof com.jdte.common.blockentities.BioExtractorBE extractor ? extractor.getAutomationItemHandler() : null;
     private static final IBlockCapabilityProvider<IFluidHandler, Direction> INFUSION_MACHINE_TANK =
@@ -294,8 +287,6 @@ public final class MachineCapabilities {
             machine(JDTEBlocks.EXTENDED_LIFE_EXTRACTOR, energy(POWERED_ENERGY), fluid(LIFE_EXTRACTOR_TANK)),
 
             // --- 生物提取机 ---
-            machine(JDTEBlocks.ADVANCED_BIO_EXTRACTOR, energy(POWERED_ENERGY), fluid(BIO_EXTRACTOR_TANK), items(BIO_EXTRACTOR_ITEMS)),
-            machine(JDTEBlocks.EXTENDED_BIO_EXTRACTOR, energy(POWERED_ENERGY), fluid(BIO_EXTRACTOR_TANK), items(BIO_EXTRACTOR_ITEMS)),
 
             // --- 注入机 ---
             machine(JDTEBlocks.ADVANCED_INFUSION_MACHINE, energy(POWERED_ENERGY), fluid(INFUSION_MACHINE_TANK), items(MACHINE_ITEMS)),
@@ -323,8 +314,6 @@ public final class MachineCapabilities {
             machine(JDTEBlocks.ADVANCED_POTION_BREWER, energy(POWERED_ENERGY), fluid(POTION_BREWER_FLUID), items(POTION_BREWER_ITEMS)),
 
             // --- Energy Transmitters ---
-            machine(JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER,
-                    energy(EXTENDED_TRANSMITTER_INPUT_ENERGY), items(MACHINE_ITEMS)),
             machine(JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER, energy(TRANSMITTER_INPUT_ENERGY), items(MACHINE_ITEMS)),
             machine(JDTEBlocks.CREATIVE_ENERGY_CELL, energy(CREATIVE_CELL_ENERGY)),
 
@@ -389,8 +378,7 @@ public final class MachineCapabilities {
      * Capabilities stay registered for save/registry compatibility, but a disabled
      * block must not expose automation access while its config is active.
      */
-    @SuppressWarnings("rawtypes")
-    private static IBlockCapabilityProvider guarded(IBlockCapabilityProvider provider) {
+    private static <T, C> IBlockCapabilityProvider<T, C> guarded(IBlockCapabilityProvider<T, C> provider) {
         return (level, pos, state, be, side) -> {
             if (state != null && !JDTEContentControl.current().isBlockEnabled(state.getBlock())) {
                 return null;

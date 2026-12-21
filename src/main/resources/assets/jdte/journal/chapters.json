@@ -1,0 +1,11 @@
+[
+  ["getting-started", "glue-activator", "gel-generator", "fluid-mixer", "fluid-stabilizer", "catalyzed-coal"],
+  ["rockmarrow-goo", "crystal-incubator", "mineral-extractor"],
+  ["glow-goo", "pattern-goo", "morph-goo", "terrain-goo", "warm-light-torch", "decorations", "gel-ruins"],
+  ["bio-mother-rock", "bio-extractor", "life-breeder", "bio-crusher", "life-extractor", "life-synthesis-vat", "infusion-machine", "player-clone", "bio-factory", "loot-fabricator"],
+  ["extended-machines", "greenhouse", "large-greenhouse", "solar-panels", "advanced-energy-transmitter", "advanced-item-collector", "advanced-potion-brewer", "charged-lightning-rod", "creative-energy-cell"],
+  ["parasitic-goo", "item-sender", "item-receiver", "fluid-sender", "fluid-receiver"],
+  ["time-accelerator", "entity-accelerator", "time-freezer", "ultimate-time-wand", "entity-suppressor", "range-blocker"],
+  ["eclipsealloy-wrench", "time-multitool", "factory-packer", "ultimate-portal-gun", "repair-talisman", "big-fluid-tank", "large-pocket-generator", "large-fuel-canister", "large-potion-canister"],
+  ["upgrades", "extended-upgrade", "crafting-patterns", "boss-essences"]
+]

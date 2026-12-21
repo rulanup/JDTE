@@ -1,14 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
     "IGI",
-    "GFG",
-    "IGI"
+    "GCG",
+    "ITI"
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "G": { "item": "minecraft:glass" },
-    "F": { "item": "jdte:time_fluid_catalyst" }
+    "I": {
+      "item": "justdirethings:celestigem"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "justdirethings:fluid_canister"
+    },
+    "T": {
+      "item": "jdte:time_fluid_catalyst"
+    }
   },
-  "result": { "id": "jdte:big_fluid_tank" }
+  "result": {
+    "id": "jdte:big_fluid_tank",
+    "count": 1
+  }
 }

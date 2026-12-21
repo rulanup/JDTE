@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.MenuType;
 
 public class ExtendedItemReceiverContainer extends ItemReceiverContainerBase {
     public ExtendedItemReceiverContainer(int windowId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(windowId, playerInventory, extraData.readBlockPos());
+        this(windowId, playerInventory, readOpeningData(extraData, playerInventory));
     }
 
     public ExtendedItemReceiverContainer(int windowId, Inventory playerInventory, BlockPos blockPos) {

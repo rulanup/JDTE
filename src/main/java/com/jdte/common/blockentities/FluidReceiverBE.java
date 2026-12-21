@@ -41,7 +41,6 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
     public final FluidContainerData fluidContainerData;
     private int transferRetryTicks;
     private int transferFailureBackoff;
-    private boolean transferMoved;
 
     protected FluidReceiverBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -83,20 +82,15 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
             return;
         }
         if (isActiveRedstone() && canRun()) {
-            if (OverclockDirectTransferHelper.isEnabled(this)) {
-                int moved = canRunDirectTransfer() ? OverclockDirectTransferHelper.transfer(this) : 0;
-                if (moved > 0) onDirectTransferSuccess();
-                updateTransferBackoff(moved > 0);
-                return;
-            }
-            transferMoved = false;
-            receiveFluid();
-            updateTransferBackoff(transferMoved);
+            boolean moved = canRunTransfer() && (OverclockDirectTransferHelper.isEnabled(this)
+                    ? OverclockDirectTransferHelper.transfer(this) > 0 : receiveFluid());
+            if (moved) onTransferSuccess();
+            updateTransferBackoff(moved);
         }
     }
 
-    protected void receiveFluid() {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    protected boolean receiveFluid() {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
 
         int fluidToReceive = getFluidToReceive();
 
@@ -110,17 +104,18 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
 
             Direction preferredSide = getSideFacingMachine(sourcePos);
             if (preferredSide != null && receiveFluidFromSide(serverLevel, sourcePos, preferredSide, fluidToReceive)) {
-                return;
+                return true;
             }
             for (Direction side : Direction.values()) {
                 if (side != preferredSide && receiveFluidFromSide(serverLevel, sourcePos, side, fluidToReceive)) {
-                    return;
+                    return true;
                 }
             }
             if (receiveFluidFromSide(serverLevel, sourcePos, null, fluidToReceive)) {
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     private boolean receiveFluidFromSide(ServerLevel serverLevel, BlockPos sourcePos, Direction side, int fluidToReceive) {
@@ -149,7 +144,6 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
             sourceHandler.fill(remainder, IFluidHandler.FluidAction.EXECUTE);
         }
         setChanged();
-        transferMoved = true;
         return true;
     }
 
@@ -192,16 +186,16 @@ public abstract class FluidReceiverBE extends BaseMachineBE implements Filterabl
         transferFailureBackoff = 0;
     }
 
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return true;
     }
 
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
     }
 
     @Override
     public int getMaxMB() {
-        return UpgradeHelper.adjustFluidCapacity(this, BASE_FLUID_CAPACITY);
+        return UpgradeHelper.adjustFluidCapacity(this, JDTEConfig.COMMON.fluidSenderFluidCapacity.get());
     }
 
     @Override

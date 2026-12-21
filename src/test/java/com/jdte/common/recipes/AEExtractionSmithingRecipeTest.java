@@ -1,5 +1,6 @@
 package com.jdte.common.recipes;
 
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import appeng.api.ids.AEComponents;
 import com.direwolf20.justdirethings.common.items.datacomponents.JustDireDataComponents;
 import com.google.gson.JsonParser;
@@ -87,7 +88,7 @@ class AEExtractionSmithingRecipeTest {
         AEExtractionSmithingRecipe decoded = serializer.codec().codec()
                 .parse(JsonOps.INSTANCE, JsonParser.parseString("{}"))
                 .getOrThrow();
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), REGISTRY_ACCESS);
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), REGISTRY_ACCESS, ConnectionType.NEOFORGE);
         try {
             serializer.streamCodec().encode(buffer, decoded);
         } finally {

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "jdte:block/tide_gate"
+    },
+    "open=true": {
+      "model": "jdte:block/tide_gate_open"
+    }
+  }
+}

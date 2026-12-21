@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ITI",
+    "GCG",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "jdte:starprism_ingot"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "G": {
+      "item": "minecraft:blue_ice"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "R": {
+      "item": "justdirethings:coal_t3"
+    }
+  },
+  "result": {
+    "id": "jdte:time_freezer",
+    "count": 1
+  }
+}

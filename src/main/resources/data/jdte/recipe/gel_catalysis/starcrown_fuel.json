@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "jdte:unrefined_starcrown_fuel_block",
+  "output": "jdte:starcrown_fuel_block",
+  "tier": 3,
+  "ticks": 620
+}

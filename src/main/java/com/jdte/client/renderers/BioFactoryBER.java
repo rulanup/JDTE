@@ -3,14 +3,16 @@ package com.jdte.client.renderers;
 import com.jdte.common.blockentities.BioFactoryBE;
 import com.jdte.common.integrations.ProductiveBeesBioFactoryIntegration;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.fml.ModList;
 
 import java.util.WeakHashMap;
@@ -37,12 +39,13 @@ public class BioFactoryBER implements BlockEntityRenderer<BioFactoryBE> {
         float width = Math.max(0.5F, current.entity.getBbWidth());
         float height = Math.max(0.5F, current.entity.getBbHeight());
         float scale = Math.min(0.68F / width, 0.68F / height) * 0.8F;
-        long gameTime = factory.getLevel().getGameTime();
+        // the specimen looks out of the machine's front; vertical facings from older placements look south
+        Direction facing = factory.getBlockState().getValue(BlockStateProperties.FACING);
         poseStack.pushPose();
-        poseStack.translate(0.5D, 0.2D, 0.5D);
+        poseStack.translate(0.5D, 0.26D, 0.5D);
+        if (facing.getAxis().isHorizontal()) poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         poseStack.scale(scale, scale, scale);
-        dispatcher.render(current.entity, 0.0D, 0.0D, 0.0D,
-                (gameTime + partialTick) * 1.5F % 360.0F, partialTick, poseStack, buffers, packedLight);
+        dispatcher.render(current.entity, 0.0D, 0.0D, 0.0D, 0.0F, partialTick, poseStack, buffers, packedLight);
         poseStack.popPose();
     }
 

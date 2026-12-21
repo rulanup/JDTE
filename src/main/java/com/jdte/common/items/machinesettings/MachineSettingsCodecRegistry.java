@@ -5,7 +5,6 @@ import com.direwolf20.justdirethings.common.blockentities.*;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.blockentities.*;
 import com.jdte.setup.JDTEBlockEntities;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -43,8 +42,6 @@ public final class MachineSettingsCodecRegistry {
         register(JDTEBlockEntities.EXTENDED_EXPERIENCE_HOLDER.get(), ExtendedExperienceHolderBE.class,
                 JdtMachineSettingsCodecs.extendedExperienceHolder());
         register(JDTEBlockEntities.EXTENDED_FLUID_GENERATOR.get(), ExtendedFluidGeneratorBE.class);
-        register(JDTEBlockEntities.EXTENDED_ENERGY_TRANSMITTER.get(), ExtendedEnergyTransmitterBE.class,
-                JdtMachineSettingsCodecs.energyTransmitter());
         register(JDTEBlockEntities.EXTENDED_BLOCK_BREAKER.get(), ExtendedBlockBreakerBE.class,
                 JdtMachineSettingsCodecs.blockBreaker());
         register(JDTEBlockEntities.EXTENDED_BLOCK_PLACER.get(), ExtendedBlockPlacerBE.class);

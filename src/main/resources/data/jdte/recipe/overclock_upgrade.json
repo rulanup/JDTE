@@ -1,27 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "RTR",
+    "SUS",
+    "RCR"
+  ],
   "key": {
-    "B": {
-      "item": "justdirethings:blazegold_ingot"
-    },
-    "C": {
-      "item": "minecraft:clock"
-    },
     "R": {
       "item": "minecraft:redstone"
     },
     "T": {
       "item": "justdirethings:time_crystal"
+    },
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    },
+    "C": {
+      "item": "minecraft:clock"
     }
   },
-  "pattern": [
-    "RTR",
-    "TCT",
-    "RBR"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:overclock_upgrade"
+    "id": "jdte:overclock_upgrade",
+    "count": 1
   }
 }

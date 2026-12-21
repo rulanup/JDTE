@@ -1,18 +1,30 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "key": {
-    "B": { "item": "minecraft:bucket" },
-    "R": { "item": "minecraft:redstone" },
-    "I": { "item": "minecraft:iron_ingot" }
-  },
   "pattern": [
-    " R ",
+    " H ",
     "BIB",
-    " R "
+    "FRF"
   ],
+  "key": {
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "I": {
+      "item": "jdte:rockvein_iron_ingot"
+    },
+    "F": {
+      "item": "justdirethings:ferricore_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:basic_fluid_receiver"
+    "id": "jdte:basic_fluid_receiver",
+    "count": 1
   }
 }

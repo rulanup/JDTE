@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "jdte:item/mixing_upgrade"
+    "layer0": "jdte:item/ultimate_mixing_parallel_upgrade"
   }
 }

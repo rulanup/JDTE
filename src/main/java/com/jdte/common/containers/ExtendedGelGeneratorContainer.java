@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ExtendedGelGeneratorContainer extends GelGeneratorContainer {
     public ExtendedGelGeneratorContainer(int windowId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(windowId, playerInventory, extraData.readBlockPos());
+        this(windowId, playerInventory, readOpeningData(extraData, playerInventory));
     }
 
     public ExtendedGelGeneratorContainer(int windowId, Inventory playerInventory, BlockPos blockPos) {

@@ -1,6 +1,10 @@
 package com.jdte.common.blockentities;
 
+import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.util.MiscTools;
+import com.jdte.common.manager.GooLinkManager;
+import com.jdte.common.acceleration.MotherRockAccelerationHelper;
+import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
 import com.jdte.setup.JDTEConfig;
 import net.minecraft.core.BlockPos;
@@ -36,7 +40,8 @@ public final class UltimateTimeWandTargetRuntime {
 
     private static boolean hasOrdinaryTarget(ServerLevel level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             if (blockEntity.isRemoved() || blockEntity instanceof TimeAcceleratorMachine) {
                 return false;
             }
@@ -47,7 +52,7 @@ public final class UltimateTimeWandTargetRuntime {
             return ticker != null && MiscTools.isValidTickAccelBlock(level, state, blockEntity);
         }
         BlockState state = level.getBlockState(pos);
-        return !state.hasBlockEntity() && state.isRandomlyTicking()
+        return (motherRock || !state.hasBlockEntity()) && state.isRandomlyTicking()
                 && MiscTools.isValidTickAccelBlock(level, state, null);
     }
 
@@ -106,10 +111,11 @@ public final class UltimateTimeWandTargetRuntime {
         ServerLevel level = target.level();
         BlockPos pos = target.pos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             return executeBlockEntity(level, pos, blockEntity, requestedTicks);
         }
-        return executeRandomTicks(level, pos, requestedTicks);
+        return executeRandomTicks(level, pos, requestedTicks, motherRock);
     }
 
     @SuppressWarnings("unchecked")
@@ -124,9 +130,9 @@ public final class UltimateTimeWandTargetRuntime {
         }
         if (blockEntity instanceof CoalescedAcceleratedMachine coalesced) {
             int multiplier = 1;
-            if (blockEntity instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE machine) {
-                multiplier = com.jdte.common.upgrades.UpgradeHelper.getExecutionMultiplier(machine);
-                if (multiplier <= 0) {
+            if (blockEntity instanceof BaseMachineBE machine) {
+                multiplier = UpgradeHelper.getExecutionMultiplier(machine);
+                if (multiplier <= 0 || !UpgradeHelper.mayRunWithUpgrades(machine)) {
                     return new Result(requestedTicks, true, true, null);
                 }
             }
@@ -136,14 +142,16 @@ public final class UltimateTimeWandTargetRuntime {
         }
 
         int executed = 0;
+        var controller = GooLinkManager.controller(level, pos);
+        int serviced = 0;
         int idleStreak = 0;
         for (; executed < requestedTicks && !blockEntity.isRemoved(); executed++) {
-            if (blockEntity instanceof com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE machine) {
+            if (blockEntity instanceof BaseMachineBE machine) {
                 if (machine instanceof com.direwolf20.justdirethings.common.blockentities.basebe.RedstoneControlledBE redstone
                         && !redstone.isActiveRedstoneTestOnly()) {
                     break;
                 }
-                if (!com.jdte.common.upgrades.UpgradeHelper.mayRunWithUpgrades(machine)) {
+                if (!UpgradeHelper.mayRunWithUpgrades(machine)) {
                     break;
                 }
                 if (!machine.canRun()) {
@@ -155,13 +163,20 @@ public final class UltimateTimeWandTargetRuntime {
                 }
             }
             ticker.tick(level, pos, blockEntity.getBlockState(), blockEntity);
+            if (controller != null && executed + 1 - serviced >= 128 && !blockEntity.isRemoved()) {
+                controller.accelerated(level, pos, 128);
+                serviced = executed + 1;
+            }
+        }
+        if (controller != null && executed > serviced && !blockEntity.isRemoved()) {
+            controller.accelerated(level, pos, executed - serviced);
         }
         return new Result(executed, true, false, null);
     }
 
-    private static Result executeRandomTicks(ServerLevel level, BlockPos pos, int requestedTicks) {
+    private static Result executeRandomTicks(ServerLevel level, BlockPos pos, int requestedTicks, boolean motherRock) {
         BlockState state = level.getBlockState(pos);
-        if (state.hasBlockEntity() || !state.isRandomlyTicking()
+        if ((!motherRock && state.hasBlockEntity()) || !state.isRandomlyTicking()
                 || !MiscTools.isValidTickAccelBlock(level, state, null)) {
             return Result.invalid();
         }

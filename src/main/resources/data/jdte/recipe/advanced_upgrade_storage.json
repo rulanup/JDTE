@@ -1,24 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "ECE",
+    "SMS",
+    "ECE"
+  ],
   "key": {
-    "C": {
-      "item": "justdirethings:celestigem"
-    },
     "E": {
       "item": "justdirethings:eclipsealloy_ingot"
     },
+    "C": {
+      "item": "justdirethings:celestigem"
+    },
     "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "M": {
       "item": "jdte:upgrade_storage"
     }
   },
-  "pattern": [
-    "ECE",
-    "CSC",
-    "ECE"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:advanced_upgrade_storage"
+    "id": "jdte:advanced_upgrade_storage",
+    "count": 1
   }
 }

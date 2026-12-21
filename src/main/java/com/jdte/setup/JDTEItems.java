@@ -1,9 +1,16 @@
 package com.jdte.setup;
 
+import com.direwolf20.justdirethings.common.items.resources.Coal_T1;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T2;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T3;
+import com.direwolf20.justdirethings.common.items.resources.Coal_T4;
 import com.jdte.JDTE;
+import com.jdte.common.items.CloneLaborModuleItem;
 import com.jdte.common.items.AdvancedMachineSettingsCopierItem;
 import com.jdte.common.items.BossEssenceItem;
 import com.jdte.common.items.CraftingPatternItem;
+import com.jdte.common.items.TerrainGooItem;
+import com.jdte.common.items.BlockSampleItem;
 import com.jdte.common.items.EssenceConversionUpgradeItem;
 import com.jdte.common.items.ChargedLightningRodItem;
 import com.jdte.common.items.BigFluidTankItem;
@@ -22,6 +29,8 @@ import com.jdte.common.items.LargePotionCanisterItem;
 import com.jdte.common.items.LootingUpgradeItem;
 import com.jdte.common.items.MineralSurveyItem;
 import com.jdte.common.items.PlayerCloneModuleItem;
+import com.jdte.common.items.ConsciousnessCoreItem;
+import com.jdte.common.items.MemoryChipItem;
 import com.jdte.common.items.RepairTalismanItem;
 import com.jdte.common.items.SharpnessUpgradeItem;
 import com.jdte.common.items.TimeMultitoolItem;
@@ -47,6 +56,109 @@ import java.util.List;
 
 public class JDTEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JDTE.MODID);
+
+    public static final DeferredHolder<Item, com.jdte.common.items.EngineeringJournalItem> ENGINEERING_JOURNAL =
+            ITEMS.register("engineering_journal", com.jdte.common.items.EngineeringJournalItem::new);
+
+    public static final DeferredHolder<Item, Item> FLINTVEIN_COAL =
+            ITEMS.register("flintvein_coal", Coal_T1::new);
+    public static final DeferredHolder<Item, BlockItem> FLINTVEIN_COAL_BLOCK =
+            blockItem("flintvein_coal_block", JDTEBlocks.FLINTVEIN_COAL_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_FLINTVEIN_COAL_CLUSTER =
+            blockItem("raw_flintvein_coal_cluster", JDTEBlocks.RAW_FLINTVEIN_COAL_CLUSTER);
+    public static final DeferredHolder<Item, Item> SCARLET_EMBER =
+            ITEMS.register("scarlet_ember", Coal_T2::new);
+    public static final DeferredHolder<Item, BlockItem> SCARLET_EMBER_BLOCK =
+            blockItem("scarlet_ember_block", JDTEBlocks.SCARLET_EMBER_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_SCARLET_EMBER_CLUSTER =
+            blockItem("raw_scarlet_ember_cluster", JDTEBlocks.RAW_SCARLET_EMBER_CLUSTER);
+    public static final DeferredHolder<Item, Item> STARCROWN_COAL =
+            ITEMS.register("starcrown_coal", Coal_T3::new);
+    public static final DeferredHolder<Item, BlockItem> STARCROWN_COAL_BLOCK =
+            blockItem("starcrown_coal_block", JDTEBlocks.STARCROWN_COAL_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_STARCROWN_COAL_CLUSTER =
+            blockItem("raw_starcrown_coal_cluster", JDTEBlocks.RAW_STARCROWN_COAL_CLUSTER);
+    public static final DeferredHolder<Item, Item> DUSK_ECLIPSE_EMBER =
+            ITEMS.register("dusk_eclipse_ember", Coal_T4::new);
+    public static final DeferredHolder<Item, BlockItem> DUSK_ECLIPSE_EMBER_BLOCK =
+            blockItem("dusk_eclipse_ember_block", JDTEBlocks.DUSK_ECLIPSE_EMBER_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> RAW_DUSK_ECLIPSE_EMBER_CLUSTER =
+            blockItem("raw_dusk_eclipse_ember_cluster", JDTEBlocks.RAW_DUSK_ECLIPSE_EMBER_CLUSTER);
+
+    public static final DeferredHolder<Item, BlockItem> WARM_LIGHT_TORCH =
+            blockItem("warm_light_torch", JDTEBlocks.WARM_LIGHT_TORCH);
+    public static final DeferredHolder<Item, BlockItem> ROCKMARROW_GOO =
+            blockItem("rockmarrow_goo", JDTEBlocks.ROCKMARROW_GOO);
+    public static final DeferredHolder<Item, Item> RAW_ROCKVEIN_IRON =
+            ITEMS.register("raw_rockvein_iron", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> RAW_ROCKVEIN_IRON_CLUSTER =
+            blockItem("raw_rockvein_iron_cluster", JDTEBlocks.RAW_ROCKVEIN_IRON_CLUSTER);
+    public static final DeferredHolder<Item, Item> ROCKVEIN_IRON_INGOT =
+            ITEMS.register("rockvein_iron_ingot", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> ROCKVEIN_IRON_BLOCK =
+            blockItem("rockvein_iron_block", JDTEBlocks.ROCKVEIN_IRON_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> EMBERCALYX_GOO =
+            blockItem("embercalyx_goo", JDTEBlocks.EMBERCALYX_GOO);
+    public static final DeferredHolder<Item, Item> RAW_ASHBLOOM_GOLD =
+            ITEMS.register("raw_ashbloom_gold", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> RAW_ASHBLOOM_GOLD_CLUSTER =
+            blockItem("raw_ashbloom_gold_cluster", JDTEBlocks.RAW_ASHBLOOM_GOLD_CLUSTER);
+    public static final DeferredHolder<Item, Item> ASHBLOOM_GOLD_INGOT =
+            ITEMS.register("ashbloom_gold_ingot", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> ASHBLOOM_GOLD_BLOCK =
+            blockItem("ashbloom_gold_block", JDTEBlocks.ASHBLOOM_GOLD_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> STARPENDANT_GOO =
+            blockItem("starpendant_goo", JDTEBlocks.STARPENDANT_GOO);
+    public static final DeferredHolder<Item, Item> RAW_STARPRISM =
+            ITEMS.register("raw_starprism", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> RAW_STARPRISM_CLUSTER =
+            blockItem("raw_starprism_cluster", JDTEBlocks.RAW_STARPRISM_CLUSTER);
+    public static final DeferredHolder<Item, Item> STARPRISM_INGOT =
+            ITEMS.register("starprism_ingot", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> STARPRISM_BLOCK =
+            blockItem("starprism_block", JDTEBlocks.STARPRISM_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> DUSKTIDE_GOO =
+            blockItem("dusktide_goo", JDTEBlocks.DUSKTIDE_GOO);
+    public static final DeferredHolder<Item, Item> RAW_TIDE_ETCHED_ALLOY =
+            ITEMS.register("raw_tide_etched_alloy", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> RAW_TIDE_ETCHED_ALLOY_CLUSTER =
+            blockItem("raw_tide_etched_alloy_cluster", JDTEBlocks.RAW_TIDE_ETCHED_ALLOY_CLUSTER);
+    public static final DeferredHolder<Item, Item> TIDE_ETCHED_ALLOY_INGOT =
+            ITEMS.register("tide_etched_alloy_ingot", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, BlockItem> TIDE_ETCHED_ALLOY_BLOCK =
+            blockItem("tide_etched_alloy_block", JDTEBlocks.TIDE_ETCHED_ALLOY_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> MORPH_GOO = blockItem("morph_goo", JDTEBlocks.MORPH_GOO);
+    public static final DeferredHolder<Item, BlockItem> PHASE_BLOCK = blockItem("phase_block", JDTEBlocks.PHASE_BLOCK);
+    public static final DeferredHolder<Item, BlockItem> TIDE_GATE = blockItem("tide_gate", JDTEBlocks.TIDE_GATE);
+    public static final DeferredHolder<Item, BlockItem> MINERAL_MOTHER_ROCK =
+            blockItem("mineral_mother_rock", JDTEBlocks.MINERAL_MOTHER_ROCK);
+    public static final DeferredHolder<Item, BlockItem> BIO_MOTHER_ROCK =
+            blockItem("bio_mother_rock", JDTEBlocks.BIO_MOTHER_ROCK);
+    public static final DeferredHolder<Item, BlockItem> LIFE_GOO = blockItem("life_goo", JDTEBlocks.LIFE_GOO);
+    public static final DeferredHolder<Item, TerrainGooItem> TERRAIN_GOO =
+            ITEMS.register("terrain_goo", () -> new TerrainGooItem(JDTEBlocks.TERRAIN_GOO.get()));
+    public static final DeferredHolder<Item, BlockItem> GOO_CONTROLLER = blockItem("goo_controller", JDTEBlocks.GOO_CONTROLLER);
+    public static final DeferredHolder<Item, BlockItem> GLOW_GOO = blockItem("glow_goo", JDTEBlocks.GLOW_GOO);
+    public static final DeferredHolder<Item, BlockItem> PARASITIC_GOO =
+            ITEMS.register("parasitic_goo", com.jdte.common.items.ParasiticGooItem::new);
+    public static final DeferredHolder<Item, com.jdte.common.items.GooTerminalItem> GOO_TERMINAL =
+            ITEMS.register("goo_terminal", com.jdte.common.items.GooTerminalItem::new);
+    public static final DeferredHolder<Item, com.jdte.common.items.GooBrushItem> GOO_BRUSH =
+            ITEMS.register("goo_brush", () -> new com.jdte.common.items.GooBrushItem(false));
+    public static final DeferredHolder<Item, com.jdte.common.items.GooBrushItem> GLOW_GOO_BRUSH =
+            ITEMS.register("glow_goo_brush", () -> new com.jdte.common.items.GooBrushItem(true));
+    public static final DeferredHolder<Item, BlockItem> PATTERN_GOO =
+            blockItem("pattern_goo", JDTEBlocks.PATTERN_GOO);
+    public static final DeferredHolder<Item, BlockItem> SAMPLED_STAIRS =
+            blockItem("sampled_stairs", JDTEBlocks.SAMPLED_STAIRS);
+    public static final DeferredHolder<Item, BlockSampleItem> BLOCK_SAMPLER =
+            ITEMS.register("block_sampler", () -> new BlockSampleItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, BlockItem> PATTERN_RESTORE_GOO =
+            blockItem("pattern_restore_goo", JDTEBlocks.PATTERN_RESTORE_GOO);
+    public static final DeferredHolder<Item, BlockItem> ROCKMARROW_SOIL = blockItem("rockmarrow_soil", JDTEBlocks.ROCKMARROW_SOIL);
+    public static final DeferredHolder<Item, BlockItem> EMBERCALYX_SOIL = blockItem("embercalyx_soil", JDTEBlocks.EMBERCALYX_SOIL);
+    public static final DeferredHolder<Item, BlockItem> STARPENDANT_SOIL = blockItem("starpendant_soil", JDTEBlocks.STARPENDANT_SOIL);
+    public static final DeferredHolder<Item, BlockItem> DUSKTIDE_SOIL = blockItem("dusktide_soil", JDTEBlocks.DUSKTIDE_SOIL);
 
     public static final DeferredHolder<Item, UpgradeCardItem> CAPACITY_UPGRADE = ITEMS.register("capacity_upgrade", () -> new UpgradeCardItem(UpgradeType.CAPACITY));
     public static final DeferredHolder<Item, UpgradeCardItem> OVERCLOCK_UPGRADE = ITEMS.register("overclock_upgrade", () -> new UpgradeCardItem(UpgradeType.OVERCLOCK));
@@ -94,6 +206,16 @@ public class JDTEItems {
     public static final DeferredHolder<Item, LargeFuelCanisterItem> LARGE_FUEL_CANISTER = ITEMS.register("large_fuel_canister", LargeFuelCanisterItem::new);
     public static final DeferredHolder<Item, FactoryPackageItem> FACTORY_PACKAGE = ITEMS.register("factory_package", FactoryPackageItem::new);
     public static final DeferredHolder<Item, MineralSurveyItem> MINERAL_SURVEY = ITEMS.register("mineral_survey", MineralSurveyItem::new);
+    public static final DeferredHolder<Item, BlockItem> CLONE_CHAMBER = blockItem("clone_chamber", JDTEBlocks.CLONE_CHAMBER);
+    public static final DeferredHolder<Item, BlockItem> CLONE_LIFE_SUPPORT = blockItem("clone_life_support", JDTEBlocks.CLONE_LIFE_SUPPORT);
+    public static final DeferredHolder<Item, ConsciousnessCoreItem> CONSCIOUSNESS_CORE = ITEMS.register(
+            "consciousness_core", () -> new ConsciousnessCoreItem(1));
+    public static final DeferredHolder<Item, ConsciousnessCoreItem> ADVANCED_CONSCIOUSNESS_CORE = ITEMS.register(
+            "advanced_consciousness_core", () -> new ConsciousnessCoreItem(2));
+    public static final DeferredHolder<Item, MemoryChipItem> MEMORY_CHIP = ITEMS.register("memory_chip", MemoryChipItem::new);
+    public static final DeferredHolder<Item, Item> LIFE_SUPPORT_MODULE = ITEMS.register("life_support_module", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> RECOVERY_MODULE = ITEMS.register("recovery_module", CloneLaborModuleItem::new);
+    public static final DeferredHolder<Item, Item> HARVEST_MODULE = ITEMS.register("harvest_module", CloneLaborModuleItem::new);
     public static final DeferredHolder<Item, PlayerCloneModuleItem> PLAYER_CLONE_MODULE = ITEMS.register(
             "player_clone_module", PlayerCloneModuleItem::new);
 
@@ -108,7 +230,6 @@ public class JDTEItems {
     public static final DeferredHolder<Item, BlockItem> EXTENDED_GENERATOR = ITEMS.register("extended_generator", () -> new BlockItem(JDTEBlocks.EXTENDED_GENERATOR.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EXTENDED_EXPERIENCE_HOLDER = ITEMS.register("extended_experience_holder", () -> new BlockItem(JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EXTENDED_FLUID_GENERATOR = ITEMS.register("extended_fluid_generator", () -> new BlockItem(JDTEBlocks.EXTENDED_FLUID_GENERATOR.get(), new Item.Properties()));
-    public static final DeferredHolder<Item, BlockItem> EXTENDED_ENERGY_TRANSMITTER = ITEMS.register("extended_energy_transmitter", () -> new BlockItem(JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EXTENDED_BLOCK_BREAKER = ITEMS.register("extended_block_breaker", () -> new BlockItem(JDTEBlocks.EXTENDED_BLOCK_BREAKER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EXTENDED_BLOCK_PLACER = ITEMS.register("extended_block_placer", () -> new BlockItem(JDTEBlocks.EXTENDED_BLOCK_PLACER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> EXTENDED_BLOCK_SWAPPER = ITEMS.register("extended_block_swapper", () -> new BlockItem(JDTEBlocks.EXTENDED_BLOCK_SWAPPER.get(), new Item.Properties()));

@@ -1,0 +1,8 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "minecraft:deepslate_emerald_ore",
+  "output": "jdte:mineral_mother_rock",
+  "tier": 3,
+  "ticks": 420,
+  "growth_ticks": 400
+}

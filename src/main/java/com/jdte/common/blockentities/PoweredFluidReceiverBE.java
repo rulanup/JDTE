@@ -47,20 +47,12 @@ public abstract class PoweredFluidReceiverBE extends FluidReceiverBE implements 
     }
 
     @Override
-    protected void receiveFluid() {
-        if (!UpgradeHelper.hasCreativeUpgrade(this)) {
-            if (!hasEnoughPower(getStandardEnergyCost())) return;
-        }
-        super.receiveFluid();
-    }
-
-    @Override
-    protected boolean canRunDirectTransfer() {
+    protected boolean canRunTransfer() {
         return UpgradeHelper.hasCreativeUpgrade(this) || hasEnoughPower(getStandardEnergyCost());
     }
 
     @Override
-    protected void onDirectTransferSuccess() {
+    protected void onTransferSuccess() {
         if (!UpgradeHelper.hasCreativeUpgrade(this)) extractEnergy(getStandardEnergyCost(), false);
     }
 

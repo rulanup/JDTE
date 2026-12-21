@@ -1,8 +1,6 @@
 package com.jdte.common.integrations.ae2;
 
-import appeng.api.ids.AEComponents;
 import com.jdte.setup.JDTEItems;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;

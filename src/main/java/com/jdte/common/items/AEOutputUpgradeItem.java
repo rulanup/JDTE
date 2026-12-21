@@ -16,10 +16,11 @@ public class AEOutputUpgradeItem extends UpgradeCardItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable(AEOutputNetwork.isLinked(stack)
+        boolean linked = AEOutputNetwork.isLinked(stack);
+        tooltip.add(Component.translatable(linked
                         ? "tooltip.jdte.ae_output.linked"
                         : "tooltip.jdte.ae_output.unlinked")
-                .withStyle(AEOutputNetwork.isLinked(stack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+                .withStyle(linked ? ChatFormatting.GREEN : ChatFormatting.RED));
+        if (ItemTooltipHelper.details(stack, tooltip)) super.appendHoverText(stack, context, tooltip, flag);
     }
 }

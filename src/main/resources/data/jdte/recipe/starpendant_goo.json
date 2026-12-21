@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "J": {
+      "item": "justdirethings:celestigem"
+    },
+    "G": {
+      "item": "justdirethings:gooblock_tier3"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    " S ",
+    "IJI",
+    " G "
+  ],
+  "result": {
+    "id": "jdte:starpendant_goo"
+  }
+}

@@ -16,8 +16,8 @@ import com.jdte.common.recipes.LifeSynthesisRecipe;
 import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.upgrades.AECraftingReadMachinePolicy;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.common.utils.ContainerDataEncoding;
 import com.jdte.setup.JDTEBlockEntities;
 import com.jdte.setup.JDTEBlocks;
@@ -225,7 +225,7 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
 
     /** 罐内容变化时即时标脏，保证客户端渲染与存档及时。 */
     private JDTEFluidTank vatTank(Predicate<FluidStack> validator) {
-        return new JDTEFluidTank(getMaxMB(), validator) {
+        return new UpgradeableFluidTank(this::getMaxMB, validator) {
             @Override
             protected void onContentsChanged() {
                 setChanged();
@@ -246,8 +246,6 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         syncRunningState();
         if (level != null && level.getGameTime() % 20L == 0L) {
             UpgradeHelper.syncCapacities(this);
-            // 容量变化（升级）才需要同步客户端；流体/进度由罐回调与结算路径即时覆盖
-            if (syncExtraTankCapacities()) markDirtyClient();
             // 周期性持久化兜底（能量等杂项状态），本地标记开销可忽略
             setChanged();
         }
@@ -281,10 +279,6 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
         int ticks = accumulatedAcceleratedTicks;
         accumulatedAcceleratedTicks = 0;
         advanceProductionTicks(ticks, true, true);
-    }
-
-    private void advanceProductionTicks(int ticks) {
-        advanceProductionTicks(ticks, UpgradeHelper.mayRunWithUpgrades(this), false);
     }
 
     private void advanceProductionTicks(int ticks, boolean allowed, boolean isAccelerated) {
@@ -649,26 +643,6 @@ public class LifeSynthesisVatBE extends BaseMachineBE implements PoweredMachineB
     @Override public RedstoneControlData getRedstoneControlData() { return redstoneData; }
     @Override public BlockEntity getBlockEntity() { return this; }
     @Override public boolean canRun() { return true; }
-
-    private boolean syncExtraTankCapacities() {
-        int capacity = getMaxMB();
-        boolean changed = false;
-        if (nutrientTank.getCapacity() != capacity) {
-            setTankCapacity(nutrientTank, capacity);
-            changed = true;
-        }
-        if (lifeFluidTank.getCapacity() != capacity) {
-            setTankCapacity(lifeFluidTank, capacity);
-            changed = true;
-        }
-        return changed;
-    }
-
-    private static void setTankCapacity(JDTEFluidTank tank, int capacity) {
-        if (tank instanceof com.jdte.mixin.FluidTankAccessor accessor) {
-            accessor.jdte$setCapacity(capacity);
-        }
-    }
 
     private static int saturatingAdd(int left, int right) {
         if (right <= 0) return left;

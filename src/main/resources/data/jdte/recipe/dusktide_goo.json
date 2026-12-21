@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "jdte:starprism_ingot"
+    },
+    "J": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "G": {
+      "item": "justdirethings:gooblock_tier4"
+    },
+    "S": {
+      "item": "justdirethings:time_crystal"
+    }
+  },
+  "pattern": [
+    " S ",
+    "IJI",
+    " G "
+  ],
+  "result": {
+    "id": "jdte:dusktide_goo"
+  }
+}

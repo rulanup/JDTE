@@ -43,6 +43,36 @@ class PlayerCloneDataTest {
     }
 
     @Test
+    void legacyFlatSavesAcquireStableIdsEvenBeforeFirstDeployment() {
+        var legacy = new CompoundTag();
+        var accessories = new ListTag();
+        var ring = new CompoundTag();
+        ring.putString("type", "ring");
+        accessories.add(ring);
+        legacy.put("dormant_accessories", accessories);
+        legacy.putLongArray("recording_2", new long[]{77});
+        var roster = new PlayerCloneData();
+        roster.deserializeNBT(null, legacy);
+        assertFalse(roster.deployed());
+        assertEquals(77, roster.recording(2)[0]);
+        assertEquals(accessories, roster.dormantAccessories());
+        legacy.putString("dimension", "minecraft:the_nether");
+        legacy.putBoolean("controlling_clone", true);
+        legacy.put("accessories", accessories);
+        roster.deserializeNBT(null, legacy);
+        var id = roster.id();
+        var loaded = new PlayerCloneData();
+        loaded.deserializeNBT(null, roster.serializeNBT(null));
+        assertEquals(id, loaded.id());
+        assertTrue(loaded.controllingClone());
+        assertEquals(Level.NETHER, loaded.parkedBody().position().dimension());
+        assertEquals(accessories, loaded.parkedBody().accessories());
+        legacy.putString("dimension", "!bad");
+        loaded.deserializeNBT(null, legacy);
+        assertEquals(legacy, loaded.serializeNBT(null).getCompound("recovery"));
+    }
+
+    @Test
     void emptySavesHaveNoClone() {
         PlayerCloneData data = new PlayerCloneData();
         data.deserializeNBT(null, new CompoundTag());

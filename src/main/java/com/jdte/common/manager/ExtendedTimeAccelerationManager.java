@@ -10,12 +10,16 @@ import com.jdte.common.blockentities.TimeAcceleratorBE;
 import com.direwolf20.justdirethings.util.MiscTools;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackend;
 import com.jdte.common.acceleration.ExternalTimeAccelerationBackends;
+import com.jdte.common.acceleration.MotherRockAccelerationHelper;
 import com.jdte.common.entities.TimeAcceleratorEffectEntity;
 import com.jdte.common.entities.UltimateTimeWandEntity;
 import com.jdte.common.content.JDTEContentControl;
 import com.jdte.common.integrations.ae2.ExtendedTimeAcceleratorAE2Integration;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.setup.JDTEConfig;
+import com.jdte.common.network.data.ParasiteHostsPayload;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
@@ -26,7 +30,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -59,6 +62,37 @@ public final class ExtendedTimeAccelerationManager {
     private static final Map<MinecraftServer, Integer> LEVEL_CURSORS = new IdentityHashMap<>();
 
     private ExtendedTimeAccelerationManager() {
+    }
+
+    public static boolean canHostGoo(ServerLevel level, BlockPos pos) {
+        var be = getLoadedBlockEntity(level, pos);
+        return be != null && !be.isRemoved() && !(be instanceof TimeAcceleratorMachine)
+                && !(be instanceof TimeAccelerationTargetProxy) && !be.getBlockState().is(JDT_TICK_SPEED_DENY)
+                && isBlockEntityTarget(level, be);
+    }
+
+    public static void onChunkSent(ChunkWatchEvent.Sent event) {
+        var state = LEVELS.get(event.getLevel());
+        if (state == null || state.hostSections.isEmpty()) return;
+        var chunk = event.getChunk();
+        for (int y = chunk.getMinSection(); y < chunk.getMaxSection(); y++) {
+            long section = SectionPos.asLong(chunk.getPos().x, y, chunk.getPos().z);
+            var hosts = state.hostSections.get(section);
+            if (hosts != null) PacketDistributor.sendToPlayer(event.getPlayer(),
+                    new ParasiteHostsPayload(event.getLevel().dimension().location(), section, List.copyOf(hosts)));
+        }
+    }
+
+    public static void submitGoo(ServerLevel level, GooContributor goo, Collection<BlockPos> hosts) {
+        if (JDTEContentControl.current().isBlockEnabled(goo.getBlockState().getBlock())) {
+            LEVELS.computeIfAbsent(level, ignored -> new LevelState()).submittedGoos.put(goo, hosts);
+        }
+    }
+
+    public static void controlGoo(ServerLevel level, GooContributor controller, Set<BlockPos> boosted, Set<BlockPos> suppressed) {
+        var state = LEVELS.computeIfAbsent(level, ignored -> new LevelState());
+        if (!boosted.isEmpty()) state.submittedGoos.put(controller, boosted);
+        state.suppressed.addAll(suppressed);
     }
 
     public static void submit(TimeAcceleratorBE accelerator) {
@@ -329,7 +363,10 @@ public final class ExtendedTimeAccelerationManager {
         }
         BlockEntity blockEntity = chunk.getBlockEntity(pos);
         BlockState state = chunk.getBlockState(pos);
-        if (blockEntity != null) {
+        // Mother rocks are already discovered in the chunk's entity map. Keep the volume
+        // scan restricted to blocks without entities so each position is queued only once.
+        boolean motherRock = MotherRockAccelerationHelper.growsByRandomTick(blockEntity);
+        if (blockEntity != null && !motherRock) {
             if (blockEntity.isRemoved() || blockEntity instanceof TimeAcceleratorMachine) {
                 return Optional.empty();
             }
@@ -338,7 +375,7 @@ public final class ExtendedTimeAccelerationManager {
                     isBlockEntityTarget(level, blockEntity));
             return kind == null ? Optional.empty() : Optional.of(new TargetKey(level, pos, kind));
         }
-        if (!state.hasBlockEntity() && state.isRandomlyTicking()
+        if ((motherRock || !state.hasBlockEntity()) && state.isRandomlyTicking()
                 && MiscTools.isValidTickAccelBlock(level, state, null)) {
             return Optional.of(new TargetKey(level, pos, TargetKind.RANDOM_TICK));
         }
@@ -803,6 +840,7 @@ public final class ExtendedTimeAccelerationManager {
     }
 
     static final class LevelState {
+        private final Map<GooContributor, Collection<BlockPos>> submittedGoos = new LinkedHashMap<>();
         private final Set<TimeAcceleratorBE> submitted = Collections.newSetFromMap(new IdentityHashMap<>());
         private final Map<UltimateTimeWandEntity, WandSubmission> submittedWands = new IdentityHashMap<>();
         private final Set<TargetKey> wandAe2Targets = new LinkedHashSet<>();
@@ -828,7 +866,7 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean hasWork() {
-            return !submitted.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
+            return !infections.isEmpty() || !suppressed.isEmpty() || !submitted.isEmpty() || !hostSections.isEmpty() || !submittedGoos.isEmpty() || !submittedWands.isEmpty() || workQueue.hasWork();
         }
 
         private void deactivate(TimeAcceleratorBE accelerator) {
@@ -857,6 +895,7 @@ public final class ExtendedTimeAccelerationManager {
             }
             Set<Object> active = Collections.newSetFromMap(new IdentityHashMap<>());
             active.addAll(submitted);
+            active.addAll(submittedGoos.keySet());
             active.addAll(submittedWands.keySet());
             Set<Object> ae2Active = Collections.newSetFromMap(new IdentityHashMap<>());
             ae2Active.addAll(submittedWands.keySet());
@@ -878,6 +917,7 @@ public final class ExtendedTimeAccelerationManager {
             randomTargets.keySet().removeIf(accelerator -> !active.contains(accelerator));
             machineTargets.keySet().removeIf(accelerator -> !active.contains(accelerator));
             wandAe2Targets.removeIf(target -> workQueue.pendingTicks(target) <= 0L);
+            prepareGooWork(level);
             if (submitted.isEmpty() && submittedWands.isEmpty()) {
                 return;
             }
@@ -988,6 +1028,68 @@ public final class ExtendedTimeAccelerationManager {
                 }
             }
             submittedWands.clear();
+        }
+
+        private final Set<BlockPos> suppressed = new LinkedHashSet<>();
+        private Set<TargetKey> infections = Set.of();
+        private Set<TargetKey> previousHosts = Set.of();
+        private final Map<Long, Set<BlockPos>> hostSections = new LinkedHashMap<>();
+
+        // Snapshot only changed sections. Keep the previous keys independent of the contributing machines.
+        private void syncHosts(ServerLevel level, Set<TargetKey> current) {
+            if (previousHosts.equals(current)) return;
+            Set<Long> changed = new LinkedHashSet<>();
+            for (var target : previousHosts) {
+                if (current.contains(target)) continue;
+                long section = SectionPos.asLong(target.pos());
+                hostSections.get(section).remove(target.pos());
+                changed.add(section);
+            }
+            for (var target : current) {
+                if (previousHosts.contains(target)) continue;
+                long section = SectionPos.asLong(target.pos());
+                hostSections.computeIfAbsent(section, ignored -> new LinkedHashSet<>()).add(target.pos());
+                changed.add(section);
+            }
+            previousHosts = Set.copyOf(current);
+            for (long section : changed) {
+                var hosts = hostSections.get(section);
+                if (hosts.isEmpty()) hostSections.remove(section);
+                PacketDistributor.sendToPlayersTrackingChunk(level, SectionPos.of(section).chunk(),
+                        new ParasiteHostsPayload(level.dimension().location(), section, List.copyOf(hosts)));
+            }
+        }
+
+        private void prepareGooWork(ServerLevel level) {
+            if (submittedGoos.isEmpty() && previousHosts.isEmpty() && infections.isEmpty() && suppressed.isEmpty()) return;
+            Set<TargetKey> physical = new LinkedHashSet<>();
+            Map<TargetKey, GooContributor> owners = new LinkedHashMap<>();
+            for (var entry : submittedGoos.entrySet()) {
+                var source = entry.getKey();
+                if (!source.isActive()) continue;
+                for (BlockPos pos : entry.getValue()) {
+                    if (source.hasHost(level, pos)) {
+                        var target = new TargetKey(level, pos, TargetKind.BLOCK_ENTITY);
+                        if (!(source instanceof com.jdte.common.blockentities.GooControllerBE)) physical.add(target);
+                        if (!suppressed.contains(pos)) owners.putIfAbsent(target, source);
+                    }
+                }
+            }
+            // Physical infections stay connected even when a logistics rule disables their bonus tick.
+            suppressed.clear();
+            if (!physical.equals(infections)) {
+                for (var old : infections) if (!physical.contains(old)) GooLinkManager.infection(level, old.pos(), false);
+                for (var target : physical) if (!infections.contains(target)) GooLinkManager.infection(level, target.pos(), true);
+                infections = physical;
+            }
+            syncHosts(level, owners.keySet());
+            // Reassign pending work when overlapping colonies change owners under a saturated budget.
+            workQueue.retainContributors((target, source) ->
+                    !(source instanceof GooContributor) || owners.get(target) == source);
+            owners.forEach((target, source) -> {
+                if (workQueue.pendingTicks(target, source) == 0) workQueue.enqueue(target, source, 1, 0, 1);
+            });
+            submittedGoos.clear();
         }
 
         private void retainActiveContributors(Set<Object> active, Set<Object> ae2Active) {
@@ -1145,6 +1247,9 @@ public final class ExtendedTimeAccelerationManager {
         }
 
         private boolean isContributorFilterValid(TargetKey target, Object source) {
+            if (source instanceof GooContributor goo) {
+                return goo.isActive() && goo.hasHost(target.targetLevel(), target.pos());
+            }
             return ExtendedTimeAccelerationManager.isContributorFilterValid(
                     target, source, ExtendedTimeAccelerationManager::getLoadedBlockState,
                     (contributor, level, pos, state) ->
@@ -1185,7 +1290,7 @@ public final class ExtendedTimeAccelerationManager {
             try {
                 ServerLevel level = target.targetLevel();
                 BlockPos pos = target.pos();
-                if (!level.hasChunkAt(pos)) {
+                if (!level.isLoaded(pos)) {
                     return;
                 }
                 long gameTime = level.getGameTime();

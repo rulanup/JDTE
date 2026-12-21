@@ -1,6 +1,7 @@
 package com.jdte.client.jei.fluidmixer;
 
 import com.jdte.JDTE;
+import com.jdte.client.jei.JeiIdHelper;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEBlocks;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -29,7 +30,7 @@ import java.util.Locale;
  * catalyst funnel in the middle (inputs swirl and turn product-coloured), the product tank on the right.
  */
 public class FluidMixerRecipeCategory implements IRecipeCategory<FluidMixerJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "fluid_mixer");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("fluid_mixer");
     public static final RecipeType<FluidMixerJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, FluidMixerJeiRecipe.class);
 
     private static final ResourceLocation JDT_BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");

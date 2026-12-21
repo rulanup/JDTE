@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "x": 180,
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    },
+    "facing=east": {
+      "x": 90,
+      "y": 90,
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    },
+    "facing=north": {
+      "x": 90,
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    },
+    "facing=south": {
+      "x": 90,
+      "y": 180,
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    },
+    "facing=up": {
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    },
+    "facing=west": {
+      "x": 90,
+      "y": 270,
+      "model": "jdte:block/raw_tide_etched_alloy_cluster"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "jdte:block/pattern_goo_side",
+    "side": "jdte:block/pattern_goo_side",
+    "top": "jdte:block/pattern_goo_top"
+  }
+}

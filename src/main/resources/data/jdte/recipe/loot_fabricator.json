@@ -1,14 +1,33 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["CLC", "PNS", "CTC"],
+  "pattern": [
+    "ELE",
+    "SCS",
+    "WTW"
+  ],
   "key": {
-    "C": { "item": "jdte:capacity_upgrade" },
-    "L": { "item": "jdte:looting_upgrade" },
-    "P": { "item": "jdte:extended_block_placer" },
-    "N": { "item": "minecraft:nether_star" },
-    "S": { "item": "jdte:extended_life_extractor" },
-    "T": { "item": "jdte:advanced_time_accelerator" }
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "L": {
+      "item": "jdte:looting_upgrade"
+    },
+    "S": {
+      "item": "jdte:life_fluid_bucket"
+    },
+    "C": {
+      "item": "jdte:advanced_consciousness_core"
+    },
+    "W": {
+      "item": "jdte:wither_essence"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    }
   },
-  "result": { "id": "jdte:loot_fabricator", "count": 1 }
+  "result": {
+    "id": "jdte:loot_fabricator",
+    "count": 1
+  }
 }

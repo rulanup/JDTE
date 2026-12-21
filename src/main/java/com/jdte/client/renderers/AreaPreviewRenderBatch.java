@@ -1,5 +1,6 @@
 package com.jdte.client.renderers;
 
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.direwolf20.justdirethings.client.renderers.RenderHelpers;
 import com.mojang.logging.LogUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -153,6 +154,6 @@ public final class AreaPreviewRenderBatch {
             return;
         }
         minecraft.getBlockRenderer().renderSingleBlock(state, poseStack, buffers,
-                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
     }
 }

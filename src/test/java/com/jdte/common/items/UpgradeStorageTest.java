@@ -4,7 +4,6 @@ import com.jdte.common.containers.UpgradeStorageContainer;
 import com.jdte.common.containers.handlers.UpgradeStorageHandler;
 import com.jdte.setup.JDTEDataComponents;
 import com.jdte.setup.JDTEItems;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;

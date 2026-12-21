@@ -1,0 +1,7 @@
+{
+  "type": "jdte:gel_catalysis",
+  "input": "justdirethings:goosoil_tier1",
+  "output": "jdte:rockmarrow_soil",
+  "tier": 1,
+  "ticks": 200
+}

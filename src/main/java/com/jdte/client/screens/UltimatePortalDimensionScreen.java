@@ -95,7 +95,6 @@ public final class UltimatePortalDimensionScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        int left = width / 2 - 120;
         int top = height / 2 - 108;
         graphics.drawCenteredString(font, title, width / 2, top, 0xFFFFFF);
         graphics.drawCenteredString(font,

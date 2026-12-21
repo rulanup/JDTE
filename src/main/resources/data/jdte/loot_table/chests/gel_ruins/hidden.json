@@ -1,0 +1,119 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "jdte:chests/gel_ruins/supplies",
+          "weight": 1,
+          "quality": 0
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jdte:eclipsealloy_wrench",
+          "weight": 9,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:glow_goo_brush",
+          "weight": 9,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:upgrade_storage",
+          "weight": 10,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:mineral_survey",
+          "weight": 10,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:block_sampler",
+          "weight": 10,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "justdirethings:blazegold_pickaxe",
+          "weight": 10,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "justdirethings:blazegold_sword",
+          "weight": 9,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "justdirethings:fluid_canister",
+          "weight": 10,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "justdirethings:celestigem_paxel",
+          "weight": 3,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:advanced_upgrade_storage",
+          "weight": 2,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:big_fluid_tank",
+          "weight": 2,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:repair_talisman",
+          "weight": 1,
+          "quality": 0
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jdte:creative_upgrade",
+          "weight": 5,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jdte:creative_energy_cell",
+          "weight": 1,
+          "quality": 0
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "jdte:chests/gel_ruins/valuables",
+          "weight": 94,
+          "quality": 0
+        }
+      ]
+    }
+  ]
+}

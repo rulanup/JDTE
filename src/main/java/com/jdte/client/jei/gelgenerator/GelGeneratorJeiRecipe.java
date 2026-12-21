@@ -5,6 +5,8 @@ import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipe;
 import com.direwolf20.justdirethings.datagen.recipes.GooSpreadRecipeTag;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.common.blockentities.GelGeneratorBE;
+import com.jdte.common.recipes.GelCatalysisRecipe;
+import com.jdte.setup.JDTEConfig;
 import com.jdte.setup.JDTEBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -64,6 +66,35 @@ public record GelGeneratorJeiRecipe(
             addTagRecipe(recipes, recipe.value());
         }
 
+        recipes.addAll(extendedRecipes(recipeManager));
+        return recipes;
+    }
+
+    public static List<GelGeneratorJeiRecipe> extendedRecipes(RecipeManager recipeManager) {
+        List<GelGeneratorJeiRecipe> recipes = new ArrayList<>();
+        // Show declared production paths; the universal ore list already belongs to JDT's spread pages.
+        var goos = com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe.allGoos();
+        for (var holder : recipeManager.getAllRecipesFor(com.jdte.setup.JDTERecipes.GEL_CATALYSIS.get())) {
+            var r = holder.value();
+            if (r.requiresWorld()) continue;
+            var input = new ItemStack(r.input());
+            var output = GelGeneratorBE.getOutputItemForState(r.output().defaultBlockState());
+            var inputFluid = getFluid(r.input().defaultBlockState());
+            var outputFluid = getFluid(r.output().defaultBlockState());
+            boolean liquid = inputFluid != Fluids.EMPTY && outputFluid != Fluids.EMPTY;
+            if (liquid && r.tier() == GelCatalysisRecipe.MORPH) continue;
+            if (!liquid && (output.isEmpty() || input.isEmpty())) continue;
+            int amount = liquid ? JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get() : 0;
+            if (r.output() == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {
+                output.set(com.jdte.setup.JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(r.input()));
+            }
+            for (int tier = GelCatalysisRecipe.MORPH; tier < goos.size(); tier++) {
+                if (!r.acceptsTier(tier)) continue;
+                int foodTier = tier == GelCatalysisRecipe.MORPH ? 4 : tier;
+                recipes.add(new GelGeneratorJeiRecipe(goos.get(tier), getFoodStacksForTier(foodTier), input,
+                        output, inputFluid, outputFluid, amount, JDTEConfig.COMMON.gelGeneratorEnergyCost.get()));
+            }
+        }
         return recipes;
     }
 
@@ -87,7 +118,7 @@ public record GelGeneratorJeiRecipe(
         Fluid outputFluid = getFluid(recipe.getOutput());
         if (inputFluid != Fluids.EMPTY && outputFluid != Fluids.EMPTY) {
             addRecipeForEachGelFood(recipes, recipe.getTierRequirement(),
-                    ItemStack.EMPTY, ItemStack.EMPTY, inputFluid, outputFluid, GelGeneratorBE.FLUID_CONVERSION_AMOUNT);
+                    ItemStack.EMPTY, ItemStack.EMPTY, inputFluid, outputFluid, JDTEConfig.COMMON.gelGeneratorFluidConversionAmount.get());
             return;
         }
 
@@ -134,7 +165,7 @@ public record GelGeneratorJeiRecipe(
                     inputFluid,
                     outputFluid,
                     fluidAmount,
-                    GelGeneratorBE.STANDARD_ENERGY_COST
+                    JDTEConfig.COMMON.gelGeneratorEnergyCost.get()
             ));
         }
     }

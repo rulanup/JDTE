@@ -1,27 +1,27 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
+  "pattern": [
+    "ABA",
+    "CUC",
+    "ABA"
+  ],
   "key": {
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
     "B": {
-      "item": "minecraft:bucket"
+      "item": "minecraft:prismarine_crystals"
     },
     "C": {
       "item": "justdirethings:fluid_canister"
     },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "P": {
-      "item": "minecraft:prismarine_crystals"
+    "U": {
+      "item": "justdirethings:upgrade_blank"
     }
   },
-  "pattern": [
-    "PBP",
-    "GCG",
-    "PBP"
-  ],
   "result": {
-    "count": 1,
-    "id": "jdte:fluid_upgrade"
+    "id": "jdte:fluid_upgrade",
+    "count": 1
   }
 }

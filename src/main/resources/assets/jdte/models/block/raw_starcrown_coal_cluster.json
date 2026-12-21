@@ -1,0 +1,6 @@
+{
+  "parent": "jdte:block/mineral_crystal_raw_ore_base",
+  "textures": {
+    "crystal": "jdte:block/raw_starcrown_coal_cluster"
+  }
+}

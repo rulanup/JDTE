@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:starprism_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:starprism_ingot",
+    "count": 9
+  }
+}

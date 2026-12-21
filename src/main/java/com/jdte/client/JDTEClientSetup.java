@@ -1,6 +1,12 @@
 package com.jdte.client;
 
 import com.jdte.JDTE;
+import com.jdte.common.fluid.FuelFluid;
+import com.jdte.common.fluid.GooFluid;
+import com.jdte.common.fluid.LifeFluidType;
+import com.jdte.setup.JDTEFluids;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.jdte.client.entityrenders.PlayerCloneRenderer;
 import com.jdte.client.entityrenders.TimeAcceleratorEffectRenderer;
 import com.jdte.client.entityrenders.UltimateTimeWandRenderer;
@@ -8,6 +14,9 @@ import com.jdte.client.renderers.AdvancedEnergyTransmitterBER;
 import com.jdte.client.renderers.AdvancedItemCollectorBER;
 import com.jdte.client.renderers.ExtendedExperienceHolderBER;
 import com.jdte.client.renderers.MineralExtractorBER;
+import com.jdte.client.renderers.MineralGrowthColors;
+import com.jdte.client.renderers.BioGrowthColors;
+import com.jdte.client.renderers.SampledStairsModel;
 import com.jdte.client.renderers.TimeAcceleratorBER;
 import com.jdte.client.screens.*;
 import com.jdte.common.integrations.BotanyPotsGreenhouseIntegration;
@@ -37,13 +46,69 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-@EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = JDTE.MODID, value = Dist.CLIENT)
 public class JDTEClientSetup {
+    private record FluidAppearance(ResourceLocation still, ResourceLocation flow, int tint) implements IClientFluidTypeExtensions {
+        @Override public ResourceLocation getStillTexture() { return still; }
+        @Override public ResourceLocation getFlowingTexture() { return flow; }
+        @Override public int getTintColor() { return tint; }
+    }
+
+    @SubscribeEvent
+    public static void registerFluidAppearance(RegisterClientExtensionsEvent event) {
+        var waterStill = ResourceLocation.withDefaultNamespace("block/water_still");
+        var waterFlow = ResourceLocation.withDefaultNamespace("block/water_flow");
+        event.registerFluidType(new FluidAppearance(LifeFluidType.STILL_TEXTURE, LifeFluidType.FLOWING_TEXTURE,
+                0xFFDC143C), JDTEFluids.LIFE_FLUID_TYPE.get());
+        for (var entry : JDTEFluids.FLUID_TYPES.getEntries()) {
+            if (entry.get() instanceof FuelFluid.Type fuel) {
+                event.registerFluidType(new FluidAppearance(JDTE.id("block/fuel_still"), waterFlow, fuel.tint()), fuel);
+            } else if (entry.get() instanceof GooFluid.Type goo) {
+                event.registerFluidType(new FluidAppearance(waterStill, waterFlow, goo.tint()), goo);
+            }
+        }
+    }
+
+    private static java.util.List<com.jdte.common.blocks.GooSoilBlock> soils() {
+        return java.util.List.of(com.jdte.setup.JDTEBlocks.ROCKMARROW_SOIL.get(), com.jdte.setup.JDTEBlocks.EMBERCALYX_SOIL.get(),
+                com.jdte.setup.JDTEBlocks.STARPENDANT_SOIL.get(), com.jdte.setup.JDTEBlocks.DUSKTIDE_SOIL.get());
+    }
+
+    @SubscribeEvent
+    public static void registerMineralBlockColors(RegisterColorHandlersEvent.Block event) {
+        for (var soil : soils()) event.register((state, level, pos, tint) -> soil.tint(), soil);
+        MineralGrowthColors.registerBlocks(event);
+        BioGrowthColors.registerBlocks(event);
+        SampledStairsModel.registerBlockColor(event);
+    }
+
+    @SubscribeEvent
+    public static void registerMineralItemColors(RegisterColorHandlersEvent.Item event) {
+        var bucketColor = new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors();
+        for (var goo : GooFluid.values()) event.register(bucketColor, goo.bucket.get());
+        for (var fuel : com.jdte.setup.JDTEFluids.FUELS) event.register(bucketColor, fuel.bucket.get());
+        for (var soil : soils()) event.register((stack, tint) -> soil.tint(), soil);
+        MineralGrowthColors.registerItems(event);
+        BioGrowthColors.registerItems(event);
+        SampledStairsModel.registerItemColor(event);
+    }
+
+    @SubscribeEvent
+    public static void installSampledStairsModel(ModelEvent.ModifyBakingResult event) {
+        SampledStairsModel.install(event);
+        com.jdte.client.renderers.ConnectedPhaseModel.install(event);
+    }
+
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("jei")) {
+            NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent recipesEvent) ->
+                    com.jdte.client.jei.JDTEJeiPlugin.refreshGelCatalysisRecipes());
+        }
         // Guarded so the optional Botany Pots integration class never loads without the mod, and
         // registered here so the client-only event class never loads on the dedicated server.
         if (ModList.get().isLoaded("botanypots")) {
@@ -93,6 +158,7 @@ public class JDTEClientSetup {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(JDTEMenus.GOO_CONTROLLER.get(), GooControllerScreen::new);
         event.register(JDTEMenus.CRAFTING_PATTERN.get(), CraftingPatternScreen::new);
         event.register(JDTEMenus.PLAYER_CLONE.get(), PlayerCloneScreen::new);
         // Time Accelerators
@@ -103,6 +169,7 @@ public class JDTEClientSetup {
         event.register(JDTEMenus.EXTENDED_ENTITY_ACCELERATOR.get(), ExtendedEntityAcceleratorScreen::new);
         event.register(JDTEMenus.TIME_FREEZER.get(), TimeFreezerScreen::new);
         event.register(JDTEMenus.CHARGED_LIGHTNING_ROD.get(), ChargedLightningRodScreen::new);
+        event.register(JDTEMenus.SOLAR_PANEL.get(), SolarPanelScreen::new);
         event.register(JDTEMenus.EXTENDED_TIME_FREEZER.get(), ExtendedTimeFreezerScreen::new);
 
         // Extended Machines
@@ -110,7 +177,6 @@ public class JDTEClientSetup {
         event.register(JDTEMenus.EXTENDED_GENERATOR.get(), ExtendedGeneratorScreen::new);
         event.register(JDTEMenus.EXTENDED_EXPERIENCE_HOLDER.get(), ExtendedExperienceHolderScreen::new);
         event.register(JDTEMenus.EXTENDED_FLUID_GENERATOR.get(), ExtendedFluidGeneratorScreen::new);
-        event.register(JDTEMenus.EXTENDED_ENERGY_TRANSMITTER.get(), ExtendedEnergyTransmitterScreen::new);
         event.register(JDTEMenus.EXTENDED_BLOCK_BREAKER.get(), com.direwolf20.justdirethings.client.screens.BlockBreakerT2Screen::new);
         event.register(JDTEMenus.EXTENDED_BLOCK_PLACER.get(), com.direwolf20.justdirethings.client.screens.BlockPlacerT2Screen::new);
         event.register(JDTEMenus.EXTENDED_BLOCK_SWAPPER.get(), com.direwolf20.justdirethings.client.screens.BlockSwapperT2Screen::new);
@@ -210,16 +276,27 @@ public class JDTEClientSetup {
     }
 
     @SubscribeEvent
+    public static void journalReload(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                resources -> com.jdte.client.journal.JournalScreen.invalidate());
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(JDTEKeyMappings.WRENCH_AREA_MODIFIER);
         event.register(JDTEKeyMappings.LARGE_POCKET_GENERATOR);
         event.register(JDTEKeyMappings.LARGE_POTION_CANISTER);
         event.register(JDTEKeyMappings.LARGE_FUEL_CANISTER);
         event.register(JDTEKeyMappings.PLAYER_CLONE);
+        event.register(JDTEKeyMappings.JOURNAL);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(JDTEBlockEntities.MINERAL_GOO.get(),
+                com.direwolf20.justdirethings.client.blockentityrenders.baseber.GooBlockRender_Base::new);
+        event.registerBlockEntityRenderer(JDTEBlockEntities.PATTERN_GOO.get(),
+                com.direwolf20.justdirethings.client.blockentityrenders.baseber.GooBlockRender_Base::new);
         // Time Accelerators
         event.registerBlockEntityRenderer(JDTEBlockEntities.BASIC_TIME_ACCELERATOR.get(), TimeAcceleratorBER::new);
         event.registerBlockEntityRenderer(JDTEBlockEntities.ADVANCED_TIME_ACCELERATOR.get(), TimeAcceleratorBER::new);
@@ -233,8 +310,6 @@ public class JDTEClientSetup {
         // Extended Machines
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_CLICKER.get(), com.direwolf20.justdirethings.client.blockentityrenders.ClickerT2BER::new);
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_EXPERIENCE_HOLDER.get(), ExtendedExperienceHolderBER::new);
-        event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_ENERGY_TRANSMITTER.get(),
-                com.direwolf20.justdirethings.client.blockentityrenders.EnergyTransmitterRenderer::new);
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_BLOCK_BREAKER.get(), com.direwolf20.justdirethings.client.blockentityrenders.BlockBreakerT2BER::new);
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_BLOCK_PLACER.get(), com.direwolf20.justdirethings.client.blockentityrenders.BlockPlacerT2BER::new);
         event.registerBlockEntityRenderer(JDTEBlockEntities.EXTENDED_BLOCK_SWAPPER.get(), com.direwolf20.justdirethings.client.blockentityrenders.BlockSwapperT2BER::new);

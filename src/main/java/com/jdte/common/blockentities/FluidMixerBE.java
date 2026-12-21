@@ -10,8 +10,8 @@ import com.direwolf20.justdirethings.common.capabilities.MachineEnergyStorage;
 import com.direwolf20.justdirethings.util.interfacehelpers.RedstoneControlData;
 import com.jdte.common.recipes.FluidMixerRecipe;
 import com.jdte.common.recipes.FluidMixerParallelLimit;
-import com.jdte.common.recipes.RecipeCacheSignal;
 import com.jdte.common.upgrades.JDTEFluidTank;
+import com.jdte.common.upgrades.UpgradeableFluidTank;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeType;
 import com.jdte.setup.JDTERecipes;
@@ -26,11 +26,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
@@ -66,7 +63,6 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
 
     /** 当前匹配的配方缓存。 */
     private FluidMixerRecipe cachedRecipe = null;
-    private long lastRecipeCacheGen = -1L;
 
     protected FluidMixerBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
                            int baseEnergyCapacity) {
@@ -75,11 +71,11 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
         this.baseEnergyCapacity = baseEnergyCapacity;
         energyStorage = new MachineEnergyStorage(getMaxEnergy());
         poweredData = new PoweredMachineContainerData(this);
-        inputTankA = new JDTEFluidTank(getMaxMB(), f -> true);
-        inputTankB = new JDTEFluidTank(getMaxMB(), f -> true);
+        inputTankA = new UpgradeableFluidTank(this::getMaxMB, f -> true);
+        inputTankB = new UpgradeableFluidTank(this::getMaxMB, f -> true);
         // Internal production must be able to fill this tank. The combined capability
         // restricts external fills to inputTankA/inputTankB.
-        outputTank = new JDTEFluidTank(getMaxMB());
+        outputTank = new UpgradeableFluidTank(this::getMaxMB);
         fluidData = new FluidContainerData(this);
         fluidMixerData = new ContainerData() {
             private int clientProgress;
@@ -280,7 +276,8 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
     public void tickServer() {
         super.tickServer();
         UpgradeHelper.syncCapacities(this);
-        if (isActiveRedstone() && canRun()) {
+        // Only throttle idle recipe searches. processTicks already counts active game ticks.
+        if (isActiveRedstone() && (cachedRecipe != null || canRun())) {
             processMixing();
         }
     }
@@ -310,7 +307,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
         }
 
         // 检查输出空间
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (!canOutputFluid(outputResult)) {
             resetProgress();
             return;
@@ -376,7 +373,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
     public void flushAcceleratedTicks() {
         int ticks = accumulatedAcceleratedTicks;
         accumulatedAcceleratedTicks = 0;
-        if (ticks <= 0 || !isActiveRedstone() || !canRun()) {
+        if (ticks <= 0 || !isActiveRedstone() || (cachedRecipe == null && !canRun())) {
             return;
         }
         processAcceleratedMixing(ticks);
@@ -392,7 +389,7 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
             resetProgress();
             return;
         }
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (!canOutputFluid(outputResult)) {
             return;
         }
@@ -476,10 +473,10 @@ public abstract class FluidMixerBE extends BaseMachineBE implements PoweredMachi
             }
         }
 
-        FluidStack outputResult = recipe.output();
+        FluidStack outputResult = recipe.resultFor(catalyst);
         if (outputResult.getAmount() > 0) {
             FluidStack existing = outputTank.getFluid();
-            if (!existing.isEmpty() && !existing.is(outputResult.getFluid())) {
+            if (!existing.isEmpty() && !FluidStack.isSameFluidSameComponents(existing, outputResult)) {
                 return 0;
             }
             int availableOutputSpace = outputTank.getCapacity() - outputTank.getFluidAmount();

@@ -1,10 +1,9 @@
 package com.jdte.client.jei.greenhouse;
 
-import com.jdte.JDTE;
-import com.jdte.client.jei.OutputScrollGrid;
+import com.jdte.client.jei.JeiIdHelper;
+import com.jdte.client.jei.OutputGridRecipeCategory;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEBlocks;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -14,7 +13,6 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import org.slf4j.Logger;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -33,10 +32,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Greenhouse recipe page, laid out like the machine: the time fluid tank, a glass planter where the crop
  * grows out of the soil above the seed slot, the harvest chevrons and a scrollable store of the crop drops.
  */
-public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRecipe> {
+public class GreenhouseRecipeCategory extends OutputGridRecipeCategory<GreenhouseJeiRecipe> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<ResourceLocation> MISSING_FLUID_WARNINGS = ConcurrentHashMap.newKeySet();
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "greenhouse");
+    public static final ResourceLocation UID = JeiIdHelper.displayId("greenhouse");
     public static final RecipeType<GreenhouseJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, GreenhouseJeiRecipe.class);
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
     private static final ResourceLocation FLUID_BAR = ResourceLocation.fromNamespaceAndPath("jdte", "textures/gui/fluid_bar.png");
@@ -56,13 +55,12 @@ public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRe
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
-    private final OutputScrollGrid outputs;
 
     public GreenhouseRecipeCategory(IGuiHelper helper) {
+        super(OUTPUT_X, BAND_Y, 4, 4);
         icon = helper.createDrawableItemStack(new ItemStack(JDTEBlocks.GREENHOUSE.get()));
         fluidBackground = helper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = helper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(helper, OUTPUT_X, BAND_Y, 4, 4);
     }
 
     @Override public RecipeType<GreenhouseJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -71,6 +69,11 @@ public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRe
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(GreenhouseJeiRecipe recipe) { return recipe.id(); }
+
+    @Override
+    protected List<ItemStack> outputStacks(GreenhouseJeiRecipe recipe) {
+        return recipe.outputs();
+    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, GreenhouseJeiRecipe recipe, IFocusGroup focuses) {
@@ -125,10 +128,5 @@ public class GreenhouseRecipeCategory implements IRecipeCategory<GreenhouseJeiRe
     public void getTooltip(ITooltipBuilder tooltip, GreenhouseJeiRecipe recipe, IRecipeSlotsView slots,
                            double mouseX, double mouseY) {
         outputs.getTooltip(tooltip, recipe.id(), recipe.outputs(), mouseX, mouseY, (index, builder) -> { });
-    }
-
-    @Override
-    public boolean handleInput(GreenhouseJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
-        return outputs.handleInput(recipe.id(), recipe.outputs(), mouseX, mouseY, input);
     }
 }

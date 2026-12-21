@@ -1,10 +1,6 @@
 package com.jdte.client.screens.util;
 
-import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
-import com.direwolf20.justdirethings.common.containers.basecontainers.BaseMachineContainer;
 import com.jdte.JDTE;
-import com.jdte.common.upgrades.UpgradeHelper;
-import com.jdte.common.utils.UpgradeSlotStorage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -18,15 +14,6 @@ public final class FilterPageWidgetHelper {
     private static final ResourceLocation FILTER_NEXT = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "textures/gui/filter_next.png");
 
     private FilterPageWidgetHelper() {
-    }
-
-    public static int getMaxFilterPage(BaseMachineContainer container, BaseMachineBE baseMachineBE, int slotsPerPage) {
-        int baseSlots = UpgradeSlotStorage.getBaseFilterSlots(container);
-        if (baseSlots <= 0 && container.filterHandler != null) {
-            baseSlots = UpgradeHelper.getBaseFilterSlots(container.filterHandler);
-        }
-        int activeSlots = UpgradeHelper.getActiveFilterSlots(baseMachineBE, baseSlots);
-        return Math.max(0, (activeSlots - 1) / slotsPerPage);
     }
 
     public static void renderButtons(GuiGraphics guiGraphics, Font font, int prevX, int nextX, int y,

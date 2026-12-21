@@ -1,22 +1,30 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    {
-      "item": "justdirethings:eclipsealloy_paxel"
+  "pattern": [
+    " ET",
+    "CWB",
+    "TE "
+  ],
+  "key": {
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
     },
-    {
-      "item": "jdte:big_fluid_tank"
+    "T": {
+      "item": "justdirethings:time_crystal"
     },
-    {
+    "C": {
       "item": "jdte:time_fluid_catalyst"
     },
-    {
-      "item": "jdte:ae_acceleration_upgrade"
+    "W": {
+      "item": "justdirethings:time_wand"
+    },
+    "B": {
+      "item": "jdte:big_fluid_tank"
     }
-  ],
+  },
   "result": {
-    "count": 1,
-    "id": "jdte:ultimate_time_wand"
+    "id": "jdte:ultimate_time_wand",
+    "count": 1
   }
 }

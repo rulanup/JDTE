@@ -1,10 +1,10 @@
 package com.jdte.client.jei.mineralextractor;
 
 import com.jdte.JDTE;
-import com.jdte.client.jei.OutputScrollGrid;
+import com.jdte.client.jei.JeiIdHelper;
+import com.jdte.client.jei.OutputGridRecipeCategory;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEItems;
-import com.mojang.blaze3d.platform.InputConstants;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -13,14 +13,12 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -29,8 +27,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.List;
 import java.util.Locale;
 
-public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralExtractorJeiRecipe> {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(JDTE.MODID, "mineral_extractor");
+public class MineralExtractorRecipeCategory extends OutputGridRecipeCategory<MineralExtractorJeiRecipe> {
+    public static final ResourceLocation UID = JeiIdHelper.displayId("mineral_extractor");
     public static final RecipeType<MineralExtractorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, MineralExtractorJeiRecipe.class);
 
     private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
@@ -53,13 +51,12 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
-    private final OutputScrollGrid outputs;
 
     public MineralExtractorRecipeCategory(IGuiHelper guiHelper) {
+        super(OUTPUT_START_X, OUTPUT_START_Y, 4, 4);
         icon = guiHelper.createDrawableItemStack(new ItemStack(JDTEBlocks.MINERAL_EXTRACTOR.get()));
         fluidBackground = guiHelper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = guiHelper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(guiHelper, OUTPUT_START_X, OUTPUT_START_Y, 4, 4);
     }
 
     @Override
@@ -139,11 +136,12 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
                     });
         }
 
-        outputs.addOutputs(builder, stacks(recipe),
+        outputs.addOutputs(builder, outputStacks(recipe),
                 (index, tooltip) -> addMineralTooltip(tooltip, recipe.minerals().get(index)));
     }
 
-    private static List<ItemStack> stacks(MineralExtractorJeiRecipe recipe) {
+    @Override
+    protected List<ItemStack> outputStacks(MineralExtractorJeiRecipe recipe) {
         return recipe.minerals().stream().map(MineralExtractorJeiRecipe.DisplayMineral::stack).toList();
     }
 
@@ -162,13 +160,8 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
     @Override
     public void getTooltip(ITooltipBuilder tooltip, MineralExtractorJeiRecipe recipe, IRecipeSlotsView slots,
                            double mouseX, double mouseY) {
-        outputs.getTooltip(tooltip, recipe.id(), stacks(recipe), mouseX, mouseY,
+        outputs.getTooltip(tooltip, recipe.id(), outputStacks(recipe), mouseX, mouseY,
                 (index, builder) -> addMineralTooltip(builder, recipe.minerals().get(index)));
-    }
-
-    @Override
-    public boolean handleInput(MineralExtractorJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
-        return outputs.handleInput(recipe.id(), stacks(recipe), mouseX, mouseY, input);
     }
 
     @Override
@@ -182,7 +175,7 @@ public class MineralExtractorRecipeCategory implements IRecipeCategory<MineralEx
         }
 
         graphics.blitSprite(SLOT, INPUT_X, INPUT_Y, 18, 18);
-        outputs.draw(graphics, recipe.id(), stacks(recipe), mouseX, mouseY);
+        outputs.draw(graphics, recipe.id(), outputStacks(recipe), mouseX, mouseY);
 
         // ground cross-section with the drill sinking over one cycle, like the machine screen
         float frac = (System.currentTimeMillis() % 3000L) / 3000.0F;

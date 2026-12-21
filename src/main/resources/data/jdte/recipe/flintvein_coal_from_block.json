@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:flintvein_coal_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:flintvein_coal",
+    "count": 9
+  }
+}

@@ -98,6 +98,7 @@ public final class MineralSurveyItem extends Item {
 
         lines.add(Component.translatable("tooltip.jdte.mineral_survey.source", survey.biomeId().toString())
                 .withStyle(ChatFormatting.AQUA));
+        if (!ItemTooltipHelper.details(stack, lines)) return;
         long totalWeight = survey.totalWeight();
         survey.entries().stream().limit(TOOLTIP_ENTRY_LIMIT).forEach(entry -> lines.add(
                 Component.translatable("tooltip.jdte.mineral_survey.entry",

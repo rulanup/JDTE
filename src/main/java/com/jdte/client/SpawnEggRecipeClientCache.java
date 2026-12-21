@@ -1,9 +1,9 @@
 package com.jdte.client;
 
 import com.jdte.client.jei.JDTEJeiPlugin;
-import net.minecraft.resources.ResourceLocation;
-
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
 
 public final class SpawnEggRecipeClientCache {
     private static Map<ResourceLocation, ResourceLocation> recipes = Map.of();
@@ -19,7 +19,7 @@ public final class SpawnEggRecipeClientCache {
         }
         recipes = updated;
         synced = true;
-        JDTEJeiPlugin.refreshSpawnEggRecipes();
+        if (ModList.get().isLoaded("jei")) JDTEJeiPlugin.refreshSpawnEggRecipes();
     }
 
     public static Map<ResourceLocation, ResourceLocation> get() {

@@ -1,19 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "CUC",
-    "UDU",
-    "CUC"
+    "SLS",
+    "CMC",
+    " R "
   ],
   "key": {
+    "S": {
+      "item": "jdte:starprism_ingot"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
     "C": {
+      "item": "justdirethings:celestigem"
+    },
+    "M": {
       "item": "justdirethings:clickert2"
     },
-    "U": {
-      "item": "jdte:capacity_upgrade"
-    },
-    "D": {
-      "item": "minecraft:diamond_block"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "result": {

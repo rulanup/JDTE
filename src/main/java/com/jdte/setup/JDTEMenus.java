@@ -12,6 +12,8 @@ import com.jdte.common.containers.CreativeEnergyCellContainer;
 public class JDTEMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, JDTE.MODID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<GooControllerContainer>> GOO_CONTROLLER = MENUS.register(
+            "goo_controller", () -> IMenuTypeExtension.create(GooControllerContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<BasicTimeAcceleratorContainer>> BASIC_TIME_ACCELERATOR = MENUS.register(
             "basic_time_accelerator", () -> IMenuTypeExtension.create(BasicTimeAcceleratorContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<AdvancedTimeAcceleratorContainer>> ADVANCED_TIME_ACCELERATOR = MENUS.register(
@@ -34,8 +36,6 @@ public class JDTEMenus {
             "extended_generator", () -> IMenuTypeExtension.create(ExtendedGeneratorContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedFluidGeneratorContainer>> EXTENDED_FLUID_GENERATOR = MENUS.register(
             "extended_fluid_generator", () -> IMenuTypeExtension.create(ExtendedFluidGeneratorContainer::new));
-    public static final DeferredHolder<MenuType<?>, MenuType<ExtendedEnergyTransmitterContainer>> EXTENDED_ENERGY_TRANSMITTER = MENUS.register(
-            "extended_energy_transmitter", () -> IMenuTypeExtension.create(ExtendedEnergyTransmitterContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedBlockBreakerContainer>> EXTENDED_BLOCK_BREAKER = MENUS.register(
             "extended_block_breaker", () -> IMenuTypeExtension.create(ExtendedBlockBreakerContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedBlockPlacerContainer>> EXTENDED_BLOCK_PLACER = MENUS.register(
@@ -188,4 +188,8 @@ public class JDTEMenus {
             "advanced_fluid_mixer", () -> IMenuTypeExtension.create(AdvancedFluidMixerContainer::new));
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedFluidMixerContainer>> EXTENDED_FLUID_MIXER = MENUS.register(
             "extended_fluid_mixer", () -> IMenuTypeExtension.create(ExtendedFluidMixerContainer::new));
+
+    // Solar Panels
+    public static final DeferredHolder<MenuType<?>, MenuType<SolarPanelContainer>> SOLAR_PANEL = MENUS.register(
+            "solar_panel", () -> IMenuTypeExtension.create(SolarPanelContainer::new));
 }

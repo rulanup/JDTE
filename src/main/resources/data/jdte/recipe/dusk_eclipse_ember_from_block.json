@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jdte:dusk_eclipse_ember_block"
+    }
+  ],
+  "result": {
+    "id": "jdte:dusk_eclipse_ember",
+    "count": 9
+  }
+}

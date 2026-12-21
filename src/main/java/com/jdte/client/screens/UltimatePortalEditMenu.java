@@ -33,7 +33,6 @@ public class UltimatePortalEditMenu extends Screen {
     private EditBox xPos;
     private EditBox yPos;
     private EditBox zPos;
-    private ExtendedButton dimensionButton;
     private final Predicate<String> doubleInputValidator = this::isValidDoubleInput;
 
     public UltimatePortalEditMenu(ItemStack itemStack, int slot) {
@@ -105,7 +104,7 @@ public class UltimatePortalEditMenu extends Screen {
         addRenderableWidget(yPos);
         addRenderableWidget(zPos);
 
-        dimensionButton = addRenderableWidget(new ExtendedButton(baseX, baseY + 38, 230, 16,
+        addRenderableWidget(new ExtendedButton(baseX, baseY + 38, 230, 16,
                 currentDimensionLabel(), button -> openDimensionSelection()));
 
         ExtendedButton buttonSave = new ExtendedButton(baseX, baseY + 58, 120, 16,

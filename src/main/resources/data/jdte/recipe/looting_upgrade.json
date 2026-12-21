@@ -2,17 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ABA",
-    "BCB",
-    "ABA"
+    "AEA",
+    "LUL",
+    "AEA"
   ],
   "key": {
-    "A": { "item": "minecraft:diamond" },
-    "B": { "item": "minecraft:gold_ingot" },
-    "C": { "item": "minecraft:lapis_lazuli" }
+    "A": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "U": {
+      "item": "justdirethings:upgrade_blank"
+    }
   },
   "result": {
-    "count": 1,
-    "id": "jdte:looting_upgrade"
+    "id": "jdte:looting_upgrade",
+    "count": 1
   }
 }

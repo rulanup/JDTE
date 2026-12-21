@@ -1,14 +1,33 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "equipment",
   "pattern": [
-    " P ",
-    "PGP",
-    " E "
+    "ETE",
+    "CGB",
+    "EOE"
   ],
   "key": {
-    "P": { "item": "minecraft:ender_pearl" },
-    "G": { "item": "justdirethings:portalgun_v2" },
-    "E": { "item": "jdte:time_fluid_catalyst" }
+    "E": {
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    "T": {
+      "item": "justdirethings:time_crystal"
+    },
+    "C": {
+      "item": "jdte:time_fluid_catalyst"
+    },
+    "G": {
+      "item": "justdirethings:portalgun_v2"
+    },
+    "B": {
+      "item": "jdte:big_fluid_tank"
+    },
+    "O": {
+      "item": "minecraft:ender_eye"
+    }
   },
-  "result": { "id": "jdte:ultimate_portal_gun" }
+  "result": {
+    "id": "jdte:ultimate_portal_gun",
+    "count": 1
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "jdte:block/clone_life_support_top",
+    "bottom": "jdte:block/clone_life_support_bottom",
+    "side": "jdte:block/clone_life_support_side"
+  }
+}

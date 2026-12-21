@@ -88,7 +88,7 @@ public class MineralExtractorContainer extends BaseMachineContainer implements F
 
     @Override
     public void jdte$setFilterPage(int page) {
-        int next = Math.max(0, page);
+        int next = Math.clamp(page, 0, jdte$getLastFilterPage());
         if (next != filterPage) {
             filterPage = next;
             broadcastChanges();

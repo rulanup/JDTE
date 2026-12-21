@@ -22,12 +22,13 @@ class AEExtractionUpgradeResourceTest {
     @Test
     void recipesModelTranslationsAndGuideTextHonorTheAeExtractionContract() throws IOException {
         JsonObject craft = read("src/main/resources/data/jdte/recipe/ae_extraction_upgrade.json");
-        assertEquals("minecraft:crafting_shapeless", craft.get("type").getAsString());
+        assertEquals("minecraft:crafting_shaped", craft.get("type").getAsString());
         Set<String> ingredients = new HashSet<>();
-        for (var element : craft.getAsJsonArray("ingredients")) {
-            ingredients.add(element.getAsJsonObject().get("item").getAsString());
+        for (var entry : craft.getAsJsonObject("key").entrySet()) {
+            ingredients.add(entry.getValue().getAsJsonObject().get("item").getAsString());
         }
-        assertEquals(Set.of("ae2:wireless_receiver", "ae2:export_bus", "jdte:capacity_upgrade"), ingredients);
+        assertEquals(Set.of("ae2:wireless_receiver", "ae2:export_bus", "justdirethings:upgrade_blank",
+                "jdte:capacity_upgrade", "minecraft:redstone"), ingredients);
         assertEquals("jdte:ae_extraction_upgrade", craft.getAsJsonObject("result").get("id").getAsString());
         assertAe2Condition(craft);
 
@@ -46,7 +47,7 @@ class AEExtractionUpgradeResourceTest {
                     "tooltip.jdte.ae_extraction.unlinked", "tooltip.jdte.ae_extraction.enabled")) {
                 assertTrue(lang.has(key), locale + " missing " + key);
             }
-            String guide = Files.readString(source("src/main/resources/assets/jdte/guides/jdte/guide/" +
+            String guide = Files.readString(source("src/main/resources/assets/jdte/journal/" +
                     (locale.equals("en_us") ? "_en_us/" : "") + "upgrades.md"));
             assertTrue(guide.contains("ae_extraction_upgrade"));
             assertTrue(guide.toLowerCase().contains("applied flux"));

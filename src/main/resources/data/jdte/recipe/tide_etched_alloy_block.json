@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "jdte:tide_etched_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "jdte:tide_etched_alloy_block"
+  }
+}

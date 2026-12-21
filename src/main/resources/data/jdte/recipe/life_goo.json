@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "jdte:ashbloom_gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:rooted_dirt"
+    },
+    "G": {
+      "item": "jdte:embercalyx_goo"
+    }
+  },
+  "pattern": [
+    " I ",
+    "RGR",
+    " I "
+  ],
+  "result": {
+    "id": "jdte:life_goo"
+  }
+}
