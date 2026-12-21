@@ -56,10 +56,12 @@ public final class JDTEDataComponents {
             DATA_COMPONENTS.register("crafting_pattern", () -> DataComponentType.<CraftingPatternData>builder()
                     .persistent(CraftingPatternData.CODEC).networkSynchronized(CraftingPatternData.STREAM_CODEC).build());
 
+    // The component is shared across tiers. Binding and reads enforce the individual card's limit.
+    private static final Codec<List<CraftingPatternData>> PATTERN_LIST = CraftingPatternData.CODEC.listOf();
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<CraftingPatternData>>> ESSENCE_CONVERSION_PATTERNS =
             DATA_COMPONENTS.register("essence_conversion_patterns", () -> DataComponentType.<List<CraftingPatternData>>builder()
-                    .persistent(CraftingPatternData.CODEC.listOf(0, 3))
-                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(CraftingPatternData.CODEC.listOf(0, 3)))
+                    .persistent(PATTERN_LIST)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(PATTERN_LIST))
                     .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> AE_EXTRACTION_ENABLED =

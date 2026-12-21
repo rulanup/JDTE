@@ -3,6 +3,11 @@ package com.jdte.gametest;
 import com.direwolf20.justdirethings.common.blockentities.basebe.BaseMachineBE;
 import com.direwolf20.justdirethings.common.blocks.baseblocks.BaseMachineBlock;
 import com.jdte.JDTE;
+import com.jdte.common.items.CraftingPatternData;
+import com.jdte.common.items.EssenceConversionAnvilEvents;
+import com.jdte.common.items.EssenceConversionUpgradeItem;
+import com.jdte.setup.JDTEDataComponents;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import com.jdte.common.containers.CreativeEnergyCellContainer;
 import com.jdte.common.upgrades.UpgradeHelper;
 import com.jdte.common.upgrades.UpgradeCardInsertionHelper;
@@ -40,7 +45,39 @@ public final class MachineGameTests {
         String fixture = System.getProperty("jdte.machineTestNamespace", JDTE.MODID) + ":solar_empty";
         return List.of(new TestFunction("machines", "machines.catalysis", fixture, 100, 0, true,
                 MachineGameTests::catalysis),
+                new TestFunction("machines", "machines.patterns", fixture, 100, 0, true, MachineGameTests::patterns),
                 new TestFunction("machines", "machines.upgrades", fixture, 100, 0, true, MachineGameTests::upgrades));
+    }
+
+    private static void patterns(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (var upgrade : List.of(JDTEItems.ESSENCE_CONVERSION_UPGRADE.get(), JDTEItems.ADVANCED_ESSENCE_CONVERSION_UPGRADE.get(),
+                JDTEItems.ULTIMATE_ESSENCE_CONVERSION_UPGRADE.get())) {
+            ItemStack card = upgrade.getDefaultInstance();
+            for (var item : List.of(Items.IRON_INGOT, Items.GOLD_INGOT, Items.DIAMOND, Items.EMERALD, Items.WHEAT)) {
+                var pattern = CraftingPatternData.capture(level, java.util.Collections.nCopies(9, new ItemStack(item))).orElseThrow();
+                var template = JDTEItems.CRAFTING_PATTERN.get().getDefaultInstance();
+                template.set(JDTEDataComponents.CRAFTING_PATTERN, pattern);
+                var event = new AnvilUpdateEvent(card, template, null, 0, player);
+                EssenceConversionAnvilEvents.bindPattern(event);
+                if (event.isCanceled()) break;
+                card = event.getOutput();
+            }
+            var expected = EssenceConversionUpgradeItem.patterns(card);
+            helper.assertTrue(expected.size() == Math.min(5, upgrade.patternLimit()), "Wrong anvil limit");
+            var restored = ItemStack.parse(level.registryAccess(), card.save(level.registryAccess())).orElseThrow();
+            helper.assertTrue(expected.equals(EssenceConversionUpgradeItem.patterns(restored)), "Lost patterns on save");
+            var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+            try {
+                ItemStack.STREAM_CODEC.encode(buf, card);
+                helper.assertTrue(expected.equals(EssenceConversionUpgradeItem.patterns(ItemStack.STREAM_CODEC.decode(buf))),
+                        "Lost patterns during sync");
+            } finally {
+                buf.release();
+            }
+        }
+        helper.succeed();
     }
 
     private static void upgrades(GameTestHelper helper) {
