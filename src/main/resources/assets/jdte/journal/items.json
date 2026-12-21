@@ -394,11 +394,6 @@
     "zh": "设置掉落位置，把物品放进机器。用红石脉冲控制投放节奏，适合往流体源投料。",
     "en": "Set a drop location and load items. Use pulses to control timing when feeding a fluid source."
   },
-  "extended_energy_transmitter": {
-    "topic": "extended-machines",
-    "zh": "把电源贴在传输器的朝向面，用范围和过滤器指定供电设备。八个升级槽可扩展覆盖面。",
-    "en": "Connect FE to the facing side. Select devices by area and filter. Use the eight upgrade slots to extend coverage."
-  },
   "extended_entity_accelerator": {
     "topic": "entity-accelerator",
     "zh": "适合多栏牧场。使用扩展槽增加范围和过滤能力，确认预期幼体在选区后再提高倍率。",

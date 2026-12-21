@@ -58,7 +58,6 @@ public record MachineCourse(String article, String id, Task task) {
         add("time-freezer", FREEZE, "time_freezer extended_time_freezer");
         add("charged-lightning-rod", ROD, "charged_lightning_rod");
         add("advanced-energy-transmitter", CHARGE, "advanced_energy_transmitter");
-        add("extended-machines", CHARGE, "extended_energy_transmitter");
         add("advanced-item-collector", COLLECT, "collect_drops");
         family(SEND, "item_sender");
         family(RECEIVE, "item_receiver");

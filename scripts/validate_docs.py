@@ -33,7 +33,6 @@ GUIDE_ALIASES = {
     "extended_generator": "extended-machines",
     "extended_fluid_generator": "extended-machines",
     "extended_experience_holder": "extended-machines",
-    "extended_energy_transmitter": "extended-machines",
     "large_mineral_extractor": "mineral-extractor",
     "raw_rockvein_iron_cluster": "rockmarrow-goo",
     "mineral_mother_rock": "rockmarrow-goo",

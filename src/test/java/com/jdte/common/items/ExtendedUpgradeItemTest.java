@@ -32,15 +32,14 @@ class ExtendedUpgradeItemTest {
     }
 
     @Test
-    void mapsOnlyTheFourOrdinaryJdtSources() {
+    void mapsOnlyTheThreeOrdinaryJdtSources() {
         assertEquals(JDTEBlocks.EXTENDED_GENERATOR.get(),
                 ExtendedUpgradeItem.targetFor(Registration.GeneratorT1.get()));
         assertEquals(JDTEBlocks.EXTENDED_FLUID_GENERATOR.get(),
                 ExtendedUpgradeItem.targetFor(Registration.GeneratorFluidT1.get()));
         assertEquals(JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get(),
                 ExtendedUpgradeItem.targetFor(Registration.ExperienceHolder.get()));
-        assertEquals(JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get(),
-                ExtendedUpgradeItem.targetFor(Registration.EnergyTransmitter.get()));
+        assertNull(ExtendedUpgradeItem.targetFor(Registration.EnergyTransmitter.get()));
 
         assertNull(ExtendedUpgradeItem.targetFor(Registration.ClickerT1.get()));
         assertNull(ExtendedUpgradeItem.targetFor(Registration.BlockPlacerT1.get()));
@@ -53,7 +52,6 @@ class ExtendedUpgradeItemTest {
                 JDTEBlocks.EXTENDED_GENERATOR.get(),
                 JDTEBlocks.EXTENDED_FLUID_GENERATOR.get(),
                 JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get(),
-                JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get(),
                 Registration.GeneratorT1.get(),
                 Registration.GeneratorFluidT1.get(),
                 Registration.ExperienceHolder.get(),
@@ -68,8 +66,6 @@ class ExtendedUpgradeItemTest {
                 JDTEBlocks.EXTENDED_FLUID_GENERATOR.get(), targets);
         assertAcceptsOnly(JDTEBlockEntities.EXTENDED_EXPERIENCE_HOLDER.get(),
                 JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER.get(), targets);
-        assertAcceptsOnly(JDTEBlockEntities.EXTENDED_ENERGY_TRANSMITTER.get(),
-                JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get(), targets);
     }
 
     @Test

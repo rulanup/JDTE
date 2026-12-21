@@ -15,7 +15,6 @@ item_ids:
   - jdte:extended_generator
   - jdte:extended_fluid_generator
   - jdte:extended_experience_holder
-  - jdte:extended_energy_transmitter
 ---
 
 # Extended Advanced Machines
@@ -89,9 +88,3 @@ Retains JDT's fluid-fuel generation behavior with eight upgrade slots.
 Collects experience in its area and supplies players according to the target-level and owner settings. Supports experience-fluid interaction.
 
 <RecipeFor id="jdte:extended_experience_holder" />
-
-## Extended Energy Transmitter
-
-Retains JDT's area power distribution, redstone control, and filtering with eight upgrade slots. Its own energy storage participates in power distribution.
-
-<RecipeFor id="jdte:extended_energy_transmitter" />

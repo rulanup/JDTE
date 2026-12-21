@@ -43,8 +43,6 @@ public final class MachineSettingsCodecRegistry {
         register(JDTEBlockEntities.EXTENDED_EXPERIENCE_HOLDER.get(), ExtendedExperienceHolderBE.class,
                 JdtMachineSettingsCodecs.extendedExperienceHolder());
         register(JDTEBlockEntities.EXTENDED_FLUID_GENERATOR.get(), ExtendedFluidGeneratorBE.class);
-        register(JDTEBlockEntities.EXTENDED_ENERGY_TRANSMITTER.get(), ExtendedEnergyTransmitterBE.class,
-                JdtMachineSettingsCodecs.energyTransmitter());
         register(JDTEBlockEntities.EXTENDED_BLOCK_BREAKER.get(), ExtendedBlockBreakerBE.class,
                 JdtMachineSettingsCodecs.blockBreaker());
         register(JDTEBlockEntities.EXTENDED_BLOCK_PLACER.get(), ExtendedBlockPlacerBE.class);

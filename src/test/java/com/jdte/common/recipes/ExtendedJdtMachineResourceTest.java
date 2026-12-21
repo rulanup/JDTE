@@ -29,9 +29,7 @@ class ExtendedJdtMachineResourceTest {
             new MachineResource("extended_fluid_generator", "justdirethings:generatorfluidt1", false,
                     JDTEBlocks.EXTENDED_FLUID_GENERATOR),
             new MachineResource("extended_experience_holder", "justdirethings:experienceholder", true,
-                    JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER),
-            new MachineResource("extended_energy_transmitter", "justdirethings:energytransmitter", true,
-                    JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER)
+                    JDTEBlocks.EXTENDED_EXPERIENCE_HOLDER)
     );
 
     @Test

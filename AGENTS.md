@@ -70,7 +70,6 @@ Major features:
 
 - `MachineDropDataHelper` removes only the known item-storage keys and attachments dropped separately by `onRemove`; retain native settings, experience, energy, fluids, filters, Auto I/O, and unknown machine NBT. Do not strip the entire `CUSTOM_DATA_1` component.
 - Runtime helpers called by transformed mixins belong outside `com.jdte.mixin`. `GeneratorUpgradeHelper` is public in `common/items` so the transformed JDT generator can call it.
-- `ExtendedEnergyTransmitterBE` resolves its own position directly to its energy storage and ignores removed/non-transmitter targets before entering JDT's cache path.
 - Potion Brewer external and built-in Auto I/O share fuel validation. Slot 4 accepts six-sided and unspecified-side access; saved toggle values and Energy Brewing Upgrades remain authoritative. Fuel-mode Blaze Powder only enters an ingredient slot when that step explicitly locks it.
 - Loot Fabricator uses `FakePlayerFactory` with a stable, dedicated JDTE profile per server level, never an owner's identity. Always clear the temporary main-hand weapon in `finally`.
 - Loot JEI synchronization reads the live reloadable loot registry through public codecs, with an encoding cache scoped to one synchronization. `/reload` must refresh edits and nested tables, including removals. Arbitrary runtime callbacks are not a complete static preview.

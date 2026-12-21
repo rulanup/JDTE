@@ -26,7 +26,6 @@ import com.jdte.common.blockentities.ExtendedBlockPlacerBE;
 import com.jdte.common.blockentities.ExtendedBlockSwapperBE;
 import com.jdte.common.blockentities.ExtendedClickerBE;
 import com.jdte.common.blockentities.ExtendedDropperBE;
-import com.jdte.common.blockentities.ExtendedEnergyTransmitterBE;
 import com.jdte.common.blockentities.ExtendedExperienceHolderBE;
 import com.jdte.common.blockentities.ExtendedFluidCollectorBE;
 import com.jdte.common.blockentities.ExtendedFluidPlacerBE;
@@ -277,11 +276,6 @@ public final class MachineSettingsTestFixtures {
 
     public static ExtendedFluidPlacerBE extendedFluidPlacer() {
         return new ExtendedFluidPlacerBE(BlockPos.ZERO, JDTEBlocks.EXTENDED_FLUID_PLACER.get().defaultBlockState());
-    }
-
-    public static ExtendedEnergyTransmitterBE extendedEnergyTransmitter() {
-        return new ExtendedEnergyTransmitterBE(BlockPos.ZERO,
-                JDTEBlocks.EXTENDED_ENERGY_TRANSMITTER.get().defaultBlockState());
     }
 
     public static AdvancedPotionBrewerBE potionBrewer() {

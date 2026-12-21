@@ -15,7 +15,6 @@ item_ids:
   - jdte:extended_generator
   - jdte:extended_fluid_generator
   - jdte:extended_experience_holder
-  - jdte:extended_energy_transmitter
 ---
 
 # 扩展高级机器
@@ -89,9 +88,3 @@ item_ids:
 收集范围内的经验，并按目标等级与所有者设置向玩家提供经验；支持经验流体交互。
 
 <RecipeFor id="jdte:extended_experience_holder" />
-
-## 扩展无线传电器
-
-保留 JDT 无线传电器的范围供电、红石与过滤规则，提供 8 个升级槽。它使用自己的能量存储参与供电。
-
-<RecipeFor id="jdte:extended_energy_transmitter" />

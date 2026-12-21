@@ -130,7 +130,6 @@ public class JDTECreativeTabs {
                 output.accept(JDTEItems.EXTENDED_GENERATOR.get());
                 output.accept(JDTEItems.EXTENDED_EXPERIENCE_HOLDER.get());
                 output.accept(JDTEItems.EXTENDED_FLUID_GENERATOR.get());
-                output.accept(JDTEItems.EXTENDED_ENERGY_TRANSMITTER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_BREAKER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_PLACER.get());
                 output.accept(JDTEItems.EXTENDED_BLOCK_SWAPPER.get());

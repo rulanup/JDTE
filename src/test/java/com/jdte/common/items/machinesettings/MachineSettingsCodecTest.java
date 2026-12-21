@@ -28,7 +28,6 @@ import com.jdte.common.blockentities.ExtendedBlockPlacerBE;
 import com.jdte.common.blockentities.ExtendedBlockSwapperBE;
 import com.jdte.common.blockentities.ExtendedClickerBE;
 import com.jdte.common.blockentities.ExtendedDropperBE;
-import com.jdte.common.blockentities.ExtendedEnergyTransmitterBE;
 import com.jdte.common.blockentities.ExtendedExperienceHolderBE;
 import com.jdte.common.blockentities.ExtendedFluidCollectorBE;
 import com.jdte.common.blockentities.ExtendedFluidPlacerBE;
@@ -515,7 +514,6 @@ class MachineSettingsCodecTest {
                 MachineSettingsTestFixtures.extendedSensor(),
                 MachineSettingsTestFixtures.extendedFluidCollector(),
                 MachineSettingsTestFixtures.extendedFluidPlacer(),
-                MachineSettingsTestFixtures.extendedEnergyTransmitter(),
                 MachineSettingsTestFixtures.extendedExperienceHolder());
 
         for (BaseMachineBE machine : machines) {
