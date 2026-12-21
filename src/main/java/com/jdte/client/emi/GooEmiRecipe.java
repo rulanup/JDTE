@@ -71,6 +71,9 @@ final class GooEmiRecipe extends BasicEmiRecipe {
             if (id.getPath().startsWith("gel_catalysis/auto/")) id = id.withPrefix("/");
             var output = view.recipe().output() instanceof LiquidBlock
                     ? stack(view.recipe().output().defaultBlockState()) : EmiStack.of(view.output());
+            if (view.recipe().outcome().oneIn() > 1) {
+                output.setChance(1.0F / view.recipe().outcome().oneIn());
+            }
             var catalysts = new java.util.ArrayList<EmiStack>();
             for (var goo : view.goos()) catalysts.add(EmiStack.of(goo));
             if (view.supportsMorphFluid()) catalysts.add(EmiStack.of(com.jdte.common.fluid.GooFluid.MORPH.source.get(), 1000));
