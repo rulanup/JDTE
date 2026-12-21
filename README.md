@@ -1,145 +1,149 @@
 # JDT Extras
 
-![凝胶工程阶梯展台，前排是凝胶、土壤和太阳能板，后排是自动化机器和三座多方块工厂](docs/images/jdte-showcase.png)
+[![CurseForge downloads](https://cf.way2muchnoise.eu/full_1566414_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/jdte)
+[![Minecraft versions on CurseForge](https://cf.way2muchnoise.eu/versions/1566414.svg)](https://www.curseforge.com/minecraft/mc-mods/jdte/files/all)
+[![MIT License](docs/images/license-mit.svg)](LICENSE)
 
-**v1.0.0.0** · Minecraft 1.21.1 · NeoForge · [English](README_EN.md) · [版本说明](docs/releases/1.0.0.0.md) · [更新日志](CHANGELOG.md) · [KubeJS](KUBEJS.md)
+**v1.0.0.0** · Minecraft 1.21.1 · NeoForge · [简体中文](README_ZH.md) · [Release notes](docs/releases/1.0.0.0.md) · [Changelog](CHANGELOG.md) · [KubeJS](KUBEJS_EN.md)
 
-JDT Extras 是 [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things) 的扩展模组。用凝胶把一块铁矿石养成能反复采收的母岩，再接上水晶培育机、物品发送器和储存网络，就能建起第一条自动采矿线。
+![In-game tiered display of JDTE goos, soils, solar panels, machines and three assembled multiblock factories](docs/images/jdte-showcase.png)
 
-## 从一团凝胶开始
+JDT Extras extends [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things). Grow a renewable mother rock from a single iron ore block, then connect a Crystal Incubator, an Item Sender and storage to automate your first mining line.
 
-1. 用书和黏液球合成[凝胶工程手记](src/main/resources/assets/jdte/journal/getting-started.md)。手持手记，按住 Shift 右键有对应条目的方块，直接翻到它的用法。
-2. 把岩髓凝胶放在铁矿石旁，用糖或腐肉喂它。矿石变成母岩后，留出一个空面长晶簇。采下成熟晶簇，母岩留在原地。
-3. 用凝胶和泥土合成土壤。四档土壤每次随机刻分别推进普通作物 2、4、8、16 个生长阶段。贴着任意一块土壤的侧面或底面放箱子，整片面相连的 JDTE 土壤就能共用它。空手潜行右键土壤侧面可开关自动收获。
+## Start with a single goo
 
-## 凝胶工程与探索
+1. Craft the [Engineering Journal](src/main/resources/assets/jdte/journal/_en_us/getting-started.md) with a book and a slimeball. Hold the journal and Shift-right-click a documented block to open its entry.
+2. Feed sugar or rotten flesh to Rockmarrow Goo next to iron ore. Leave a face of the resulting mother rock open. Harvest the mature cluster and leave the rock in place to regrow it.
+3. Combine goo and dirt to make soil. The four tiers advance ordinary crops by 2, 4, 8 or 16 growth stages per soil random tick. A chest beside or under any tile serves the entire face-connected JDTE field. Sneak-right-click a side with an empty hand to toggle automatic harvesting.
 
-四档矿化凝胶把 JDT 材料块催化成矿簇。挖掘矿簇得到粗矿，再烧炼成锭，用于基础、高级、扩展和终极设备。地貌凝胶将所在区块转换为取样群系，生命凝胶将生物转化为生长战利品荚囊的母岩，纹铸凝胶为已有方块换上样本材质。寄生凝胶可让相接的同类机器一起提速。用凝胶刷连通设备，再在控制器中拖动端口，就能搭建物流网络。
+## Goo engineering and exploration
 
-[矿化凝胶](src/main/resources/assets/jdte/journal/rockmarrow-goo.md) · [地貌凝胶](src/main/resources/assets/jdte/journal/terrain-goo.md) · [生命凝胶](src/main/resources/assets/jdte/journal/bio-mother-rock.md) · [纹铸凝胶](src/main/resources/assets/jdte/journal/pattern-goo.md) · [寄生凝胶](src/main/resources/assets/jdte/journal/parasitic-goo.md)
+Four mineral goos turn JDT storage blocks into clusters. Mine the clusters and smelt their raw minerals into ingots for basic, advanced, extended and ultimate equipment. Terrain Goo permanently converts its chunk to the sampled biome. Life Goo turns nearby mobs into mother rocks that grow harvestable loot pods. Pattern Goo coats existing blocks with a sampled texture. Parasitic Goo speeds up connected machines of a matching type. Connect devices with the Goo Brush, then drag between controller ports to route resources.
 
-[凝胶工程遗城](src/main/resources/assets/jdte/journal/gel-ruins.md)在主世界、下界和末地独立生成，含凝胶交互试验、真实母岩、概率农田和隐藏宝箱。隐藏箱单次互斥奖励为 5% 创造升级、1% 创造能量单元，其余为普通珍贵物资。采用区块分段生成，无常驻结构控制器。
+[Mineral Goo](src/main/resources/assets/jdte/journal/_en_us/rockmarrow-goo.md) · [Terrain Goo](src/main/resources/assets/jdte/journal/_en_us/terrain-goo.md) · [Life Goo](src/main/resources/assets/jdte/journal/_en_us/bio-mother-rock.md) · [Pattern Goo](src/main/resources/assets/jdte/journal/_en_us/pattern-goo.md) · [Parasitic Goo](src/main/resources/assets/jdte/journal/_en_us/parasitic-goo.md)
 
-[纹铸凝胶](src/main/resources/assets/jdte/journal/pattern-goo.md)负责外观，[荧光凝胶](src/main/resources/assets/jdte/journal/glow-goo.md)给方块补光，[形态凝胶](src/main/resources/assets/jdte/journal/morph-goo.md)能制作折相方块和潮幕水闸。还可以用[玩家克隆体](src/main/resources/assets/jdte/journal/player-clone.md)录制并回放操作。
+[Gel Engineering Ruins](src/main/resources/assets/jdte/journal/_en_us/gel-ruins.md) generate across all three dimensions, with manual goo experiments, real mother rocks, randomized farms and hidden chests. Each hidden chest rolls an exclusive 5% Creative Upgrade / 1% Creative Energy Cell / 94% ordinary valuables bonus. Generation uses chunk-sized pieces without a persistent structure controller.
 
-**晦潮凝胶的高风险配方**只能在世界中进行。感染扩展高级时间加速器有 1% 概率掉落创造升级，感染高级能量传输器有 0.1% 概率原位生成创造能量单元。失败会消耗机器。
+Use [Glow Goo](src/main/resources/assets/jdte/journal/_en_us/glow-goo.md) to light up your builds and [Morph Goo](src/main/resources/assets/jdte/journal/_en_us/morph-goo.md) to make interactive blocks. A [Player Clone](src/main/resources/assets/jdte/journal/_en_us/player-clone.md) can record and replay actions.
 
-> **旧存档升级提醒**　扩展能量传输器已移除。请备份存档，在旧版取回升级卡并拆除这台机器，再安装新版。
+**Two high-risk Dusktide Goo recipes** work only in the world. An Extended Advanced Time Accelerator has a 1% chance to drop a Creative Upgrade. An Advanced Energy Transmitter has a 0.1% chance to become a Creative Energy Cell. Failure consumes the machine.
 
-## 主要功能
+> **Upgrading an old world?** Back up your save. Recover installed upgrades and dismantle Extended Energy Transmitters in the old version. This version removes that machine.
 
-### 升级系统
+## Main Features
 
-支持升级的机器通常有 4 或 8 个槽，创造能量单元没有升级槽。空升级槽会显示当前机器支持的升级类型、已安装数量和上限；手持升级卡蹲下右键机器可以直接插入，FTB Ultimine 可对选区机器批量插入。
+### Upgrade System
 
-| 升级 | 主要效果 | 上限 |
+Most upgradable machines have four or eight slots. The Creative Energy Cell has none. Empty slots show supported upgrade types, installed counts, and limits. Sneak-right-click a machine with an Upgrade Card to insert it directly; FTB Ultimine can insert cards into selected machines in bulk.
+
+| Upgrade | Primary effect | Limit |
 |---|---|---:|
-| 容量 | FE 和流体容量按 2 的幂提升 | 3 |
-| 超频 | 提高运行速度和传输批量，增加能耗 | 1 |
-| 降频 | 降低运行速度和能耗 | 1 |
-| 流体 | 仅提升流体容量 | 3 |
-| 存储流体 | 为 JDT 点击器增加内部储罐 | 1 |
-| 发电机 | 以更多燃料换取更高发电量 | 1 |
-| 范围 | 提高范围半径和偏移上限 | 2 |
-| 过滤 | 每张增加 9 个过滤槽 | 2 |
-| 创造 | 免除 FE；包含超频效果 | 1 |
-| 时运 | 凝胶发生器和水晶培育机每张增加 1 级原版时运；两种温室每张增加 10% 平均产出 | 8（温室 3） |
-| 精准 | 水晶培育机专用；按原版精准采集逻辑回收水晶，与时运互斥 | 1 |
-| AE 加速 | 三档时间加速器专用；基础兼容逐设备加速 AE2，配合 JDTE-AE 可加速整个 Grid | 1 |
-| AE 合成读取 | 兼容机器读取绑定 AE2 网络的活动合成任务；无绑定、离线或无任务时暂停 | 1 |
-| AE 输出 | 适用于有对应产物输出的机器及高级物品收集器，在无线访问点绑定后把物品或流体产物直接回传至该 AE 网络 | 1 |
-| 精华转化 | 两种温室共用的三档卡，最多绑定 1、3 或 2,147,483,647 个[合成样板](src/main/resources/assets/jdte/journal/crafting-patterns.md) | 1 |
-| 种子转化 | 仅限两种温室；把收获中与当前种植模板相同的神秘农业种子转化为对应精华 | 1 |
-| 高级 AE 输出 | 每刻最多执行 10 次提取，与普通 AE 输出互斥 | 1 |
-| 顶级超频 | 每刻执行 10 次，耗能倍率 50 倍 | 1 |
-| 顶级容量 | 容量倍率 50 倍，提高兼容机器的输出上限 | 1 |
-| 雷暴 | 带电引雷针可在非雷暴天气工作 | 1 |
-| 能量过载 | 取消能量传输器的批次与每刻传输限制 | 1 |
-| 混合并行 | 普通卡最多并行 8 批，顶级卡最多 2,147,483,647 批，两者互斥 | 1 |
-| AE 提取 | 绑定无线访问点后，为玩家携带的 JDT/JDTE FE 与流体物品补充资源；支持 Applied Flux | 1 |
-| 抢夺 | 生物粉碎机、战利品制造机和生物工厂专用 | 6 / 3 / 4 |
-| 锋利 | 生物粉碎机专用；每张增加 5 点伤害 | 6 |
-| 能量酿造 | 高级炼药机专用；以 FE 替代烈焰粉燃料，安装后禁用燃料槽 | 1 |
+| Capacity | Multiplies FE and fluid capacity by powers of two | 3 |
+| Overclock | Increases operation speed and transfer batches at a higher energy cost | 1 |
+| Underclock | Reduces operation speed and energy cost | 1 |
+| Fluid | Increases fluid capacity only | 3 |
+| Fluid Storage | Adds an internal tank to JDT Clickers | 1 |
+| Generator | Uses more fuel for increased generation | 1 |
+| Range | Raises area radius and offset limits | 2 |
+| Filter | Adds nine filter slots per card | 2 |
+| Creative | Removes FE cost and includes overclock behavior | 1 |
+| Fortune | Adds one vanilla Fortune level per card in Gel Generators and Crystal Incubators; adds 10% average output per card in both Greenhouses | 8 (3 in Greenhouse) |
+| Precision | Crystal Incubator only; harvests through vanilla Silk Touch loot logic and conflicts with Fortune | 1 |
+| AE Acceleration | Time Accelerator tiers only; accelerates individual AE2 devices by default or a whole Grid with JDTE-AE | 1 |
+| AE Crafting Read | Lets compatible machines read active crafting tasks from a linked AE2 network; pauses when unlinked, offline, or idle | 1 |
+| AE Output | For supported item or fluid outputs and the Advanced Item Collector. Once bound in a Wireless Access Point it returns item or fluid products directly to that AE network | 1 |
+| Essence Conversion | Greenhouses accept one of three tiers with up to 1, 3 or 2,147,483,647 [crafting patterns](src/main/resources/assets/jdte/journal/_en_us/crafting-patterns.md) | 1 |
+| Seed Conversion | Greenhouses only; converts harvested copies of the planted Mystical Agriculture seed into its essence | 1 |
+| Advanced AE Output | Up to ten extractions per tick, mutually exclusive with AE Output | 1 |
+| Ultimate Overclock | Ten operations per tick at 50× energy cost | 1 |
+| Ultimate Capacity | 50× capacity multiplier and expanded output limits on supported machines | 1 |
+| Thunderstorm | Lets the Charged Lightning Rod operate without a thunderstorm | 1 |
+| Energy Overload | Removes batch and tick limits on energy transmitters | 1 |
+| Mixing Parallel | Up to 8 batches or 2,147,483,647 with the ultimate tier | 1 |
+| AE Extraction | Binds to a Wireless Access Point and refills carried JDT/JDTE FE and fluid items; supports Applied Flux | 1 |
+| Looting | Dedicated to Bio Crushers, the Loot Fabricator, and the Bio Factory | 6 / 3 / 4 |
+| Sharpness | Bio Crusher only; adds five damage per card | 6 |
+| Energy Brewing | Advanced Potion Brewer only; replaces Blaze Powder fuel with FE and disables the fuel slot while installed | 1 |
 
-前 20 项对应标准升级类型。专用升级的安装位置和数量由各自机器决定。超频与降频互斥。AE 合成读取升级需先将卡片放入 AE2 无线访问点的 linking 输入槽绑定，再放入兼容机器的标准或扩展升级槽；未绑定、访问点离线/未加载、网络启动中或无合成任务时机器暂停，有任务且网络恢复后自动运行。主模组 `jdte` 仍将 AE2 视为可选依赖；未安装 JDTE-AE 附属时，AE 加速升级保留通过 `IGridTickable` 的逐设备回退。
+The first 20 rows cover standard upgrade types. Each machine sets its own limits for dedicated cards. Overclock and Underclock are mutually exclusive. The AE Crafting Read Upgrade must first be bound by placing it in an AE2 Wireless Access Point's linking input, then installed in a compatible machine's standard or extended upgrade slot. The machine pauses when unbound, when the access point is unloaded or offline, while the network is booting, or with no crafting task; it runs automatically when a task is available after recovery. AE2 remains optional for the main `jdte` mod; without the JDTE-AE addon, the AE Acceleration Upgrade retains its per-device fallback through `IGridTickable`.
 
-### 时间与扩展机器
+### Time And Extended Machines
 
-- 初级时间加速器：默认 16x，超频或创造升级后 32x，只消耗 JDT 时间流体。
-- 高级时间加速器：可调 1-64x，超频或创造升级后 128x，消耗时间流体和 FE，时间流体成本为初级版的 2 倍。
-- 扩展高级时间加速器：8 槽变体，可调 1-512x，超频或创造升级后 1024x，时间流体成本为初级版的 5 倍。
-- 三档时间加速器共用统一调度器。标称倍率包含目标原生 tick：一台标称 `X` 倍的加速器贡献 `X - 1` 个额外周期，重叠后的总倍率为 `1 + Σ(Xᵢ - 1)`，因此两台 16x 加速器得到 31x。普通方块实体和随机刻目标使用区块发现、已付费积压队列及每 tick 固定执行/扫描预算；服务器 MSPT 过高时不会暂停，超额工作继续排队。
-- 高级与扩展实体加速器：消耗时间流体与 FE 能量直接加速设定范围内的生物实体（LivingEntity），可调倍率 1-64x（扩展版 1-512x，超频最高 1024x）；加速子 tick 期间自动挂起抑制实体的 AI 寻路、位移和碰撞推挤，保证实体平稳加速成长、繁殖与药效结算而不乱窜；支持幽灵刷怪蛋黑白名单过滤，并自动排除玩家。
-- 完整 AE Grid 加速要求客户端和服务端同时安装版本相互匹配的 JDTE-AE（`jdte-ae`）与 JDTE，以及 AE2 19.2.17+。范围命中任一在线且已启动的节点后，其所属整个 Grid 都获得完整倍率；同一 Grid 有多个节点被覆盖时不会重复计算同一台加速器的贡献。
-- AE Grid 工作同步执行完整 Server Start、Level Start、Level End 和 Server End 生命周期。1024x 每个真实 tick 执行 1023 个额外 Grid 生命周期，不受普通目标默认 4096 次执行预算限制，因此可能显著提高服务器 MSPT。FE 或时间流体不足时整批拒绝，不执行也不扣费，不会静默降为较低倍率。
-- 扩展升级可将 JDT T2 点击器、方块破坏器、方块放置器、方块替换器、投掷器、传感器、流体收集器和流体放置器转换为 8 槽版本，并保留机器数据。
+- Basic Time Accelerator: 16x by default or 32x with Overclock/Creative; consumes JDT Time Fluid only.
+- Advanced Time Accelerator: adjustable from 1-64x or 128x with Overclock/Creative; consumes Time Fluid and FE at twice the Basic tier's Time Fluid rate.
+- Extended Time Accelerator: an eight-slot tier adjustable from 1-512x or 1024x with Overclock/Creative; consumes Time Fluid at five times the Basic tier's rate.
+- All three tiers share the managed scheduler. A nominal multiplier includes the target's native tick: one nominal `X` accelerator contributes `X - 1` additional cycles, and overlaps produce `1 + Σ(Xᵢ - 1)`, so two 16x accelerators produce 31x. Ordinary block entities and random-tick targets use chunk discovery, paid pending queues, and fixed per-tick execution and scan budgets; high server MSPT does not pause them, and excess work remains queued.
+- Advanced & Extended Entity Accelerators: machines consuming Time Fluid and FE to directly accelerate living entities (`LivingEntity`) in a configurable area with adjustable multiplier 1-64x (Extended tier 1-512x, up to 1024x overclocked). Automatically suspends entity AI pathfinding, navigation, and pushing physics during accelerated extra ticks to ensure stable biological ticking without erratic movement; supports ghost spawn egg filtering and automatically excludes players.
+- Full AE Grid acceleration requires matching versions of JDTE-AE (`jdte-ae`) and JDTE plus AE2 19.2.17+ on both client and server. Covering any online, fully booted node gives its entire Grid the full multiplier; covering multiple nodes on the same Grid does not count one accelerator more than once.
+- AE Grid work synchronously runs complete Server Start, Level Start, Level End, and Server End lifecycles. Nominal 1024x runs 1023 additional Grid lifecycles per real tick and bypasses the ordinary target budget of 4096 executions, so it can raise server MSPT substantially. Insufficient FE or Time Fluid rejects the whole batch without execution or charge instead of silently reducing the multiplier.
+- The Extended Upgrade converts JDT T2 Clickers, Block Breakers, Block Placers, Block Swappers, Droppers, Sensors, Fluid Collectors, and Fluid Placers into eight-slot variants while preserving machine data.
 
-### 自动化机器
+### Automation Machines
 
-| 机器 | 功能 |
+| Machine | Purpose |
 |---|---|
-| 高级物品拾取器 | 在掉落物进入世界前写入朝向一侧的容器；支持超大堆叠预转移、AE2 `ME_STORAGE` 和 ExtendedAE 接口 |
-| 高级能量传输器 | 在可配置三维范围内向所有可接收 FE 的方块公平供能；固定预算批量规划缺口，超频提高吞吐但不增加扫描，安装 AE2 与应用通量后可直接连接 ME 线缆并按需使用能源磁盘 FE；可绑定在线玩家，跨维度优先直充快捷栏、主副手、护甲和 Curios 饰品中的 FE 装备 |
-| 创造能量单元 | 晦潮凝胶感染高级能量传输器有 0.1% 概率获得的无限 FE 能量源，向六个面相邻的能量设备输出；默认每面每刻 64,000 FE，界面可开启“秒传输”（每秒一次性补满相邻设备）与“忽略传输上限” |
-| AE 提取升级 | 在 AE2 无线访问点中绑定后，锻造到 JDT/JDTE 的 FE 或流体物品，为玩家携带的资源自动补满；Applied Flux 为可选兼容，空通用流体容器不会被不确定地选中 |
-| 实体抑制器 | 抑制实体更新、禁止实体生成、禁用实体渲染、禁用方块实体渲染或禁用粒子 |
-| 范围屏蔽器 | 围困范围内生物，或阻止玩家磁铁吸取范围内掉落物 |
-| 粘胶激活器 | 自动执行 JDT 粘胶相关操作 |
-| 凝胶发生器 | 执行 JDT 凝胶扩散转换；时运升级可提高 JDT 原矿产量 |
-| 流体稳定器 | 在配置范围内执行 JDT FluidDrop 转换 |
-| 物品/流体发送器 | 将内部物品或流体发送到范围目标 |
-| 物品/流体接收器 | 从范围目标拉取物品或流体 |
-| 水晶培育机 | 消耗时间流体和 FE，以可调 1-512x 或超频 1024x 催生通用母岩，自动输出成熟晶簇并支持时运或精准采集 |
-| 温室大棚 | 原有可横向连接温室，提供 4 个可堆叠植物模板、16–64 格单屏输出、时运、JEI、真实 Tick 合并加速与受限自动 I/O |
-| 大型温室大棚 | 一次放置生成 3×3×2 大型温室，正面中央底层为唯一控制器，提供 12 个可堆叠植物模板和最多 64 格统一输出；底层基座任意面可输入输出 |
-| [分级太阳能板](src/main/resources/assets/jdte/journal/solar-panels.md) | 主模组提供五档。同高度 3×3 范围内有至少七块同级面板时获得双倍邻接倍率 |
-| 带电引雷针 | 消耗 FE 引雷，仅在目标区块允许实体更新时工作 |
-| 流体混合器 | 混合一种或两种流体，可选物品催化剂，使用独立产物罐 |
-| 生物提取机 | 在范围内采集牛奶、羊毛、鸡蛋和羽毛等产物 |
-| 生物工厂 | 使用可复用刷怪蛋或资源蜜蜂笼、食物/授粉物、FE 与四类流体生产物品或流体；支持以生命提取器授粉的生命流体蜜蜂，可调 1-32x、超频/创造 64x，默认 2x4 八格输出、自动 I/O、资源蜜蜂 JEI 配方和四档产量升级 |
-| 生命繁育器 | 在设定范围内使用 2x2 饲料自动配对标准动物或村民，以 1-32x 推进幼体成长与繁殖冷却；超频/创造可直接结算，支持刷怪蛋黑白名单过滤、按繁育时间计费的生命流体、4x2 掉落物回收、范围、红石与自动 I/O |
-| 生命合成舱 | 一次放置生成 3×3×2 培养舱，用有机培养基、水和 FE 培养组织并蒸馏为生命流体；植物/蛋白/富集三档配方，时间流体加速翻倍，直连蒸馏优先，观察窗液柱随进度升降 |
-| 工厂打包机 | 将方块、含物品方块实体、非玩家实体和计划 Tick 事务化迁移到 UUID 包裹；支持运行中源区域重捕获、Mekanism 反应堆安全停机与放射性传输器无泄漏拆除、多方块从属结构联动拆解、结构预览、旋转、AE2 移动策略、异步 I/O、回滚与重启续作 |
-| 生物粉碎机 | 使用假玩家击杀目标并产生战利品和经验流体；支持刷怪笼和专用升级 |
-| 生命提取器 | 将目标生命值转换为生命流体，不产生普通掉落和经验 |
-| 灌注机 | 执行凝胶、物品及动态刷怪蛋灌注配方；安装资源蜜蜂后可用鸡蛋、64 B 生命流体和 1,000,000 FE 制造生命流体蜜蜂 |
-| 高级炼药机 | 六步有序酿造，支持配方锁定、水和时间流体、自动 I/O、独立烈焰粉外部输入开关及 JEI 酿造链 |
-| 战利品制造机 | 使用刷怪蛋模板、生命流体、时间流体和 FE 制造生物战利品 |
-| 矿物提取机 | 按本地群系或矿物清单中的标准世界生成权重批量生产矿石方块；支持经验/时间流体、烧炼、过滤、一屏展示的固定输出仓和自动 I/O，最高可调至 64x |
-| 大型矿物提取机 | 3×3×2 多方块矿机，正面中央底层为控制器；合并最多 4 张矿物清单，基础产能为普通矿机 4 倍，能力与自动 I/O 仅通过结构部件外边界连接 |
+| Advanced Item Collector | Inserts drops into its facing inventory before they enter the world; supports oversized-stack pre-transfer, AE2 `ME_STORAGE`, and ExtendedAE interfaces |
+| Advanced Energy Transmitter | Fairly supplies every FE receiver in a configurable 3D area; fixed-budget demand batching raises overclocked throughput without more scans, AE2 plus Applied Flux enables direct ME-cable access to FE stored on energy disks, and an optional player binding prioritizes FE equipment in the online player's hotbar, hands, armor, and Curios slots across dimensions |
+| Creative Energy Cell | Inexhaustible FE source (0.1% chance when Dusktide Goo infects an Advanced Energy Transmitter) that pushes into the energy handlers on all six sides; 64,000 FE/t per side by default, with GUI toggles for per-second transfer (one full top-up every second) and ignoring the transfer limit |
+| AE Extraction Upgrade | Bind it in an AE2 Wireless Access Point, then smith it onto a JDT/JDTE FE or fluid item to refill carried resources; Applied Flux is optional and empty universal fluid containers are never selected speculatively |
+| Entity Suppressor | Suppresses entity updates, prevents entity spawning, disables entity rendering, disables block entity rendering, or disables particles |
+| Range Blocker | Contains mobs inside an area or prevents player magnets from attracting items within it |
+| Glue Activator | Automates JDT glue operations |
+| Gel Generator | Performs JDT goo-spread conversions; Fortune Upgrades increase JDT raw ore output |
+| Fluid Stabilizer | Performs JDT FluidDrop conversions inside a configured area |
+| Item/Fluid Senders | Send internal items or fluid to area targets |
+| Item/Fluid Receivers | Pull items or fluid from area targets |
+| Crystal Incubator | Consumes Time Fluid and FE to accelerate conventional budding blocks at an adjustable 1-512x or 1024x when overclocked, auto-outputs mature clusters, and supports Fortune or Precision harvesting |
+| Greenhouse | Original horizontally connectable machine with four stackable plant templates, a 16-64 slot high-capacity output store shown on one screen, Fortune, JEI, real-tick-coalesced acceleration, and bounded Auto I/O |
+| Large Greenhouse | Places as one 3×3×2 machine with its sole controller at the front-center of the bottom layer, 12 stackable plant templates, and up to 64 unified output slots; all base-layer faces accept input/output |
+| [Solar Panels](src/main/resources/assets/jdte/journal/_en_us/solar-panels.md) | Five tiers in JDTE. At least seven same-tier panels in a level 3×3 area grant a 2× adjacency bonus |
+| Charged Lightning Rod | Spends FE to summon lightning only where entities can tick |
+| Fluid Mixer | Mixes one or two fluids with an optional catalyst and a separate product tank |
+| Bio Extractor | Collects milk, wool, eggs, feathers and other products from nearby mobs |
+| Bio Factory | Uses reusable spawn eggs or Productive Bees cages, food/flowers, FE, and separate Life/Time/culture/product fluids; supports the Life Fluid Bee flowering on Life Extractors, adjustable 1-32x or 64x operation, auto I/O, eight default outputs, loaded bee JEI recipes, and all four Productivity Upgrade tiers |
+| Life Breeder | Automatically feeds and pairs standard animals or Villagers in a configured area, advances baby growth and breeding cooldowns at 1-32x, completes them with Overclock/Creative, supports spawn-egg allowlist/denylist filters and time-derived Life Fluid costs, and collects bounded batches of real drops into 4x2 outputs |
+| Life Synthesis Vat | Places as one 3×3×2 culture vat that grows tissue from organic media, Water, and FE and distills it into Life Fluid; plant/protein/enriched recipe tiers, Time Fluid doubling boost, direct-neighbor distillation priority, and a progress-tracking red viewport liquid column |
+| Factory Packer | Transactionally relocates blocks, populated block entities, non-player entities, and scheduled ticks with live-source recapture, safe Mekanism reactor and radioactive-transmitter handling, dependent multiblock teardown support, cached previews, rotation, AE2 move strategies, asynchronous I/O, rollback, and restart recovery |
+| Bio Crusher | Kills targets through a FakePlayer and produces loot and Experience Fluid; supports spawners and dedicated upgrades |
+| Life Extractor | Converts target health into Life Fluid without normal drops or experience |
+| Infusion Machine | Processes gel, item, and dynamic spawn-egg infusion recipes; with Productive Bees, one Egg, 64 B of Life Fluid, and 1,000,000 FE create a Life Fluid Bee |
+| Advanced Potion Brewer | Ordered six-step brewing with recipe locking, water and Time Fluid, auto I/O, a separate external Blaze Powder input toggle, and JEI brewing chains |
+| Loot Fabricator | Uses spawn egg templates, Life Fluid, Time Fluid, and FE to manufacture mob loot |
+| Mineral Extractor | Produces weighted ore batches from its local biome or a Mineral Survey; supports Experience/Time Fluid, smelting, filtering, a single-screen output store, auto I/O, and adjustable operation up to 64x |
+| Large Mineral Extractor | A 3×3×2 multiblock with its controller at the front-center of the bottom layer; merges up to four Mineral Surveys, has four times the standard extractor's base throughput, and exposes capabilities and auto I/O only through outer structure parts |
 
-### 自动输入输出
+### Automatic I/O
 
-具备真实物品或流体接口的机器可以按世界绝对方向配置：
+Machines with real item or fluid interfaces can configure each absolute world direction:
 
-`关闭 -> 自动输入输出 -> 自动输入（橙色） -> 自动输出（蓝色） -> 关闭`
+`Disabled -> Auto Input/Output -> Auto Input (orange) -> Auto Output (blue) -> Disabled`
 
-机器不支持的模式会自动跳过。发送器只提供自动输入，接收器只提供自动输出。自动 I/O 默认批量为每次 10,000 件物品或 1,000,000 mB；发送器和接收器默认批量为 64 件或 20,000 mB，安装超频或创造升级后提高传输能力。
+Unsupported modes are skipped. Senders expose Auto Input only and Receivers expose Auto Output only. Auto I/O defaults to batches of 10,000 items or 1,000,000 mB. Senders and Receivers default to 64 items or 20,000 mB and gain higher throughput with an Overclock or Creative Upgrade.
 
-### 多功能时间工具
+### Time Multitool
 
-- 自动兼具镐、铲、斧和锄的功能；普通右击可耕地、去皮、铲平或熄灭营火，不需要切换工具类型。
-- 使用 JDT 蚀空合金组合工具的能力与升级系统，内部存储 500,000 FE 和 1,000,000 mB 时间流体。
-- 潜行右击空气循环切换 1/2/4/16/256/1024 倍挖掘速度；潜行右击方块打开 JDT 工具设置。
-- 1 倍不消耗时间流体；其余档位每成功破坏一个方块分别消耗 2/4/16/256/1024 mB，流体不足时自动按 1 倍工作且不会部分扣除。
+- Automatically combines pickaxe, shovel, axe, and hoe behavior. Normal use tills soil, strips logs, flattens paths, or extinguishes campfires without switching tools.
+- Reuses the JDT Eclipse Alloy Paxel ability and upgrade system and stores 500,000 FE plus 1,000,000 mB of Time Fluid.
+- Sneak-use in air cycles 1x/2x/4x/16x/256x/1024x mining; sneak-use on a block opens the JDT tool settings.
+- 1x costs no Time Fluid. Faster modes consume 2/4/16/256/1024 mB per successfully broken block and fall back to 1x without partial draining when fluid is insufficient.
 
-### 蚀空合金扳手
+### Eclipse Alloy Wrench
 
-- 右键旋转兼容机器，蹲下右键可保留 NBT 搬运支持的机器。
-- 注册到通用扳手标签，可使用 AE2 等模组的原生旋转和拆除逻辑。
-- 两次左键选择角点并显示 JDT 风格范围预览和尺寸；左键范围机器可写入选择。
-- 选择写入后仍保持锁定，可复用到多台机器；Shift+左键清空。
-- 支持 FTB Ultimine 批量操作，创造模式持有时不会误破坏方块。
+- Right-click rotates compatible machines; sneak-right-click picks up supported machines while preserving NBT.
+- Standard wrench tags allow mods such as AE2 to use their native rotation and dismantling behavior.
+- Two left-clicked corners define an area with a JDT-style preview and live dimensions; left-click an area machine to write the selection.
+- Applied selections remain locked for reuse across multiple machines; Shift-left-click clears them.
+- Supports FTB Ultimine bulk operations and prevents accidental Creative-mode block breaking while held.
 
-### 兼容与信息显示
+### Compatibility And Information
 
-- Jade 显示机器已安装升级的图标、名称和合并数量，并为高级能量传输器显示 ME 网络、绑定玩家及在线直充状态。
-- JEI 展示凝胶催化、机器配方和产物概率。安装 EMI 时可在产物网格中点击滚动条翻阅。
-- 可选兼容 FTB Ultimine、AE2/ExtendedAE、Mekanism、Apothic Spawners、Draconic Evolution 和 Productive Bees；后者增加不可自繁殖的生命流体蜜蜂、生命提取器授粉和每蜜脾 250 mB 的离心产液链。
+- Jade displays icons, localized names, and aggregated counts for installed upgrades, plus ME network and bound-player charging status for the Advanced Energy Transmitter.
+- JEI shows goo catalysis, machine recipes and output chances. With EMI installed, click the output grid scrollbar to browse products.
+- Optional integrations include FTB Ultimine, AE2/ExtendedAE, Mekanism, Apothic Spawners, Draconic Evolution, and Productive Bees; the latter adds a non-self-breeding Life Fluid Bee, Life Extractor flowering, and 250 mB centrifuge output per comb.
 
-### 整合包内容开关
+### Modpack Content Controls
 
-`config/jdte/jdte.toml` 可以在不注销注册 ID 的情况下关闭 JDTE 内容。被禁用的方块不会出现在创造栏，不能新放置、打开、运行或暴露自动化能力；已有世界中的方块会保留且仍可拆除，避免坏档。`disabledRecipes` 同时支持精确配方 ID 和目录前缀，例如 `greenhouse` 会匹配 `jdte:greenhouse` 与 `jdte:greenhouse/*`。
+`config/jdte/jdte.toml` can disable JDTE content without removing registry IDs. Disabled blocks are hidden from Creative tabs and cannot be newly placed, opened, ticked, or accessed through automation capabilities. Existing blocks remain in old worlds and can still be removed, avoiding missing-registry save damage. `disabledRecipes` accepts exact recipe IDs and directory prefixes; for example, `greenhouse` matches both `jdte:greenhouse` and `jdte:greenhouse/*`.
 
 ```toml
 [jdte.content]
@@ -152,20 +156,18 @@ timeFreezerEnabled = false
 recipeGenerationEnabled = false
 ```
 
-Greenhouse、Loot Fabricator 与 Bio Factory 的 `recipeGenerationEnabled` 只关闭动态 JEI 配方生成；数据包/KubeJS 配方和机器本身仍可使用。若要彻底关闭机器，请把方块 ID 加入 `disabledBlocks`。
+The Greenhouse, Loot Fabricator, and Bio Factory `recipeGenerationEnabled` switches only stop dynamic JEI recipe generation; data-pack/KubeJS recipes and the machines remain usable. Add the block ID to `disabledBlocks` to disable the machine itself. See [KUBEJS_EN.md](KUBEJS_EN.md) for complete English KubeJS recipe replacement and content-control examples.
 
-完整的 KubeJS 配方替换、内容禁用和动态 JEI 配方说明见 [KUBEJS.md](KUBEJS.md)。
-
-## 安装要求
+## Requirements
 
 - Minecraft `1.21.1`
-- NeoForge `21.1.216+`（开发构建使用 `21.1.238`）
+- NeoForge `21.1.216+` (development builds use `21.1.238`)
 - Just Dire Things `1.5.7+`
 - Java `21`
 
-将 `jdte-1.0.0.0.jar` 同时放入客户端和服务器的 `mods` 文件夹。若要启用完整 AE Grid 加速，还需在两端放入同版本的 `jdte-ae-1.0.0.0.jar` 并安装 AE2 19.2.17+；只安装主模组不强制依赖 AE2。
+Place `jdte-1.0.0.0.jar` in both the client and server `mods` folders. Full AE Grid acceleration additionally requires the matching `jdte-ae-1.0.0.0.jar` and AE2 19.2.17+ on both sides; the main mod alone does not require AE2.
 
-## 开发构建
+## Development Build
 
 ```bash
 ./gradlew compileJava
@@ -174,8 +176,8 @@ Greenhouse、Loot Fabricator 与 Bio Factory 的 `recipeGenerationEnabled` 只�
 ./gradlew runServer
 ```
 
-详细架构与开发流程参见 [开发文档.md](开发文档.md) 和 [AGENTS.md](AGENTS.md)。版本变化参见 [CHANGELOG.md](CHANGELOG.md)。
+See [AGENTS.md](AGENTS.md) and [开发文档.md](开发文档.md) for architecture and development workflows. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-## 许可证
+## License
 
-MIT License
+[MIT License](LICENSE)
