@@ -37,6 +37,12 @@ public abstract class GooSpreadDisplayMixin {
             } else {
                 result.addItemStack(display.view.output());
             }
+            int oneIn = display.view.recipe().outcome().oneIn();
+            if (oneIn > 1) {
+                String chance = new java.text.DecimalFormat("0.########%").format(1.0 / oneIn);
+                result.addRichTooltipCallback((view, tooltip) -> tooltip.add(net.minecraft.network.chat.Component
+                        .translatable("jdte.jei.gel_catalysis.chance", chance).withStyle(net.minecraft.ChatFormatting.GOLD)));
+            }
             ci.cancel();
         }
     }

@@ -562,17 +562,17 @@
   },
   "creative-energy-cell": {
     "icons": [
-      "jdte:creative_energy_cell",
-      "jdte:creative_solar_panel",
-      "jdte:energy_overload_upgrade"
+      "jdte:dusktide_goo",
+      "jdte:advanced_energy_transmitter",
+      "jdte:creative_energy_cell"
     ],
     "zh": [
-      "从创造物品栏取出能量单元。",
+      "用晦潮凝胶感染高级能量传输器，成功率 0.1%，失败消耗机器。",
       "把用电机器紧贴任意一面。",
       "在面板切换每秒传输，或解除传输上限。"
     ],
     "en": [
-      "Take a cell from creative inventory.",
+      "Infect an Advanced Energy Transmitter with Dusktide Goo. Success is 0.1%. Failure consumes the machine.",
       "Place a load against any face.",
       "Toggle per-second transfer or remove the cap."
     ]

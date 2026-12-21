@@ -131,7 +131,7 @@ Adds extra filter slots to the machine. Each upgrade adds one row (9 slots). Sta
 
 Waives FE consumption; time accelerators waive time fluid consumption; includes overclock effect.
 
-No survival crafting recipe. Each hidden chest in Gel Engineering Ruins has a 5% bonus chance to yield one Creative Upgrade.
+Place an Extended Time Accelerator beside living Dusktide Goo. Infection consumes the accelerator and has a **1%** chance to drop one Creative Upgrade in its place. Failure yields nothing. Each hidden chest in Gel Engineering Ruins has a 5% bonus chance to yield one Creative Upgrade.
 
 ## Fortune Upgrade
 

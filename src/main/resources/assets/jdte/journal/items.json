@@ -241,8 +241,8 @@
   },
   "creative_energy_cell": {
     "topic": "creative-energy-cell",
-    "zh": "创造模式电源。紧贴耗电设备即可供电，界面可切换每秒传输或忽略传输上限。",
-    "en": "Place beside consumers for creative power. Switch to per-second transfer or ignore throughput limits in its panel."
+    "zh": "晦潮凝胶感染高级能量传输器有 0.1% 概率成功，失败消耗机器。紧贴耗电设备即可供电，界面可切换每秒传输或忽略传输上限。",
+    "en": "Dusktide Goo consumes an Advanced Energy Transmitter with a 0.1% chance of success. Switch to per-second transfer or ignore throughput limits in its panel."
   },
   "creative_solar_panel": {
     "topic": "solar-panels",
@@ -251,8 +251,8 @@
   },
   "creative_upgrade": {
     "topic": "upgrades",
-    "zh": "免除 FE 消耗并提供超频效果。时间加速器还免时间流体，其他配方原料仍需按机器规则供应。",
-    "en": "Waives FE and enables overclocking. Time accelerators also skip Time Fluid costs. Check remaining recipe inputs."
+    "zh": "晦潮凝胶感染扩展高级时间加速器有 1% 概率掉落，失败消耗机器。免除 FE 消耗并提供超频效果。时间加速器还免时间流体，其他配方原料仍需按机器规则供应。",
+    "en": "Dusktide Goo consumes an Extended Time Accelerator for a 1% chance of dropping this card. Waives FE and enables overclocking. Time accelerators also skip Time Fluid costs. Check remaining recipe inputs."
   },
   "crystal_incubator": {
     "topic": "crystal-incubator",

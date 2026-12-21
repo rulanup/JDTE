@@ -26,7 +26,8 @@ final class GooContactHandler {
         if (!kind.jdt) {
             var recipe = MineralCatalysisHelper.find(level, state, kind.tier);
             if (recipe != null) {
-                CatalysisGooBE.applyCatalysis(level, target, face, recipe.value(), BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+                CatalysisGooBE.applyCatalysis(level, target, face, recipe.value(),
+                        BuiltInRegistries.BLOCK.getKey(state.getBlock()), level.random);
             }
             return;
         }

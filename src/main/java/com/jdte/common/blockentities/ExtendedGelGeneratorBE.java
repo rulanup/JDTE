@@ -38,7 +38,7 @@ public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUp
         }
         var source = fluidTank.getFluid().getFluid().defaultFluidState().createLegacyBlock();
         var recipe = MineralCatalysisHelper.find(server, source, tier);
-        return recipe == null ? FluidStack.EMPTY : getOutputFluid(recipe.value().output().defaultBlockState());
+        return recipe == null || recipe.value().requiresWorld() ? FluidStack.EMPTY : getOutputFluid(recipe.value().output().defaultBlockState());
     }
 
     @Override
@@ -68,6 +68,7 @@ public class ExtendedGelGeneratorBE extends GelGeneratorBE implements ExtendedUp
             match = MineralCatalysisHelper.find(server, state, GelCatalysisRecipe.MORPH);
         }
         if (match == null) return mineral ? ItemConversion.EMPTY : super.findItemConversion(input, tier);
+        if (match.value().requiresWorld()) return ItemConversion.EMPTY;
         var output = match.value().output();
         if (output == JDTEBlocks.MINERAL_MOTHER_ROCK.get()) {
             var stack = new ItemStack(output);

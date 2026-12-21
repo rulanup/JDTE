@@ -75,7 +75,7 @@ public record GelCatalysisJeiRecipe(ResourceLocation id, GelCatalysisRecipe reci
     }
 
     public ItemStack output() {
-        ItemStack result = new ItemStack(recipe().output());
+        ItemStack result = recipe().outcome().stack();
         if (makesMotherRock()) {
             result.set(JDTEDataComponents.MINERAL_SOURCE.get(), BuiltInRegistries.BLOCK.getKey(recipe().input()));
         }

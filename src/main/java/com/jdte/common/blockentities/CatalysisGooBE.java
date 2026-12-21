@@ -18,7 +18,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -73,7 +76,9 @@ public class CatalysisGooBE extends GooBlockBE_Base {
             }
             GelCatalysisRecipe recipe = match.value();
             ResourceLocation inputId = BuiltInRegistries.BLOCK.getKey(input.getBlock());
-            ResourceLocation outputId = BuiltInRegistries.BLOCK.getKey(recipe.output());
+            ResourceLocation outputId = recipe.outcome().item().isPresent()
+                    ? BuiltInRegistries.ITEM.getKey(recipe.outcome().item().get())
+                    : BuiltInRegistries.BLOCK.getKey(recipe.output());
             Job previous = jobs.get(side);
             boolean continuing = previous != null && previous.matches(match.id(), inputId, outputId, recipe.ticks());
             if (!continuing && !getBlockState().getValue(GooBlock_Base.ALIVE)) {
@@ -115,17 +120,24 @@ public class CatalysisGooBE extends GooBlockBE_Base {
 
     protected boolean convert(ServerLevel level, BlockPos target, Direction side, BlockState input,
                               GelCatalysisRecipe recipe, ResourceLocation inputId) {
-        return applyCatalysis(level, target, side, recipe, inputId);
+        return applyCatalysis(level, target, side, recipe, inputId, level.random);
     }
 
     public static boolean applyCatalysis(ServerLevel level, BlockPos target, Direction side,
-                                         GelCatalysisRecipe recipe, ResourceLocation inputId) {
-        BlockState output = recipe.output().defaultBlockState();
+                                         GelCatalysisRecipe recipe, ResourceLocation inputId, RandomSource random) {
+        if (!level.getBlockState(target).is(recipe.input())) return false;
+        // Roll once at completion. Both outcomes replace the input without dropping the machine.
+        var result = recipe.outcome();
+        boolean success = result.oneIn() == 1 || random.nextInt(result.oneIn()) == 0;
+        BlockState output = success ? recipe.output().defaultBlockState() : Blocks.AIR.defaultBlockState();
         if (output.hasProperty(BlockStateProperties.FACING)) {
             output = output.setValue(BlockStateProperties.FACING, side);
         }
         if (!level.setBlockAndUpdate(target, output)) {
             return false;
+        }
+        if (success && result.item().isPresent()) {
+            Block.popResource(level, target, result.stack());
         }
         if (level.getBlockEntity(target) instanceof MineralGrowthBE growth) {
             growth.setSource(inputId);

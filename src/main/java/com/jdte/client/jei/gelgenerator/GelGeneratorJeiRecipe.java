@@ -76,6 +76,7 @@ public record GelGeneratorJeiRecipe(
         var goos = com.jdte.client.jei.gelcatalysis.GelCatalysisJeiRecipe.allGoos();
         for (var holder : recipeManager.getAllRecipesFor(com.jdte.setup.JDTERecipes.GEL_CATALYSIS.get())) {
             var r = holder.value();
+            if (r.requiresWorld()) continue;
             var input = new ItemStack(r.input());
             var output = GelGeneratorBE.getOutputItemForState(r.output().defaultBlockState());
             var inputFluid = getFluid(r.input().defaultBlockState());

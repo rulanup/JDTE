@@ -56,7 +56,9 @@ public final class MineralCatalysisHelper {
         if (input.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && !input.getFluidState().isSource()) {
             return null;
         }
-        if (input.isAir() || input.hasBlockEntity() && input.getBlock().getClass() != com.jdte.common.blocks.CatalysisGooBlock.class) {
+        boolean machine = input.hasBlockEntity() && input.getBlock().getClass() != com.jdte.common.blocks.CatalysisGooBlock.class;
+        if (input.isAir() || machine && (tier != UNIVERSAL_TIER || !(input.is(JDTEBlocks.EXTENDED_TIME_ACCELERATOR.get())
+                || input.is(JDTEBlocks.ADVANCED_ENERGY_TRANSMITTER.get())))) {
             return null;
         }
         prepare(level);
@@ -66,7 +68,7 @@ public final class MineralCatalysisHelper {
             var recipe = holder.value();
             if (input.is(recipe.input())) {
                 declared = true;
-                if (recipe.acceptsTier(tier) && !input.is(recipe.output())) {
+                if ((!machine || recipe.requiresWorld()) && recipe.acceptsTier(tier) && !input.is(recipe.output())) {
                     return holder;
                 }
             }
