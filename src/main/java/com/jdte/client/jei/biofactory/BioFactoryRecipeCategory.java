@@ -2,21 +2,18 @@ package com.jdte.client.jei.biofactory;
 
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.client.jei.JeiIdHelper;
-import com.jdte.client.jei.OutputScrollGrid;
+import com.jdte.client.jei.OutputGridRecipeCategory;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.setup.JDTEFluids;
 import com.jdte.setup.JDTEItems;
-import com.mojang.blaze3d.platform.InputConstants;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -32,7 +29,7 @@ import java.util.List;
  * Bio Factory recipe page in the machine's own order: process fluid, specimen and feed column, the heart
  * gauge filling over the cycle, the product store (scrollable), then product, life and time fluid tanks.
  */
-public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRecipe> {
+public class BioFactoryRecipeCategory extends OutputGridRecipeCategory<BioFactoryJeiRecipe> {
     public static final ResourceLocation UID = JeiIdHelper.displayId("bio_factory");
     public static final RecipeType<BioFactoryJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, BioFactoryJeiRecipe.class);
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
@@ -54,13 +51,12 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
-    private final OutputScrollGrid outputs;
 
     public BioFactoryRecipeCategory(IGuiHelper helper) {
+        super(OUTPUT_X, BAND_Y, 2, 4);
         icon = helper.createDrawableItemStack(new ItemStack(JDTEItems.BIO_FACTORY.get()));
         fluidBackground = helper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = helper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(OUTPUT_X, BAND_Y, 2, 4);
     }
 
     @Override public RecipeType<BioFactoryJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -69,11 +65,6 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(BioFactoryJeiRecipe recipe) { return recipe.id(); }
-
-    @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, BioFactoryJeiRecipe recipe, IFocusGroup focuses) {
-        outputs.addWidget(builder);
-    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BioFactoryJeiRecipe recipe, IFocusGroup focuses) {
@@ -116,7 +107,8 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
         }
     }
 
-    private static List<ItemStack> outputStacks(BioFactoryJeiRecipe recipe) {
+    @Override
+    protected List<ItemStack> outputStacks(BioFactoryJeiRecipe recipe) {
         return recipe.outputs().stream()
                 .map(output -> output.stacks().isEmpty() ? ItemStack.EMPTY : output.stacks().getFirst())
                 .toList();
@@ -168,13 +160,6 @@ public class BioFactoryRecipeCategory implements IRecipeCategory<BioFactoryJeiRe
         }
         outputs.getTooltip(tooltip, recipe.id(), outputStacks(recipe), mouseX, mouseY,
                 (index, builder) -> addChance(builder, recipe, index));
-    }
-
-    // EMI's JEI bridge still dispatches clicks through this entry point.
-    @SuppressWarnings("removal")
-    @Override
-    public boolean handleInput(BioFactoryJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
-        return outputs.handleInput(recipe.id(), outputStacks(recipe), mouseX, mouseY, input);
     }
 
     private void drawEmptyTank(GuiGraphics graphics, int x) {

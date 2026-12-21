@@ -3,7 +3,9 @@ package com.jdte.client.jei;
 import com.direwolf20.justdirethings.client.screens.basescreens.BaseMachineScreen;
 import com.jdte.JDTE;
 import com.jdte.client.MachineScreenAreaProvider;
+import com.jdte.client.jei.bioextractor.BioExtractorRecipeCategory;
 import com.jdte.client.screens.AdvancedPotionBrewerScreen;
+import com.jdte.client.screens.BioExtractorScreen;
 import com.jdte.client.screens.GelGeneratorScreen;
 import com.jdte.client.screens.GreenhouseScreenBase;
 import com.jdte.client.screens.InfusionMachineScreen;
@@ -40,6 +42,11 @@ public final class MachineScreenJeiGuiHandler implements IGuiContainerHandler<Ba
 
     @Override
     public Collection<IGuiClickableArea> getGuiClickableAreas(BaseMachineScreen<?> screen, double guiMouseX, double guiMouseY) {
+        if (screen instanceof BioExtractorScreen<?> extractor) {
+            return List.of(IGuiClickableArea.createBasic(
+                    BioExtractorScreen.PASTURE_X0, BioExtractorScreen.STAGE_Y,
+                    extractor.previewWidth(), BioExtractorScreen.STAGE_H, BioExtractorRecipeCategory.RECIPE_TYPE));
+        }
         if (screen instanceof InfusionMachineScreen<?>) {
             return List.of(IGuiClickableArea.createBasic(
                     InfusionMachineScreen.TUBE_X, InfusionMachineScreen.TUBE_Y,

@@ -31,7 +31,7 @@ public final class OutputScrollGrid {
     /** Width reserved to the right of the slots for the scrollbar (JEI's own bar needs 16 px). */
     public static final int SCROLLBAR_SPACE = 16;
 
-    private static final boolean SELF_DRAWN = ModList.get().isLoaded("emi");
+    static final boolean SELF_DRAWN = ModList.get().isLoaded("emi");
     private static final Map<ResourceLocation, Integer> FIRST_ROWS = new HashMap<>();
     private static final int BAR_W = 8;
     private static final int ARROW_H = 8;

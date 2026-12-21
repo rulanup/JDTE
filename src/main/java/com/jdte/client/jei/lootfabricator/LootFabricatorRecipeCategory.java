@@ -3,22 +3,19 @@ package com.jdte.client.jei.lootfabricator;
 import com.direwolf20.justdirethings.setup.Registration;
 import com.jdte.JDTE;
 import com.jdte.client.jei.JeiIdHelper;
-import com.jdte.client.jei.OutputScrollGrid;
+import com.jdte.client.jei.OutputGridRecipeCategory;
 import com.jdte.client.screens.util.MachineGuiStyle;
 import com.jdte.common.blockentities.LootFabricatorBE;
 import com.jdte.setup.JDTEBlocks;
 import com.jdte.setup.JDTEFluids;
-import com.mojang.blaze3d.platform.InputConstants;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -40,7 +37,7 @@ import java.util.Map;
  * Loot Fabricator recipe page, laid out like the machine screen: the spawner cage with the mob above its egg
  * slot, the life and time fluid tanks, and the loot the mob can drop in a scrollable store.
  */
-public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabricatorJeiRecipe> {
+public class LootFabricatorRecipeCategory extends OutputGridRecipeCategory<LootFabricatorJeiRecipe> {
     public static final ResourceLocation UID = JeiIdHelper.displayId("loot_fabricator");
     public static final RecipeType<LootFabricatorJeiRecipe> RECIPE_TYPE = new RecipeType<>(UID, LootFabricatorJeiRecipe.class);
     private static final ResourceLocation JDT_BACKGROUND = ResourceLocation.fromNamespaceAndPath("justdirethings", "background");
@@ -62,15 +59,14 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
     private final IDrawable icon;
     private final IDrawable fluidBackground;
     private final IDrawable fluidOverlay;
-    private final OutputScrollGrid outputs;
     private final Map<Item, Entity> mobs = new HashMap<>();
     private Level mobLevel;
 
     public LootFabricatorRecipeCategory(IGuiHelper guiHelper) {
+        super(OUTPUT_X, BAND_Y, 4, 4);
         icon = guiHelper.createDrawableItemStack(new ItemStack(JDTEBlocks.LOOT_FABRICATOR.get()));
         fluidBackground = guiHelper.drawableBuilder(FLUID_BAR, 0, 0, 18, 72).setTextureSize(36, 72).build();
         fluidOverlay = guiHelper.drawableBuilder(FLUID_BAR, 18, 0, 18, 72).setTextureSize(36, 72).build();
-        outputs = new OutputScrollGrid(OUTPUT_X, BAND_Y, 4, 4);
     }
 
     @Override public RecipeType<LootFabricatorJeiRecipe> getRecipeType() { return RECIPE_TYPE; }
@@ -79,11 +75,6 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
     @Override public ResourceLocation getRegistryName(LootFabricatorJeiRecipe recipe) { return recipe.id(); }
-
-    @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, LootFabricatorJeiRecipe recipe, IFocusGroup focuses) {
-        outputs.addWidget(builder);
-    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LootFabricatorJeiRecipe recipe, IFocusGroup focuses) {
@@ -111,7 +102,7 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
                             LootFabricatorBE.formatTimeFluidCost(baseTimeFluidCostUnits),
                             LootFabricatorBE.formatTimeFluidCost(maxTimeFluidCostUnits)).withStyle(ChatFormatting.GRAY));
                 });
-        outputs.addOutputs(builder, stacks(recipe),
+        outputs.addOutputs(builder, outputStacks(recipe),
                 (index, tooltip) -> addDropTooltip(tooltip, recipe.possibleDrops().get(index)));
     }
 
@@ -141,7 +132,7 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
         float frac = ((System.currentTimeMillis() % 1500L) + 500L) / 1500.0F;
         MachineGuiStyle.drawChevronsRight(graphics, CHEVRON_X, CHEVRON_X + 16, BAND_Y + 32, frac);
 
-        outputs.draw(graphics, recipe.id(), stacks(recipe), mouseX, mouseY);
+        outputs.draw(graphics, recipe.id(), outputStacks(recipe), mouseX, mouseY);
 
         MachineGuiStyle.drawScaledTextLeft(graphics, font,
                 Component.translatable("jei.jdte.loot_fabricator.energy", LootFabricatorBE.ENERGY_COST).getString(),
@@ -151,18 +142,12 @@ public class LootFabricatorRecipeCategory implements IRecipeCategory<LootFabrica
     @Override
     public void getTooltip(ITooltipBuilder tooltip, LootFabricatorJeiRecipe recipe, IRecipeSlotsView slots,
                            double mouseX, double mouseY) {
-        outputs.getTooltip(tooltip, recipe.id(), stacks(recipe), mouseX, mouseY,
+        outputs.getTooltip(tooltip, recipe.id(), outputStacks(recipe), mouseX, mouseY,
                 (index, builder) -> addDropTooltip(builder, recipe.possibleDrops().get(index)));
     }
 
-    // EMI's JEI bridge still dispatches clicks through this entry point.
-    @SuppressWarnings("removal")
     @Override
-    public boolean handleInput(LootFabricatorJeiRecipe recipe, double mouseX, double mouseY, InputConstants.Key input) {
-        return outputs.handleInput(recipe.id(), stacks(recipe), mouseX, mouseY, input);
-    }
-
-    private static List<ItemStack> stacks(LootFabricatorJeiRecipe recipe) {
+    protected List<ItemStack> outputStacks(LootFabricatorJeiRecipe recipe) {
         return recipe.possibleDrops().stream().map(LootFabricatorJeiRecipe.DisplayDrop::stack).toList();
     }
 

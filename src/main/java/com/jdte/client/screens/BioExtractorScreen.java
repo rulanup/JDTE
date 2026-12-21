@@ -29,7 +29,7 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
     /** Stage band (pasture, chevrons, store), relative to guiTop; sits between the option buttons and the filter row. */
     public static final int STAGE_Y = -5;
     public static final int STAGE_H = 54;
-    private static final int PASTURE_X0 = 7;
+    public static final int PASTURE_X0 = 7;
     private Map<Integer, Integer> snapshot;
 
     private final List<LivingEntity> targets = new ArrayList<>();
@@ -132,8 +132,12 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
         return mods.isLoaded("emi") || mods.isLoaded("jei");
     }
 
+    public int previewWidth() {
+        return storeLeft() - 1 - PASTURE_X0;
+    }
+
     private boolean overPreview(double x, double y) {
-        return x >= getGuiLeft() + PASTURE_X0 && x < getGuiLeft() + storeLeft() - 1
+        return x >= getGuiLeft() + PASTURE_X0 && x < getGuiLeft() + PASTURE_X0 + previewWidth()
                 && y >= getGuiTop() + STAGE_Y && y < getGuiTop() + STAGE_Y + STAGE_H;
     }
 
@@ -141,7 +145,6 @@ public abstract class BioExtractorScreen<T extends BioExtractorContainer> extend
         if (button == 0 && overPreview(x, y)) {
             var mods = net.neoforged.fml.ModList.get();
             if (mods.isLoaded("emi") && com.jdte.client.emi.EmiViewer.showExtractor()) return true;
-            if (mods.isLoaded("jei") && com.jdte.client.jei.JDTEJeiPlugin.showExtractor()) return true;
         }
         return super.mouseClicked(x, y, button);
     }
