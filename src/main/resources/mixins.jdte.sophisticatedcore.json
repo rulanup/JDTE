@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.jdte.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SophisticatedGooExtractionMixin"
+  ],
+  "minVersion": "0.8"
+}
