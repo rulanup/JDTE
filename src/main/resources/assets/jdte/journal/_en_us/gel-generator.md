@@ -22,8 +22,9 @@ The Gel Generator consumes input items to produce gel-related results, supportin
 ## Features
 
 - Consumes fuel items to produce gel fluid
-- Supports redstone control, Range Upgrade, and Filter Upgrade
-- Supports Overclock, Underclock, and Capacity Upgrades
+- Use redstone control and Filter cards. The generator processes its own slots and does not accept Range cards.
+- Supports Overclock, Underclock, Capacity, Fluid, Creative, Ultimate Overclock, Ultimate Capacity, AE Crafting Read and both AE Output tiers.
+- The extended tier also accepts Rockmarrow, Embercalyx, Starpendant and Dusktide Goo. The two chance recipes for creative items require world placement.
 - Supports up to 8 Fortune Upgrades. Each adds one vanilla ore Fortune level to JDT raw ore recipes such as Ferricore, Blazegold, Celestigem, Eclipse Alloy, and raw coal
 - Each Fortune Upgrade increases the current operation energy cost by 5%, up to 40% with eight
 - Food items provide 2 uses
@@ -40,6 +41,6 @@ The Gel Generator consumes input items to produce gel-related results, supportin
 
 <BlockImage id="jdte:extended_gel_generator" scale="2" />
 
-An extended version of the Advanced Gel Generator with 8 upgrade slots. Obtained by right-clicking an Advanced Gel Generator with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_gel_generator" />

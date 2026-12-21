@@ -25,6 +25,10 @@ item_ids:
   - jdte:tide_etched_alloy_ingot
   - jdte:tide_etched_alloy_block
   - jdte:mineral_mother_rock
+  - jdte:rockmarrow_soil
+  - jdte:embercalyx_soil
+  - jdte:starpendant_soil
+  - jdte:dusktide_soil
 ---
 
 # Rockmarrow Goo
@@ -63,7 +67,7 @@ Dusktide Goo also recognizes common ore tags and ores in supported modded world-
 
 Rockvein Iron makes basic item and fluid endpoints, Goo Activators, Capacity Upgrades and Upgrade Storage. The basic fluid receiver has a hopper at the top. Ashbloom Gold is used by advanced endpoints, the Crystal Incubator, Greenhouse and Life Breeder. Build the Greenhouse from the incubator, and the breeder before large biological machines.
 
-Starprism is used by the eight-slot Extended Upgrade, Advanced Time Accelerator, Large Greenhouse and Large Mineral Extractor. Tide-Etched Alloy is used by Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload. Time machines also require their JDT time materials. Machine operation retains its existing energy and fluid requirements.
+Use Starprism Ingots for the Advanced Time Accelerator, Advanced Energy Transmitter and Large Greenhouse. Save Tide-Etched Alloy Ingots for the Large Mineral Extractor and the Ultimate Overclock, Ultimate Capacity, Ultimate Mixing Parallel and Energy Overload upgrades.
 
 Growth follows budding amethyst: one chance in five per random tick, one random face and four stages. Higher mineral goo converts any lower mineral goo to its own tier. The Extended Gel Generator accepts all four mineral goos to make imprinted rocks, raw minerals and upgraded goo.
 

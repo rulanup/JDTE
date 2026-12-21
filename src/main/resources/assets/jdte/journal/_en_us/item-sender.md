@@ -46,6 +46,6 @@ The Item Sender sends items to target containers within its configured range.
 
 <BlockImage id="jdte:extended_item_sender" scale="2" />
 
-An extended version of the Advanced Item Sender with 8 upgrade slots. Obtained by right-clicking an Advanced Item Sender with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_item_sender" />

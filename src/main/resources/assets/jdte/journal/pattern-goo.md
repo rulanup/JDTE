@@ -6,6 +6,7 @@ navigation:
 item_ids:
   - jdte:pattern_goo
   - jdte:pattern_restore_goo
+  - jdte:pattern_restore_goo_fluid_bucket
   - jdte:block_sampler
   - jdte:sampled_stairs
 ---

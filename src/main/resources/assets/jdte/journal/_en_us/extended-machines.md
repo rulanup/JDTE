@@ -35,35 +35,35 @@ They can be crafted directly from the matching T2/previous-tier machine with Sta
   <ItemIcon id="jdte:extended_time_accelerator" />
 </ItemGrid>
 
-## Extended Clicker
+## Extended Clicker T2
 
 <RecipeFor id="jdte:extended_clicker" />
 
-## Extended Block Breaker
+## Extended Block Breaker T2
 
 <RecipeFor id="jdte:extended_block_breaker" />
 
-## Extended Block Placer
+## Extended Block Placer T2
 
 <RecipeFor id="jdte:extended_block_placer" />
 
-## Extended Block Swapper
+## Extended Block Swapper T2
 
 <RecipeFor id="jdte:extended_block_swapper" />
 
-## Extended Dropper
+## Extended Dropper T2
 
 <RecipeFor id="jdte:extended_dropper" />
 
-## Extended Sensor
+## Extended Sensor T2
 
 <RecipeFor id="jdte:extended_sensor" />
 
-## Extended Fluid Collector
+## Extended Fluid Collector T2
 
 <RecipeFor id="jdte:extended_fluid_collector" />
 
-## Extended Fluid Placer
+## Extended Fluid Placer T2
 
 <RecipeFor id="jdte:extended_fluid_placer" />
 

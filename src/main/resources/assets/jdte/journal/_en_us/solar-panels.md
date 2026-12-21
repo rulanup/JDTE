@@ -21,7 +21,7 @@ item_ids:
   <ItemIcon id="jdte:creative_solar_panel" />
 </ItemGrid>
 
-JDT Extras solar panels cost more than JDT's base panel and provide progressively larger generation rates and internal buffers. Server configuration can change the survival-tier defaults.
+All four survival recipes require Just Dyna Things. Start with its Eclipse Alloy Solar Panel. By default each successive JDTE tier quadruples base generation and storage capacity. Servers can change these values.
 
 ## Tier comparison
 

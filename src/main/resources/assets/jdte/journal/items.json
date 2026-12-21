@@ -11,8 +11,8 @@
   },
   "advanced_bio_extractor": {
     "topic": "bio-extractor",
-    "zh": "让牛进入工作区并接电，在预览查看数量。为牛奶留出流体输出空间，等冷却结束再提取。",
-    "en": "Power the extractor with cows in range. Check the preview, leave room for milk and wait for the cooldown."
+    "zh": "接电后从范围内的牛提取牛奶。机器自带 9 个物品槽和 16 B 储罐。整批产物都能放下才会提取。",
+    "en": "Supply FE and keep cows in range for milk. The machine has nine item slots and a 16 B tank. Extraction requires room for the entire batch."
   },
   "advanced_consciousness_core": {
     "topic": "player-clone",
@@ -21,8 +21,8 @@
   },
   "advanced_energy_transmitter": {
     "topic": "advanced-energy-transmitter",
-    "zh": "电源要贴着发射器的朝向面。将用电设备圈进工作区，检查储能条。也能绑定玩家，给随身物品充电。",
-    "en": "Connect power to the facing side and include the receiver in the work area. You can also link a player to charge carried items."
+    "zh": "接入 FE，把用电设备圈进工作区。也可以绑定玩家，跨维度给随身装备充电。能量过载升级可解除传输上限。",
+    "en": "Supply FE and include receivers in the work area. Bind a player to charge gear across dimensions. Energy Overload removes transfer limits."
   },
   "advanced_entity_accelerator": {
     "topic": "entity-accelerator",
@@ -71,8 +71,8 @@
   },
   "advanced_item_collector": {
     "topic": "advanced-item-collector",
-    "zh": "圈出掉落区域，留空输出槽。可拦截新掉落物，也能清扫已有物品。过滤时先用一件样品测试。",
-    "en": "Mark the drop zone and keep output slots clear. Test the filter with a single drop before starting production."
+    "zh": "拾取器没有内部库存。在朝向面紧贴一个箱子，或接入 AE 输出。把落点圈进工作区，丢一个物品测试过滤。",
+    "en": "The collector has no internal inventory. Place a chest against its facing side or configure AE Output. Drop one item in range to test the filter."
   },
   "advanced_item_receiver": {
     "topic": "item-receiver",
@@ -206,13 +206,13 @@
   },
   "capacity_upgrade": {
     "topic": "upgrades",
-    "zh": "机器储能和储液翻倍。温室还会增加输出页，适合经常因满仓停机的产线。",
-    "en": "Doubles FE and fluid storage. Greenhouses gain an output page to handle backlogs."
+    "zh": "每张卡让机器的储能和储液容量翻倍，最多三张。温室每张再解锁 16 个输出格，全部在同一屏。",
+    "en": "Each card doubles FE and fluid capacity, up to three cards. Greenhouses unlock 16 more output slots per card on the same screen."
   },
   "charged_lightning_rod": {
     "topic": "charged-lightning-rod",
-    "zh": "接电并等雷暴，默认每 200 刻引雷一次。晴天使用需装雷暴升级，超频前确认供电能力。",
-    "en": "Supply power during a thunderstorm for a strike every 200 ticks. Use a Thunderstorm Upgrade for clear weather."
+    "zh": "接电并确保落点允许实体更新。雷暴时默认每 200 刻引雷一次，每道消耗 10,000 FE。晴天运行需雷暴升级。",
+    "en": "Power the rod and keep the strike position within entity ticking range. During storms it spends 10,000 FE per strike every 200 ticks. Use a Thunderstorm Upgrade for clear weather."
   },
   "clone_chamber": {
     "topic": "player-clone",
@@ -341,8 +341,8 @@
   },
   "engineering_journal": {
     "topic": "getting-started",
-    "zh": "右键打开手记。随身携带时，悬停物品并按住提示键直达专页。实机课可随时接手。",
-    "en": "Use to open the journal. Carry it and hold the indicated key over an item to jump to its page. You can take over a live lesson."
+    "zh": "手持手记右键打开，潜行右键方块查用法。随身携带时，在背包里悬停物品并按住查询键（默认 H）直达专页。",
+    "en": "Right-click with the journal to read it or sneak-right-click a block to look it up. With the journal in your inventory, hover over an item and hold the lookup key (default H)."
   },
   "entity_acceleration_upgrade": {
     "topic": "upgrades",
@@ -366,8 +366,8 @@
   },
   "extended_bio_extractor": {
     "topic": "bio-extractor",
-    "zh": "用八个升级槽扩大牧场覆盖面。羊毛进入物品槽并保留颜色，牛奶要从流体端收集。",
-    "en": "Expand pasture coverage using eight upgrade slots. Colored wool goes to item slots and milk to the fluid output."
+    "zh": "扩展版有 18 个物品槽和 32 B 储罐。鸡的羽毛和鸡蛋分别判定，都没抽中时仍有冷却，但不耗电。",
+    "en": "The extended tier has 18 item slots and a 32 B tank. Chickens roll feathers and eggs separately. An empty roll starts the cooldown without spending FE."
   },
   "extended_block_breaker": {
     "topic": "extended-machines",
@@ -491,8 +491,8 @@
   },
   "extended_upgrade": {
     "topic": "extended-upgrade",
-    "zh": "手持右键支持的高级机器，原地换成扩展版。打开界面核对八个升级槽和原设置。",
-    "en": "Use on a supported advanced machine to extend it in place. Check the eight upgrade slots and retained settings."
+    "zh": "生存模式直接合成扩展机器。旧存档里的扩展升级仍可右键部分机器，例如高级时间加速器，原地转换并保留设置。",
+    "en": "Craft extended machines directly in survival. Cards from older worlds can still convert supported machines such as the Advanced Time Accelerator in place, keeping their settings."
   },
   "factory_package": {
     "topic": "factory-packer",
@@ -591,8 +591,8 @@
   },
   "large_greenhouse": {
     "topic": "large-greenhouse",
-    "zh": "一次放置需要 3×3×2 空间。九条生产线共用输出仓。锤子面板按世界方向设进出，空桶贴外墙收货。",
-    "en": "Clear 3×3×2 blocks for nine growing lanes. Set absolute directions with the hammer and put a receiving barrel against the outer wall."
+    "zh": "放置前留出 3×3×2 空间。12 个模板槽共用输出仓，棚内显示前 9 株。管道接在底层基座。",
+    "en": "Clear a 3×3×2 space. All 12 template slots share one output store. The first nine plants appear inside. Connect pipes to the base layer."
   },
   "large_mineral_extractor": {
     "topic": "mineral-extractor",
@@ -681,8 +681,8 @@
   },
   "mixing_upgrade": {
     "topic": "fluid-mixer",
-    "zh": "流体混合器专用，提高并行批数，最多八批。先保证两侧输入和输出罐有足够空间。",
-    "en": "Run up to eight mixer batches in parallel. Check both input supplies and the output tank."
+    "zh": "装入流体混合器的普通升级槽，最多并行八批。两档并行升级只能选一张。",
+    "en": "Use a standard mixer upgrade slot to run up to eight batches in parallel. Install only one parallel card across both tiers."
   },
   "morph_goo": {
     "topic": "morph-goo",
@@ -892,7 +892,7 @@
   "singularity_solar_panel": {
     "topic": "solar-panels",
     "zh": "白天露天发电，默认基础产量 184,320 FE/t，缓存 18,432,000 FE。同层 3×3 内至少七块同级面板可翻倍。",
-    "en": "Base output 184,320 FE/t with a 18,432,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
+    "en": "Base output 184,320 FE/t with an 18,432,000 FE buffer. Expose to daylight. Group seven matching panels in a flat 3×3 for double output."
   },
   "starcrown_coal": {
     "topic": "catalyzed-coal",

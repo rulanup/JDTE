@@ -26,14 +26,14 @@ item_ids:
 
 The Fluid Mixer consumes FE to mix one or two input fluids (Tank A and Tank B) along with an optional item catalyst, outputting a new target fluid.
 
-It natively supports custom datapack recipes (`jdte:fluid_mixer`). When the Mekanism mod is installed, it also automatically discovers and supports Chemical Infuser and Pigment Mixer recipes.
+Use the `jdte:fluid_mixer` recipe type. Supply input A and an output fluid. The second fluid and item catalyst depend on the recipe.
 
 ## Variants
 
-| Machine | Standard Upgrade Slots | Dedicated Upgrade Slots | Energy Capacity | Fluid Tank Capacity |
+| Machine | Upgrade slots | Parallel card limit | Energy Capacity | Fluid Tank Capacity |
 |---------|------------------------|-------------------------|-----------------|---------------------|
-| Advanced Fluid Mixer | 4 | 1 (Mixing Upgrade) | 100,000 FE | 3 × 8,000 mB |
-| Extended Fluid Mixer | 8 | 1 (Mixing Upgrade) | 200,000 FE | 3 × 8,000 mB |
+| Advanced Fluid Mixer | 4 | 1 total | 100,000 FE | 3 × 8,000 mB |
+| Extended Fluid Mixer | 8 | 1 total | 200,000 FE | 3 × 8,000 mB |
 
 ## Features & Layout
 
@@ -41,7 +41,7 @@ It natively supports custom datapack recipes (`jdte:fluid_mixer`). When the Meka
 
 - **Input Tank A (Left)**: Base capacity of 8,000 mB for the first recipe fluid.
 - **Input Tank B (Right)**: Base capacity of 8,000 mB for the second recipe fluid.
-- **Item Catalyst Slot (Center)**: 1 slot for an optional item catalyst (such as a cactus for the Time Fluid recipe).
+- **Catalyst slot** holds the item required by the recipe. One batch of Time Fluid uses one Time Fluid Catalyst.
 - **Output Tank (Bottom Center)**: Base capacity of 8,000 mB for the mixed output fluid. Does not accept external insertion; fluids can only be extracted or sent via Auto I/O.
 
 ### Workflow
@@ -53,7 +53,7 @@ It natively supports custom datapack recipes (`jdte:fluid_mixer`). When the Meka
 
 ## Mixing Upgrade & Parallel Processing
 
-The Fluid Mixer features a dedicated upgrade slot that accepts either the **Mixing Parallel Upgrade** or **Ultimate Mixing Parallel Upgrade** (one total; they are mutually exclusive).
+Put a Mixing Parallel or Ultimate Mixing Parallel card in a standard upgrade slot. Install only one card across both tiers.
 
 - **Uninstalled**: Processes 1 standard recipe batch per cycle.
 - **Mixing Parallel Upgrade**: Processes at most 8 batches in parallel.
@@ -68,8 +68,8 @@ The Fluid Mixer features a dedicated upgrade slot that accepts either the **Mixi
 | Overclock | Locks speed to 1 tick, runs twice per tick, triples energy cost |
 | Underclock | Locks speed to 40 ticks, reduces energy cost to 20% |
 | Creative | Eliminates FE cost and applies Overclock speed |
-| Mixing Parallel | Dedicated slot, up to 8 parallel batches |
-| Ultimate Mixing Parallel | Mutually exclusive dedicated upgrade, up to 2,147,483,647 parallel batches |
+| Mixing Parallel | One card, up to 8 parallel batches |
+| Ultimate Mixing Parallel | Mutually exclusive with the regular card, up to 2,147,483,647 parallel batches |
 | AE Crafting Read | Only operates when a bound AE2 network has active crafting jobs |
 | AE Output | Automatically exports outputs to a bound AE2 network |
 
@@ -79,12 +79,9 @@ The Fluid Mixer features a dedicated upgrade slot that accepts either the **Mixi
 |---------------|---------------|---------------|--------------|---------------|--------|
 | Water 1,000 mB | — | Time Fluid Catalyst ×1 | Time Fluid 250 mB | 100 ticks (5s) | 5,000 FE |
 
-## Mekanism Integration
+## Mekanism integration
 
-When the **Mekanism** mod is present, the Fluid Mixer automatically supports:
-
-- **Chemical Infuser Recipes**: Maps gas/fluid infusion reactions directly into the mixer.
-- **Pigment Mixer Recipes**: Enables high-efficiency dye and pigment combining.
+The mixer imports Chemical Infuser recipes only when both chemical inputs and the result map to registered fluids. Pigment Mixer recipes are outside this integration.
 
 ## Crafting
 
@@ -98,7 +95,7 @@ When the **Mekanism** mod is present, the Fluid Mixer automatically supports:
 
 <BlockImage id="jdte:extended_fluid_mixer" scale="2" />
 
-Extended variant of the Advanced Fluid Mixer with 8 upgrade slots. Can be upgraded from an Advanced Fluid Mixer by right-clicking with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_fluid_mixer" />
 

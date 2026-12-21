@@ -10,7 +10,15 @@ item_ids:
 
 # Charged Lightning Rod
 
-Connect power. During thunderstorms the rod calls a bolt every 200 ticks for 10,000 FE. Install a Thunderstorm Upgrade for clear weather. Keep the landing area clear.
+Supply FE and wait for a thunderstorm, or install a Thunderstorm Upgrade to bypass the weather check. The strike position must allow entity ticks. In a block-ticking-only chunk, the rod pauses without spending FE.
+
+| Mode | Frequency | FE per bolt |
+|---|---|---|
+| Normal | Once every 200 ticks | 10,000 |
+| Overclock | Up to 5 per tick | 40,000 |
+| Ultimate Overclock | Up to 50 per tick | 100,000 |
+
+Choose one overclock tier. Capacity and Ultimate Capacity increase the buffer. The screen has separate lightning visibility and sound switches. Bolts still affect entities near the strike, so keep the area clear.
 
 <RecipeFor id="jdte:charged_lightning_rod" />
 

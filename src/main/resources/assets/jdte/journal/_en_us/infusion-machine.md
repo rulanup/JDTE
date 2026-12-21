@@ -120,6 +120,6 @@ With Productive Bees installed, infusing one Egg with 64,000 mB of Life Fluid an
 
 <BlockImage id="jdte:extended_infusion_machine" scale="2" />
 
-An extended version of the Advanced Infusion Machine with 8 upgrade slots. Obtained by right-clicking an Advanced Infusion Machine with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_infusion_machine" />

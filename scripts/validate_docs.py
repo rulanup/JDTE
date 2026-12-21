@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANG_DIR = ROOT / "src/main/resources/assets/jdte/lang"
 GUIDE_DIR = ROOT / "src/main/resources/assets/jdte/journal"
+RECIPE_DIR = ROOT / "src/main/resources/data/jdte/recipe"
 BLOCKS_JAVA = ROOT / "src/main/java/com/jdte/setup/JDTEBlocks.java"
 ITEMS_JAVA = ROOT / "src/main/java/com/jdte/setup/JDTEItems.java"
 
@@ -116,6 +117,36 @@ def undocumented_registered_items(items_java, guide_dir):
     return sorted(registered - guide_item_ids(guide_dir))
 
 
+def item_page_errors(guide_dir, entries):
+    topics = {p.stem: set(article_item_ids(p)) for p in guide_dir.glob("*.md")}
+    for name, entry in entries.items():
+        topic = entry.get("topic")
+        if f"jdte:{name}" not in topics.get(topic, ()):
+            yield f"item page {name} missing from topic {topic}"
+        for lang in ("zh", "en"):
+            text = entry.get(lang)
+            if not isinstance(text, str) or not text.strip():
+                yield f"item page {name} missing {lang} text"
+
+
+def recipe_errors(guide_dir, recipe_dir):
+    # JournalScreen indexes crafting outputs, not recipe filenames or smithing recipes.
+    outputs = set()
+    for path in recipe_dir.rglob("*.json"):
+        recipe = json.loads(path.read_text(encoding="utf-8"))
+        if recipe.get("type") in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless"):
+            outputs.add(recipe["result"]["id"])
+    pattern = re.compile(r'<RecipeFor\s+[^>]*?id="([^"]+)"')
+    for page in guide_dir.glob("*.md"):
+        english = guide_dir / "_en_us" / page.name
+        refs = set(pattern.findall(page.read_text(encoding="utf-8")))
+        if english.is_file() and refs != set(pattern.findall(english.read_text(encoding="utf-8"))):
+            yield f"localized recipe references differ: {page.name}"
+        for item in sorted(refs - outputs):
+            if item.startswith("jdte:"):
+                yield f"no displayable crafting recipe for {item} in {page.name}"
+
+
 def guide_family(block_name):
     if block_name in GUIDE_ALIASES:
         return GUIDE_ALIASES[block_name]
@@ -167,6 +198,9 @@ def main():
     for page in mismatched_localized_item_ids(GUIDE_DIR):
         errors.append(f"localized journal item_ids differ: {page}")
 
+    entries = json.loads((GUIDE_DIR / "items.json").read_text(encoding="utf-8"))
+    errors.extend(item_page_errors(GUIDE_DIR, entries))
+    errors.extend(recipe_errors(GUIDE_DIR, RECIPE_DIR))
     steps = json.loads((GUIDE_DIR / "steps.json").read_text(encoding="utf-8"))
     if set(steps) != {path.stem for path in GUIDE_DIR.glob("*.md")}:
         errors.append("illustrated steps must cover every article")
@@ -194,7 +228,7 @@ def main():
 
     if errors:
         fail(errors)
-    print(f"OK: {len(en)} lang keys, {len(blocks)} blocks, {len(zh_pages)} journal pages validated")
+    print(f"OK: {len(en)} lang keys, {len(blocks)} blocks, {len(zh_pages)} articles, {len(entries)} item pages validated")
 
 
 if __name__ == "__main__":

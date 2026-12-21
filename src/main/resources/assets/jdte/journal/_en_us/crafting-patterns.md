@@ -30,15 +30,11 @@ Place **one Essence Conversion Upgrade** on the left and **one recorded Crafting
 
 <ItemImage id="jdte:advanced_essence_conversion_upgrade" scale="2" />
 
-Smith a **Netherite Upgrade Smithing Template + normal Essence Conversion Upgrade + diamond** to obtain the advanced card. Existing bound patterns are retained.
-
-<RecipeFor id="jdte:advanced_essence_conversion_upgrade" />
+Smith a **Celestigem Template + normal Essence Conversion Upgrade + Celestigem** to obtain the advanced card. Existing bound patterns are retained.
 
 <ItemImage id="jdte:ultimate_essence_conversion_upgrade" scale="2" />
 
-Smith a **Netherite Upgrade Smithing Template + Advanced Essence Conversion Upgrade + Time Crystal** to obtain the ultimate card. Existing bound patterns are retained.
-
-<RecipeFor id="jdte:ultimate_essence_conversion_upgrade" />
+Smith an **Eclipse Alloy Template + Advanced Essence Conversion Upgrade + Time Crystal** to obtain the ultimate card. Existing bound patterns are retained.
 
 ## Crafting and export
 

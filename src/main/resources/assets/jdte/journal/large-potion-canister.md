@@ -21,4 +21,4 @@ item_ids:
 
 ## 合成
 
-<RecipeFor id="jdte:large_potion_canister" />
+在工作台放入一个 JDT 药水罐、四个蚀空合金锭和一个时间流体催化剂。四个锭各占一格，位置不限。合成后保留原物品的内容和设置。

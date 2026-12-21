@@ -11,28 +11,17 @@ item_ids:
 
 <ItemImage id="jdte:extended_upgrade" scale="2" />
 
-The Extended Upgrade can directly convert advanced machines into extended advanced machines, granting 8 upgrade slots.
+Craft extended machines directly at a crafting table in survival. See the corresponding machine entry for its recipe. The Extended Upgrade itself has no crafting recipe. Cards from older worlds still work.
 
-## Usage
+## In-place conversion
 
-Hold the Extended Upgrade and right-click any advanced machine to convert. After conversion:
+Right-click a listed machine with an existing card. A successful conversion consumes the card, keeps machine data and grants eight upgrade slots. Item and Fluid Senders and Receivers, Glue Activators, Entity Accelerators and Bio Crushers require crafting instead.
 
-- The machine becomes the corresponding extended advanced machine
-- Original items and settings are preserved
-- The Extended Upgrade item is consumed
+| Source | Machines supporting conversion |
+|---|---|
+| JDT advanced | Clicker, Block Breaker, Block Placer, Block Swapper, Dropper, Sensor, Fluid Collector and Fluid Placer |
+| Other JDT | Solid Fuel Generator, Fluid Generator and Experience Holder |
+| JDTE time | Advanced Time Accelerator and Time Freezer |
+| JDTE production | Advanced Fluid Stabilizer, Advanced Life Extractor, Advanced Infusion Machine, Advanced Gel Generator, Advanced Fluid Mixer and Advanced Bio Extractor |
 
-## Supported Machines
-
-| T2 Machine | Converts To |
-|------------|-------------|
-| Clicker T2 | Extended Clicker |
-| Block Breaker T2 | Extended Block Breaker |
-| Block Placer T2 | Extended Block Placer |
-| Block Swapper T2 | Extended Block Swapper |
-| Dropper T2 | Extended Dropper |
-| Sensor T2 | Extended Sensor |
-| Fluid Collector T2 | Extended Fluid Collector |
-| Fluid Placer T2 | Extended Fluid Placer |
-| Advanced Time Accelerator | Extended Time Accelerator |
-
-> **Recipe retired**: The Extended Upgrade can no longer be crafted; craft extended machines directly from the matching T2/previous-tier machine with Starprism Ingots, Celestigems, and functional parts. Existing items remain usable in saves.
+For example, an existing card converts a placed Advanced Time Accelerator. Without a card, follow the extended recipe in [Time Accelerators](time-accelerator.md).

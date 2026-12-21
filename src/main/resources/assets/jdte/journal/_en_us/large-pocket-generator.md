@@ -22,4 +22,4 @@ The Large Pocket Generator extends JDT's pocket generator with **4x** internal F
 
 ## Crafting
 
-<RecipeFor id="jdte:large_pocket_generator" />
+Combine one JDT Pocket Generator, four Eclipse Alloy Ingots and one Time Fluid Catalyst at a crafting table. Put each ingot in a separate slot. The recipe is shapeless and preserves the original item’s contents and settings.

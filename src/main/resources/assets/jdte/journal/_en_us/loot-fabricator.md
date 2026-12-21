@@ -20,7 +20,7 @@ The Loot Fabricator uses spawn eggs as reusable entity templates. It consumes Li
 | Cost per share | 20 mB Life Fluid, 5,000 FE, and 0.2 mB Time Fluid on average |
 | Boss multiplier | Wither/Elder Guardian 10x, Ender Dragon 100x |
 
-It starts with 16 output slots. Each Capacity Upgrade unlocks another 16-slot page, up to four pages. Its standard eight-slot upgrade area has one four-slot column on each side and accepts Capacity, Overclock, Underclock, Fluid, Creative, and up to three Looting Upgrades.
+The screen shows all outputs together. Start with 16 slots and unlock 16 per Capacity card, up to 64. The eight upgrade slots accept Capacity, Fluid, Overclock, Underclock, Creative, Ultimate Capacity, Ultimate Overclock, AE Crafting Read, either AE Output tier and up to three Looting cards.
 
 Looting Upgrades affect fabrication results like they do for Bio Crushers: each level uses the `lootingExtraDropChance` config to try one extra copy of the base drop list for that roll, defaulting to 50% per level. Installed Looting Upgrades also increase Life Fluid and Time Fluid costs by 50% per card by default, configurable with `lootingFluidCostIncreasePercent`.
 

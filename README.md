@@ -8,7 +8,7 @@ JDT Extras 是 [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/j
 
 ## 从一团凝胶开始
 
-1. 用书和黏液球合成[凝胶工程手记](src/main/resources/assets/jdte/journal/getting-started.md)。随身携带手记，按住 Shift 右键有对应条目的方块，直接翻到它的用法。
+1. 用书和黏液球合成[凝胶工程手记](src/main/resources/assets/jdte/journal/getting-started.md)。手持手记，按住 Shift 右键有对应条目的方块，直接翻到它的用法。
 2. 把岩髓凝胶放在铁矿石旁，用糖或腐肉喂它。矿石变成母岩后，留出一个空面长晶簇。采下成熟晶簇，母岩留在原地。
 3. 用凝胶和泥土合成土壤。四档土壤每次随机刻分别推进普通作物 2、4、8、16 个生长阶段。贴着任意一块土壤的侧面或底面放箱子，整片面相连的 JDTE 土壤就能共用它。空手潜行右键土壤侧面可开关自动收获。
 

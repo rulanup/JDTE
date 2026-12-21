@@ -38,4 +38,4 @@ Server operators (permission level 4) can run:
 
 This lists every loaded Time Freezer on the server: dimension, coordinates, whether it is currently freezing, and its remaining Time Fluid. The coordinates are clickable to teleport, which makes forgotten machines easy to track down.
 
-The Extended Time Freezer is crafted in place by right-clicking a Time Freezer with an Extended Upgrade, gaining 8 upgrade slots.
+Craft the eight-slot Extended Time Freezer at a crafting table. An existing Extended Upgrade can also convert a placed Time Freezer.

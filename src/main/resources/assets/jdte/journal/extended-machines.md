@@ -21,7 +21,7 @@ item_ids:
 
 扩展高级机器拥有 8 个升级槽，其他功能与原版 T2 机器相同。
 
-可以通过将对应的 T2/前一级机器配合星棱锭、苍星晶与功能材料直接合成获得。
+可以通过将对应的 T2/前一级机器配合星棱锭、苍穹晶与功能材料直接合成获得。
 
 <ItemGrid>
   <ItemIcon id="jdte:extended_clicker" />
@@ -35,39 +35,39 @@ item_ids:
   <ItemIcon id="jdte:extended_time_accelerator" />
 </ItemGrid>
 
-## 扩展点击器
+## 扩展高级点击器
 
 <RecipeFor id="jdte:extended_clicker" />
 
-## 扩展方块破坏器
+## 扩展高级方块破坏器
 
 <RecipeFor id="jdte:extended_block_breaker" />
 
-## 扩展方块放置器
+## 扩展高级方块放置器
 
 <RecipeFor id="jdte:extended_block_placer" />
 
-## 扩展方块交换器
+## 扩展高级方块替换器
 
 <RecipeFor id="jdte:extended_block_swapper" />
 
-## 扩展投掷器
+## 扩展高级投掷器
 
 <RecipeFor id="jdte:extended_dropper" />
 
-## 扩展传感器
+## 扩展高级传感器
 
 <RecipeFor id="jdte:extended_sensor" />
 
-## 扩展流体收集器
+## 扩展高级流体收集器
 
 <RecipeFor id="jdte:extended_fluid_collector" />
 
-## 扩展流体放置器
+## 扩展高级流体放置器
 
 <RecipeFor id="jdte:extended_fluid_placer" />
 
-## 扩展时间加速器
+## 扩展高级时间加速器
 
 <RecipeFor id="jdte:extended_time_accelerator" />
 
@@ -77,7 +77,7 @@ item_ids:
 
 <RecipeFor id="jdte:extended_generator" />
 
-## 扩展流体发电器
+## 扩展燃液发电器
 
 保留 JDT 流体发电器的燃料与发电逻辑，并提供 8 个升级槽。
 

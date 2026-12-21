@@ -21,4 +21,4 @@ The Large Potion Canister is an expanded JDT potion canister with **4,000 mB** o
 
 ## Crafting
 
-<RecipeFor id="jdte:large_potion_canister" />
+Combine one JDT Potion Canister, four Eclipse Alloy Ingots and one Time Fluid Catalyst at a crafting table. Put each ingot in a separate slot. The recipe is shapeless and preserves the original item’s contents and settings.

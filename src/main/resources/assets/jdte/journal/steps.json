@@ -8,12 +8,12 @@
     "zh": [
       "准备一本书。",
       "和一个黏液球无序合成。",
-      "拿起手记右键打开，按 H 查手中物品。"
+      "手持手记右键打开，潜行右键查方块。"
     ],
     "en": [
       "Start with a book.",
       "Craft it with one slimeball.",
-      "Right-click to read. Press H to look up a held item."
+      "Right-click to read. Sneak-right-click a block with the journal to look it up."
     ]
   },
   "glue-activator": {
@@ -426,19 +426,19 @@
   },
   "extended-machines": {
     "icons": [
-      "jdte:extended_upgrade",
+      "jdte:starprism_ingot",
       "jdte:extended_clicker",
       "jdte:capacity_upgrade"
     ],
     "zh": [
-      "手持扩展升级，对准支持的高级机器。",
-      "右键升级，原地获得八个升级槽。",
-      "按需装卡，单类升级仍有数量上限。"
+      "按扩展高级点击器配方备好星棱锭等材料。",
+      "在工作台合成扩展高级点击器。",
+      "打开八槽面板，按各类上限装卡。"
     ],
     "en": [
-      "Hold an extension over a compatible machine.",
-      "Right-click to unlock eight slots.",
-      "Install cards within each type's limit."
+      "Gather Starprism Ingots and the other ingredients.",
+      "Craft the Extended Clicker T2 at a crafting table.",
+      "Install cards in the eight slots within each type’s limit."
     ]
   },
   "greenhouse": {
@@ -461,18 +461,18 @@
   "large-greenhouse": {
     "icons": [
       "jdte:large_greenhouse",
-      "minecraft:barrel",
-      "minecraft:wheat_seeds"
+      "minecraft:wheat_seeds",
+      "minecraft:barrel"
     ],
     "zh": [
-      "放置大棚，接入 FE 和时间流体。",
-      "东墙贴空桶。点小锤子，把东侧调成蓝色输出。",
-      "西墙贴种子桶。设西侧橙色输入，检查东桶。"
+      "底层接入 FE 和时间流体。",
+      "在 12 个模板槽中任选一格放小麦种子。",
+      "东侧底层贴木桶，设东侧自动输出。"
     ],
     "en": [
-      "Supply FE and Time Fluid.",
-      "Set east to blue output. Attach an empty barrel.",
-      "Supply seeds from the west. Set west to orange input."
+      "Supply FE and Time Fluid through the base.",
+      "Put wheat seeds in any of the 12 template slots.",
+      "Place a barrel against the east base and enable east auto-output."
     ]
   },
   "solar-panels": {
@@ -495,17 +495,17 @@
   "advanced-energy-transmitter": {
     "icons": [
       "jdte:advanced_energy_transmitter",
-      "minecraft:furnace",
+      "jdte:advanced_time_accelerator",
       "jdte:energy_overload_upgrade"
     ],
     "zh": [
       "给传输器供电。",
-      "框住能接收 FE 的设备，检查工作范围。",
+      "把高级时间加速器放在传输器正上方，观察储能条。",
       "传输量触顶时再装能量过载升级。"
     ],
     "en": [
       "Power the transmitter.",
-      "Cover machines that accept FE.",
+      "Place an Advanced Time Accelerator directly above it and check its FE bar.",
       "Add Energy Overload if you hit transfer limits."
     ]
   },
@@ -516,14 +516,14 @@
       "minecraft:chest"
     ],
     "zh": [
-      "让范围覆盖物品落点。",
-      "丢一个苹果，检查过滤与拾取结果。",
-      "接上输出仓，避免机器装满。"
+      "在拾取器朝向面紧贴一个箱子。",
+      "在工作区里丢一个苹果。",
+      "检查箱子。没收到时核对朝向和过滤。"
     ],
     "en": [
-      "Cover the drop zone.",
-      "Drop an apple to test the filter.",
-      "Connect storage to keep space free."
+      "Place a chest against the collector’s facing side.",
+      "Drop an apple in the work area.",
+      "Check the chest. If empty, check facing and filters."
     ]
   },
   "advanced-potion-brewer": {
@@ -550,12 +550,12 @@
       "jdte:thunderstorm_upgrade"
     ],
     "zh": [
-      "留出安全落点，接上电源。",
+      "接电，确保落点允许实体更新。",
       "雷暴天气下，每 200 刻消耗一万 FE 引雷。",
       "想晴天运行可装雷暴升级。"
     ],
     "en": [
-      "Clear the strike area and supply FE.",
+      "Connect power and keep the strike within entity ticking range.",
       "During storms, spend 10,000 FE per strike every 200 ticks.",
       "Use the storm upgrade for clear weather."
     ]
@@ -937,18 +937,18 @@
   "extended-upgrade": {
     "icons": [
       "jdte:extended_upgrade",
-      "jdte:advanced_item_sender",
-      "jdte:extended_item_sender"
+      "jdte:advanced_time_accelerator",
+      "jdte:extended_time_accelerator"
     ],
     "zh": [
-      "手持扩展升级。",
-      "右键高级物品发送器。",
-      "打开扩展版面板，确认有八个升级槽。"
+      "手持旧存档中的扩展升级。",
+      "右键高级时间加速器。",
+      "检查扩展版的八个升级槽和原设置。"
     ],
     "en": [
-      "Hold an extension upgrade.",
-      "Use on an advanced item sender.",
-      "Open the upgraded panel. Look for eight slots."
+      "Hold an Extended Upgrade from an older world.",
+      "Right-click an Advanced Time Accelerator.",
+      "Check the eight slots and retained settings."
     ]
   },
   "crafting-patterns": {
@@ -960,7 +960,7 @@
     "zh": [
       "右键打开样板，按配方点选九宫格。",
       "检查结果格，样品不会被消耗。",
-      "在铁砧上花一级经验绑定精华转换升级。"
+      "在铁砧上花一级经验绑定精华转化升级。"
     ],
     "en": [
       "Right-click. Lay out the recipe in the grid.",
@@ -994,12 +994,12 @@
     "zh": [
       "在三个维度探索新生成区块。",
       "按标牌操作凝胶试验，采收母岩与农田。",
-      "寻找微光密室，隐藏箱独立抽取创造奖励。"
+      "每个隐藏箱有 5% 概率出创造升级、1% 出创造能量单元，两者互斥。"
     ],
     "en": [
       "Explore newly generated chunks in all three dimensions.",
       "Follow signs to operate goo experiments and harvest specimens.",
-      "Find dim hidden doors and roll each hidden chest independently."
+      "Each hidden chest has a 5% chance of a Creative Upgrade and 1% of a Creative Energy Cell. It cannot roll both."
     ]
   }
 }

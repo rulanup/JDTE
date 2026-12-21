@@ -27,7 +27,7 @@ The Greenhouse retains crops, flowers, or saplings as reusable templates and con
 | Per harvest | 10 FE; recipe fluid cost divided by 100 and rounded up, minimum 1 mB |
 | Template stacks | Up to half the item's stack limit uses 1x fluid; larger stacks use 2x |
 | Outputs | 16 slots by default; each Capacity Upgrade adds 16, up to 64 |
-| Slot limit | 64 by default; 2048/4096/8192 with one/two/three Capacity Upgrades |
+| Per-slot limit | 64 by default, then 2,048, 4,096 or 8,192 with one to three Capacity cards. Ultimate Capacity raises it to 6,400,000 |
 
 Production pauses safely when outputs are blocked. Horizontally adjacent Greenhouses connect visually but keep separate inventories and upgrades.
 
@@ -66,9 +66,11 @@ ServerEvents.recipes(event => {
 
 ## Upgrades and Automation
 
-- Supports Capacity, Fluid, Fortune, Overclock, and Creative Upgrades.
+- Supports Capacity, Fluid, Overclock, Creative, Fortune, Ultimate Capacity and Ultimate Overclock.
+- Bind [crafting patterns](crafting-patterns.md) on an anvil to choose recipes. Install one Essence Conversion card across all three tiers. Seed Conversion can turn Mystical Agriculture seeds into essences first.
+- Supports AE Crafting Read and either AE Output tier. Conversion runs before export. Incomplete batches stay in the machine.
 - Each of up to three Fortune Upgrades adds 10% to average final output.
-- Overclock or Creative locks production to 64x; Creative removes resource costs.
+- Overclock and Creative each set production to 64x. Creative also waives resource costs. Ultimate Overclock sets production to 640x.
 - Auto I/O accepts templates and recipe-required fluid (Time Fluid by default) and exports products. High-volume output is grouped and pushed to adjacent inventories at the end of the tick.
 
 ## Crafting

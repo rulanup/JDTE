@@ -29,7 +29,7 @@ The advanced tier entity accelerator powered by Time Fluid and FE energy.
 
 <BlockImage id="jdte:extended_entity_accelerator" scale="2" />
 
-An extended tier of the Advanced Entity Accelerator with 8 upgrade slots. Obtained by right-clicking an Advanced Entity Accelerator with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 - Adjustable multiplier: 1x - 512x
 - With Overclock or Creative Upgrade: 1024x

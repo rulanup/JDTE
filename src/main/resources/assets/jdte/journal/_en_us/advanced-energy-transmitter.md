@@ -21,7 +21,7 @@ The Advanced Energy Transmitter supplies every FE receiver in its configured are
 | Scan budget | Inspect 512 block positions per server tick |
 | Target budget | Attempt at most 512 cached targets per operation |
 | Base transfer budget | 268,435,456 FE per operation; 8x while overclocked, capped by the integer limit |
-| Supported upgrades | Range, Filter, Capacity, Overclock, and Creative |
+| Supported upgrades | Range, Filter, Capacity, Overclock, Creative, Ultimate Capacity, Ultimate Overclock, AE Crafting Read and Energy Overload |
 
 ## Operation
 
@@ -50,5 +50,7 @@ The particle button controls visible energy flow from the transmitter to success
 Energy capacity, operation delay, refresh interval, scan and target budgets, total transfer budget, overclock multiplier, ME extraction budget, per-target throughput, player equipment/call limits, transmitter-loop exclusion, and particle defaults/budget are configurable under `jdte.advancedEnergyTransmitter`.
 
 ## Crafting
+
+Craft with four Starprism Ingots, four JDT Energy Transmitters and one Time Crystal Block. Remove upgrades before attempting a [Creative Energy Cell](creative-energy-cell.md). Dusktide Goo has a 0.1% chance of success and consumes the machine on failure.
 
 <RecipeFor id="jdte:advanced_energy_transmitter" />

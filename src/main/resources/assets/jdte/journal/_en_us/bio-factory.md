@@ -28,7 +28,7 @@ The Bio Factory uses a reusable spawn egg or Productive Bees cage as a specimen 
 | Three material slots | Unordered; each recipe decides whether an input is consumed |
 | Eight output slots | Each Capacity Upgrade adds eight, up to 32 |
 | Life Fluid | Doubles cycle yield by default when sufficient |
-| Time Fluid | Enables `1-32x`; Overclock or Creative uses 64x |
+| Time Fluid | Enables `1-32x`; Overclock or Creative uses 64x / 640x with Ultimate Overclock |
 | Culture fluid | Built-in fluid recipes consume it by recipe amount; Productive Bees flowering fluid is a reusable catalyst and is not consumed |
 
 The machine has a fixed 5x base work rate without increasing cycle costs. FE, fluids, and consumed materials are charged only when every product fits. It still runs at base yield and speed without Life or Time Fluid.
@@ -45,7 +45,7 @@ JEI displays exact inputs, chance products, fluids, FE, and processing time.
 
 ## Upgrades and Automation
 
-- Supports Capacity, Fluid, Overclock, Creative, and recipe-specific dedicated upgrades.
+- Supports Capacity, Fluid, Overclock, Creative, Ultimate Capacity, Ultimate Overclock, AE Crafting Read and both tiers of AE Output. Ultimate Capacity unlocks 32 item outputs with a limit of 6,400,000 per slot.
 - Built-in JDTE recipes accept up to four Looting Upgrades; dynamic Productive Bees recipes do not use Looting.
 - Creative includes Overclock and removes machine resource costs.
 - Auto I/O keeps all three input fluids separate from product fluid so input pipes cannot drain fluid products.

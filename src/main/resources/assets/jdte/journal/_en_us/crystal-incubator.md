@@ -17,7 +17,7 @@ The Crystal Incubator finds budding blocks inside its configured area, consumes 
 
 | Property | Behavior |
 |----------|----------|
-| Rate | Adjustable 1-512x; fixed at 1024x with Overclock or Creative |
+| Rate | Adjustable from 1–512x by default, 1,024x with Overclock or Creative and 10,240x with Ultimate Overclock |
 | Base resources | Uses JDT Time Wand-equivalent Time Fluid and FE costs with configurable multipliers |
 | Output | Nine product slots; clusters remain intact when all drops cannot fit |
 | Auto I/O | Accepts Time Fluid and exports products through configured sides |

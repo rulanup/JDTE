@@ -11,6 +11,8 @@ item_ids:
 
 <BlockImage id="jdte:creative_energy_cell" scale="2" />
 
+This machine has no upgrade slots. Set its output rate on the control panel.
+
 Place an Advanced Energy Transmitter beside living Dusktide Goo. When the infection finishes, it has a **0.1%** chance to become a Creative Energy Cell in place. Failure consumes the transmitter. Each hidden chest in Gel Engineering Ruins also has a 1% chance to contain a cell.
 
 The Creative Energy Cell is an inexhaustible FE source. It needs no energy input and actively pushes FE into every energy handler on its six sides.

@@ -11,12 +11,12 @@ item_ids:
 
 <ItemImage id="jdte:large_greenhouse" scale="2" />
 
-The Large Greenhouse is a single-placement **3×3×2** machine. It provides nine independent production lanes, reuses every plant template, and consumes each recipe's required fluid (Time Fluid by default) plus FE.
+The **3×3×2** Large Greenhouse assembles on placement. It runs 12 independent template slots. The glass chamber displays the first nine plants. Slots 10–12 also produce crops. Templates are reusable and production requires FE and the recipe fluid.
 
 ## Quick Start
 
 1. Clear a complete 3×3×2 area and place the machine.
-2. Insert up to nine seeds, flowers, or saplings; template stack size represents parallel plants.
+2. Insert up to 12 types of seeds, flowers or saplings. Stack size determines the number of parallel plants in each slot.
 3. Supply FE and the recipe's required fluid (Time Fluid by default), then select a speed from 1-32x.
 4. Attach pipes to any base-layer face or configure Auto I/O in the screen.
 
@@ -24,18 +24,20 @@ The Large Greenhouse is a single-placement **3×3×2** machine. It provides nine
 
 | Property | Value |
 |----------|-------|
-| Speed | 1-32x; Overclock or Creative locks it to 64x |
+| Speed | 1-32x; Overclock or Creative locks it to 64x / 640x with Ultimate Overclock |
 | Base cost | 10 FE per harvest; fluid depends on the plant recipe |
 | Large-structure bonus | Each lane runs at 9x production speed; batched recipe-fluid cost is divided by nine |
 | Output inventory | 16 slots by default; +16 per Capacity Upgrade, up to 64 |
-| Per-slot limit | 64, then 2048/4096/8192 with one/two/three Capacity Upgrades |
+| Per-slot limit | 64 by default, then 2,048, 4,096 or 8,192 with one to three Capacity cards. Ultimate Capacity raises it to 6,400,000 |
 | Fortune | Up to three cards; each adds 10% long-run average output |
 
 Every batch costs at least 1 mB, so very small or slow batches may not receive the full ninefold fluid efficiency. Removing a Capacity Upgrade never deletes an oversized stack, but the slot cannot accept more until it falls below its current limit.
 
 ## Upgrades
 
-- Supported: Capacity, Fluid, Overclock, Creative, and Fortune.
+- Supports Capacity, Fluid, Overclock, Creative, Fortune, Ultimate Capacity and Ultimate Overclock.
+- Bind [crafting patterns](crafting-patterns.md) on an anvil to choose recipes. Install one Essence Conversion card across all three tiers. Seed Conversion can turn Mystical Agriculture seeds into essences first.
+- Supports AE Crafting Read and either AE Output tier. Conversion runs before export. Incomplete batches stay in the machine.
 - Unsupported: Range, Filter, Underclock, and Precision.
 
 ## Plants and Recipes

@@ -37,7 +37,7 @@ item_ids:
 
 Sneak-right-click a JDT or JDTE machine while holding Upgrade Cards to fill available upgrade slots until the type limit, slot capacity, or held stack is exhausted. Looting and Sharpness Upgrades are inserted into dedicated slots on supported machines. Machine compatibility, per-type limits, and Overclock/Underclock conflicts are still enforced. When FTB Ultimine is installed, hold its activation key while sneak-right-clicking to fill each eligible machine in the current selection in order.
 
-Upgrade cards can be installed into JDT machines to enhance their functionality.
+Hover over an empty upgrade slot to see compatible cards, installed counts and limits. Event-driven machines such as the Advanced Item Collector accept a limited selection. The Creative Energy Cell has no upgrade slots. into JDT machines to enhance their functionality.
 
 ## Capacity Upgrade
 
@@ -59,7 +59,7 @@ Max 1 per machine. Provides the effect of 50x Capacity Upgrades, drastically exp
 
 <ItemImage id="jdte:overclock_upgrade" scale="2" />
 
-Forces the machine to run at 1 tick intervals and perform two operations per tick. Energy consumption becomes 3x.
+Most machines run twice per tick at triple energy cost per operation. Time Accelerators, Greenhouses and Charged Lightning Rods use their own rates.
 
 <RecipeFor id="jdte:overclock_upgrade" />
 
@@ -69,7 +69,7 @@ Forces the machine to run at 1 tick intervals and perform two operations per tic
 
 Max 1 per machine; mutually exclusive with Overclock and Underclock Upgrades.
 
-When placed in a machine, forces it to run at a 1-tick delay and execute 10 times per tick. Energy consumption is increased to 50x base cost.
+Most machines perform ten operations per tick at 50 times the base cost per operation. See [Charged Lightning Rod](charged-lightning-rod.md) for its separate rates.
 
 Can also be applied to the **Ultimate Time Wand** (by right-clicking the wand in inventory or crafting together in a crafting grid) to raise its maximum acceleration ceiling from 1024X (exponent 10) up to **32768X** (exponent 15).
 
@@ -137,7 +137,7 @@ Place an Extended Time Accelerator beside living Dusktide Goo. Infection consume
 
 <ItemImage id="jdte:fortune_upgrade" scale="2" />
 
-Used by Gel Generators and Crystal Incubators. Gel Generators apply vanilla Fortune scaling to supported products; Crystal Incubators enchant their simulated harvesting tool with the installed Fortune level. Incubators accept up to eight and cannot combine Fortune with Precision.
+Gel Generators and Crystal Incubators gain one Fortune level per card, up to eight. Precision conflicts with Fortune in the incubator. Both greenhouse sizes accept up to three cards, each adding 10% to average yield.
 
 <RecipeFor id="jdte:fortune_upgrade" />
 
@@ -150,6 +150,8 @@ Crystal Incubator only. It applies vanilla Silk Touch to the simulated harvestin
 <RecipeFor id="jdte:precision_upgrade" />
 
 ## AE Acceleration Upgrade
+
+The recipes for this and the following AE upgrades require Applied Energistics 2 (AE2).
 
 <ItemImage id="jdte:ae_acceleration_upgrade" scale="2" />
 
@@ -165,6 +167,8 @@ Full Grid acceleration requires matching versions of JDTE-AE (`jdte-ae`) and JDT
 
 Place the card in the linking input of an AE2 Wireless Access Point screen and retrieve the linked card from its output. Install it in a compatible machine's standard or extended upgrade slot. The machine reads active crafting tasks from the linked AE2 network and runs automatically while one is present. It pauses when unlinked, when the Wireless Access Point is unloaded or offline, while the network is booting, or when no crafting task is active; it resumes automatically after the network recovers and a task is available. Limited to one per machine. AE2 is an optional dependency, so the upgrade remains inactive when AE2 is not installed.
 
+<RecipeFor id="jdte:ae_crafting_read_upgrade" />
+
 ## AE Output Upgrade
 
 Place the card in the linking input of an AE2 Wireless Access Point screen and retrieve the linked card from its output. Install it in a machine with a supported item or fluid output and products are returned to the linked AE network on a fixed cadence (every 5 ticks by default, configurable with `jdte.aeOutput.returnInterval`) through real ME storage writes — terminals, buses, and crafting providers see returned items immediately. The access point must remain loaded, online, and have a channel. If the network is unavailable or full, unaccepted products safely remain in the machine.
@@ -177,9 +181,9 @@ The limit is one per machine. The Advanced Item Collector can send drops directl
 
 <ItemImage id="jdte:advanced_ae_output_upgrade" scale="2" />
 
-An advanced iteration of the AE Output Upgrade crafted with an AE Output Upgrade, Eclipse Alloy Ingot, Nether Star, and Time Crystal. Like the standard card, bind it in the linking slot of an AE2 Wireless Access Point before installation.
+Craft with an AE Output Upgrade, Eclipse Alloy Ingots, Time Crystals, Ender Dragon Essence and Tide-Etched Alloy Ingots. Bind it at an AE2 Wireless Access Point before installation.
 
-Compared to the standard upgrade, the Advanced tier increases the per-operation fluid extraction budget to maximum integer capacity (2.14 billion mB) and performs 10 extraction passes per tick. This aligns perfectly with the 1-tick / 10-iteration throughput of the Ultimate Overclock Upgrade and high-speed wand acceleration, eliminating output bottlenecks at extreme scales. Limit 1 per machine; conflicts with standard AE Output Upgrade.
+Performs up to ten extractions per tick. Each pass can transfer up to 2,147,483,647 items or mB, limited by available output and network space. Mutually exclusive with AE Output.
 
 <RecipeFor id="jdte:advanced_ae_output_upgrade" />
 
@@ -187,13 +191,13 @@ Compared to the standard upgrade, the Advanced tier increases the per-operation 
 
 <ItemImage id="jdte:ae_extraction_upgrade" scale="2" />
 
-Craft this upgrade from a Wireless Receiver, Export Bus, and Capacity Upgrade. Put it into an AE2 Wireless Access Point input slot to bind it, then apply the bound upgrade in a JDT or JDTE smithing recipe. A bound upgrade collects enabled FE and fluid items carried by the player and refills them from the linked Applied Flux/AE2 network; the Wireless Access Point must stay loaded, online, and connected to storage with available resources.
+Craft with a Wireless Receiver, Export Bus, Blank Upgrade, Capacity Upgrade and redstone. Bind the card at an AE2 Wireless Access Point, then install it on a compatible JDT or JDTE item by smithing. Keep the access point loaded, online and connected to available storage.
 
-Fluid selection prefers fluid already present in a tank. An empty universal tank is selected only when exactly one candidate fluid is valid, so an unknown fluid is never filled speculatively. Applied Flux is an optional integration; FE refilling safely does nothing when it is not installed.
+The card first refills fluid already present. An empty universal tank is filled only when the network offers exactly one compatible fluid. FE charging requires Applied Flux. Smithing preserves stored energy, fluids and other components.
 
-Empty universal containers are not selected as fluid targets. Only tanks with existing contents or a dedicated tank that accepts exactly one candidate participate. Smithing preserves the target item's existing energy, fluid, and other components.
+At the smithing table, place the linked card in the template slot and one compatible item in the base slot. Leave the addition slot empty.
 
-<RecipeFor id="jdte:ae_extraction_upgrade_apply" />
+<RecipeFor id="jdte:ae_extraction_upgrade" />
 
 ## Entity Acceleration Upgrade
 
@@ -206,6 +210,8 @@ While accelerated, the entity's AI is not accelerated, preventing excessive path
 <RecipeFor id="jdte:entity_acceleration_upgrade" />
 
 ## Essence Conversion Upgrade
+
+The basic Essence Conversion and Seed Conversion recipes require Mystical Agriculture.
 
 <ItemImage id="jdte:essence_conversion_upgrade" scale="2" />
 
@@ -227,7 +233,7 @@ Greenhouse and Large Greenhouse only. When harvesting a Mystical Agriculture cro
 
 <ItemImage id="jdte:looting_upgrade" scale="2" />
 
-Exclusive to the Bio Crusher. Increases extra drop chance. Max level 6, with 50% chance per level for +1 drop.
+Bio Crushers accept up to six cards, Loot Fabricators up to three and Bio Factories up to four. Looting does not affect dynamic Productive Bees recipes in the Bio Factory.
 
 <RecipeFor id="jdte:looting_upgrade" />
 

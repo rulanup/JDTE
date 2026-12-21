@@ -45,12 +45,12 @@ Base 1x production needs only FE; both fluids are optional. Without fortune flui
 
 | Property | Default behavior |
 |----------|------------------|
-| Base processing | 1x uses the former 64x throughput as its baseline: 64 work is added each tick, and each 20 work completes and immediately settles one batch |
+| Base processing | At 1x the standard machine gains 64 work points per tick. Each 20 points completes one batch |
 | Energy | 5,000 FE per batch; 10,000 FE per batch with JDT's Smelter Upgrade installed |
 | Smelting | Accepts at most one JDT Smelter Upgrade; ores with furnace recipes become their smelted results, while ores without recipes remain unchanged |
 | Fortune role fluid (default: JDT Experience Fluid) | Raises that batch's yield by 100%; its amount remains configured by `experienceFluidPerCycle` (25 mB by default) |
 | Acceleration role fluid (default: JDT Time Fluid) | Used only for accelerated batches; its amount remains configured by `timeFluidPerAcceleratedCycle` (5 mB by default), and the base 1x batch is free |
-| Speed | 1x equals the former 64x throughput; adjustable up to 32x without Overclock and 64x with Overclock or Creative |
+| Speed | Up to 32x by default, 64x with Overclock or Creative, and 640x with Ultimate Overclock. Base production works without acceleration fluid |
 | Outputs | 16 slots by default; each Capacity Upgrade adds 16, up to 64 |
 | Per-slot limit | 64, then 2048/4096/8192 with one/two/three Capacity Upgrades |
 
@@ -78,7 +78,7 @@ ServerEvents.recipes(event => {
 
 ## Filtering and Automation
 
-- Supports Capacity, Fluid, Filter, Overclock, and Creative Upgrades, plus at most one JDT Smelter Upgrade.
+- Supports Capacity, Fluid, Filter, Overclock, Creative, Ultimate Overclock, Ultimate Capacity, AE Crafting Read, either AE Output tier and a single JDT Smelter Upgrade.
 - Smelting results are cached when the mineral source, filters, or upgrade state changes; settlements do not query recipes per cycle.
 - Allowlist and denylist entries match final ore blocks; remaining mineral weights are normalized again after filtering.
 - Auto I/O and pipes can supply Mineral Surveys, the two role fluids (default: JDT Experience Fluid and JDT Time Fluid), and FE, and extract products from the output store.

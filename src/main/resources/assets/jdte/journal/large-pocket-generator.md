@@ -22,4 +22,4 @@ item_ids:
 
 ## 合成
 
-<RecipeFor id="jdte:large_pocket_generator" />
+在工作台放入一个 JDT 便携发电机、四个蚀空合金锭和一个时间流体催化剂。四个锭各占一格，位置不限。合成后保留原物品的内容和设置。

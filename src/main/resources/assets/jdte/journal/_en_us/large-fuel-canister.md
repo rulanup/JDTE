@@ -21,4 +21,4 @@ The Large Fuel Canister expands the JDT fuel canister to a **40,000,000** fuel c
 
 ## Crafting
 
-<RecipeFor id="jdte:large_fuel_canister" />
+Combine one JDT Fuel Canister, four Eclipse Alloy Ingots and one Time Fluid Catalyst at a crafting table. Put each ingot in a separate slot. The recipe is shapeless and preserves the original item’s contents and settings.

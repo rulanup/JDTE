@@ -7,13 +7,47 @@ from validate_docs import (
     GUIDE_DIR,
     ITEMS_JAVA,
     article_item_ids,
+    item_page_errors,
     mismatched_localized_item_ids,
+    recipe_errors,
     registered_items_from_source,
     undocumented_registered_items,
 )
 
 
 class RegisteredItemsTest(unittest.TestCase):
+    def test_short_pages_require_a_matching_article_and_both_languages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "goo.md").write_text("---\nitem_ids:\n  - jdte:goo\n---\n", encoding="utf-8")
+            entry = {"topic": "goo", "zh": "凝胶", "en": "Goo"}
+            self.assertEqual([], list(item_page_errors(root, {"goo": entry})))
+            entry["en"] = " "
+            self.assertEqual(
+                ["item page bucket missing from topic goo", "item page bucket missing en text"],
+                list(item_page_errors(root, {"bucket": entry})),
+            )
+
+    def test_recipe_cards_require_matching_crafting_outputs_in_both_languages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            english = root / "_en_us"
+            english.mkdir()
+            recipes = root / "recipes"
+            recipes.mkdir()
+            ref = '<RecipeFor id="jdte:goo" />'
+            (root / "goo.md").write_text(ref, encoding="utf-8")
+            (english / "goo.md").write_text("", encoding="utf-8")
+            path = recipes / "alternate.json"
+            path.write_text('{"type":"minecraft:smithing_transform","result":{"id":"jdte:goo"}}', encoding="utf-8")
+            self.assertEqual(
+                ["localized recipe references differ: goo.md", "no displayable crafting recipe for jdte:goo in goo.md"],
+                list(recipe_errors(root, recipes)),
+            )
+            (english / "goo.md").write_text(ref, encoding="utf-8")
+            path.write_text('{"type":"minecraft:crafting_shapeless","result":{"id":"jdte:goo"}}', encoding="utf-8")
+            self.assertEqual([], list(recipe_errors(root, recipes)))
+
     def test_journal_mappings_ignore_body_lists_and_handle_quoted_ids(self):
         with tempfile.TemporaryDirectory() as directory:
             page = Path(directory) / "machine.md"

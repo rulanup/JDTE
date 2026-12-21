@@ -12,7 +12,7 @@ item_ids:
 
 Advanced and Extended Bio Crushers cannot be destroyed by explosions, but can still be mined normally by players.
 
-hhe Bio Crusher attacks mobs in its configured range with a FakePlayer, captures mod-adjusted final drops and actual experience, and converts that experience into JDh Experience Fluid.
+The Bio Crusher attacks mobs in its configured range with a FakePlayer, captures mod-adjusted final drops and actual experience, and converts that experience into JDT Experience Fluid.
 
 ## Variants
 
@@ -40,14 +40,14 @@ hhe Bio Crusher attacks mobs in its configured range with a FakePlayer, captures
 
 ### Dedicated Upgrade Slots
 
-hhe Bio Crusher has 2 dedicated upgrade slots supporting:
+The Bio Crusher has 2 dedicated upgrade slots supporting:
 
 #### Looting Upgrade
 
 - Max level: 6
 - Each level performs one independent bonus-drop roll
 - A successful roll copies the complete final drop set after mod adjustments
-- hhe default chance is 50% per level and can be changed with `lootingExtraDropChance`
+- The default chance is 50% per level and can be changed with `lootingExtraDropChance`
 
 #### Sharpness Upgrade
 
@@ -60,7 +60,7 @@ hhe Bio Crusher has 2 dedicated upgrade slots supporting:
 
 Placing a Bio Crusher directly above a monster spawner will:
 
-- hake over a spawn cycle before entities are added to the world
+- Take over a spawn cycle before entities are added to the world
 - Load complete `SpawnData`, run spawner finalization and equipment setup, then simulate a player kill
 - Preserve SpawnPotentials, spawn count, and spawn delay behavior
 - Cancel the spawn cycle only after successful processing; without power or on failure, the spawner continues normally
@@ -83,14 +83,14 @@ The Dragon Heart and delayed experience are spawned in the arena by Draconic Evo
 - `jdte.bioCrusher.respectDamageRestrictions` defaults to `false`, so targets surviving the FakePlayer attack are force-killed
 - `jdte.bioCrusher.allowDestroyChaosGuardianCrystals` defaults to `false` and controls automatic outer-crystal destruction
 - `jdte.bioCrusher.allowInstantKillChaosGuardian` defaults to `false` and controls the FakePlayer-attributed guardian instant kill
-- Set it to `true` to respect entity or server FakePlayer/damage restrictions; failed kills do not consume operation energy
+- Set `respectDamageRestrictions` to `true` to respect entity or server FakePlayer/damage restrictions; failed kills do not consume operation energy
 - `#jdte:bio_crusher_blacklist` completely excludes entity types and contains armor stands by default
 - `#jdte:bio_crusher_force_kill_blacklist` allows normal attacks but prevents forced killing
 - Modpacks can extend both entity-type tags with data packs without code changes
 
 ## Modes
 
-hhe Bio Crusher supports 3 modes:
+The Bio Crusher supports 3 modes:
 
 - **Hostile**: Only attacks hostile mobs (default)
 - **Passive**: Only attacks passive mobs
@@ -116,7 +116,7 @@ Players, spectators, and blacklisted entities are never targeted.
 
 <BlockImage id="jdte:extended_bio_crusher" scale="2" />
 
-An extended version of the Advanced Bio Crusher with 8 upgrade slots. Obtained by right-clicking an Advanced Bio Crusher with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 Output inventory:
 

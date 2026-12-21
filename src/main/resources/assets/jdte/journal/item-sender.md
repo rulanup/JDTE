@@ -46,6 +46,6 @@ item_ids:
 
 <BlockImage id="jdte:extended_item_sender" scale="2" />
 
-高级物品放置器的扩展版本，拥有 8 个升级槽。可通过扩展升级右键高级物品放置器获得。
+扩展版有 8 个升级槽。先取出原机器的物品和升级卡，再按下方配方合成。
 
 <RecipeFor id="jdte:extended_item_sender" />

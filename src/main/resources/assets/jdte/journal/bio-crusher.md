@@ -27,14 +27,14 @@ item_ids:
 
 - 使用缓存的假玩家和带抢夺附魔的武器攻击，使玩家击杀条件及其它模组的死亡事件能够正常参与
 - 在其它模组完成修正后捕获最终战利品，包含正常战利品表、装备掉落及兼容模组追加的掉落
-- 锋利伤害不足以杀死目标时认认继续强制处死，便于处理带代码防护的 BOSS
+- 锋利伤害不足以杀死目标时默认继续强制处死，便于处理带代码防护的 BOSS
 - 只有成功击杀后才结算战利品、经验流体和能量消耗
 
 ### 经验流体
 
 - 读取经过 NeoForge 和其它模组事件修正后的最终实际经验
 - 计算公式：`经验流体 = 最终经验点数 × experienceFluidPerPoint`
-- `experienceFluidPerPoint` 认认是 `1.0`，即认认 `1 XP = 1 mB`
+- `experienceFluidPerPoint` 默认为 `1.0`，即 `1 XP = 1 mB`
 - 经验由机器直接转换，不会额外生成经验球
 - 流体存储在内部储罐中
 
@@ -47,7 +47,7 @@ item_ids:
 - 最大等级：6
 - 每级独立判定一次额外掉落
 - 判定成功时复制一次经过模组修正后的完整战利品集合
-- 认认每级成功率为 50%，可通过 `lootingExtraDropChance` 配置
+- 默认每级成功率为 50%，可通过 `lootingExtraDropChance` 配置
 
 #### 锋利升级
 
@@ -83,8 +83,8 @@ item_ids:
 - `jdte.bioCrusher.respectDamageRestrictions` 默认为 `false`：假玩家攻击后目标仍存活时继续强制处死
 - `jdte.bioCrusher.allowDestroyChaosGuardianCrystals` 默认为 `false`：是否允许自动破坏外层混沌守卫水晶
 - `jdte.bioCrusher.allowInstantKillChaosGuardian` 默认为 `false`：是否允许带假玩家归因地秒杀混沌守卫
-- 将其设为 `true` 后，机器会尊重实体或服务器对假玩家及伤害的限制，无法正常杀死时不会消耗本次能量
-- `#jdte:bio_crusher_blacklist`：完全禁止机器选择该实体，认认包含盔甲架
+- 将 `respectDamageRestrictions` 设为 `true` 后，机器会尊重实体或服务器对假玩家及伤害的限制，无法正常杀死时不会消耗本次能量
+- `#jdte:bio_crusher_blacklist`：完全禁止机器选择该实体，默认包含盔甲架
 - `#jdte:bio_crusher_force_kill_blacklist`：允许正常攻击，但禁止绕过防护强制处死
 - 两个实体类型标签均可由整合包数据包扩展，无需修改代码
 
@@ -92,7 +92,7 @@ item_ids:
 
 生物粉碎机支持 3 种模式：
 
-- **敌对**：只攻击敌对生物（认认）
+- **敌对**：只攻击敌对生物（默认）
 - **友好**：只攻击友好生物
 - **全部**：攻击所有生物
 
@@ -116,7 +116,7 @@ item_ids:
 
 <BlockImage id="jdte:extended_bio_crusher" scale="2" />
 
-高级生物粉碎机的扩展版本，拥有 8 个升级槽。可通过扩展升级右键高级生物粉碎机获得。
+扩展版有 8 个升级槽。先取出原机器的物品和升级卡，再按下方配方合成。
 
 输出库存：
 

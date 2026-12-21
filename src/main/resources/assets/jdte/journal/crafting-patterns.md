@@ -30,15 +30,11 @@ item_ids:
 
 <ItemImage id="jdte:advanced_essence_conversion_upgrade" scale="2" />
 
-高级版在锻造台中使用**下界合金升级锻造模板 + 普通精华转化升级 + 钻石**制作，保留普通版已绑定的样板。
-
-<RecipeFor id="jdte:advanced_essence_conversion_upgrade" />
+高级版在锻造台中使用**苍穹晶模板 + 普通精华转化升级 + 苍穹晶**制作，保留普通版已绑定的样板。
 
 <ItemImage id="jdte:ultimate_essence_conversion_upgrade" scale="2" />
 
-顶级版在锻造台中使用**下界合金升级锻造模板 + 高级精华转化升级 + 时间水晶**制作，保留已绑定的样板。
-
-<RecipeFor id="jdte:ultimate_essence_conversion_upgrade" />
+顶级版在锻造台中使用**蚀空合金模板 + 高级精华转化升级 + 时间水晶**制作，保留已绑定的样板。
 
 ## 合成和输出
 

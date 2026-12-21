@@ -45,6 +45,6 @@ The Glue Activator automates JDT glue-related operations, automatically activati
 
 <BlockImage id="jdte:extended_glue_activator" scale="2" />
 
-An extended version of the Advanced Glue Activator with 8 upgrade slots. Obtained by right-clicking an Advanced Glue Activator with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_glue_activator" />

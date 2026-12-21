@@ -42,6 +42,6 @@ Requires both FE and catalysts. Operation interval is 20 ticks, with FE consumpt
 
 <BlockImage id="jdte:extended_fluid_stabilizer" scale="2" />
 
-An extended version of the Advanced Fluid Stabilizer with 8 upgrade slots. Obtained by right-clicking an Advanced Fluid Stabilizer with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_fluid_stabilizer" />

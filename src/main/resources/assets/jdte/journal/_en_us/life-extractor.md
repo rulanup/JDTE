@@ -92,6 +92,6 @@ When a Filter Upgrade is installed, the mode setting is ignored and the filter s
 
 <BlockImage id="jdte:extended_life_extractor" scale="2" />
 
-An extended version of the Advanced Life Extractor with 8 upgrade slots. Obtained by right-clicking an Advanced Life Extractor with an Extended Upgrade.
+The extended tier has eight upgrade slots. Remove items and cards from the original machine before using it in the recipe below.
 
 <RecipeFor id="jdte:extended_life_extractor" />

@@ -8,7 +8,7 @@ JDT Extras extends [Just Dire Things](https://www.curseforge.com/minecraft/mc-mo
 
 ## Start with a single goo
 
-1. Craft the [Engineering Journal](src/main/resources/assets/jdte/journal/_en_us/getting-started.md) with a book and a slimeball. Carry it and Shift-right-click a documented block to open its entry.
+1. Craft the [Engineering Journal](src/main/resources/assets/jdte/journal/_en_us/getting-started.md) with a book and a slimeball. Hold the journal and Shift-right-click a documented block to open its entry.
 2. Feed sugar or rotten flesh to Rockmarrow Goo next to iron ore. Leave a face of the resulting mother rock open. Harvest the mature cluster and leave the rock in place to regrow it.
 3. Combine goo and dirt to make soil. The four tiers advance ordinary crops by 2, 4, 8 or 16 growth stages per soil random tick. A chest beside or under any tile serves the entire face-connected JDTE field. Sneak-right-click a side with an empty hand to toggle automatic harvesting.
 

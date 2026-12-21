@@ -36,7 +36,7 @@ The Life Synthesis Vat is a single-placement **3×3×2** machine: it grows tissu
 
 | Property | Value |
 |----------|-------|
-| Speed | 1-32x; Overclock or Creative locks it to 64x; Time Fluid boost doubles it again |
+| Speed | 1–32x by default, 64x with Overclock or Creative and 640x with Ultimate Overclock. Time Fluid can double the rate again |
 | Energy capacity | 20,000,000 FE (configurable) |
 | Fluid tanks | Nutrient / Time / Life, 64,000 mB each by default (configurable) |
 | Pending (undistilled) queue | Up to 262,144 mB (configurable); production stops when full |
@@ -46,7 +46,7 @@ Progress is only reset when the recipe disappears (media swapped out or nutrient
 
 ## Upgrades
 
-- Supported: Capacity, Fluid, Overclock, Creative.
+- Supports Capacity, Fluid, Overclock, Creative, Ultimate Capacity, Ultimate Overclock, AE Crafting Read and both tiers of AE Output.
 - Not supported: Range, Filter, Underclock, Precision, Fortune.
 - Creative removes FE and Time Fluid costs, but media and nutrient are still consumed.
 
