@@ -18,7 +18,7 @@ public class JDTECreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_MODE_TABS.register(JDTE.MODID, () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.jdte"))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .icon(() -> new ItemStack(JDTEItems.CAPACITY_UPGRADE.get()))
+            .icon(() -> new ItemStack(JDTEItems.ENGINEERING_JOURNAL.get()))
             .displayItems((parameters, output) -> {
                 output.accept(JDTEItems.ENGINEERING_JOURNAL.get());
                 output.accept(JDTEItems.ROCKMARROW_GOO.get());
