@@ -8,7 +8,7 @@
     "ECE"
   ],
   "key": {
-    "E": { "item": "justdirethings:eclipsealloy_ingot" },
+    "E": { "item": "jdte:starprism_ingot" },
     "C": { "item": "justdirethings:energytransmitter" },
     "T": { "item": "justdirethings:time_crystal_block" }
   },
