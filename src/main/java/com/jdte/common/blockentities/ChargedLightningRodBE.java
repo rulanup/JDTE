@@ -27,7 +27,7 @@ public class ChargedLightningRodBE extends BaseMachineBE implements PoweredMachi
     public static final int STRIKE_INTERVAL_TICKS = 200;
     private static final int ENERGY_CAPACITY = 10_000_000;
     private static final String NATURAL_LIGHTNING_TAG = "ae2lt.natural_weather_lightning";
-    private static final String MACHINE_POSITION_TAG = "jdte.charged_lightning_rod_pos";
+    public static final String MACHINE_POSITION_TAG = "jdte.charged_lightning_rod_pos";
 
     private final PoweredMachineContainerData poweredData = new PoweredMachineContainerData(this);
     private final MachineEnergyStorage energy = new MachineEnergyStorage(ENERGY_CAPACITY);

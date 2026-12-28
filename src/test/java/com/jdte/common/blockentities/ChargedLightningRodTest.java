@@ -7,6 +7,9 @@ import com.jdte.setup.JDTEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.Entity;
+import com.jdte.common.utils.LightningHitReferenceHelper;
+import java.util.HashSet;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
 
@@ -92,5 +95,21 @@ class ChargedLightningRodTest {
         assertTrue(lightning.isSilent());
         assertFalse(lightning.isRemoved());
         assertNotNull(lightning.getEntityData().packDirty());
+    }
+
+    @Test
+    void machineLightningClearsOnlyLightningHitReferences() {
+        var lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, null);
+        lightning.getPersistentData().putLong(ChargedLightningRodBE.MACHINE_POSITION_TAG, BlockPos.ZERO.asLong());
+        HashSet<Entity> hitEntities = new HashSet<>();
+        hitEntities.add(lightning);
+        LightningHitReferenceHelper.clearMachineLightningReferences(lightning, hitEntities);
+        assertTrue(hitEntities.isEmpty());
+
+        var naturalLightning = new LightningBolt(EntityType.LIGHTNING_BOLT, null);
+        hitEntities.clear();
+        hitEntities.add(naturalLightning);
+        LightningHitReferenceHelper.clearMachineLightningReferences(naturalLightning, hitEntities);
+        assertFalse(hitEntities.isEmpty());
     }
 }
